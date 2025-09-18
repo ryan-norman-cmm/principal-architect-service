@@ -31,7 +31,8 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
           businessProblem: 'Need to validate shared schema integration',
           technicalApproach: 'Use shared technical requirements models',
           keyChallenges: 'Ensuring compatibility across MCP and API layers',
-          solutionArchitecture: 'Centralized schema library with Zod validation',
+          solutionArchitecture:
+            'Centralized schema library with Zod validation',
         },
         security: {
           oauth2Scopes: [
@@ -84,8 +85,8 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
       if (!result.success) {
         expect(result.error.issues.length).toBeGreaterThan(0);
         // Should have validation errors for title and priority
-        const titleError = result.error.issues.find(
-          issue => issue.path.includes('title')
+        const titleError = result.error.issues.find(issue =>
+          issue.path.includes('title')
         );
         expect(titleError).toBeDefined();
       }
@@ -120,17 +121,17 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
       // Check that nested enum values are also from shared library
       const metadataProperties =
         createTool?.inputSchema.properties.metadata.properties;
-      expect(
-        metadataProperties.requirementStatus.enum
-      ).toEqual(Object.values(RequirementStatus));
+      expect(metadataProperties.requirementStatus.enum).toEqual(
+        Object.values(RequirementStatus)
+      );
 
       const securityProperties =
         createTool?.inputSchema.properties.security.properties;
       const roleBasedAccessProperties =
         securityProperties.roleBasedAccess.items.properties;
-      expect(
-        roleBasedAccessProperties.accessLevel.enum
-      ).toEqual(Object.values(AccessLevel));
+      expect(roleBasedAccessProperties.accessLevel.enum).toEqual(
+        Object.values(AccessLevel)
+      );
     });
   });
 
@@ -183,9 +184,8 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
       };
 
       // Test that the schema validation works before the tool call
-      const schemaResult = CreateTechnicalRequirementSchema.safeParse(
-        validInput
-      );
+      const schemaResult =
+        CreateTechnicalRequirementSchema.safeParse(validInput);
       expect(schemaResult.success).toBe(true);
 
       // Note: Actual tool call testing would require mocking axios
@@ -210,9 +210,8 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
         },
       };
 
-      const schemaResult = CreateTechnicalRequirementSchema.safeParse(
-        invalidInput
-      );
+      const schemaResult =
+        CreateTechnicalRequirementSchema.safeParse(invalidInput);
       expect(schemaResult.success).toBe(false);
 
       if (!schemaResult.success) {
@@ -251,7 +250,6 @@ describe('MCP Server Functional Tests with Shared Schemas', () => {
     it('should validate that local enums are no longer accessible', () => {
       // This test ensures we successfully removed local enum definitions
       expect(() => {
-         
         require('./enums');
       }).toThrow();
     });

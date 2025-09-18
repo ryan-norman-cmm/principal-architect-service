@@ -5,7 +5,9 @@
     "declaration": true,
     "types": ["node"],
     "emitDeclarationOnly": false,
-    "module": "commonjs"
+    "module": "commonjs",
+    "target": "es2022",
+    "moduleResolution": "node"
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]

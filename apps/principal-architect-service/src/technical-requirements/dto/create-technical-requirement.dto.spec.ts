@@ -5,7 +5,10 @@ import {
   CreateProblemContextDto,
   CreateSecurityDto,
 } from './create-technical-requirement.dto';
-import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
+import {
+  Priority,
+  Status,
+} from '@principal-architect-service/technical-requirements-models';
 
 describe('CreateTechnicalRequirementDto', () => {
   const createValidDto = () => {

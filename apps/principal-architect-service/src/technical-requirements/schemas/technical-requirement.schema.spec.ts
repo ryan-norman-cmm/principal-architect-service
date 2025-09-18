@@ -6,7 +6,7 @@ import {
   TechnicalRequirement,
   TechnicalRequirementSchema,
 } from './technical-requirement.schema';
-import * as SharedEnums from '../../../../../libs/technical-requirements-models/src/enums';
+import * as SharedEnums from '@principal-architect-service/technical-requirements-models';
 
 describe('TechnicalRequirement Schema', () => {
   let module: TestingModule;
@@ -183,7 +183,9 @@ describe('TechnicalRequirement Schema', () => {
         expect(SharedEnums.RequirementStatus.PENDING).toBe('pending');
         expect(SharedEnums.RequirementStatus.APPROVED).toBe('approved');
         expect(SharedEnums.RequirementStatus.REJECTED).toBe('rejected');
-        expect(SharedEnums.RequirementStatus.REVISION_REQUIRED).toBe('revisionRequired');
+        expect(SharedEnums.RequirementStatus.REVISION_REQUIRED).toBe(
+          'revisionRequired'
+        );
       });
     });
 
@@ -237,7 +239,7 @@ describe('TechnicalRequirement Schema', () => {
           title: 'Existing Requirement',
           description: 'This simulates existing data',
           priority: 'high', // Current local enum value
-          status: 'draft',   // Current local enum value
+          status: 'draft', // Current local enum value
           metadata: {
             feature: 'Legacy Feature',
             requirementStatus: 'pending', // Local enum value
@@ -256,22 +258,28 @@ describe('TechnicalRequirement Schema', () => {
       it('should validate complex nested enum fields from shared library', async () => {
         const testData = {
           ...createValidData(),
-          assumptions: [{
-            description: 'Test assumption',
-            category: SharedEnums.AssumptionCategory.TECHNICAL,
-            riskLevel: SharedEnums.RiskLevel.LOW,
-          }],
+          assumptions: [
+            {
+              description: 'Test assumption',
+              category: SharedEnums.AssumptionCategory.TECHNICAL,
+              riskLevel: SharedEnums.RiskLevel.LOW,
+            },
+          ],
           serviceDependencies: {
-            internalServices: [{
-              service: 'test-service',
-              method: SharedEnums.HttpMethod.GET,
-            }],
+            internalServices: [
+              {
+                service: 'test-service',
+                method: SharedEnums.HttpMethod.GET,
+              },
+            ],
             externalIntegrations: {
-              outgoingEndpoints: [{
-                system: 'external-system',
-                type: SharedEnums.IntegrationType.REST,
-                apiType: SharedEnums.ApiType.REST,
-              }],
+              outgoingEndpoints: [
+                {
+                  system: 'external-system',
+                  type: SharedEnums.IntegrationType.REST,
+                  apiType: SharedEnums.ApiType.REST,
+                },
+              ],
             },
           },
         };
@@ -281,8 +289,13 @@ describe('TechnicalRequirement Schema', () => {
 
         expect(saved.assumptions?.[0]?.category).toBe('technical');
         expect(saved.assumptions?.[0]?.riskLevel).toBe('low');
-        expect(saved.serviceDependencies?.internalServices?.[0]?.method).toBe('GET');
-        expect(saved.serviceDependencies?.externalIntegrations?.outgoingEndpoints?.[0]?.type).toBe('rest');
+        expect(saved.serviceDependencies?.internalServices?.[0]?.method).toBe(
+          'GET'
+        );
+        expect(
+          saved.serviceDependencies?.externalIntegrations
+            ?.outgoingEndpoints?.[0]?.type
+        ).toBe('rest');
       });
     });
   });

@@ -118,7 +118,8 @@
       "Bash(lsof:*)",
       "Bash(env)",
       "Bash(nx run:*)",
-      "Bash(nx build:*)"
+      "Bash(nx build:*)",
+      "Bash(npx eslint:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

@@ -364,9 +364,10 @@ export interface TechnicalRequirement {
 }
 
 // Create and Update DTO interfaces (type-only)
-export type CreateTechnicalRequirementInput = Omit<TechnicalRequirement, '_id'>
+export type CreateTechnicalRequirementInput = Omit<TechnicalRequirement, '_id'>;
 
-export type UpdateTechnicalRequirementInput = Partial<CreateTechnicalRequirementInput>
+export type UpdateTechnicalRequirementInput =
+  Partial<CreateTechnicalRequirementInput>;
 
 // Query and response types
 export interface TechnicalRequirementQuery {

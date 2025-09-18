@@ -121,7 +121,10 @@ describe('Technical Requirements Zod Schemas', () => {
       const result =
         CreateTechnicalRequirementSchema.safeParse(comprehensiveData);
       if (!result.success) {
-        console.log('Validation errors:', JSON.stringify(result.error.issues, null, 2));
+        console.log(
+          'Validation errors:',
+          JSON.stringify(result.error.issues, null, 2)
+        );
       }
       expect(result.success).toBe(true);
       if (result.success) {

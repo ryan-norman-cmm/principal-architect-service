@@ -31,7 +31,6 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
 
       // Test that local enums file no longer exists
       expect(() => {
-         
         require('./enums');
       }).toThrow();
     });
@@ -96,7 +95,7 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
       const priorityValues = Object.values(Priority);
       expect(priorityValues).toEqual(['low', 'medium', 'high', 'critical']);
 
-      // Test Status enum consistency  
+      // Test Status enum consistency
       const statusValues = Object.values(Status);
       expect(statusValues).toEqual([
         'draft',
@@ -208,9 +207,9 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
       if (result.success) {
         expect(result.data.security?.oauth2Scopes).toHaveLength(2);
         expect(result.data.security?.roleBasedAccess).toHaveLength(2);
-        expect(
-          result.data.security?.roleBasedAccess?.[1]?.accessLevel
-        ).toBe(AccessLevel.ADMIN);
+        expect(result.data.security?.roleBasedAccess?.[1]?.accessLevel).toBe(
+          AccessLevel.ADMIN
+        );
       }
     });
 
@@ -240,7 +239,7 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
   describe('Performance and Build Validation', () => {
     it('should import schemas efficiently', () => {
       const startTime = Date.now();
-      
+
       // Test that schemas are accessible without performance impact
       expect(CreateTechnicalRequirementSchema).toBeDefined();
       expect(UpdateTechnicalRequirementSchema).toBeDefined();
@@ -248,7 +247,7 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
       expect(Status).toBeDefined();
       expect(RequirementStatus).toBeDefined();
       expect(AccessLevel).toBeDefined();
-      
+
       const endTime = Date.now();
       expect(endTime - startTime).toBeLessThan(50); // Should be very fast
     });
@@ -261,7 +260,9 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
       }).not.toThrow();
 
       expect(() => {
-        const { Priority } = require('@principal-architect-service/technical-requirements-models');
+        const {
+          Priority,
+        } = require('@principal-architect-service/technical-requirements-models');
         expect(Priority).toBeDefined();
       }).not.toThrow();
     });
@@ -302,7 +303,9 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
 
       // Milestone 3: MCP tool functionality maintained
       expect(tools.length).toBeGreaterThan(0);
-      expect(tools.find(t => t.name === 'create_feature_requirements')).toBeDefined();
+      expect(
+        tools.find(t => t.name === 'create_feature_requirements')
+      ).toBeDefined();
 
       // Milestone 4: End-to-end integration works
       const result = CreateTechnicalRequirementSchema.safeParse({
@@ -342,7 +345,8 @@ describe('Phase 4: MCP Schema Alignment Integration', () => {
         },
       };
 
-      const result = CreateTechnicalRequirementSchema.safeParse(legacyStyleData);
+      const result =
+        CreateTechnicalRequirementSchema.safeParse(legacyStyleData);
       expect(result.success).toBe(true);
     });
   });

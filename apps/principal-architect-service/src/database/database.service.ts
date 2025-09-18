@@ -1,12 +1,10 @@
-import type { OnModuleInit } from '@nestjs/common';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
-import type {
-  HealthIndicatorResult} from '@nestjs/terminus';
 import {
   HealthIndicator,
   HealthCheckError,
+  type HealthIndicatorResult,
 } from '@nestjs/terminus';
 
 @Injectable()

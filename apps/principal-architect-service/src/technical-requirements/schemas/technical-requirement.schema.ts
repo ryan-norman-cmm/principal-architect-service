@@ -2,7 +2,28 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import type { Document } from 'mongoose';
 
 // Import enums from shared library (single source of truth)
-import { Priority, Status, RequirementStatus, AssumptionCategory, RiskLevel, AccessLevel, HttpMethod, IntegrationType, ApiType, FhirOperationType, WorkflowType, ErrorStrategy, EventInteraction, EventReliability, TestType, TestPriority, Impact, Probability, RiskStatus, SizingImpact } from '@principal-architect-service/technical-requirements-models';
+import {
+  Priority,
+  Status,
+  RequirementStatus,
+  AssumptionCategory,
+  RiskLevel,
+  AccessLevel,
+  HttpMethod,
+  IntegrationType,
+  ApiType,
+  FhirOperationType,
+  WorkflowType,
+  ErrorStrategy,
+  EventInteraction,
+  EventReliability,
+  TestType,
+  TestPriority,
+  Impact,
+  Probability,
+  RiskStatus,
+  SizingImpact,
+} from '@principal-architect-service/technical-requirements-models';
 
 // Re-export for backward compatibility
 export {

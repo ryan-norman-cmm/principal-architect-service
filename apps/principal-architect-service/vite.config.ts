@@ -8,7 +8,10 @@ export default defineConfig(() => ({
   plugins: [],
   resolve: {
     alias: {
-      '@principal-architect-service/technical-requirements-models': resolve(__dirname, '../../libs/technical-requirements-models/src/index.ts'),
+      '@principal-architect-service/technical-requirements-models': resolve(
+        __dirname,
+        '../../libs/technical-requirements-models/src/index.ts'
+      ),
     },
   },
   // Uncomment this if you are using workers.

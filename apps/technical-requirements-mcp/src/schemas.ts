@@ -7,10 +7,7 @@ import {
 } from '@principal-architect-service/technical-requirements-models';
 
 // Re-export schemas from shared library for MCP server use
-export {
-  CreateTechnicalRequirementSchema,
-  UpdateTechnicalRequirementSchema,
-};
+export { CreateTechnicalRequirementSchema, UpdateTechnicalRequirementSchema };
 
 // Re-export all schema types for backward compatibility
 export type {

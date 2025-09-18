@@ -1,6 +1,9 @@
 import { validate } from 'class-validator';
 import { UpdateTechnicalRequirementDto } from './update-technical-requirement.dto';
-import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
+import {
+  Priority,
+  Status,
+} from '@principal-architect-service/technical-requirements-models';
 
 describe('UpdateTechnicalRequirementDto', () => {
   it('should pass validation with partial valid data', async () => {

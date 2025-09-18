@@ -3,7 +3,10 @@ import { TechnicalRequirementsController } from './technical-requirements.contro
 import type { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
-import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
+import {
+  Priority,
+  Status,
+} from '@principal-architect-service/technical-requirements-models';
 
 describe('TechnicalRequirementsController', () => {
   let controller: TechnicalRequirementsController;
