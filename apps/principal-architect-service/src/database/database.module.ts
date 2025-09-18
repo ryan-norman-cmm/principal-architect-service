@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DatabaseService } from './database.service';
@@ -20,13 +20,13 @@ import databaseConfig from '../config/database.config';
           ...(dbConfig.development.debug && {
             connectionFactory: connection => {
               connection.on('connected', () => {
-                console.log('✅ Connected to MongoDB');
+                Logger.log('Connected to MongoDB', 'DatabaseModule');
               });
-              connection.on('error', error => {
-                console.error('❌ MongoDB connection error:', error);
+              connection.on('error', (error: any) => {
+                Logger.error('MongoDB connection error:', error, 'DatabaseModule');
               });
               connection.on('disconnected', () => {
-                console.log('📤 Disconnected from MongoDB');
+                Logger.log('Disconnected from MongoDB', 'DatabaseModule');
               });
               return connection;
             },

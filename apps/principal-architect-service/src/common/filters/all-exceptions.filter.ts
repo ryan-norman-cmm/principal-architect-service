@@ -1,11 +1,10 @@
-import type {
-  ExceptionFilter,
-  ArgumentsHost} from '@nestjs/common';
 import {
   Catch,
   HttpException,
   HttpStatus,
   Logger,
+  type ExceptionFilter,
+  type ArgumentsHost,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { MongooseError } from 'mongoose';
@@ -60,7 +59,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   ): ErrorResponse {
     const timestamp = new Date().toISOString();
     const path = request.url;
-    const {method} = request;
+    const { method } = request;
 
     // Handle NestJS built-in HTTP exceptions
     if (exception instanceof HttpException) {
@@ -157,7 +156,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const match = error.match(/^(.+?)\s(.+)$/);
       if (match) {
         const [, field, message] = match;
-        return { field, message };
+        return { field: field ?? 'unknown', message: message ?? error };
       }
 
       // Fallback for unparseable errors
@@ -264,7 +263,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private extractDuplicateValue(exception: any): any {
     if (exception.keyValue) {
       const field = Object.keys(exception.keyValue)[0];
-      return exception.keyValue[field];
+      return field ? exception.keyValue[field] : null;
     }
     return null;
   }

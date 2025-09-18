@@ -1,0 +1,48 @@
+{
+  "name": "technical-requirements-mcp",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/technical-requirements-mcp/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "outputPath": "apps/technical-requirements-mcp/dist",
+        "format": ["cjs"],
+        "bundle": true,
+        "main": "apps/technical-requirements-mcp/src/main.ts",
+        "tsConfig": "apps/technical-requirements-mcp/tsconfig.app.json",
+        "assets": ["apps/technical-requirements-mcp/src/assets"],
+        "external": ["reflect-metadata"],
+        "esbuildOptions": {
+          "sourcemap": true,
+          "outExtension": {
+            ".js": ".js"
+          }
+        }
+      },
+      "configurations": {
+        "development": {
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        },
+        "production": {
+          "esbuildOptions": {
+            "sourcemap": false,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": ["npm:private"]
+}

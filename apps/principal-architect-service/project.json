@@ -1,0 +1,78 @@
+{
+  "name": "principal-architect-service",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/principal-architect-service/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "platform": "node",
+        "outputPath": "apps/principal-architect-service/dist",
+        "format": ["cjs"],
+        "bundle": true,
+        "main": "apps/principal-architect-service/src/main.ts",
+        "tsConfig": "apps/principal-architect-service/tsconfig.app.json",
+        "assets": ["apps/principal-architect-service/src/assets"],
+        "external": [
+          "express",
+          "mongoose",
+          "@nestjs/*",
+          "rxjs",
+          "class-validator",
+          "class-transformer"
+        ],
+        "esbuildOptions": {
+          "sourcemap": true,
+          "outExtension": {
+            ".js": ".js"
+          }
+        }
+      },
+      "configurations": {
+        "development": {
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        },
+        "production": {
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "principal-architect-service:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "principal-architect-service:build:development"
+        },
+        "production": {
+          "buildTarget": "principal-architect-service:build:production"
+        }
+      }
+    },
+    "type-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit --project apps/principal-architect-service/tsconfig.app.json"
+      }
+    }
+  },
+  "tags": ["npm:private"]
+}
