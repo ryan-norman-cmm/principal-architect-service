@@ -1,0 +1,177 @@
+{
+  "cleanupPeriodDays": 30,
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(npm audit:*)",
+      "Bash(npm test:*)",
+      "Bash(npx nx list:*)",
+      "Bash(npx nx show:*)",
+      "Bash(npx nx run-many:*)",
+      "Bash(npx nx test:*)",
+      "Bash(npx nx build:*)",
+      "Bash(npx nx serve:*)",
+      "Bash(npx nx lint:*)",
+      "Bash(npx nx eslint:lint:*)",
+      "Bash(npx nx format:*)",
+      "Bash(npx nx generate:*)",
+      "Bash(npx nx g:*)",
+      "Bash(npx nx e2e:*)",
+      "Bash(npx nx reset:*)",
+      "Bash(npx nx run:*)",
+      "Bash(nx run-many:*)",
+      "Bash(npx nx affected:*)",
+      "Bash(npx nx vite:test:*)",
+      "Bash(npx vitest run:*)",
+      "Bash(npx prettier:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx husky init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git restore:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git branch:*)",
+      "Bash(git stash:*)",
+      "Bash(git fetch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git log:*)",
+      "Bash(git rm:*)",
+      "Bash(git reset:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git stash push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr checkout:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh label:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh workflow list:*)",
+      "Bash(gh workflow view:*)",
+      "Bash(gh api:*)",
+      "Bash(rm:*)",
+      "Bash(mkdir:*)",
+      "Bash(mv:*)",
+      "Bash(chmod:*)",
+      "Bash(tree:*)",
+      "Bash(cat:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker volume:*)",
+      "Bash(docker run:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker system prune:*)",
+      "Bash(./scripts/init.sh:*)",
+      "Bash(./scripts/generate-init-bundle.sh:*)",
+      "Bash(./scripts/setup-kafka-subscriptions.sh:*)",
+      "Bash(./scripts/extract-fhir-credentials.sh:*)",
+      "Bash(node:*)",
+      "Bash(curl:*)",
+      "Bash(echo:*)",
+      "Bash(bash:*)",
+      "Bash(kill:*)",
+      "Bash(pkill:*)",
+      "Bash(shellcheck:*)",
+      "Bash(:*AIDBOX_URL:* npx nx serve :*)",
+      "Bash(:*FORM_AUTOPOPULATION_CLIENT_ID:* npx nx serve :*)",
+      "Bash(:*KAFKA_BOOTSTRAP_SERVERS:* npx nx serve :*)",
+      "Bash(:*FHIR_SERVER_URL:* npx nx serve :*)",
+      "WebFetch(domain:aidbox.app)",
+      "WebFetch(domain:docs.aidbox.app)",
+      "WebFetch(domain:www.health-samurai.io)",
+      "WebFetch(domain:docs.claude.com)",
+      "WebFetch(domain:fhir.org)",
+      "WebFetch(domain:hl7.org)",
+      "WebSearch",
+      "Read(//Users/rnorman/Projects/form-auto-population/**)",
+      "Read(//tmp/aidbox-*)",
+      "Bash(HUSKY=0 git commit :*)",
+      "Bash(npx vitest:*)",
+      "Bash(npx nx typecheck:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf /*)",
+      "Bash(sudo :*)",
+      "Bash(chmod 777 :*)",
+      "Bash(curl :*password:*)",
+      "Bash(curl :*secret:*)",
+      "Bash(curl :*token:*)",
+      "Read(/etc/*)",
+      "Read(/Users/*/.*)",
+      "Bash(:*AIDBOX_LICENSE_KEY:* echo :*)",
+      "Bash(:*CLIENT_SECRET:* echo :*)",
+      "Bash(:*PASSWORD:* echo :*)"
+    ],
+    "ask": [
+      "Bash(docker rm :*)",
+      "Bash(docker rmi :*)",
+      "Bash(npm uninstall :*)",
+      "Bash(git push --force :*)",
+      "Bash(git reset --hard :*)",
+      "Read(/Users/rnorman/Projects/*/.*)",
+      "WebFetch(domain:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/scripts/pre-tool-use.js"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/scripts/post-tool-use.js"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/scripts/session-start.js"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/scripts/user-prompt-submit.js"
+          }
+        ]
+      }
+    ]
+  }
+}

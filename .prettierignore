@@ -1,0 +1,24 @@
+# Add files here to ignore them from prettier formatting
+/dist
+/coverage
+/.nx/cache
+/.nx/workspace-data
+/test-output
+/node_modules
+*.log
+*.pid
+*.seed
+*.pid.lock
+.DS_Store
+.vscode-test
+.vscode
+.nyc_output
+.grunt
+bower_components
+.lock-wscript
+build/Release
+node_modules/
+jspm_packages/
+web_modules/
+*.tsbuildinfo
+.eslintcache
