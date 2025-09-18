@@ -4,11 +4,6 @@ import {
   UpdateTechnicalRequirementSchema,
   TechnicalRequirementQuerySchema,
   MetadataSchema,
-  ProblemContextSchema,
-  AssumptionSchema,
-  SecuritySchema,
-  ServiceDependenciesSchema,
-  GraphQLRequirementsSchema,
 } from './schemas';
 import { Priority, Status, RequirementStatus } from './enums';
 
@@ -117,20 +112,26 @@ describe('Technical Requirements Zod Schemas', () => {
         openQuestions: [
           {
             question: 'How should we handle edge case X?',
-            sizingImpact: 'medium',
+            sizingImpact: 'moderate',
             questionPriority: 'high',
           },
         ],
       };
 
-      const result = CreateTechnicalRequirementSchema.safeParse(comprehensiveData);
+      const result =
+        CreateTechnicalRequirementSchema.safeParse(comprehensiveData);
+      if (!result.success) {
+        console.log('Validation errors:', JSON.stringify(result.error.issues, null, 2));
+      }
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.title).toBe('Comprehensive Requirement');
         expect(result.data.priority).toBe(Priority.HIGH);
         expect(result.data.status).toBe(Status.REVIEW);
         expect(result.data.assumptions).toHaveLength(1);
-        expect(result.data.serviceDependencies?.internalServices).toHaveLength(1);
+        expect(result.data.serviceDependencies?.internalServices).toHaveLength(
+          1
+        );
       }
     });
 
@@ -281,7 +282,9 @@ describe('Technical Requirements Zod Schemas', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.problemContext?.businessProblem).toBe('Problem A');
-        expect(result.data.problemSolutionContext?.technicalApproach).toBe('Solution B');
+        expect(result.data.problemSolutionContext?.technicalApproach).toBe(
+          'Solution B'
+        );
       }
     });
 
@@ -302,7 +305,9 @@ describe('Technical Requirements Zod Schemas', () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.security?.oauth2Scopes).toHaveLength(1);
-        expect(result.data.securityAuthentication?.roleBasedAccess).toHaveLength(1);
+        expect(
+          result.data.securityAuthentication?.roleBasedAccess
+        ).toHaveLength(1);
       }
     });
   });

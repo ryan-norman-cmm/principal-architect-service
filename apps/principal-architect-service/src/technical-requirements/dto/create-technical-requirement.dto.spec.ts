@@ -5,7 +5,7 @@ import {
   CreateProblemContextDto,
   CreateSecurityDto,
 } from './create-technical-requirement.dto';
-import { Priority, Status } from '../schemas/technical-requirement.schema';
+import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
 
 describe('CreateTechnicalRequirementDto', () => {
   const createValidDto = () => {
@@ -120,7 +120,7 @@ describe('CreateTechnicalRequirementDto', () => {
     dto.description = 'This is a test requirement';
     dto.priority = Priority.HIGH;
     dto.status = Status.DRAFT;
-    // Missing metadata, problemContext, and security
+    // Missing metadata
 
     const errors = await validate(dto);
     expect(errors.length).toBeGreaterThan(0);

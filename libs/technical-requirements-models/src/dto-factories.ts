@@ -286,7 +286,8 @@ export class CreateTechnicalRequirementDto {
   @IsOptional()
   @IsString({ message: 'Status must be a string' })
   @IsIn(Object.values(Status), {
-    message: 'Status must be one of: draft, review, approved, rejected, archive',
+    message:
+      'Status must be one of: draft, review, approved, rejected, archive',
   })
   status?: Status;
 
@@ -296,6 +297,7 @@ export class CreateTechnicalRequirementDto {
   projectId?: string;
 
   // Core metadata is required
+  @IsNotEmpty({ message: 'Metadata is required' })
   @ValidateNested({ message: 'Metadata must be a valid object' })
   @Type(() => MetadataDto)
   metadata!: MetadataDto;
@@ -307,7 +309,9 @@ export class CreateTechnicalRequirementDto {
   problemContext?: ProblemContextDto;
 
   @IsOptional()
-  @ValidateNested({ message: 'Problem solution context must be a valid object' })
+  @ValidateNested({
+    message: 'Problem solution context must be a valid object',
+  })
   @Type(() => ProblemContextDto)
   problemSolutionContext?: ProblemContextDto;
 
@@ -315,12 +319,18 @@ export class CreateTechnicalRequirementDto {
   @IsOptional()
   @IsArray({ message: 'Assumptions (simple) must be an array' })
   @IsString({ each: true, message: 'Each assumption must be a string' })
-  @MaxLength(500, { each: true, message: 'Each assumption must not exceed 500 characters' })
+  @MaxLength(500, {
+    each: true,
+    message: 'Each assumption must not exceed 500 characters',
+  })
   assumptionsSimple?: string[];
 
   @IsOptional()
   @IsArray({ message: 'Assumptions must be an array' })
-  @ValidateNested({ each: true, message: 'Each assumption must be a valid object' })
+  @ValidateNested({
+    each: true,
+    message: 'Each assumption must be a valid object',
+  })
   @Type(() => AssumptionDto)
   assumptions?: AssumptionDto[];
 
@@ -343,56 +353,56 @@ export class CreateTechnicalRequirementDto {
 
   // Flexible fields for comprehensive data (no validation to allow any structure)
   @IsOptional()
-  graphqlRequirements?: any;
+  graphqlRequirements?: unknown;
 
   @IsOptional()
-  healthcareStandards?: any;
+  healthcareStandards?: unknown;
 
   @IsOptional()
-  workflowOrchestration?: any;
+  workflowOrchestration?: unknown;
 
   @IsOptional()
-  eventsNotifications?: any;
+  eventsNotifications?: unknown;
 
   @IsOptional()
-  uiTechnicalRequirements?: any;
+  uiTechnicalRequirements?: unknown;
 
   @IsOptional()
-  performanceScale?: any;
+  performanceScale?: unknown;
 
   @IsOptional()
-  testingQuality?: any;
+  testingQuality?: unknown;
 
   @IsOptional()
-  risksMitigations?: any;
+  risksMitigations?: unknown;
 
   @IsOptional()
-  openQuestionsStructured?: any;
+  openQuestionsStructured?: unknown;
 
   // Legacy fields for backward compatibility
   @IsOptional()
-  fhirMapping?: any;
+  fhirMapping?: unknown;
 
   @IsOptional()
-  workflows?: any;
+  workflows?: unknown;
 
   @IsOptional()
-  events?: any;
+  events?: unknown;
 
   @IsOptional()
-  uiRequirements?: any;
+  uiRequirements?: unknown;
 
   @IsOptional()
-  performance?: any;
+  performance?: unknown;
 
   @IsOptional()
-  testing?: any;
+  testing?: unknown;
 
   @IsOptional()
-  risks?: any;
+  risks?: unknown;
 
   @IsOptional()
-  openQuestions?: any;
+  openQuestions?: unknown;
 }
 
 // Update DTO factory - same as Create but all fields optional
@@ -433,7 +443,9 @@ export class UpdateTechnicalRequirementDto {
   problemContext?: ProblemContextDto;
 
   @IsOptional()
-  @ValidateNested({ message: 'Problem solution context must be a valid object' })
+  @ValidateNested({
+    message: 'Problem solution context must be a valid object',
+  })
   @Type(() => ProblemContextDto)
   problemSolutionContext?: ProblemContextDto;
 
@@ -463,57 +475,57 @@ export class UpdateTechnicalRequirementDto {
   @Type(() => ServiceDependenciesDto)
   serviceDependencies?: ServiceDependenciesDto;
 
-  // All other fields as optional any
+  // All other fields as optional unknown
   @IsOptional()
-  graphqlRequirements?: any;
+  graphqlRequirements?: unknown;
 
   @IsOptional()
-  healthcareStandards?: any;
+  healthcareStandards?: unknown;
 
   @IsOptional()
-  workflowOrchestration?: any;
+  workflowOrchestration?: unknown;
 
   @IsOptional()
-  eventsNotifications?: any;
+  eventsNotifications?: unknown;
 
   @IsOptional()
-  uiTechnicalRequirements?: any;
+  uiTechnicalRequirements?: unknown;
 
   @IsOptional()
-  performanceScale?: any;
+  performanceScale?: unknown;
 
   @IsOptional()
-  testingQuality?: any;
+  testingQuality?: unknown;
 
   @IsOptional()
-  risksMitigations?: any;
+  risksMitigations?: unknown;
 
   @IsOptional()
-  openQuestionsStructured?: any;
+  openQuestionsStructured?: unknown;
 
   @IsOptional()
-  fhirMapping?: any;
+  fhirMapping?: unknown;
 
   @IsOptional()
-  workflows?: any;
+  workflows?: unknown;
 
   @IsOptional()
-  events?: any;
+  events?: unknown;
 
   @IsOptional()
-  uiRequirements?: any;
+  uiRequirements?: unknown;
 
   @IsOptional()
-  performance?: any;
+  performance?: unknown;
 
   @IsOptional()
-  testing?: any;
+  testing?: unknown;
 
   @IsOptional()
-  risks?: any;
+  risks?: unknown;
 
   @IsOptional()
-  openQuestions?: any;
+  openQuestions?: unknown;
 }
 
 // Export all DTOs for easy import

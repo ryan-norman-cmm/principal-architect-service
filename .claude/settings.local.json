@@ -103,7 +103,22 @@
       "Read(//tmp/aidbox-*)",
       "Bash(HUSKY=0 git commit :*)",
       "Bash(npx vitest:*)",
-      "Bash(npx nx typecheck:*)"
+      "Bash(npx nx typecheck:*)",
+      "Bash(npm test)",
+      "Bash(timeout 5s npx nx serve technical-requirements-mcp)",
+      "Bash(timeout:*)",
+      "Bash(make:*)",
+      "Bash(docker-compose build:*)",
+      "Bash(docker:*)",
+      "WebFetch(domain:docs.nestjs.com)",
+      "Bash(npx nx:*)",
+      "WebFetch(domain:nx.dev)",
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017/temp-test-db\" node dist/main.js)",
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node dist/main.js)",
+      "Bash(lsof:*)",
+      "Bash(env)",
+      "Bash(nx run:*)",
+      "Bash(nx build:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
@@ -135,7 +150,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/pre-tool-use.js"
+            "command": "node ${PWD}/.claude/scripts/pre-tool-use.js"
           }
         ]
       }
@@ -146,7 +161,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/post-tool-use.js"
+            "command": "node ${PWD}/.claude/scripts/post-tool-use.js"
           }
         ]
       }
@@ -157,7 +172,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/session-start.js"
+            "command": "node ${PWD}/.claude/scripts/session-start.js"
           }
         ]
       }
@@ -168,7 +183,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/user-prompt-submit.js"
+            "command": "node ${PWD}/.claude/scripts/user-prompt-submit.js"
           }
         ]
       }

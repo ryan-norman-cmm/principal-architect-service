@@ -5,6 +5,12 @@
   "references": [
     {
       "path": "./apps/principal-architect-service"
+    },
+    {
+      "path": "./apps/technical-requirements-mcp"
+    },
+    {
+      "path": "./libs/technical-requirements-models"
     }
   ]
 }

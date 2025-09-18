@@ -9,7 +9,7 @@ import {
   Query,
   NotFoundException,
 } from '@nestjs/common';
-import type { TechnicalRequirementsService } from '../services/technical-requirements.service';
+import { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
 

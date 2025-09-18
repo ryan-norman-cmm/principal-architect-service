@@ -388,8 +388,12 @@ export type MetadataInput = z.infer<typeof MetadataSchema>;
 export type ProblemContextInput = z.infer<typeof ProblemContextSchema>;
 export type AssumptionInput = z.infer<typeof AssumptionSchema>;
 export type SecurityInput = z.infer<typeof SecuritySchema>;
-export type ServiceDependenciesInput = z.infer<typeof ServiceDependenciesSchema>;
-export type GraphQLRequirementsInput = z.infer<typeof GraphQLRequirementsSchema>;
+export type ServiceDependenciesInput = z.infer<
+  typeof ServiceDependenciesSchema
+>;
+export type GraphQLRequirementsInput = z.infer<
+  typeof GraphQLRequirementsSchema
+>;
 export type WorkflowInput = z.infer<typeof WorkflowSchema>;
 export type EventInput = z.infer<typeof EventSchema>;
 export type UIRequirementsInput = z.infer<typeof UIRequirementsSchema>;

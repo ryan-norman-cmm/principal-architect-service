@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, it, expect } from 'vitest';
 import { validate } from 'class-validator';
 import { plainToClass } from 'class-transformer';
@@ -5,12 +6,14 @@ import {
   CreateTechnicalRequirementDto,
   UpdateTechnicalRequirementDto,
   MetadataDto,
-  ProblemContextDto,
-  AssumptionDto,
-  SecurityDto,
-  ServiceDependenciesDto,
 } from './dto-factories';
-import { Priority, Status, RequirementStatus, AssumptionCategory, RiskLevel } from './enums';
+import {
+  Priority,
+  Status,
+  RequirementStatus,
+  AssumptionCategory,
+  RiskLevel,
+} from './enums';
 
 describe('DTO Factory Functions', () => {
   describe('MetadataDto', () => {
@@ -44,7 +47,7 @@ describe('DTO Factory Functions', () => {
 
       const errors = await validate(dto);
       expect(errors.length).toBeGreaterThan(0);
-      expect(errors[0].property).toBe('requirementStatus');
+      expect(errors[0]?.property).toBe('requirementStatus');
     });
 
     it('should reject oversized fields', async () => {
@@ -54,7 +57,7 @@ describe('DTO Factory Functions', () => {
 
       const errors = await validate(dto);
       expect(errors.length).toBeGreaterThan(0);
-      expect(errors[0].property).toBe('feature');
+      expect(errors[0]?.property).toBe('feature');
     });
   });
 
@@ -130,7 +133,7 @@ describe('DTO Factory Functions', () => {
       expect(dto.priority).toBe(Priority.HIGH);
       expect(dto.status).toBe(Status.REVIEW);
       expect(dto.assumptions).toHaveLength(1);
-      expect(dto.assumptions![0].category).toBe(AssumptionCategory.TECHNICAL);
+      expect(dto.assumptions?.[0]?.category).toBe(AssumptionCategory.TECHNICAL);
     });
 
     it('should reject missing required fields', async () => {
@@ -325,8 +328,8 @@ describe('DTO Factory Functions', () => {
 
       const errors = await validate(dto);
       expect(errors).toHaveLength(0);
-      expect(dto.healthcareStandards?.fhirVersion).toBe('R4');
-      expect(dto.workflowOrchestration?.engine).toBe('zeebe');
+      expect((dto.healthcareStandards as any)?.fhirVersion).toBe('R4');
+      expect((dto.workflowOrchestration as any)?.engine).toBe('zeebe');
     });
   });
 });

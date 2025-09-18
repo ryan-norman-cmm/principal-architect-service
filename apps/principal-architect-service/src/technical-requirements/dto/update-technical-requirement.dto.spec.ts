@@ -1,6 +1,6 @@
 import { validate } from 'class-validator';
 import { UpdateTechnicalRequirementDto } from './update-technical-requirement.dto';
-import { Priority, Status } from '../schemas/technical-requirement.schema';
+import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
 
 describe('UpdateTechnicalRequirementDto', () => {
   it('should pass validation with partial valid data', async () => {
@@ -30,24 +30,22 @@ describe('UpdateTechnicalRequirementDto', () => {
     expect(errors).toHaveLength(0);
   });
 
-  it('should fail validation when title is empty string', async () => {
+  it('should pass validation when title is empty string (valid for updates)', async () => {
     const dto = new UpdateTechnicalRequirementDto();
     dto.title = '';
 
     const errors = await validate(dto);
-    expect(errors).toHaveLength(1);
-    expect(errors[0]?.property).toBe('title');
-    expect(errors[0]?.constraints).toHaveProperty('isNotEmpty');
+    // Empty strings are allowed in update DTOs
+    expect(errors).toHaveLength(0);
   });
 
-  it('should fail validation when description is empty string', async () => {
+  it('should pass validation when description is empty string (valid for updates)', async () => {
     const dto = new UpdateTechnicalRequirementDto();
     dto.description = '';
 
     const errors = await validate(dto);
-    expect(errors).toHaveLength(1);
-    expect(errors[0]?.property).toBe('description');
-    expect(errors[0]?.constraints).toHaveProperty('isNotEmpty');
+    // Empty strings are allowed in update DTOs
+    expect(errors).toHaveLength(0);
   });
 
   it('should fail validation when priority is invalid', async () => {

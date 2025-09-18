@@ -1,0 +1,27 @@
+services:
+  # MongoDB database for development
+  mongodb:
+    image: mongo:7
+    container_name: principal-architect-mongodb-dev
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: devpassword
+      MONGO_INITDB_DATABASE: principal_architect_dev
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_dev_data:/data/db
+      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - principal-architect-dev-network
+
+networks:
+  principal-architect-dev-network:
+    driver: bridge
+    name: principal-architect-dev-network
+
+volumes:
+  mongodb_dev_data:
+    driver: local
+    name: principal-architect-mongodb-dev-data

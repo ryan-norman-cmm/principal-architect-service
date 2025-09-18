@@ -30,6 +30,7 @@ export enum AssumptionCategory {
   INTEGRATION = 'integration',
   DATA = 'data',
   SECURITY = 'security',
+  PERFORMANCE = 'performance',
 }
 
 export enum RiskLevel {
@@ -55,58 +56,56 @@ export enum HttpMethod {
 }
 
 export enum IntegrationType {
-  EXTERNAL = 'external',
-  ACQUISITION = 'acquisition',
-  LEGACY = 'legacy',
+  REST = 'rest',
+  GRAPHQL = 'graphql',
+  WEBSOCKET = 'websocket',
+  MESSAGING = 'messaging',
 }
 
 export enum ApiType {
   REST = 'rest',
-  KAFKA = 'kafka',
-  WEBHOOK = 'webhook',
+  GRAPHQL = 'graphql',
+  SOAP = 'soap',
+  GRPC = 'grpc',
 }
 
 export enum FhirOperationType {
-  FHIR_SEARCH = 'FHIR Search',
-  FHIR_READ = 'FHIR Read',
-  FHIR_OPERATION = 'FHIR Operation',
-  FHIR_CREATE = 'FHIR Create',
-  FHIR_UPDATE = 'FHIR Update',
-  FHIR_DELETE = 'FHIR Delete',
+  READ = 'read',
+  SEARCH = 'search',
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
 }
 
 export enum WorkflowType {
-  SERVICE_TASK = 'Service Task',
-  SEQUENTIAL = 'Sequential',
-  PARALLEL = 'Parallel',
-  EVENT_DRIVEN = 'Event-Driven',
+  SEQUENTIAL = 'sequential',
+  PARALLEL = 'parallel',
+  CONDITIONAL = 'conditional',
 }
 
 export enum ErrorStrategy {
   RETRY = 'retry',
   FALLBACK = 'fallback',
-  ABORT = 'abort',
-  COMPENSATE = 'compensate',
+  FAIL_FAST = 'fail_fast',
+  IGNORE = 'ignore',
 }
 
 export enum EventInteraction {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  READ = 'read',
+  SYNCHRONOUS = 'synchronous',
+  ASYNCHRONOUS = 'asynchronous',
 }
 
 export enum EventReliability {
-  AT_LEAST_ONCE = 'At-Least-Once',
-  AT_MOST_ONCE = 'At-Most-Once',
-  EXACTLY_ONCE = 'Exactly-Once',
+  AT_MOST_ONCE = 'at_most_once',
+  AT_LEAST_ONCE = 'at_least_once',
+  EXACTLY_ONCE = 'exactly_once',
 }
 
 export enum TestType {
-  HAPPY_PATH = 'Happy Path',
-  FAILURE_SCENARIO = 'Failure Scenario',
-  EDGE_CASE = 'Edge Case',
-  PERFORMANCE_TEST = 'Performance Test',
+  UNIT = 'unit',
+  INTEGRATION = 'integration',
+  E2E = 'e2e',
+  PERFORMANCE = 'performance',
 }
 
 export enum TestPriority {
@@ -131,13 +130,15 @@ export enum Probability {
 
 export enum RiskStatus {
   OPEN = 'open',
-  IN_PROGRESS = 'inProgress',
-  MITIGATED = 'mitigated',
+  IN_PROGRESS = 'in_progress',
+  RESOLVED = 'resolved',
   ACCEPTED = 'accepted',
 }
 
 export enum SizingImpact {
-  LARGE = 'large',
-  MEDIUM = 'medium',
-  SMALL = 'small',
+  NONE = 'none',
+  MINOR = 'minor',
+  MODERATE = 'moderate',
+  SIGNIFICANT = 'significant',
+  MAJOR = 'major',
 }

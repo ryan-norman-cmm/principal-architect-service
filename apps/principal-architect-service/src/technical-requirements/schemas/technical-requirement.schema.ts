@@ -1,147 +1,34 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import type { Document } from 'mongoose';
 
+// Import enums from shared library (single source of truth)
+import { Priority, Status, RequirementStatus, AssumptionCategory, RiskLevel, AccessLevel, HttpMethod, IntegrationType, ApiType, FhirOperationType, WorkflowType, ErrorStrategy, EventInteraction, EventReliability, TestType, TestPriority, Impact, Probability, RiskStatus, SizingImpact } from '@principal-architect-service/technical-requirements-models';
+
+// Re-export for backward compatibility
+export {
+  Priority,
+  Status,
+  RequirementStatus,
+  AssumptionCategory,
+  RiskLevel,
+  AccessLevel,
+  HttpMethod,
+  IntegrationType,
+  ApiType,
+  FhirOperationType,
+  WorkflowType,
+  ErrorStrategy,
+  EventInteraction,
+  EventReliability,
+  TestType,
+  TestPriority,
+  Impact,
+  Probability,
+  RiskStatus,
+  SizingImpact,
+};
+
 export type TechnicalRequirementDocument = TechnicalRequirement & Document;
-
-// Original enums - kept for backward compatibility
-export enum Priority {
-  LOW = 'low',
-  MEDIUM = 'medium',
-  HIGH = 'high',
-  CRITICAL = 'critical',
-}
-
-export enum Status {
-  DRAFT = 'draft',
-  ACTIVE = 'active',
-  COMPLETED = 'completed',
-  DEPRECATED = 'deprecated',
-}
-
-// Extended enums for comprehensive requirements
-export enum RequirementStatus {
-  DRAFT = 'Draft',
-  IN_REVIEW = 'In Review',
-  APPROVED = 'Approved',
-  IMPLEMENTED = 'Implemented',
-}
-
-export enum AssumptionCategory {
-  TECHNICAL = 'Technical',
-  BUSINESS = 'Business',
-  INTEGRATION = 'Integration',
-  DATA = 'Data',
-  SECURITY = 'Security',
-}
-
-export enum RiskLevel {
-  LOW = 'Low',
-  MEDIUM = 'Medium',
-  HIGH = 'High',
-}
-
-export enum AccessLevel {
-  FULL = 'Full',
-  WRITE = 'Write',
-  READ = 'Read',
-  NONE = 'None',
-}
-
-export enum HttpMethod {
-  GET = 'GET',
-  POST = 'POST',
-  PUT = 'PUT',
-  DELETE = 'DELETE',
-  PATCH = 'PATCH',
-}
-
-export enum IntegrationType {
-  EXTERNAL = 'External',
-  ACQUISITION = 'Acquisition',
-  LEGACY = 'Legacy',
-}
-
-export enum ApiType {
-  REST = 'REST',
-  KAFKA = 'Kafka',
-  WEBHOOK = 'Webhook',
-}
-
-export enum FhirOperationType {
-  FHIR_SEARCH = 'FHIR Search',
-  FHIR_READ = 'FHIR Read',
-  FHIR_OPERATION = 'FHIR Operation',
-  FHIR_CREATE = 'FHIR Create',
-  FHIR_UPDATE = 'FHIR Update',
-  FHIR_DELETE = 'FHIR Delete',
-}
-
-export enum WorkflowType {
-  SERVICE_TASK = 'Service Task',
-  SEQUENTIAL = 'Sequential',
-  PARALLEL = 'Parallel',
-  EVENT_DRIVEN = 'Event-Driven',
-}
-
-export enum ErrorStrategy {
-  RETRY = 'Retry',
-  FALLBACK = 'Fallback',
-  ABORT = 'Abort',
-  COMPENSATE = 'Compensate',
-}
-
-export enum EventInteraction {
-  CREATE = 'Create',
-  UPDATE = 'Update',
-  DELETE = 'Delete',
-  READ = 'Read',
-}
-
-export enum EventReliability {
-  AT_LEAST_ONCE = 'At-Least-Once',
-  AT_MOST_ONCE = 'At-Most-Once',
-  EXACTLY_ONCE = 'Exactly-Once',
-}
-
-export enum TestType {
-  HAPPY_PATH = 'Happy Path',
-  FAILURE_SCENARIO = 'Failure Scenario',
-  EDGE_CASE = 'Edge Case',
-  PERFORMANCE_TEST = 'Performance Test',
-}
-
-export enum TestPriority {
-  CRITICAL = 'Critical',
-  HIGH = 'High',
-  MEDIUM = 'Medium',
-  LOW = 'Low',
-}
-
-export enum Impact {
-  CRITICAL = 'Critical',
-  HIGH = 'High',
-  MEDIUM = 'Medium',
-  LOW = 'Low',
-}
-
-export enum Probability {
-  HIGH = 'High',
-  MEDIUM = 'Medium',
-  LOW = 'Low',
-}
-
-export enum RiskStatus {
-  OPEN = 'Open',
-  IN_PROGRESS = 'In Progress',
-  MITIGATED = 'Mitigated',
-  ACCEPTED = 'Accepted',
-}
-
-export enum SizingImpact {
-  LARGE = 'Large',
-  MEDIUM = 'Medium',
-  SMALL = 'Small',
-}
 
 // Subdocument schemas for complex nested data
 @Schema()
@@ -751,14 +638,26 @@ export class TechnicalRequirement {
   @Prop({ type: MetadataSchema, required: true })
   metadata!: MetadataSchema;
 
-  @Prop({ type: ProblemContextSchema, required: true })
-  problemContext!: ProblemContextSchema;
+  // Support both problemContext and problemSolutionContext
+  @Prop({ type: ProblemContextSchema })
+  problemContext?: ProblemContextSchema;
+
+  @Prop({ type: ProblemContextSchema })
+  problemSolutionContext?: ProblemContextSchema;
+
+  // Support both simple string array and structured assumptions
+  @Prop({ type: [String] })
+  assumptionsSimple?: string[];
 
   @Prop({ type: [AssumptionSchema] })
   assumptions?: AssumptionSchema[];
 
-  @Prop({ type: SecuritySchema, required: true })
-  security!: SecuritySchema;
+  // Support both security and securityAuthentication
+  @Prop({ type: SecuritySchema })
+  security?: SecuritySchema;
+
+  @Prop({ type: SecuritySchema })
+  securityAuthentication?: SecuritySchema;
 
   @Prop({ type: ServiceDependenciesSchema })
   serviceDependencies?: ServiceDependenciesSchema;
@@ -766,6 +665,42 @@ export class TechnicalRequirement {
   @Prop({ type: GraphQLRequirementsSchema })
   graphqlRequirements?: GraphQLRequirementsSchema;
 
+  // Healthcare standards
+  @Prop({ type: Object })
+  healthcareStandards?: any;
+
+  // Workflow orchestration
+  @Prop({ type: Object })
+  workflowOrchestration?: any;
+
+  // Events and notifications
+  @Prop({ type: Object })
+  eventsNotifications?: any;
+
+  // UI technical requirements
+  @Prop({ type: Object })
+  uiTechnicalRequirements?: any;
+
+  // Performance and scale
+  @Prop({ type: Object })
+  performanceScale?: any;
+
+  // Testing quality
+  @Prop({ type: Object })
+  testingQuality?: any;
+
+  // Risks and mitigations
+  @Prop({ type: Object })
+  risksMitigations?: any;
+
+  // Open questions (support both formats)
+  @Prop({ type: [OpenQuestionSchema] })
+  openQuestions?: OpenQuestionSchema[];
+
+  @Prop({ type: Object })
+  openQuestionsStructured?: any;
+
+  // Legacy fields for backward compatibility
   @Prop({ type: [FhirMappingSchema] })
   fhirMapping?: FhirMappingSchema[];
 
@@ -786,9 +721,6 @@ export class TechnicalRequirement {
 
   @Prop({ type: [RiskSchema] })
   risks?: RiskSchema[];
-
-  @Prop({ type: [OpenQuestionSchema] })
-  openQuestions?: OpenQuestionSchema[];
 }
 
 export const TechnicalRequirementSchema =

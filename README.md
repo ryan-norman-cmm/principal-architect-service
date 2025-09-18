@@ -1,102 +1,325 @@
-# PrincipalArchitectService
+# Principal Architect Service
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A comprehensive technical requirements management system with Model Context Protocol (MCP) integration for Claude Desktop.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Overview
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/express?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+This NX monorepo contains:
 
-## Run tasks
+- **Principal Architect Service**: NestJS API for managing technical requirements
+- **Technical Requirements MCP**: Model Context Protocol server for Claude Desktop integration
+- **MongoDB**: Document storage for technical requirements
 
-To run the dev server for your app, use:
+## Quick Start
 
-```sh
+### Prerequisites
+
+- Node.js 18+
+- Docker & Docker Compose
+- Claude Desktop (for MCP integration)
+
+### 1. Installation
+
+```bash
+# Clone and install dependencies
+git clone <repository-url>
+cd principal-architect-service
+npm install
+```
+
+### 2. Start MongoDB
+
+```bash
+# Start MongoDB without authentication (for development)
+docker run -d -p 27017:27017 --name mongodb-dev mongo:7.0
+```
+
+### 3. Start the API Server
+
+```bash
+# Build and start the API server
 npx nx serve principal-architect-service
 ```
 
-To create a production bundle:
+The API will be available at `http://localhost:3000`
 
-```sh
-npx nx build principal-architect-service
+### 4. Start the MCP Server
+
+```bash
+# Set the API URL environment variable (REQUIRED)
+export API_URL="http://localhost:3000/api"
+
+# Start the MCP server
+npx nx serve technical-requirements-mcp
 ```
 
-To see all available targets to run for a project, run:
+## API Endpoints
+
+### Health Check
+
+- `GET /api/health` - Service health status
+- `GET /api/health/database` - Database connectivity
+
+### Technical Requirements
+
+- `POST /api/technical-requirements` - Create new requirement
+- `GET /api/technical-requirements` - List all requirements
+- `GET /api/technical-requirements/:id` - Get specific requirement
+- `PATCH /api/technical-requirements/:id` - Update requirement
+- `DELETE /api/technical-requirements/:id` - Delete requirement
+
+### Search & Filter
+
+- `GET /api/technical-requirements/by-feature/:feature` - Find by feature name
+- `GET /api/technical-requirements/by-status/:status` - Filter by status
+- `GET /api/technical-requirements/by-priority/:priority` - Filter by priority
+- `GET /api/technical-requirements/with-risks` - Requirements with risks
+- `GET /api/technical-requirements/with-open-questions` - Requirements with open questions
+
+## Claude Desktop Integration
+
+### 1. Configure Claude Desktop MCP
+
+Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+
+```json
+{
+  "mcpServers": {
+    "technical-requirements": {
+      "command": "npx",
+      "args": ["nx", "serve", "technical-requirements-mcp"],
+      "cwd": "/path/to/principal-architect-service",
+      "env": {
+        "API_URL": "http://localhost:3000/api"
+      }
+    }
+  }
+}
+```
+
+### 2. Available MCP Tools
+
+Once configured, Claude Desktop will have access to:
+
+- **`create_feature_requirements`** - Create comprehensive technical requirements
+- **`get_feature_requirements`** - Retrieve requirements by ID
+- **`update_feature_requirements`** - Update existing requirements
+- **`find_requirements_by_feature`** - Search requirements by feature name
+
+### 3. Example Usage in Claude
+
+```
+Create technical requirements for a user authentication system with OAuth2 integration
+```
+
+Claude will use the MCP tools to create structured technical requirements including security considerations, architecture details, and implementation notes.
+
+## Development
+
+### Building
+
+```bash
+# Build all projects
+npx nx run-many -t build
+
+# Build specific project
+npx nx build principal-architect-service
+npx nx build technical-requirements-mcp
+```
+
+### Testing
+
+```bash
+# Run tests
+npx nx test principal-architect-service
+
+# Run linting
+npx nx lint principal-architect-service
+```
+
+### Database Management
+
+```bash
+# View MongoDB logs
+docker logs mongodb-dev
+
+# Connect to MongoDB shell
+docker exec -it mongodb-dev mongosh
+
+# Stop MongoDB
+docker stop mongodb-dev
+docker rm mongodb-dev
+```
+
+## Environment Variables
+
+### API Server
+
+- `MONGODB_URI` - MongoDB connection string (default: `mongodb://localhost:27017/principal-architect-service`)
+- `PORT` - Server port (default: `3000`)
+
+### MCP Server
+
+- `API_URL` - **Required** - API server URL with `/api` prefix (e.g., `http://localhost:3000/api`)
+
+## Data Model
+
+### Technical Requirement Schema
+
+```typescript
+{
+  title: string;                    // Requirement title (1-200 chars)
+  description: string;              // Detailed description (1-1000 chars)
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  status: 'draft' | 'review' | 'approved' | 'rejected' | 'archive';
+  projectId?: string;               // Optional project identifier
+
+  metadata: {
+    feature?: string;               // Feature name
+    purpose?: string;               // Business purpose
+    targetRelease?: string;         // Target release version
+    requirementStatus?: 'pending' | 'approved' | 'rejected' | 'revisionRequired';
+    technicalLead?: string;         // Technical lead name
+    productManager?: string;        // Product manager name
+  };
+
+  problemContext?: {
+    businessProblem?: string;       // Business problem description
+    technicalApproach?: string;     // Technical solution approach
+    keyChallenges?: string;         // Key implementation challenges
+    solutionArchitecture?: string;  // High-level architecture
+  };
+
+  security?: {
+    oauth2Scopes?: Array<{
+      scope: string;
+      purpose: string;
+      userRoles: string[];
+    }>;
+    roleBasedAccess?: Array<{
+      userRole: string;
+      controlName: string;
+      dataResource: string;
+      accessLevel: 'read' | 'write' | 'delete' | 'admin';
+      contextRestrictions?: string;
+      requiredScope?: string;
+    }>;
+  };
+}
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**MCP Server 404 Errors**
+
+```bash
+# Ensure API_URL environment variable is set correctly
+export API_URL="http://localhost:3000/api"
+
+# Restart MCP server
+npx nx serve technical-requirements-mcp
+```
+
+**MongoDB Connection Issues**
+
+```bash
+# Check if MongoDB is running
+docker ps | grep mongo
+
+# Check MongoDB logs
+docker logs mongodb-dev
+
+# Restart MongoDB
+docker restart mongodb-dev
+```
+
+**Port Already in Use**
+
+```bash
+# Find process using port 3000
+lsof -i :3000
+
+# Kill the process
+kill -9 <PID>
+```
+
+### Health Check
+
+```bash
+# Verify API server
+curl http://localhost:3000/api/health
+
+# Expected response:
+{
+  "status": "ok",
+  "info": {
+    "database": {
+      "status": "up",
+      "state": "connected",
+      "database": "principal-architect-service"
+    }
+  }
+}
+```
+
+## Architecture
+
+```
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   Claude        │    │  MCP Server      │    │  API Server     │
+│   Desktop       │◄──►│  (Port 9229)     │◄──►│  (Port 3000)    │
+│                 │    │                  │    │                 │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+                                                        │
+                                                        ▼
+                                               ┌─────────────────┐
+                                               │   MongoDB       │
+                                               │   (Port 27017)  │
+                                               └─────────────────┘
+```
+
+## NX Workspace Information
+
+This workspace was generated using [Nx](https://nx.dev). For additional Nx commands and features:
+
+### Run tasks
 
 ```sh
+# Run the dev server
+npx nx serve principal-architect-service
+
+# Create a production bundle
+npx nx build principal-architect-service
+
+# See all available targets
 npx nx show project principal-architect-service
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
+### Generate new projects
 
 ```sh
+# Generate a new application
 npx nx g @nx/express:app demo
-```
 
-To generate a new library, use:
-
-```sh
+# Generate a new library
 npx nx g @nx/node:lib mylib
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+### Useful Nx links
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Learn more about this workspace setup](https://nx.dev/nx-api/express)
+- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx)
+- [Install Nx Console](https://nx.dev/getting-started/editor-setup) for enhanced IDE experience
 
-## Set up CI!
+## Contributing
 
-### Step 1
+1. Follow existing code patterns and conventions
+2. Run tests before committing: `npx nx affected:test`
+3. Run linting: `npx nx affected:lint`
+4. Use conventional commit messages
 
-To connect to Nx Cloud, run the following command:
+## License
 
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/express?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+MIT License

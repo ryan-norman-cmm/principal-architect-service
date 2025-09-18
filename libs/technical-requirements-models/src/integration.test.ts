@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { describe, it, expect } from 'vitest';
 import { validate } from 'class-validator';
 import { plainToClass } from 'class-transformer';
@@ -23,7 +24,8 @@ import {
 describe('Technical Requirements Integration Tests', () => {
   const sampleRequirementData = {
     title: 'Patient Data Management System',
-    description: 'Comprehensive system for managing patient healthcare data with FHIR R4 compliance',
+    description:
+      'Comprehensive system for managing patient healthcare data with FHIR R4 compliance',
     priority: Priority.HIGH,
     status: Status.REVIEW,
     projectId: 'HEALTH-001',
@@ -37,10 +39,14 @@ describe('Technical Requirements Integration Tests', () => {
       productManager: 'Bob Johnson',
     },
     problemContext: {
-      businessProblem: 'Current system lacks FHIR R4 compliance and has performance issues with large datasets',
-      technicalApproach: 'Implement FHIR R4 compliant API with optimized data storage and caching',
-      keyChallenges: 'Data migration, performance optimization, regulatory compliance',
-      solutionArchitecture: 'Microservices architecture with FHIR server, caching layer, and audit system',
+      businessProblem:
+        'Current system lacks FHIR R4 compliance and has performance issues with large datasets',
+      technicalApproach:
+        'Implement FHIR R4 compliant API with optimized data storage and caching',
+      keyChallenges:
+        'Data migration, performance optimization, regulatory compliance',
+      solutionArchitecture:
+        'Microservices architecture with FHIR server, caching layer, and audit system',
     },
     assumptionsSimple: [
       'FHIR R4 standard will remain stable',
@@ -48,7 +54,8 @@ describe('Technical Requirements Integration Tests', () => {
     ],
     assumptions: [
       {
-        description: 'External EHR systems will support FHIR R4 within 6 months',
+        description:
+          'External EHR systems will support FHIR R4 within 6 months',
         category: AssumptionCategory.INTEGRATION,
         riskLevel: RiskLevel.MEDIUM,
       },
@@ -113,7 +120,8 @@ describe('Technical Requirements Integration Tests', () => {
         outgoingEndpoints: [
           {
             system: 'Epic EHR',
-            endpoint: 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4',
+            endpoint:
+              'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4',
             type: 'external',
             apiType: 'rest',
             authentication: 'OAuth2',
@@ -193,14 +201,17 @@ describe('Technical Requirements Integration Tests', () => {
     },
     openQuestions: [
       {
-        question: 'Should we implement real-time sync with all EHR systems or batch processing?',
-        impactOnArchitecture: 'Significant - affects integration patterns and infrastructure',
+        question:
+          'Should we implement real-time sync with all EHR systems or batch processing?',
+        impactOnArchitecture:
+          'Significant - affects integration patterns and infrastructure',
         sizingImpact: 'large',
         needByWhen: '2024-02-01',
         questionPriority: 'critical',
       },
       {
-        question: 'What is the data retention policy for archived patient records?',
+        question:
+          'What is the data retention policy for archived patient records?',
         impactOnArchitecture: 'Moderate - affects storage architecture',
         sizingImpact: 'medium',
         needByWhen: '2024-01-20',
@@ -217,18 +228,25 @@ describe('Technical Requirements Integration Tests', () => {
       expect(typedRequirement.priority).toBe(Priority.HIGH);
 
       // 2. Zod schema validation (runtime)
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(sampleRequirementData);
+      const zodResult = CreateTechnicalRequirementSchema.safeParse(
+        sampleRequirementData
+      );
       expect(zodResult.success).toBe(true);
       if (zodResult.success) {
         expect(zodResult.data.title).toBe('Patient Data Management System');
         expect(zodResult.data.priority).toBe(Priority.HIGH);
         expect(zodResult.data.assumptions).toHaveLength(2);
         expect(zodResult.data.security?.oauth2Scopes).toHaveLength(2);
-        expect(zodResult.data.serviceDependencies?.internalServices).toHaveLength(2);
+        expect(
+          zodResult.data.serviceDependencies?.internalServices
+        ).toHaveLength(2);
       }
 
       // 3. Class-validator DTO validation
-      const dto = plainToClass(CreateTechnicalRequirementDto, sampleRequirementData);
+      const dto = plainToClass(
+        CreateTechnicalRequirementDto,
+        sampleRequirementData
+      );
       const validationErrors = await validate(dto);
       expect(validationErrors).toHaveLength(0);
       expect(dto.title).toBe('Patient Data Management System');
@@ -300,7 +318,8 @@ describe('Technical Requirements Integration Tests', () => {
       };
 
       // Zod validation
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(enumTestData);
+      const zodResult =
+        CreateTechnicalRequirementSchema.safeParse(enumTestData);
       expect(zodResult.success).toBe(true);
 
       // All enum values should be lowercase/camelCase for API consistency
@@ -309,7 +328,7 @@ describe('Technical Requirements Integration Tests', () => {
       expect(RequirementStatus.PENDING).toBe('pending');
       expect(AssumptionCategory.TECHNICAL).toBe('technical');
       expect(RiskLevel.LOW).toBe('low');
-      expect(AccessLevel.read).toBe('read');
+      expect(AccessLevel.READ).toBe('read');
     });
   });
 
@@ -324,15 +343,21 @@ describe('Technical Requirements Integration Tests', () => {
       };
 
       // Zod validation
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(dataWithBothContexts);
+      const zodResult =
+        CreateTechnicalRequirementSchema.safeParse(dataWithBothContexts);
       expect(zodResult.success).toBe(true);
       if (zodResult.success) {
         expect(zodResult.data.problemContext?.businessProblem).toBeDefined();
-        expect(zodResult.data.problemSolutionContext?.businessProblem).toBeDefined();
+        expect(
+          zodResult.data.problemSolutionContext?.businessProblem
+        ).toBeDefined();
       }
 
       // DTO validation
-      const dto = plainToClass(CreateTechnicalRequirementDto, dataWithBothContexts);
+      const dto = plainToClass(
+        CreateTechnicalRequirementDto,
+        dataWithBothContexts
+      );
       const validationErrors = await validate(dto);
       expect(validationErrors).toHaveLength(0);
       expect(dto.problemContext?.businessProblem).toBeDefined();
@@ -353,15 +378,21 @@ describe('Technical Requirements Integration Tests', () => {
       };
 
       // Zod validation
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(dataWithBothSecurity);
+      const zodResult =
+        CreateTechnicalRequirementSchema.safeParse(dataWithBothSecurity);
       expect(zodResult.success).toBe(true);
       if (zodResult.success) {
         expect(zodResult.data.security?.oauth2Scopes).toHaveLength(2);
-        expect(zodResult.data.securityAuthentication?.oauth2Scopes).toHaveLength(1);
+        expect(
+          zodResult.data.securityAuthentication?.oauth2Scopes
+        ).toHaveLength(1);
       }
 
       // DTO validation
-      const dto = plainToClass(CreateTechnicalRequirementDto, dataWithBothSecurity);
+      const dto = plainToClass(
+        CreateTechnicalRequirementDto,
+        dataWithBothSecurity
+      );
       const validationErrors = await validate(dto);
       expect(validationErrors).toHaveLength(0);
       expect(dto.security?.oauth2Scopes).toHaveLength(2);
@@ -382,7 +413,9 @@ describe('Technical Requirements Integration Tests', () => {
       };
 
       // Zod validation
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(dataWithBothAssumptions);
+      const zodResult = CreateTechnicalRequirementSchema.safeParse(
+        dataWithBothAssumptions
+      );
       expect(zodResult.success).toBe(true);
       if (zodResult.success) {
         expect(zodResult.data.assumptionsSimple).toHaveLength(2);
@@ -390,7 +423,10 @@ describe('Technical Requirements Integration Tests', () => {
       }
 
       // DTO validation
-      const dto = plainToClass(CreateTechnicalRequirementDto, dataWithBothAssumptions);
+      const dto = plainToClass(
+        CreateTechnicalRequirementDto,
+        dataWithBothAssumptions
+      );
       const validationErrors = await validate(dto);
       expect(validationErrors).toHaveLength(0);
       expect(dto.assumptionsSimple).toHaveLength(2);
@@ -441,7 +477,8 @@ describe('Technical Requirements Integration Tests', () => {
       };
 
       // Zod validation - flexible fields should accept any object
-      const zodResult = CreateTechnicalRequirementSchema.safeParse(comprehensiveData);
+      const zodResult =
+        CreateTechnicalRequirementSchema.safeParse(comprehensiveData);
       expect(zodResult.success).toBe(true);
       if (zodResult.success) {
         expect(zodResult.data.eventsNotifications).toBeDefined();
@@ -450,7 +487,10 @@ describe('Technical Requirements Integration Tests', () => {
       }
 
       // DTO validation - flexible fields should be accepted
-      const dto = plainToClass(CreateTechnicalRequirementDto, comprehensiveData);
+      const dto = plainToClass(
+        CreateTechnicalRequirementDto,
+        comprehensiveData
+      );
       const validationErrors = await validate(dto);
       expect(validationErrors).toHaveLength(0);
       expect(dto.eventsNotifications).toBeDefined();

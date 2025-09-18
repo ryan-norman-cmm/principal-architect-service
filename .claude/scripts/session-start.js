@@ -3,7 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 
-console.log('🚀 Claude Code Session Started');
+console.log('\n**Claude Code Session Started**');
+console.log('-------------------------------\n');
 
 const workingDir = process.cwd();
 const projectName = path.basename(workingDir);
@@ -11,8 +12,8 @@ const projectName = path.basename(workingDir);
 // Detect project type and configuration
 const projectInfo = analyzeProject();
 
-console.log(`📁 Project: ${projectName}`);
-console.log(`🔧 Type: ${projectInfo.type}`);
+console.log(`# Project: ${projectName}`);
+console.log(`## Type: ${projectInfo.type}`);
 
 // Display project-specific context and standards
 displayProjectContext(projectInfo);
@@ -23,7 +24,7 @@ displayQualityStandards(projectInfo);
 // Show available commands and shortcuts
 displayAvailableCommands(projectInfo);
 
-console.log('✨ Ready for development work!');
+console.log('\nReady for development work!\n');
 
 function analyzeProject() {
   const info = {
@@ -91,7 +92,7 @@ function analyzeProject() {
 }
 
 function displayProjectContext(projectInfo) {
-  console.log('\\n📋 Project Context:');
+  console.log('\nProject Context');
 
   if (projectInfo.technologies.length > 0) {
     console.log(`   • Technologies: ${projectInfo.technologies.join(', ')}`);
@@ -115,7 +116,7 @@ function displayProjectContext(projectInfo) {
 }
 
 function displayQualityStandards(projectInfo) {
-  console.log('\\n⚡ Quality Standards:');
+  console.log('\n## Quality Standards');
   console.log('   • Run lint, test, build before committing');
   console.log('   • Follow existing code patterns and conventions');
   console.log('   • Write descriptive commit messages');
@@ -131,7 +132,7 @@ function displayQualityStandards(projectInfo) {
 }
 
 function displayAvailableCommands(projectInfo) {
-  console.log('\\n🛠️  Common Commands:');
+  console.log('\n## Common Commands');
 
   if (projectInfo.hasNx) {
     console.log('   • npx nx serve <app> - Start development server');
@@ -151,7 +152,7 @@ function displayAvailableCommands(projectInfo) {
     console.log('   • docker compose up - Start all services');
   }
 
-  console.log('\\n🎯 Claude Code Features:');
+  console.log('\n## Claude Code Features');
   console.log('   • Quality hooks configured for this project');
   console.log('   • Security checks active for credential protection');
   console.log('   • Pre-commit validation configured');

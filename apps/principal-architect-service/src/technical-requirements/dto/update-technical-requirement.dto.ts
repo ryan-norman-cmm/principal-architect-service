@@ -1,6 +1,2 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateTechnicalRequirementDto } from './create-technical-requirement.dto';
-
-export class UpdateTechnicalRequirementDto extends PartialType(
-  CreateTechnicalRequirementDto
-) {}
+// Import UpdateTechnicalRequirementDto from shared library
+export { UpdateTechnicalRequirementDto } from '@principal-architect-service/technical-requirements-models';

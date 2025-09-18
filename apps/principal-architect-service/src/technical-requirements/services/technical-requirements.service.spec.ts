@@ -2,11 +2,8 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { vi } from 'vitest';
 import { TechnicalRequirementsService } from './technical-requirements.service';
-import {
-  TechnicalRequirement,
-  Priority,
-  Status,
-} from '../schemas/technical-requirement.schema';
+import { TechnicalRequirement } from '../schemas/technical-requirement.schema';
+import { Priority, Status } from '@principal-architect-service/technical-requirements-models';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
 

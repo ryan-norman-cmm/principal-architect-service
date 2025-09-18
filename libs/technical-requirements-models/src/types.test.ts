@@ -4,18 +4,8 @@ import type {
   CreateTechnicalRequirementInput,
   UpdateTechnicalRequirementInput,
   Metadata,
-  ProblemContext,
-  Assumption,
-  Security,
   ServiceDependencies,
-  GraphQLRequirements,
   Workflow,
-  Event,
-  UIRequirements,
-  Performance,
-  Testing,
-  Risk,
-  OpenQuestion,
 } from './types';
 import { Priority, Status, RequirementStatus } from './enums';
 
@@ -236,7 +226,9 @@ describe('Technical Requirements Types', () => {
 
       expect(requirement.title).toBe('Comprehensive Requirement');
       expect(requirement.priority).toBe(Priority.HIGH);
-      expect(requirement.metadata.requirementStatus).toBe(RequirementStatus.APPROVED);
+      expect(requirement.metadata.requirementStatus).toBe(
+        RequirementStatus.APPROVED
+      );
       expect(requirement.assumptionsSimple).toHaveLength(2);
       expect(requirement.assumptions).toHaveLength(1);
       expect(requirement.serviceDependencies?.internalServices).toHaveLength(1);
@@ -260,7 +252,9 @@ describe('Technical Requirements Types', () => {
       };
 
       expect(requirement.problemContext?.businessProblem).toBe('Problem A');
-      expect(requirement.problemSolutionContext?.technicalApproach).toBe('Solution B');
+      expect(requirement.problemSolutionContext?.technicalApproach).toBe(
+        'Solution B'
+      );
     });
 
     it('should support both security naming conventions', () => {
@@ -277,7 +271,9 @@ describe('Technical Requirements Types', () => {
       };
 
       expect(requirement.security?.oauth2Scopes).toHaveLength(1);
-      expect(requirement.securityAuthentication?.roleBasedAccess).toHaveLength(1);
+      expect(requirement.securityAuthentication?.roleBasedAccess).toHaveLength(
+        1
+      );
     });
   });
 

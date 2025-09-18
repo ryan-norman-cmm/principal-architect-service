@@ -329,29 +329,29 @@ export interface TechnicalRequirement {
   graphqlRequirements?: GraphQLRequirements;
 
   // Healthcare standards (flexible object for complex data)
-  healthcareStandards?: any;
+  healthcareStandards?: unknown;
 
   // Workflow orchestration
-  workflowOrchestration?: any;
+  workflowOrchestration?: unknown;
 
   // Events and notifications
-  eventsNotifications?: any;
+  eventsNotifications?: unknown;
 
   // UI technical requirements
-  uiTechnicalRequirements?: any;
+  uiTechnicalRequirements?: unknown;
 
   // Performance and scale
-  performanceScale?: any;
+  performanceScale?: unknown;
 
   // Testing quality
-  testingQuality?: any;
+  testingQuality?: unknown;
 
   // Risks and mitigations
-  risksMitigations?: any;
+  risksMitigations?: unknown;
 
   // Open questions (support both formats)
   openQuestions?: OpenQuestion[];
-  openQuestionsStructured?: any;
+  openQuestionsStructured?: unknown;
 
   // Legacy structured fields for backward compatibility
   fhirMapping?: FhirMapping[];
@@ -364,11 +364,9 @@ export interface TechnicalRequirement {
 }
 
 // Create and Update DTO interfaces (type-only)
-export interface CreateTechnicalRequirementInput
-  extends Omit<TechnicalRequirement, '_id'> {}
+export type CreateTechnicalRequirementInput = Omit<TechnicalRequirement, '_id'>
 
-export interface UpdateTechnicalRequirementInput
-  extends Partial<CreateTechnicalRequirementInput> {}
+export type UpdateTechnicalRequirementInput = Partial<CreateTechnicalRequirementInput>
 
 // Query and response types
 export interface TechnicalRequirementQuery {

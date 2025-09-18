@@ -1,0 +1,84 @@
+services:
+  # MongoDB database
+  mongodb:
+    image: mongo:7
+    container_name: principal-architect-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: principal_architect
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data:/data/db
+      # Removed init script - now handled by NestJS application
+    networks:
+      - principal-architect-network
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # NestJS API Service
+  api:
+    build:
+      context: .
+      dockerfile: apps/principal-architect-service/Dockerfile
+    container_name: principal-architect-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://admin:password123@mongodb:27017/principal_architect?authSource=admin
+      JWT_SECRET: your-jwt-secret-change-in-production
+    ports:
+      - '3000:3000'
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - principal-architect-network
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://localhost:3000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # MCP Server for Technical Requirements
+  mcp-server:
+    build:
+      context: .
+      dockerfile: apps/technical-requirements-mcp/Dockerfile
+    container_name: technical-requirements-mcp
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - principal-architect-network
+    # MCP server uses stdio transport, so no port exposure needed for HTTP
+    # Can be accessed via docker exec for testing
+    command: ['node', 'dist/main.js']
+
+networks:
+  principal-architect-network:
+    driver: bridge
+    name: principal-architect-network
+
+volumes:
+  mongodb_data:
+    driver: local
+    name: principal-architect-mongodb-data
