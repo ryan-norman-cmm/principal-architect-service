@@ -51,44 +51,57 @@ export {
 
 export type TechnicalRequirementDocument = TechnicalRequirement & Document;
 
-// Subdocument schemas for complex nested data
+// Comprehensive schema subdocuments - updated for required fields
 @Schema()
 export class MetadataSchema {
-  @Prop({ type: String })
-  feature?: string;
+  @Prop({ type: String, required: true })
+  feature!: string;
+
+  @Prop({ type: String, required: true })
+  purpose!: string;
+
+  @Prop({ type: String, required: true })
+  targetRelease!: string;
 
   @Prop({ type: String })
-  purpose?: string;
+  businessRulesDocument?: string;
 
   @Prop({ type: String })
-  targetRelease?: string;
+  productRequirements?: string;
 
-  @Prop({ type: String, enum: Object.values(RequirementStatus) })
-  requirementStatus?: RequirementStatus;
+  @Prop({
+    type: String,
+    enum: ['Draft', 'Review', 'Approved', 'Final'],
+    required: true,
+  })
+  status!: string;
 
-  @Prop({ type: Date })
-  approved?: Date;
+  @Prop({ type: String, required: true })
+  created!: string; // date format
 
   @Prop({ type: String })
-  technicalLead?: string;
+  approved?: string; // date format
 
-  @Prop({ type: String })
-  productManager?: string;
+  @Prop({ type: String, required: true })
+  technicalLead!: string;
+
+  @Prop({ type: String, required: true })
+  productManager!: string;
 }
 
 @Schema()
-export class ProblemContextSchema {
-  @Prop({ type: String })
-  businessProblem?: string;
+export class ProblemSolutionContextSchema {
+  @Prop({ type: String, required: true })
+  businessProblem!: string;
 
-  @Prop({ type: String })
-  technicalApproach?: string;
+  @Prop({ type: String, required: true })
+  highLevelTechnicalApproach!: string;
 
-  @Prop({ type: String })
-  keyChallenges?: string;
+  @Prop({ type: String, required: true })
+  keyTechnicalChallenges!: string;
 
-  @Prop({ type: String })
-  solutionArchitecture?: string;
+  @Prop({ type: String, required: true })
+  solutionArchitecture!: string;
 }
 
 @Schema()
@@ -105,341 +118,423 @@ export class AssumptionSchema {
 
 @Schema()
 export class OAuth2ScopeSchema {
-  @Prop({ type: String })
-  scope?: string;
+  @Prop({
+    type: String,
+    required: true,
+    match: /^(patient|user|system)\/[A-Za-z]+\.(read|write|rs|cruds|\*)$/,
+  })
+  scope!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 
-  @Prop({ type: [String] })
-  userRoles?: string[];
+  @Prop({ type: [String], required: true })
+  userRoles!: string[];
 }
 
 @Schema()
 export class RoleBasedAccessSchema {
-  @Prop({ type: String })
-  userRole?: string;
+  @Prop({ type: String, required: true })
+  userRole!: string;
 
-  @Prop({ type: String })
-  controlName?: string;
+  @Prop({ type: String, required: true })
+  controlName!: string;
 
-  @Prop({ type: String })
-  dataResource?: string;
+  @Prop({ type: String, required: true })
+  dataResource!: string;
 
-  @Prop({ type: String, enum: Object.values(AccessLevel) })
-  accessLevel?: AccessLevel;
+  @Prop({ type: String, enum: ['Read', 'Write', 'Full'], required: true })
+  accessLevel!: string;
 
-  @Prop({ type: String })
-  contextRestrictions?: string;
+  @Prop({ type: String, required: true })
+  contextRestrictions!: string;
 
-  @Prop({ type: String })
-  requiredScope?: string;
+  @Prop({ type: String, required: true })
+  requiredScope!: string;
 }
 
 @Schema()
-export class SecuritySchema {
-  @Prop({ type: [OAuth2ScopeSchema] })
-  oauth2Scopes?: OAuth2ScopeSchema[];
+export class SecurityAuthenticationSchema {
+  @Prop({ type: [OAuth2ScopeSchema], required: true })
+  oauth2Scopes!: OAuth2ScopeSchema[];
 
-  @Prop({ type: [RoleBasedAccessSchema] })
-  roleBasedAccess?: RoleBasedAccessSchema[];
+  @Prop({ type: [RoleBasedAccessSchema], required: true })
+  roleBasedAccessControls!: RoleBasedAccessSchema[];
 }
 
 @Schema()
 export class InternalServiceSchema {
-  @Prop({ type: String })
-  service?: string;
+  @Prop({ type: String, required: true })
+  service!: string;
 
-  @Prop({ type: String })
-  endpoint?: string;
+  @Prop({
+    type: String,
+    required: true,
+    match: /^(GET|POST|PUT|DELETE) \/fhir\//,
+  })
+  fhirEndpoint!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
-
-  @Prop({ type: String, enum: Object.values(HttpMethod) })
-  method?: HttpMethod;
-
-  @Prop({ type: Boolean })
-  required?: boolean;
-
-  @Prop({ type: Number })
-  timeout?: number;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 }
 
 @Schema()
 export class ExternalEndpointSchema {
-  @Prop({ type: String })
-  system?: string;
+  @Prop({ type: String, required: true })
+  system!: string;
 
-  @Prop({ type: String })
-  endpoint?: string;
+  @Prop({ type: String, required: true })
+  endpoint!: string;
 
-  @Prop({ type: String, enum: Object.values(IntegrationType) })
-  type?: IntegrationType;
+  @Prop({
+    type: String,
+    enum: ['External', 'Acquisition', 'Legacy'],
+    required: true,
+  })
+  type!: string;
 
-  @Prop({ type: String, enum: Object.values(ApiType) })
-  apiType?: ApiType;
+  @Prop({
+    type: String,
+    enum: ['REST', 'Kafka', 'GraphQL', 'SOAP', 'Webhook', 'WebSocket'],
+    required: true,
+  })
+  apiType!: string;
 
-  @Prop({ type: String })
-  authentication?: string;
+  @Prop({ type: String, required: true })
+  authentication!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 }
 
 @Schema()
 export class ExternalIntegrationsSchema {
-  @Prop({ type: [ExternalEndpointSchema] })
-  outgoingEndpoints?: ExternalEndpointSchema[];
+  @Prop({ type: [ExternalEndpointSchema], required: true })
+  outgoingEndpoints!: ExternalEndpointSchema[];
 
-  @Prop({ type: [ExternalEndpointSchema] })
-  incomingEndpoints?: ExternalEndpointSchema[];
+  @Prop({ type: [ExternalEndpointSchema], required: true })
+  incomingEndpoints!: ExternalEndpointSchema[];
 }
 
-@Schema()
-export class ServiceDependenciesSchema {
-  @Prop({ type: [InternalServiceSchema] })
-  internalServices?: InternalServiceSchema[];
-
-  @Prop({ type: ExternalIntegrationsSchema })
-  externalIntegrations?: ExternalIntegrationsSchema;
-}
-
+// GraphQL schemas - defined before ServiceDependenciesSchema
 @Schema()
 export class GraphQLQuerySchema {
-  @Prop({ type: String })
-  queryName?: string;
+  @Prop({ type: String, required: true })
+  queryName!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 
-  @Prop({ type: [String] })
-  dataResources?: string[];
+  @Prop({ type: String, required: true })
+  dataResources!: string;
 
-  @Prop({ type: String, enum: Object.values(FhirOperationType) })
-  operationType?: FhirOperationType;
+  @Prop({
+    type: String,
+    enum: ['FHIR Read', 'FHIR Search', 'Non-FHIR'],
+    required: true,
+  })
+  operationType!: string;
 }
 
 @Schema()
 export class GraphQLMutationSchema {
-  @Prop({ type: String })
-  mutationName?: string;
+  @Prop({ type: String, required: true })
+  mutationName!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 
-  @Prop({ type: String })
-  operation?: string;
+  @Prop({ type: String, required: true })
+  operation!: string;
 
-  @Prop({ type: String, enum: Object.values(FhirOperationType) })
-  operationType?: FhirOperationType;
+  @Prop({
+    type: String,
+    enum: ['FHIR Create', 'FHIR Update', 'FHIR Delete', 'Non-FHIR'],
+    required: true,
+  })
+  operationType!: string;
 }
 
 @Schema()
 export class GraphQLRequirementsSchema {
-  @Prop({ type: [GraphQLQuerySchema] })
-  queries?: GraphQLQuerySchema[];
+  @Prop({ type: [GraphQLQuerySchema], required: true })
+  requiredQueries!: GraphQLQuerySchema[];
 
-  @Prop({ type: [GraphQLMutationSchema] })
-  mutations?: GraphQLMutationSchema[];
+  @Prop({ type: [GraphQLMutationSchema], required: true })
+  requiredMutations!: GraphQLMutationSchema[];
 }
 
 @Schema()
-export class FhirMappingSchema {
-  @Prop({ type: String })
-  useCase?: string;
+export class ServiceDependenciesSchema {
+  @Prop({ type: [InternalServiceSchema], required: true })
+  internalServices!: InternalServiceSchema[];
 
-  @Prop({ type: String })
-  fhirResource?: string;
+  @Prop({ type: ExternalIntegrationsSchema, required: true })
+  externalIntegrations!: ExternalIntegrationsSchema;
 
-  @Prop({ type: String })
-  profile?: string;
-
-  @Prop({ type: String })
-  customization?: string;
-
-  @Prop({ type: [String] })
-  requiredElements?: string[];
+  @Prop({ type: GraphQLRequirementsSchema, required: true })
+  graphqlRequirements!: GraphQLRequirementsSchema;
 }
 
 @Schema()
-export class WorkflowActivitySchema {
-  @Prop({ type: String })
-  action?: string;
+export class FhirResourceMappingSchema {
+  @Prop({ type: String, required: true })
+  useCase!: string;
 
-  @Prop({ type: String })
-  actor?: string;
+  @Prop({ type: String, required: true })
+  fhirResource!: string;
+
+  @Prop({ type: String, required: true })
+  profile!: string;
+}
+
+@Schema()
+export class HealthcareStandardsSchema {
+  @Prop({ type: [FhirResourceMappingSchema], required: true })
+  fhirResourceMapping!: FhirResourceMappingSchema[];
+}
+
+// Workflow Orchestration schemas
+@Schema()
+export class WorkflowDefinitionSchema {
+  @Prop({ type: String, required: true })
+  workflowName!: string;
+
+  @Prop({
+    type: String,
+    enum: [
+      'Saga/Compensation',
+      'State Machine',
+      'Sequential',
+      'Service Task',
+      'Event-Driven',
+      'Human-Centric',
+    ],
+    required: true,
+  })
+  workflowType!: string;
+
+  @Prop({ type: String, required: true })
+  bpmElements!: string;
+
+  @Prop({ type: String, required: true })
+  dmnTables!: string;
+
+  @Prop({ type: String, required: true })
+  externalCalls!: string;
+
+  @Prop({ type: String, required: true })
+  humanTasks!: string;
+
+  @Prop({ type: String, required: true })
+  errorPaths!: string;
+}
+
+@Schema()
+export class WorkflowStepSchema {
+  @Prop({ type: String, required: true })
+  action!: string;
+
+  @Prop({ type: String, required: true })
+  actor!: string;
 
   @Prop({ type: String })
   errorHandling?: string;
+}
 
-  @Prop({ type: Number })
-  timeout?: number;
+@Schema()
+export class WorkflowDetailSchema {
+  @Prop({ type: String, required: true })
+  workflowName!: string;
 
-  @Prop({ type: Number })
-  retries?: number;
+  @Prop({ type: [WorkflowStepSchema], required: true })
+  steps!: WorkflowStepSchema[];
 }
 
 @Schema()
 export class DecisionRuleSchema {
-  @Prop({ type: String })
-  condition?: string;
+  @Prop({ type: [Object], required: true }) // Can be string, number, boolean
+  inputs!: (string | number | boolean)[];
 
-  @Prop({ type: String })
-  result?: string;
+  @Prop({ type: [Object], required: true }) // Can be string, number, boolean, null
+  outputs!: (string | number | boolean | null)[];
+
+  @Prop({ type: String, required: true })
+  action!: string;
 }
 
 @Schema()
-export class WorkflowDecisionSchema {
-  @Prop({ type: String })
-  name?: string;
+export class DecisionTableSchema {
+  @Prop({ type: String, required: true })
+  tableName!: string;
 
-  @Prop({ type: [String] })
-  inputs?: string[];
+  @Prop({ type: [String], required: true })
+  inputs!: string[];
 
-  @Prop({ type: [String] })
-  outputs?: string[];
+  @Prop({ type: [String], required: true })
+  outputs!: string[];
 
-  @Prop({ type: [DecisionRuleSchema] })
-  rules?: DecisionRuleSchema[];
+  @Prop({ type: [DecisionRuleSchema], required: true })
+  rules!: DecisionRuleSchema[];
 }
 
 @Schema()
-export class WorkflowErrorHandlingSchema {
-  @Prop({ type: String })
-  errorType?: string;
+export class WorkflowOrchestrationSchema {
+  @Prop({ type: [WorkflowDefinitionSchema], required: true })
+  workflowDefinitions!: WorkflowDefinitionSchema[];
 
-  @Prop({ type: String, enum: Object.values(ErrorStrategy) })
-  strategy?: ErrorStrategy;
+  @Prop({ type: [WorkflowDetailSchema], required: true })
+  workflowDetails!: WorkflowDetailSchema[];
 
-  @Prop({ type: String })
-  fallback?: string;
+  @Prop({ type: [DecisionTableSchema], required: true })
+  decisionTables!: DecisionTableSchema[];
 }
 
+// Events and Notifications schemas
 @Schema()
-export class WorkflowSchema {
-  @Prop({ type: String })
-  workflowName?: string;
+export class EntityLifecycleEventSchema {
+  @Prop({ type: String, required: true, match: /^[a-z]+\.[a-z]+(\.[a-z]+)?$/ })
+  eventName!: string;
 
-  @Prop({ type: String, enum: Object.values(WorkflowType) })
-  workflowType?: WorkflowType;
+  @Prop({ type: String, required: true })
+  primaryResource!: string;
 
-  @Prop({ type: [WorkflowActivitySchema] })
-  activities?: WorkflowActivitySchema[];
+  @Prop({ type: String, required: true })
+  triggerCondition!: string;
 
-  @Prop({ type: [WorkflowDecisionSchema] })
-  decisions?: WorkflowDecisionSchema[];
+  @Prop({ type: String, required: true })
+  eventPayload!: string;
 
-  @Prop({ type: [WorkflowErrorHandlingSchema] })
-  errorHandling?: WorkflowErrorHandlingSchema[];
-}
-
-@Schema()
-export class EventSchema {
-  @Prop({ type: String })
-  eventName?: string;
-
-  @Prop({ type: String })
-  primaryResource?: string;
-
-  @Prop({ type: String })
-  triggerCondition?: string;
-
-  @Prop({ type: String })
-  eventPayload?: string;
-
-  @Prop({ type: String, enum: Object.values(EventInteraction) })
-  interaction?: EventInteraction;
+  @Prop({
+    type: String,
+    enum: ['Create', 'Update', 'Delete', 'N/A'],
+    required: true,
+  })
+  interaction!: string;
 
   @Prop({ type: String })
   fhirPathExpression?: string;
-
-  @Prop({ type: String })
-  retentionPeriod?: string;
-
-  @Prop({ type: String, enum: Object.values(EventReliability) })
-  reliability?: EventReliability;
 }
 
 @Schema()
-export class UIScreenSchema {
-  @Prop({ type: String })
-  name?: string;
+export class EventsNotificationsSchema {
+  @Prop({ type: [EntityLifecycleEventSchema], required: true })
+  entityLifecycleEvents!: EntityLifecycleEventSchema[];
+}
 
-  @Prop({ type: String })
-  purpose?: string;
+// UI Technical Requirements schemas
+@Schema()
+export class ScreenSpecSchema {
+  @Prop({ type: String, required: true })
+  name!: string;
 
-  @Prop({ type: [String] })
-  components?: string[];
+  @Prop({ type: String, required: true })
+  purpose!: string;
 
-  @Prop({ type: String })
-  performanceTarget?: string;
+  @Prop({ type: String, required: true })
+  screenComponents!: string;
 
-  @Prop({ type: String })
-  accessControl?: string;
-
-  @Prop({ type: Boolean })
-  mobileSupport?: boolean;
+  @Prop({ type: String, required: true })
+  performanceTarget!: string;
 }
 
 @Schema()
-export class UIComponentSchema {
-  @Prop({ type: String })
-  name?: string;
+export class ComponentSpecSchema {
+  @Prop({ type: String, required: true })
+  name!: string;
 
-  @Prop({ type: String })
-  purpose?: string;
+  @Prop({ type: String, required: true })
+  purpose!: string;
 
-  @Prop({ type: [String] })
-  screens?: string[];
+  @Prop({ type: String, required: true })
+  screen!: string;
 
-  @Prop({ type: [String] })
-  dataElements?: string[];
+  @Prop({ type: String, required: true })
+  dataElements!: string;
 
-  @Prop({ type: [String] })
-  userActions?: string[];
+  @Prop({ type: String, required: true })
+  userActions!: string;
 
   @Prop({ type: String })
   note?: string;
-
-  @Prop({ type: String })
-  accessibility?: string;
 }
 
 @Schema()
-export class UIRequirementsSchema {
-  @Prop({ type: [UIScreenSchema] })
-  screens?: UIScreenSchema[];
+export class NotificationSpecSchema {
+  @Prop({ type: String, required: true })
+  name!: string;
 
-  @Prop({ type: [UIComponentSchema] })
-  components?: UIComponentSchema[];
+  @Prop({ type: String, required: true })
+  purpose!: string;
+
+  @Prop({
+    type: String,
+    enum: ['SMS', 'Email', 'Fax', 'In-App', 'External Vendor'],
+    required: true,
+  })
+  channel!: string;
+
+  @Prop({ type: String, required: true })
+  dataElements!: string;
 }
 
+@Schema()
+export class GeneratedDocumentSpecSchema {
+  @Prop({ type: String, required: true })
+  name!: string;
+
+  @Prop({ type: String, required: true })
+  purpose!: string;
+
+  @Prop({
+    type: String,
+    enum: ['CSV', 'Word', 'PDF', 'Image', 'Other'],
+    required: true,
+  })
+  type!: string;
+
+  @Prop({ type: String, required: true })
+  dataElements!: string;
+}
+
+@Schema()
+export class UITechnicalRequirementsSchema {
+  @Prop({ type: [ScreenSpecSchema], required: true })
+  screenSpecs!: ScreenSpecSchema[];
+
+  @Prop({ type: [ComponentSpecSchema], required: true })
+  componentSpecs!: ComponentSpecSchema[];
+
+  @Prop({ type: [NotificationSpecSchema], required: true })
+  notificationSpecs!: NotificationSpecSchema[];
+
+  @Prop({ type: Object }) // Can be array or string
+  generatedDocumentSpecs?: GeneratedDocumentSpecSchema[] | string;
+}
+
+// Performance and Scale schemas
 @Schema()
 export class PerformanceTargetSchema {
-  @Prop({ type: String })
-  userAction?: string;
+  @Prop({ type: String, required: true })
+  userAction!: string;
 
-  @Prop({ type: String })
-  p50Target?: string;
+  @Prop({ type: String, required: true })
+  p50Target!: string;
 
-  @Prop({ type: String })
-  p99Target?: string;
+  @Prop({ type: String, required: true })
+  p99Target!: string;
 
   @Prop({ type: String })
   notes?: string;
-
-  @Prop({ type: String })
-  sla?: string;
 }
 
 @Schema()
 export class LoadProjectionSchema {
-  @Prop({ type: String })
-  metric?: string;
+  @Prop({ type: String, required: true })
+  metric!: string;
 
-  @Prop({ type: String })
-  projectedVolume?: string;
+  @Prop({ type: String, required: true })
+  projectedVolume!: string;
 
   @Prop({ type: String })
   peak?: string;
@@ -450,170 +545,163 @@ export class LoadProjectionSchema {
 
 @Schema()
 export class DataRetentionSchema {
-  @Prop({ type: String })
-  dataType?: string;
+  @Prop({ type: String, required: true })
+  dataType!: string;
 
-  @Prop({ type: String })
-  retentionPeriod?: string;
+  @Prop({ type: String, required: true })
+  retentionPeriod!: string;
 
-  @Prop({ type: String })
-  archivalStrategy?: string;
+  @Prop({ type: String, required: true })
+  archivalStrategy!: string;
 
   @Prop({ type: String })
   notes?: string;
-
-  @Prop({ type: String })
-  compliance?: string;
 }
 
 @Schema()
 export class GrowthProjectionSchema {
-  @Prop({ type: String })
-  data?: string;
+  @Prop({ type: String, required: true })
+  data!: string;
 
-  @Prop({ type: String })
-  storageGrowthRate?: string;
+  @Prop({ type: String, required: true })
+  storageGrowthRate!: string;
 
-  @Prop({ type: String })
-  hotStorageRequirement?: string;
+  @Prop({ type: String, required: true })
+  hotStorageRequirement!: string;
 
-  @Prop({ type: String })
-  annualColdStorageRequirement?: string;
+  @Prop({ type: String, required: true })
+  annualColdStorageRequirement!: string;
 
   @Prop({ type: String })
   notes?: string;
 }
 
 @Schema()
-export class PerformanceSchema {
-  @Prop({ type: [PerformanceTargetSchema] })
-  performanceTargets?: PerformanceTargetSchema[];
+export class PerformanceScaleSchema {
+  @Prop({ type: [PerformanceTargetSchema], required: true })
+  performanceTargets!: PerformanceTargetSchema[];
 
-  @Prop({ type: [LoadProjectionSchema] })
-  loadProjections?: LoadProjectionSchema[];
+  @Prop({ type: [LoadProjectionSchema], required: true })
+  loadProjections!: LoadProjectionSchema[];
 
-  @Prop({ type: [DataRetentionSchema] })
-  dataRetention?: DataRetentionSchema[];
+  @Prop({ type: [DataRetentionSchema], required: true })
+  dataRetention!: DataRetentionSchema[];
 
-  @Prop({ type: [GrowthProjectionSchema] })
-  growthProjections?: GrowthProjectionSchema[];
+  @Prop({ type: [GrowthProjectionSchema], required: true })
+  growthProjections!: GrowthProjectionSchema[];
 }
 
+// Testing and Quality schemas
 @Schema()
 export class TestScenarioSchema {
-  @Prop({ type: String, enum: Object.values(TestType) })
-  type?: TestType;
+  @Prop({ type: String, required: true })
+  name!: string;
 
-  @Prop({ type: String })
-  description?: string;
+  @Prop({ type: String, enum: ['Happy Path', 'Failure'], required: true })
+  type!: string;
 
-  @Prop({ type: [String] })
-  steps?: string[];
+  @Prop({ type: [String], required: true })
+  given!: string[];
 
-  @Prop({ type: String })
-  expectedOutcome?: string;
+  @Prop({ type: [String], required: true })
+  when!: string[];
 
-  @Prop({ type: String, enum: Object.values(TestPriority) })
-  priority?: TestPriority;
+  @Prop({ type: [String], required: true })
+  then!: string[];
 }
 
 @Schema()
 export class TestFeatureSchema {
-  @Prop({ type: String })
-  feature?: string;
+  @Prop({ type: String, required: true })
+  feature!: string;
 
-  @Prop({ type: [TestScenarioSchema] })
-  scenarios?: TestScenarioSchema[];
+  @Prop({ type: [TestScenarioSchema], required: true })
+  scenarios!: TestScenarioSchema[];
 }
 
 @Schema()
-export class SmokeTestSchema {
-  @Prop({ type: String })
-  workflow?: string;
+export class ProductionSmokeTestSchema {
+  @Prop({ type: String, required: true })
+  workflow!: string;
 
-  @Prop({ type: String })
-  reason?: string;
+  @Prop({ type: String, required: true })
+  reason!: string;
 
-  @Prop({ type: [String] })
-  keyChecks?: string[];
-
-  @Prop({ type: String })
-  frequency?: string;
-
-  @Prop({ type: String })
-  environment?: string;
+  @Prop({ type: String, required: true })
+  keyChecks!: string;
 }
 
 @Schema()
-export class MonitoringSchema {
-  @Prop({ type: String })
-  metric?: string;
+export class MonitoringAlertingSchema {
+  @Prop({ type: String, required: true })
+  metric!: string;
 
-  @Prop({ type: String })
-  alertThreshold?: string;
+  @Prop({ type: String, required: true })
+  alertThreshold!: string;
 
-  @Prop({ type: String })
-  action?: string;
-
-  @Prop({ type: String, enum: Object.values(TestPriority) })
-  severity?: TestPriority;
-
-  @Prop({ type: String })
-  escalation?: string;
+  @Prop({ type: String, required: true })
+  action!: string;
 }
 
 @Schema()
-export class TestingSchema {
-  @Prop({ type: [TestFeatureSchema] })
-  testScenarios?: TestFeatureSchema[];
+export class TestingQualitySchema {
+  @Prop({ type: [TestFeatureSchema], required: true })
+  testScenarios!: TestFeatureSchema[];
 
-  @Prop({ type: [SmokeTestSchema] })
-  smokeTests?: SmokeTestSchema[];
+  @Prop({ type: [ProductionSmokeTestSchema], required: true })
+  productionSmokeTests!: ProductionSmokeTestSchema[];
 
-  @Prop({ type: [MonitoringSchema] })
-  monitoring?: MonitoringSchema[];
+  @Prop({ type: [MonitoringAlertingSchema], required: true })
+  monitoringAlerting!: MonitoringAlertingSchema[];
+}
+
+// Risks and Mitigations schemas
+@Schema()
+export class TechnicalRiskSchema {
+  @Prop({ type: String, required: true })
+  risk!: string;
+
+  @Prop({
+    type: String,
+    enum: ['Product', 'Technology', 'Other'],
+    required: true,
+  })
+  identifiedBy!: string;
+
+  @Prop({
+    type: String,
+    enum: ['Low', 'Medium', 'High', 'Critical'],
+    required: true,
+  })
+  impact!: string;
+
+  @Prop({ type: String, enum: ['Low', 'Medium', 'High'], required: true })
+  probability!: string;
+
+  @Prop({ type: String, required: true })
+  mitigationStrategy!: string;
 }
 
 @Schema()
-export class RiskSchema {
-  @Prop({ type: String })
-  risk?: string;
-
-  @Prop({ type: String })
-  identifiedBy?: string;
-
-  @Prop({ type: String, enum: Object.values(Impact) })
-  impact?: Impact;
-
-  @Prop({ type: String, enum: Object.values(Probability) })
-  probability?: Probability;
-
-  @Prop({ type: String })
-  mitigationStrategy?: string;
-
-  @Prop({ type: String })
-  owner?: string;
-
-  @Prop({ type: Date })
-  dueDate?: Date;
-
-  @Prop({ type: String, enum: Object.values(RiskStatus) })
-  riskStatus?: RiskStatus;
+export class RisksMitigationsSchema {
+  @Prop({ type: [TechnicalRiskSchema], required: true })
+  technicalRisks!: TechnicalRiskSchema[];
 }
 
+// Open Questions schemas
 @Schema()
-export class OpenQuestionSchema {
-  @Prop({ type: String })
-  question?: string;
+export class ArchitectureQuestionSchema {
+  @Prop({ type: String, required: true })
+  question!: string;
 
-  @Prop({ type: String })
-  impactOnArchitecture?: string;
+  @Prop({ type: String, required: true })
+  impactOnArchitecture!: string;
 
-  @Prop({ type: String, enum: Object.values(SizingImpact) })
-  sizingImpact?: SizingImpact;
+  @Prop({ type: String, enum: ['Small', 'Medium', 'Large'], required: true })
+  sizingImpact!: string;
 
-  @Prop({ type: String })
-  needByWhen?: string;
+  @Prop({ type: String, required: true })
+  needByWhen!: string;
 
   @Prop({ type: String })
   answer?: string;
@@ -621,127 +709,58 @@ export class OpenQuestionSchema {
   @Prop({ type: String })
   answeredBy?: string;
 
-  @Prop({ type: Date })
-  answeredOn?: Date;
-
-  @Prop({ type: String, enum: Object.values(TestPriority) })
-  questionPriority?: TestPriority;
+  @Prop({ type: String })
+  answeredOn?: string; // date format
 }
 
-// Main schema - extended to include all comprehensive data
+@Schema()
+export class OpenQuestionsSchema {
+  @Prop({ type: [ArchitectureQuestionSchema], required: true })
+  architectureQuestions!: ArchitectureQuestionSchema[];
+}
+
+// Comprehensive Technical Requirements Schema - No Legacy Fields
 @Schema({ timestamps: true })
 export class TechnicalRequirement {
-  // Core technical requirement fields
-  @Prop({ type: String, required: true, trim: true })
-  title!: string;
-
-  @Prop({ type: String, required: true, trim: true })
-  description!: string;
-
-  @Prop({
-    type: String,
-    enum: Object.values(Priority),
-    default: Priority.MEDIUM,
-  })
-  priority!: Priority;
-
-  @Prop({
-    type: String,
-    enum: Object.values(Status),
-    default: Status.DRAFT,
-  })
-  status!: Status;
-
-  @Prop({ type: String, trim: true })
-  projectId?: string;
-
-  // Comprehensive fields - core fields are required
+  // All comprehensive schema fields are required
   @Prop({ type: MetadataSchema, required: true })
   metadata!: MetadataSchema;
 
-  // Support both problemContext and problemSolutionContext
-  @Prop({ type: ProblemContextSchema })
-  problemContext?: ProblemContextSchema;
+  @Prop({ type: [String], required: true })
+  assumptions!: string[];
 
-  @Prop({ type: ProblemContextSchema })
-  problemSolutionContext?: ProblemContextSchema;
+  @Prop({ type: ProblemSolutionContextSchema, required: true })
+  problemSolutionContext!: ProblemSolutionContextSchema;
 
-  // Support both simple string array and structured assumptions
-  @Prop({ type: [String] })
-  assumptionsSimple?: string[];
+  @Prop({ type: SecurityAuthenticationSchema, required: true })
+  securityAuthentication!: SecurityAuthenticationSchema;
 
-  @Prop({ type: [AssumptionSchema] })
-  assumptions?: AssumptionSchema[];
+  @Prop({ type: ServiceDependenciesSchema, required: true })
+  serviceDependencies!: ServiceDependenciesSchema;
 
-  // Support both security and securityAuthentication
-  @Prop({ type: SecuritySchema })
-  security?: SecuritySchema;
+  @Prop({ type: HealthcareStandardsSchema, required: true })
+  healthcareStandards!: HealthcareStandardsSchema;
 
-  @Prop({ type: SecuritySchema })
-  securityAuthentication?: SecuritySchema;
+  @Prop({ type: WorkflowOrchestrationSchema, required: true })
+  workflowOrchestration!: WorkflowOrchestrationSchema;
 
-  @Prop({ type: ServiceDependenciesSchema })
-  serviceDependencies?: ServiceDependenciesSchema;
+  @Prop({ type: EventsNotificationsSchema, required: true })
+  eventsNotifications!: EventsNotificationsSchema;
 
-  @Prop({ type: GraphQLRequirementsSchema })
-  graphqlRequirements?: GraphQLRequirementsSchema;
+  @Prop({ type: UITechnicalRequirementsSchema, required: true })
+  uiTechnicalRequirements!: UITechnicalRequirementsSchema;
 
-  // Healthcare standards
-  @Prop({ type: Object })
-  healthcareStandards?: any;
+  @Prop({ type: PerformanceScaleSchema, required: true })
+  performanceScale!: PerformanceScaleSchema;
 
-  // Workflow orchestration
-  @Prop({ type: Object })
-  workflowOrchestration?: any;
+  @Prop({ type: TestingQualitySchema, required: true })
+  testingQuality!: TestingQualitySchema;
 
-  // Events and notifications
-  @Prop({ type: Object })
-  eventsNotifications?: any;
+  @Prop({ type: RisksMitigationsSchema, required: true })
+  risksMitigations!: RisksMitigationsSchema;
 
-  // UI technical requirements
-  @Prop({ type: Object })
-  uiTechnicalRequirements?: any;
-
-  // Performance and scale
-  @Prop({ type: Object })
-  performanceScale?: any;
-
-  // Testing quality
-  @Prop({ type: Object })
-  testingQuality?: any;
-
-  // Risks and mitigations
-  @Prop({ type: Object })
-  risksMitigations?: any;
-
-  // Open questions (support both formats)
-  @Prop({ type: [OpenQuestionSchema] })
-  openQuestions?: OpenQuestionSchema[];
-
-  @Prop({ type: Object })
-  openQuestionsStructured?: any;
-
-  // Legacy fields for backward compatibility
-  @Prop({ type: [FhirMappingSchema] })
-  fhirMapping?: FhirMappingSchema[];
-
-  @Prop({ type: [WorkflowSchema] })
-  workflows?: WorkflowSchema[];
-
-  @Prop({ type: [EventSchema] })
-  events?: EventSchema[];
-
-  @Prop({ type: UIRequirementsSchema })
-  uiRequirements?: UIRequirementsSchema;
-
-  @Prop({ type: PerformanceSchema })
-  performance?: PerformanceSchema;
-
-  @Prop({ type: TestingSchema })
-  testing?: TestingSchema;
-
-  @Prop({ type: [RiskSchema] })
-  risks?: RiskSchema[];
+  @Prop({ type: OpenQuestionsSchema, required: true })
+  openQuestions!: OpenQuestionsSchema;
 }
 
 export const TechnicalRequirementSchema =

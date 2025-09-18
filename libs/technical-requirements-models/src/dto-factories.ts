@@ -16,11 +16,7 @@ import {
   Min,
 } from 'class-validator';
 import {
-  Priority,
-  Status,
   RequirementStatus,
-  AssumptionCategory,
-  RiskLevel,
   AccessLevel,
   HttpMethod,
   IntegrationType,
@@ -91,23 +87,6 @@ export class ProblemContextDto {
   @IsString()
   @MaxLength(2000)
   solutionArchitecture?: string;
-}
-
-export class AssumptionDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(1000)
-  description?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsIn(Object.values(AssumptionCategory))
-  category?: AssumptionCategory;
-
-  @IsOptional()
-  @IsString()
-  @IsIn(Object.values(RiskLevel))
-  riskLevel?: RiskLevel;
 }
 
 export class OAuth2ScopeDto {
@@ -263,184 +242,77 @@ export class ServiceDependenciesDto {
   externalIntegrations?: ExternalIntegrationsDto;
 }
 
-// Main CreateTechnicalRequirementDto factory
+// Comprehensive Technical Requirements DTO - No Legacy Fields
 export class CreateTechnicalRequirementDto {
-  // Core required fields
-  @IsString({ message: 'Title must be a string' })
-  @IsNotEmpty({ message: 'Title is required' })
-  @MaxLength(200, { message: 'Title must not exceed 200 characters' })
-  title!: string;
-
-  @IsString({ message: 'Description must be a string' })
-  @IsNotEmpty({ message: 'Description is required' })
-  @MaxLength(1000, { message: 'Description must not exceed 1000 characters' })
-  description!: string;
-
-  @IsOptional()
-  @IsString({ message: 'Priority must be a string' })
-  @IsIn(Object.values(Priority), {
-    message: 'Priority must be one of: low, medium, high, critical',
-  })
-  priority?: Priority;
-
-  @IsOptional()
-  @IsString({ message: 'Status must be a string' })
-  @IsIn(Object.values(Status), {
-    message:
-      'Status must be one of: draft, review, approved, rejected, archive',
-  })
-  status?: Status;
-
-  @IsOptional()
-  @IsString({ message: 'Project ID must be a string' })
-  @MaxLength(100, { message: 'Project ID must not exceed 100 characters' })
-  projectId?: string;
-
-  // Core metadata is required
+  // All comprehensive schema fields are required
   @IsNotEmpty({ message: 'Metadata is required' })
   @ValidateNested({ message: 'Metadata must be a valid object' })
   @Type(() => MetadataDto)
   metadata!: MetadataDto;
 
-  // Support both problemContext and problemSolutionContext
-  @IsOptional()
-  @ValidateNested({ message: 'Problem context must be a valid object' })
-  @Type(() => ProblemContextDto)
-  problemContext?: ProblemContextDto;
-
-  @IsOptional()
-  @ValidateNested({
-    message: 'Problem solution context must be a valid object',
-  })
-  @Type(() => ProblemContextDto)
-  problemSolutionContext?: ProblemContextDto;
-
-  // Support both simple string array and structured assumptions
-  @IsOptional()
-  @IsArray({ message: 'Assumptions (simple) must be an array' })
+  @IsNotEmpty({ message: 'Assumptions are required' })
+  @IsArray({ message: 'Assumptions must be an array' })
   @IsString({ each: true, message: 'Each assumption must be a string' })
   @MaxLength(500, {
     each: true,
     message: 'Each assumption must not exceed 500 characters',
   })
-  assumptionsSimple?: string[];
+  assumptions!: string[];
 
-  @IsOptional()
-  @IsArray({ message: 'Assumptions must be an array' })
+  @IsNotEmpty({ message: 'Problem solution context is required' })
   @ValidateNested({
-    each: true,
-    message: 'Each assumption must be a valid object',
+    message: 'Problem solution context must be a valid object',
   })
-  @Type(() => AssumptionDto)
-  assumptions?: AssumptionDto[];
+  @Type(() => ProblemContextDto)
+  problemSolutionContext!: ProblemContextDto;
 
-  // Support both security and securityAuthentication
-  @IsOptional()
-  @ValidateNested({ message: 'Security must be a valid object' })
-  @Type(() => SecurityDto)
-  security?: SecurityDto;
-
-  @IsOptional()
+  @IsNotEmpty({ message: 'Security authentication is required' })
   @ValidateNested({ message: 'Security authentication must be a valid object' })
   @Type(() => SecurityDto)
-  securityAuthentication?: SecurityDto;
+  securityAuthentication!: SecurityDto;
 
-  // Service dependencies
-  @IsOptional()
+  @IsNotEmpty({ message: 'Service dependencies are required' })
   @ValidateNested({ message: 'Service dependencies must be a valid object' })
   @Type(() => ServiceDependenciesDto)
-  serviceDependencies?: ServiceDependenciesDto;
+  serviceDependencies!: ServiceDependenciesDto;
 
-  // Flexible fields for comprehensive data (no validation to allow any structure)
-  @IsOptional()
-  graphqlRequirements?: unknown;
+  // Comprehensive schema fields (using unknown for complex nested structures)
+  @IsNotEmpty({ message: 'Healthcare standards are required' })
+  healthcareStandards!: unknown;
 
-  @IsOptional()
-  healthcareStandards?: unknown;
+  @IsNotEmpty({ message: 'Workflow orchestration is required' })
+  workflowOrchestration!: unknown;
 
-  @IsOptional()
-  workflowOrchestration?: unknown;
+  @IsNotEmpty({ message: 'Events notifications are required' })
+  eventsNotifications!: unknown;
 
-  @IsOptional()
-  eventsNotifications?: unknown;
+  @IsNotEmpty({ message: 'UI technical requirements are required' })
+  uiTechnicalRequirements!: unknown;
 
-  @IsOptional()
-  uiTechnicalRequirements?: unknown;
+  @IsNotEmpty({ message: 'Performance scale is required' })
+  performanceScale!: unknown;
 
-  @IsOptional()
-  performanceScale?: unknown;
+  @IsNotEmpty({ message: 'Testing quality is required' })
+  testingQuality!: unknown;
 
-  @IsOptional()
-  testingQuality?: unknown;
+  @IsNotEmpty({ message: 'Risks mitigations are required' })
+  risksMitigations!: unknown;
 
-  @IsOptional()
-  risksMitigations?: unknown;
-
-  @IsOptional()
-  openQuestionsStructured?: unknown;
-
-  // Legacy fields for backward compatibility
-  @IsOptional()
-  fhirMapping?: unknown;
-
-  @IsOptional()
-  workflows?: unknown;
-
-  @IsOptional()
-  events?: unknown;
-
-  @IsOptional()
-  uiRequirements?: unknown;
-
-  @IsOptional()
-  performance?: unknown;
-
-  @IsOptional()
-  testing?: unknown;
-
-  @IsOptional()
-  risks?: unknown;
-
-  @IsOptional()
-  openQuestions?: unknown;
+  @IsNotEmpty({ message: 'Open questions are required' })
+  openQuestions!: unknown;
 }
 
-// Update DTO factory - same as Create but all fields optional
+// Update DTO - All comprehensive fields optional for partial updates
 export class UpdateTechnicalRequirementDto {
-  @IsOptional()
-  @IsString({ message: 'Title must be a string' })
-  @MaxLength(200, { message: 'Title must not exceed 200 characters' })
-  title?: string;
-
-  @IsOptional()
-  @IsString({ message: 'Description must be a string' })
-  @MaxLength(1000, { message: 'Description must not exceed 1000 characters' })
-  description?: string;
-
-  @IsOptional()
-  @IsString({ message: 'Priority must be a string' })
-  @IsIn(Object.values(Priority))
-  priority?: Priority;
-
-  @IsOptional()
-  @IsString({ message: 'Status must be a string' })
-  @IsIn(Object.values(Status))
-  status?: Status;
-
-  @IsOptional()
-  @IsString({ message: 'Project ID must be a string' })
-  @MaxLength(100, { message: 'Project ID must not exceed 100 characters' })
-  projectId?: string;
-
   @IsOptional()
   @ValidateNested({ message: 'Metadata must be a valid object' })
   @Type(() => MetadataDto)
   metadata?: MetadataDto;
 
   @IsOptional()
-  @ValidateNested({ message: 'Problem context must be a valid object' })
-  @Type(() => ProblemContextDto)
-  problemContext?: ProblemContextDto;
+  @IsArray({ message: 'Assumptions must be an array' })
+  @IsString({ each: true, message: 'Each assumption must be a string' })
+  assumptions?: string[];
 
   @IsOptional()
   @ValidateNested({
@@ -448,22 +320,6 @@ export class UpdateTechnicalRequirementDto {
   })
   @Type(() => ProblemContextDto)
   problemSolutionContext?: ProblemContextDto;
-
-  @IsOptional()
-  @IsArray({ message: 'Assumptions (simple) must be an array' })
-  @IsString({ each: true })
-  assumptionsSimple?: string[];
-
-  @IsOptional()
-  @IsArray({ message: 'Assumptions must be an array' })
-  @ValidateNested({ each: true })
-  @Type(() => AssumptionDto)
-  assumptions?: AssumptionDto[];
-
-  @IsOptional()
-  @ValidateNested({ message: 'Security must be a valid object' })
-  @Type(() => SecurityDto)
-  security?: SecurityDto;
 
   @IsOptional()
   @ValidateNested({ message: 'Security authentication must be a valid object' })
@@ -475,10 +331,7 @@ export class UpdateTechnicalRequirementDto {
   @Type(() => ServiceDependenciesDto)
   serviceDependencies?: ServiceDependenciesDto;
 
-  // All other fields as optional unknown
-  @IsOptional()
-  graphqlRequirements?: unknown;
-
+  // All comprehensive schema fields as optional unknown for updates
   @IsOptional()
   healthcareStandards?: unknown;
 
@@ -501,43 +354,5 @@ export class UpdateTechnicalRequirementDto {
   risksMitigations?: unknown;
 
   @IsOptional()
-  openQuestionsStructured?: unknown;
-
-  @IsOptional()
-  fhirMapping?: unknown;
-
-  @IsOptional()
-  workflows?: unknown;
-
-  @IsOptional()
-  events?: unknown;
-
-  @IsOptional()
-  uiRequirements?: unknown;
-
-  @IsOptional()
-  performance?: unknown;
-
-  @IsOptional()
-  testing?: unknown;
-
-  @IsOptional()
-  risks?: unknown;
-
-  @IsOptional()
   openQuestions?: unknown;
 }
-
-// Export all DTOs for easy import
-export {
-  MetadataDto as CreateMetadataDto,
-  ProblemContextDto as CreateProblemContextDto,
-  AssumptionDto as CreateAssumptionDto,
-  OAuth2ScopeDto as CreateOAuth2ScopeDto,
-  RoleBasedAccessDto as CreateRoleBasedAccessDto,
-  SecurityDto as CreateSecurityDto,
-  InternalServiceDto as CreateInternalServiceDto,
-  ExternalEndpointDto as CreateExternalEndpointDto,
-  ExternalIntegrationsDto as CreateExternalIntegrationsDto,
-  ServiceDependenciesDto as CreateServiceDependenciesDto,
-};

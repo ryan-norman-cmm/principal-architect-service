@@ -1,365 +1,339 @@
 // Zod schemas for technical requirements - used for validation
 
 import { z } from 'zod';
-import {
-  Priority,
-  Status,
-  RequirementStatus,
-  AssumptionCategory,
-  RiskLevel,
-  AccessLevel,
-  HttpMethod,
-  IntegrationType,
-  ApiType,
-  FhirOperationType,
-  WorkflowType,
-  ErrorStrategy,
-  EventInteraction,
-  EventReliability,
-  TestType,
-  TestPriority,
-  Impact,
-  Probability,
-  RiskStatus,
-  SizingImpact,
-} from './enums';
+import { Priority, Status } from './enums';
 
 // Helper function to create enum schema from TypeScript enum
 const createEnumSchema = <T extends Record<string, string>>(enumObject: T) =>
   z.enum(Object.values(enumObject) as [string, ...string[]]);
 
-// Nested schemas
+// Nested schemas - Updated for comprehensive schema requirements
 export const MetadataSchema = z.object({
-  feature: z.string().optional(),
-  purpose: z.string().optional(),
-  targetRelease: z.string().optional(),
-  requirementStatus: createEnumSchema(RequirementStatus).optional(),
-  approved: z.union([z.date(), z.string()]).optional(),
-  technicalLead: z.string().optional(),
-  productManager: z.string().optional(),
+  feature: z.string(),
+  purpose: z.string(),
+  targetRelease: z.string(),
+  businessRulesDocument: z.string().nullable().optional(),
+  productRequirements: z.string().nullable().optional(),
+  status: z.enum(['Draft', 'Review', 'Approved', 'Final']),
+  created: z.string().nullable(), // date format
+  approved: z.string().nullable().optional(), // date format
+  technicalLead: z.string(),
+  productManager: z.string(),
 });
 
-export const ProblemContextSchema = z.object({
-  businessProblem: z.string().optional(),
-  technicalApproach: z.string().optional(),
-  keyChallenges: z.string().optional(),
-  solutionArchitecture: z.string().optional(),
+export const ProblemSolutionContextSchema = z.object({
+  businessProblem: z.string(),
+  highLevelTechnicalApproach: z.string(),
+  keyTechnicalChallenges: z.string(),
+  solutionArchitecture: z.string(),
 });
 
 export const AssumptionSchema = z.object({
   description: z.string().optional(),
-  category: createEnumSchema(AssumptionCategory).optional(),
-  riskLevel: createEnumSchema(RiskLevel).optional(),
+  category: z.string().optional(),
+  riskLevel: z.string().optional(),
 });
 
 export const OAuth2ScopeSchema = z.object({
-  scope: z.string().optional(),
-  purpose: z.string().optional(),
-  userRoles: z.array(z.string()).optional(),
+  scope: z
+    .string()
+    .regex(/^(patient|user|system)\/[A-Za-z]+\.(read|write|rs|cruds|\*)$/),
+  purpose: z.string(),
+  userRoles: z.array(z.string()),
 });
 
 export const RoleBasedAccessSchema = z.object({
-  userRole: z.string().optional(),
-  controlName: z.string().optional(),
-  dataResource: z.string().optional(),
-  accessLevel: createEnumSchema(AccessLevel).optional(),
-  contextRestrictions: z.string().optional(),
-  requiredScope: z.string().optional(),
+  userRole: z.string(),
+  controlName: z.string(),
+  dataResource: z.string(),
+  accessLevel: z.enum(['Read', 'Write', 'Full']),
+  contextRestrictions: z.string(),
+  requiredScope: z.string(),
 });
 
-export const SecuritySchema = z.object({
-  oauth2Scopes: z.array(OAuth2ScopeSchema).optional(),
-  roleBasedAccess: z.array(RoleBasedAccessSchema).optional(),
+export const SecurityAuthenticationSchema = z.object({
+  oauth2Scopes: z.array(OAuth2ScopeSchema),
+  roleBasedAccessControls: z.array(RoleBasedAccessSchema),
 });
 
 // Service Dependencies schemas
 export const InternalServiceSchema = z.object({
-  service: z.string().optional(),
-  endpoint: z.string().optional(),
-  purpose: z.string().optional(),
-  method: createEnumSchema(HttpMethod).optional(),
-  required: z.boolean().optional(),
-  timeout: z.number().min(100).optional(),
+  service: z.string(),
+  fhirEndpoint: z.string().regex(/^(GET|POST|PUT|DELETE) \/fhir\//),
+  purpose: z.string(),
 });
 
 export const ExternalEndpointSchema = z.object({
-  system: z.string().optional(),
-  endpoint: z.string().optional(),
-  type: createEnumSchema(IntegrationType).optional(),
-  apiType: createEnumSchema(ApiType).optional(),
-  authentication: z.string().optional(),
-  purpose: z.string().optional(),
+  system: z.string(),
+  endpoint: z.string(),
+  type: z.enum(['External', 'Acquisition', 'Legacy']),
+  apiType: z.enum(['REST', 'Kafka', 'GraphQL', 'SOAP', 'Webhook', 'WebSocket']),
+  authentication: z.string(),
+  purpose: z.string(),
 });
 
 export const ExternalIntegrationsSchema = z.object({
-  outgoingEndpoints: z.array(ExternalEndpointSchema).optional(),
-  incomingEndpoints: z.array(ExternalEndpointSchema).optional(),
+  outgoingEndpoints: z.array(ExternalEndpointSchema),
+  incomingEndpoints: z.array(ExternalEndpointSchema),
 });
 
 export const ServiceDependenciesSchema = z.object({
-  internalServices: z.array(InternalServiceSchema).optional(),
-  externalIntegrations: ExternalIntegrationsSchema.optional(),
+  internalServices: z.array(InternalServiceSchema),
+  externalIntegrations: ExternalIntegrationsSchema,
+  graphqlRequirements: z.lazy(() => GraphQLRequirementsSchema),
 });
 
 // GraphQL schemas
 export const GraphQLQuerySchema = z.object({
-  queryName: z.string().optional(),
-  purpose: z.string().optional(),
-  dataResources: z.array(z.string()).optional(),
-  operationType: createEnumSchema(FhirOperationType).optional(),
+  queryName: z.string(),
+  purpose: z.string(),
+  dataResources: z.string(),
+  operationType: z.enum(['FHIR Read', 'FHIR Search', 'Non-FHIR']),
 });
 
 export const GraphQLMutationSchema = z.object({
-  mutationName: z.string().optional(),
-  purpose: z.string().optional(),
-  operation: z.string().optional(),
-  operationType: createEnumSchema(FhirOperationType).optional(),
+  mutationName: z.string(),
+  purpose: z.string(),
+  operation: z.string(),
+  operationType: z.enum([
+    'FHIR Create',
+    'FHIR Update',
+    'FHIR Delete',
+    'Non-FHIR',
+  ]),
 });
 
 export const GraphQLRequirementsSchema = z.object({
-  queries: z.array(GraphQLQuerySchema).optional(),
-  mutations: z.array(GraphQLMutationSchema).optional(),
+  requiredQueries: z.array(GraphQLQuerySchema),
+  requiredMutations: z.array(GraphQLMutationSchema),
 });
 
 // FHIR schemas
-export const FhirMappingSchema = z.object({
-  useCase: z.string().optional(),
-  fhirResource: z.string().optional(),
-  profile: z.string().optional(),
-  customization: z.string().optional(),
-  requiredElements: z.array(z.string()).optional(),
+export const FhirResourceMappingSchema = z.object({
+  useCase: z.string(),
+  fhirResource: z.string(),
+  profile: z.string(),
 });
 
-// Workflow schemas
-export const WorkflowActivitySchema = z.object({
-  action: z.string().optional(),
-  actor: z.string().optional(),
-  errorHandling: z.string().optional(),
-  timeout: z.number().min(0).optional(),
-  retries: z.number().min(0).optional(),
+export const HealthcareStandardsSchema = z.object({
+  fhirResourceMapping: z.array(FhirResourceMappingSchema),
+});
+
+// Workflow Orchestration schemas
+export const WorkflowDefinitionSchema = z.object({
+  workflowName: z.string(),
+  workflowType: z.enum([
+    'Saga/Compensation',
+    'State Machine',
+    'Sequential',
+    'Service Task',
+    'Event-Driven',
+    'Human-Centric',
+  ]),
+  bpmElements: z.string(),
+  dmnTables: z.string(),
+  externalCalls: z.string(),
+  humanTasks: z.string(),
+  errorPaths: z.string(),
+});
+
+export const WorkflowStepSchema = z.object({
+  action: z.string(),
+  actor: z.string(),
+  errorHandling: z.string().nullable().optional(),
+});
+
+export const WorkflowDetailSchema = z.object({
+  workflowName: z.string(),
+  steps: z.array(WorkflowStepSchema),
 });
 
 export const DecisionRuleSchema = z.object({
-  condition: z.string().optional(),
-  result: z.string().optional(),
+  inputs: z.array(z.union([z.string(), z.number(), z.boolean()])),
+  outputs: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])),
+  action: z.string(),
 });
 
-export const WorkflowDecisionSchema = z.object({
-  name: z.string().optional(),
-  inputs: z.array(z.string()).optional(),
-  outputs: z.array(z.string()).optional(),
-  rules: z.array(DecisionRuleSchema).optional(),
+export const DecisionTableSchema = z.object({
+  tableName: z.string(),
+  inputs: z.array(z.string()),
+  outputs: z.array(z.string()),
+  rules: z.array(DecisionRuleSchema),
 });
 
-export const WorkflowErrorHandlingSchema = z.object({
-  errorType: z.string().optional(),
-  strategy: createEnumSchema(ErrorStrategy).optional(),
-  fallback: z.string().optional(),
+export const WorkflowOrchestrationSchema = z.object({
+  workflowDefinitions: z.array(WorkflowDefinitionSchema),
+  workflowDetails: z.array(WorkflowDetailSchema),
+  decisionTables: z.array(DecisionTableSchema),
 });
 
-export const WorkflowSchema = z.object({
-  workflowName: z.string().optional(),
-  workflowType: createEnumSchema(WorkflowType).optional(),
-  activities: z.array(WorkflowActivitySchema).optional(),
-  decisions: z.array(WorkflowDecisionSchema).optional(),
-  errorHandling: z.array(WorkflowErrorHandlingSchema).optional(),
+// Events and Notifications schemas
+export const EntityLifecycleEventSchema = z.object({
+  eventName: z.string().regex(/^[a-z]+\.[a-z]+(\.[a-z]+)?$/),
+  primaryResource: z.string(),
+  triggerCondition: z.string(),
+  eventPayload: z.string(),
+  interaction: z.enum(['Create', 'Update', 'Delete', 'N/A']),
+  fhirPathExpression: z.string().nullable().optional(),
 });
 
-// Event schemas
-export const EventSchema = z.object({
-  eventName: z.string().optional(),
-  primaryResource: z.string().optional(),
-  triggerCondition: z.string().optional(),
-  eventPayload: z.string().optional(),
-  interaction: createEnumSchema(EventInteraction).optional(),
-  fhirPathExpression: z.string().optional(),
-  retentionPeriod: z.string().optional(),
-  reliability: createEnumSchema(EventReliability).optional(),
+export const EventsNotificationsSchema = z.object({
+  entityLifecycleEvents: z.array(EntityLifecycleEventSchema),
 });
 
-// UI schemas
-export const UIScreenSchema = z.object({
-  name: z.string().optional(),
-  purpose: z.string().optional(),
-  components: z.array(z.string()).optional(),
-  performanceTarget: z.string().optional(),
-  accessControl: z.string().optional(),
-  mobileSupport: z.boolean().optional(),
+// UI Technical Requirements schemas
+export const ScreenSpecSchema = z.object({
+  name: z.string(),
+  purpose: z.string(),
+  screenComponents: z.string(),
+  performanceTarget: z.string(),
 });
 
-export const UIComponentSchema = z.object({
-  name: z.string().optional(),
-  purpose: z.string().optional(),
-  screens: z.array(z.string()).optional(),
-  dataElements: z.array(z.string()).optional(),
-  userActions: z.array(z.string()).optional(),
-  note: z.string().optional(),
-  accessibility: z.string().optional(),
+export const ComponentSpecSchema = z.object({
+  name: z.string(),
+  purpose: z.string(),
+  screen: z.string(),
+  dataElements: z.string(),
+  userActions: z.string(),
+  note: z.string().nullable().optional(),
 });
 
-export const UIRequirementsSchema = z.object({
-  screens: z.array(UIScreenSchema).optional(),
-  components: z.array(UIComponentSchema).optional(),
+export const NotificationSpecSchema = z.object({
+  name: z.string(),
+  purpose: z.string(),
+  channel: z.enum(['SMS', 'Email', 'Fax', 'In-App', 'External Vendor']),
+  dataElements: z.string(),
 });
 
-// Performance schemas
+export const GeneratedDocumentSpecSchema = z.object({
+  name: z.string(),
+  purpose: z.string(),
+  type: z.enum(['CSV', 'Word', 'PDF', 'Image', 'Other']),
+  dataElements: z.string(),
+});
+
+export const UITechnicalRequirementsSchema = z.object({
+  screenSpecs: z.array(ScreenSpecSchema),
+  componentSpecs: z.array(ComponentSpecSchema),
+  notificationSpecs: z.array(NotificationSpecSchema),
+  generatedDocumentSpecs: z
+    .union([z.array(GeneratedDocumentSpecSchema), z.string()])
+    .optional(),
+});
+
+// Performance and Scale schemas
 export const PerformanceTargetSchema = z.object({
-  userAction: z.string().optional(),
-  p50Target: z.string().optional(),
-  p99Target: z.string().optional(),
-  notes: z.string().optional(),
-  sla: z.string().optional(),
+  userAction: z.string(),
+  p50Target: z.string(),
+  p99Target: z.string(),
+  notes: z.string().nullable().optional(),
 });
 
 export const LoadProjectionSchema = z.object({
-  metric: z.string().optional(),
-  projectedVolume: z.string().optional(),
-  peak: z.string().optional(),
-  notes: z.string().optional(),
+  metric: z.string(),
+  projectedVolume: z.string(),
+  peak: z.string().nullable().optional(),
+  notes: z.string().nullable().optional(),
 });
 
 export const DataRetentionSchema = z.object({
-  dataType: z.string().optional(),
-  retentionPeriod: z.string().optional(),
-  archivalStrategy: z.string().optional(),
-  notes: z.string().optional(),
-  compliance: z.string().optional(),
+  dataType: z.string(),
+  retentionPeriod: z.string(),
+  archivalStrategy: z.string(),
+  notes: z.string().nullable().optional(),
 });
 
 export const GrowthProjectionSchema = z.object({
-  data: z.string().optional(),
-  storageGrowthRate: z.string().optional(),
-  hotStorageRequirement: z.string().optional(),
-  annualColdStorageRequirement: z.string().optional(),
-  notes: z.string().optional(),
+  data: z.string(),
+  storageGrowthRate: z.string(),
+  hotStorageRequirement: z.string(),
+  annualColdStorageRequirement: z.string(),
+  notes: z.string().nullable().optional(),
 });
 
-export const PerformanceSchema = z.object({
-  performanceTargets: z.array(PerformanceTargetSchema).optional(),
-  loadProjections: z.array(LoadProjectionSchema).optional(),
-  dataRetention: z.array(DataRetentionSchema).optional(),
-  growthProjections: z.array(GrowthProjectionSchema).optional(),
+export const PerformanceScaleSchema = z.object({
+  performanceTargets: z.array(PerformanceTargetSchema),
+  loadProjections: z.array(LoadProjectionSchema),
+  dataRetention: z.array(DataRetentionSchema),
+  growthProjections: z.array(GrowthProjectionSchema),
 });
 
-// Testing schemas
+// Testing and Quality schemas
 export const TestScenarioSchema = z.object({
-  type: createEnumSchema(TestType).optional(),
-  description: z.string().optional(),
-  steps: z.array(z.string()).optional(),
-  expectedOutcome: z.string().optional(),
-  priority: createEnumSchema(TestPriority).optional(),
+  name: z.string(),
+  type: z.enum(['Happy Path', 'Failure']),
+  given: z.array(z.string()),
+  when: z.array(z.string()),
+  then: z.array(z.string()),
 });
 
 export const TestFeatureSchema = z.object({
-  feature: z.string().optional(),
-  scenarios: z.array(TestScenarioSchema).optional(),
+  feature: z.string(),
+  scenarios: z.array(TestScenarioSchema),
 });
 
-export const SmokeTestSchema = z.object({
-  workflow: z.string().optional(),
-  reason: z.string().optional(),
-  keyChecks: z.array(z.string()).optional(),
-  frequency: z.string().optional(),
-  environment: z.string().optional(),
+export const ProductionSmokeTestSchema = z.object({
+  workflow: z.string(),
+  reason: z.string(),
+  keyChecks: z.string(),
 });
 
-export const MonitoringSchema = z.object({
-  metric: z.string().optional(),
-  alertThreshold: z.string().optional(),
-  action: z.string().optional(),
-  severity: createEnumSchema(TestPriority).optional(),
-  escalation: z.string().optional(),
+export const MonitoringAlertingSchema = z.object({
+  metric: z.string(),
+  alertThreshold: z.string(),
+  action: z.string(),
 });
 
-export const TestingSchema = z.object({
-  testScenarios: z.array(TestFeatureSchema).optional(),
-  smokeTests: z.array(SmokeTestSchema).optional(),
-  monitoring: z.array(MonitoringSchema).optional(),
+export const TestingQualitySchema = z.object({
+  testScenarios: z.array(TestFeatureSchema),
+  productionSmokeTests: z.array(ProductionSmokeTestSchema),
+  monitoringAlerting: z.array(MonitoringAlertingSchema),
 });
 
-// Risk schemas
-export const RiskSchema = z.object({
-  risk: z.string().optional(),
-  identifiedBy: z.string().optional(),
-  impact: createEnumSchema(Impact).optional(),
-  probability: createEnumSchema(Probability).optional(),
-  mitigationStrategy: z.string().optional(),
-  owner: z.string().optional(),
-  dueDate: z.date().optional(),
-  riskStatus: createEnumSchema(RiskStatus).optional(),
+// Risks and Mitigations schemas
+export const TechnicalRiskSchema = z.object({
+  risk: z.string(),
+  identifiedBy: z.enum(['Product', 'Technology', 'Other']),
+  impact: z.enum(['Low', 'Medium', 'High', 'Critical']),
+  probability: z.enum(['Low', 'Medium', 'High']),
+  mitigationStrategy: z.string(),
 });
 
-// Open Questions schema
-export const OpenQuestionSchema = z.object({
-  question: z.string().optional(),
-  impactOnArchitecture: z.string().optional(),
-  sizingImpact: createEnumSchema(SizingImpact).optional(),
-  needByWhen: z.string().optional(),
-  answer: z.string().optional(),
-  answeredBy: z.string().optional(),
-  answeredOn: z.date().optional(),
-  questionPriority: createEnumSchema(TestPriority).optional(),
+export const RisksMitigationsSchema = z.object({
+  technicalRisks: z.array(TechnicalRiskSchema),
 });
 
-// Main technical requirement schemas
+// Open Questions schemas
+export const ArchitectureQuestionSchema = z.object({
+  question: z.string(),
+  impactOnArchitecture: z.string(),
+  sizingImpact: z.enum(['Small', 'Medium', 'Large']),
+  needByWhen: z.string(),
+  answer: z.string().nullable().optional(),
+  answeredBy: z.string().nullable().optional(),
+  answeredOn: z.string().nullable().optional(), // date format
+});
+
+export const OpenQuestionsSchema = z.object({
+  architectureQuestions: z.array(ArchitectureQuestionSchema),
+});
+
+// Main technical requirement schemas - Comprehensive Schema
 export const CreateTechnicalRequirementSchema = z.object({
-  // Core required fields
-  title: z.string().min(1).max(200),
-  description: z.string().min(1).max(1000),
-  priority: createEnumSchema(Priority).optional(),
-  status: createEnumSchema(Status).optional(),
-  projectId: z.string().max(100).optional(),
+  // All fields required per comprehensive schema
   metadata: MetadataSchema,
-
-  // Problem context (support both naming conventions)
-  problemContext: ProblemContextSchema.optional(),
-  problemSolutionContext: ProblemContextSchema.optional(),
-
-  // Assumptions (support both simple and structured)
-  assumptionsSimple: z.array(z.string()).optional(),
-  assumptions: z.array(AssumptionSchema).optional(),
-
-  // Security (support both naming conventions)
-  security: SecuritySchema.optional(),
-  securityAuthentication: SecuritySchema.optional(),
-
-  // Service dependencies and integrations
-  serviceDependencies: ServiceDependenciesSchema.optional(),
-  graphqlRequirements: GraphQLRequirementsSchema.optional(),
-
-  // Healthcare standards (flexible object for complex data)
-  healthcareStandards: z.any().optional(),
-
-  // Workflow orchestration
-  workflowOrchestration: z.any().optional(),
-
-  // Events and notifications
-  eventsNotifications: z.any().optional(),
-
-  // UI technical requirements
-  uiTechnicalRequirements: z.any().optional(),
-
-  // Performance and scale
-  performanceScale: z.any().optional(),
-
-  // Testing quality
-  testingQuality: z.any().optional(),
-
-  // Risks and mitigations
-  risksMitigations: z.any().optional(),
-
-  // Open questions (support both formats)
-  openQuestions: z.array(OpenQuestionSchema).optional(),
-  openQuestionsStructured: z.any().optional(),
-
-  // Legacy structured fields for backward compatibility
-  fhirMapping: z.array(FhirMappingSchema).optional(),
-  workflows: z.array(WorkflowSchema).optional(),
-  events: z.array(EventSchema).optional(),
-  uiRequirements: UIRequirementsSchema.optional(),
-  performance: PerformanceSchema.optional(),
-  testing: TestingSchema.optional(),
-  risks: z.array(RiskSchema).optional(),
+  assumptions: z.array(z.string()),
+  problemSolutionContext: ProblemSolutionContextSchema,
+  securityAuthentication: SecurityAuthenticationSchema,
+  serviceDependencies: ServiceDependenciesSchema,
+  healthcareStandards: HealthcareStandardsSchema,
+  workflowOrchestration: WorkflowOrchestrationSchema,
+  eventsNotifications: EventsNotificationsSchema,
+  uiTechnicalRequirements: UITechnicalRequirementsSchema,
+  performanceScale: PerformanceScaleSchema,
+  testingQuality: TestingQualitySchema,
+  risksMitigations: RisksMitigationsSchema,
+  openQuestions: OpenQuestionsSchema,
 });
 
 export const UpdateTechnicalRequirementSchema =
@@ -385,19 +359,31 @@ export type TechnicalRequirementQueryInput = z.infer<
 
 // Export all schema types for use in applications
 export type MetadataInput = z.infer<typeof MetadataSchema>;
-export type ProblemContextInput = z.infer<typeof ProblemContextSchema>;
-export type AssumptionInput = z.infer<typeof AssumptionSchema>;
-export type SecurityInput = z.infer<typeof SecuritySchema>;
+export type ProblemSolutionContextInput = z.infer<
+  typeof ProblemSolutionContextSchema
+>;
+export type SecurityAuthenticationInput = z.infer<
+  typeof SecurityAuthenticationSchema
+>;
 export type ServiceDependenciesInput = z.infer<
   typeof ServiceDependenciesSchema
 >;
 export type GraphQLRequirementsInput = z.infer<
   typeof GraphQLRequirementsSchema
 >;
-export type WorkflowInput = z.infer<typeof WorkflowSchema>;
-export type EventInput = z.infer<typeof EventSchema>;
-export type UIRequirementsInput = z.infer<typeof UIRequirementsSchema>;
-export type PerformanceInput = z.infer<typeof PerformanceSchema>;
-export type TestingInput = z.infer<typeof TestingSchema>;
-export type RiskInput = z.infer<typeof RiskSchema>;
-export type OpenQuestionInput = z.infer<typeof OpenQuestionSchema>;
+export type HealthcareStandardsInput = z.infer<
+  typeof HealthcareStandardsSchema
+>;
+export type WorkflowOrchestrationInput = z.infer<
+  typeof WorkflowOrchestrationSchema
+>;
+export type EventsNotificationsInput = z.infer<
+  typeof EventsNotificationsSchema
+>;
+export type UITechnicalRequirementsInput = z.infer<
+  typeof UITechnicalRequirementsSchema
+>;
+export type PerformanceScaleInput = z.infer<typeof PerformanceScaleSchema>;
+export type TestingQualityInput = z.infer<typeof TestingQualitySchema>;
+export type RisksMitigationsInput = z.infer<typeof RisksMitigationsSchema>;
+export type OpenQuestionsInput = z.infer<typeof OpenQuestionsSchema>;

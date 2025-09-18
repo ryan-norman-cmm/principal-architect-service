@@ -1,366 +1,332 @@
 // Technical Requirements Types - Shared interfaces
 
-import type {
-  Priority,
-  Status,
-  RequirementStatus,
-  AssumptionCategory,
-  RiskLevel,
-  AccessLevel,
-  HttpMethod,
-  IntegrationType,
-  ApiType,
-  FhirOperationType,
-  WorkflowType,
-  ErrorStrategy,
-  EventInteraction,
-  EventReliability,
-  TestType,
-  TestPriority,
-  Impact,
-  Probability,
-  RiskStatus,
-  SizingImpact,
-} from './enums';
+import type { Priority, Status } from './enums';
 
-// Core metadata interface
+// Core metadata interface - required fields per new schema
 export interface Metadata {
-  feature?: string;
-  purpose?: string;
-  targetRelease?: string;
-  requirementStatus?: RequirementStatus;
-  approved?: Date | string;
-  technicalLead?: string;
-  productManager?: string;
+  feature: string;
+  purpose: string;
+  targetRelease: string;
+  businessRulesDocument?: string | null;
+  productRequirements?: string | null;
+  status: 'Draft' | 'Review' | 'Approved' | 'Final';
+  created: string | null; // date format
+  approved?: string | null; // date format
+  technicalLead: string;
+  productManager: string;
 }
 
-// Problem context interface
-export interface ProblemContext {
-  businessProblem?: string;
-  technicalApproach?: string;
-  keyChallenges?: string;
-  solutionArchitecture?: string;
+// Problem/Solution context interface - required fields per new schema
+export interface ProblemSolutionContext {
+  businessProblem: string;
+  highLevelTechnicalApproach: string;
+  keyTechnicalChallenges: string;
+  solutionArchitecture: string;
 }
 
-// Assumption interface
+// Legacy Assumption interface (for backward compatibility)
 export interface Assumption {
   description?: string;
-  category?: AssumptionCategory;
-  riskLevel?: RiskLevel;
+  category?: string;
+  riskLevel?: string;
 }
 
-// OAuth2 scope interface
+// OAuth2 scope interface - required fields per new schema
 export interface OAuth2Scope {
-  scope?: string;
-  purpose?: string;
-  userRoles?: string[];
+  scope: string; // pattern: ^(patient|user|system)/[A-Za-z]+\.(read|write|rs|cruds|\*)$
+  purpose: string;
+  userRoles: string[];
 }
 
-// Role-based access interface
+// Role-based access interface - required fields per new schema
 export interface RoleBasedAccess {
-  userRole?: string;
-  controlName?: string;
-  dataResource?: string;
-  accessLevel?: AccessLevel;
-  contextRestrictions?: string;
-  requiredScope?: string;
+  userRole: string;
+  controlName: string;
+  dataResource: string;
+  accessLevel: 'Read' | 'Write' | 'Full';
+  contextRestrictions: string;
+  requiredScope: string;
 }
 
-// Security interface
-export interface Security {
-  oauth2Scopes?: OAuth2Scope[];
-  roleBasedAccess?: RoleBasedAccess[];
+// Security/Authentication interface - required fields per new schema
+export interface SecurityAuthentication {
+  oauth2Scopes: OAuth2Scope[];
+  roleBasedAccessControls: RoleBasedAccess[];
 }
 
-// Service Dependencies interfaces
+// Internal Service interface - required fields per new schema
 export interface InternalService {
-  service?: string;
-  endpoint?: string;
-  purpose?: string;
-  method?: HttpMethod;
-  required?: boolean;
-  timeout?: number;
+  service: string;
+  fhirEndpoint: string; // pattern: ^(GET|POST|PUT|DELETE) /fhir/
+  purpose: string;
 }
 
 export interface ExternalEndpoint {
-  system?: string;
-  endpoint?: string;
-  type?: IntegrationType;
-  apiType?: ApiType;
-  authentication?: string;
-  purpose?: string;
+  system: string;
+  endpoint: string;
+  type: 'External' | 'Acquisition' | 'Legacy';
+  apiType: 'REST' | 'Kafka' | 'GraphQL' | 'SOAP' | 'Webhook' | 'WebSocket';
+  authentication: string;
+  purpose: string;
 }
 
 export interface ExternalIntegrations {
-  outgoingEndpoints?: ExternalEndpoint[];
-  incomingEndpoints?: ExternalEndpoint[];
+  outgoingEndpoints: ExternalEndpoint[];
+  incomingEndpoints: ExternalEndpoint[];
 }
 
 export interface ServiceDependencies {
-  internalServices?: InternalService[];
-  externalIntegrations?: ExternalIntegrations;
+  internalServices: InternalService[];
+  externalIntegrations: ExternalIntegrations;
+  graphqlRequirements: GraphQLRequirements;
 }
 
-// GraphQL interfaces
+// GraphQL interfaces - required fields per new schema
 export interface GraphQLQuery {
-  queryName?: string;
-  purpose?: string;
-  dataResources?: string[];
-  operationType?: FhirOperationType;
+  queryName: string;
+  purpose: string;
+  dataResources: string;
+  operationType: 'FHIR Read' | 'FHIR Search' | 'Non-FHIR';
 }
 
 export interface GraphQLMutation {
-  mutationName?: string;
-  purpose?: string;
-  operation?: string;
-  operationType?: FhirOperationType;
+  mutationName: string;
+  purpose: string;
+  operation: string;
+  operationType: 'FHIR Create' | 'FHIR Update' | 'FHIR Delete' | 'Non-FHIR';
 }
 
 export interface GraphQLRequirements {
-  queries?: GraphQLQuery[];
-  mutations?: GraphQLMutation[];
+  requiredQueries: GraphQLQuery[];
+  requiredMutations: GraphQLMutation[];
 }
 
-// FHIR interfaces
-export interface FhirMapping {
-  useCase?: string;
-  fhirResource?: string;
-  profile?: string;
-  customization?: string;
-  requiredElements?: string[];
+// FHIR interfaces - required fields per new schema
+export interface FhirResourceMapping {
+  useCase: string;
+  fhirResource: string;
+  profile: string;
 }
 
-// Workflow interfaces
-export interface WorkflowActivity {
-  action?: string;
-  actor?: string;
-  errorHandling?: string;
-  timeout?: number;
-  retries?: number;
+export interface HealthcareStandards {
+  fhirResourceMapping: FhirResourceMapping[];
+}
+
+// Workflow Orchestration interfaces - required fields per new schema
+export interface WorkflowDefinition {
+  workflowName: string;
+  workflowType:
+    | 'Saga/Compensation'
+    | 'State Machine'
+    | 'Sequential'
+    | 'Service Task'
+    | 'Event-Driven'
+    | 'Human-Centric';
+  bpmElements: string;
+  dmnTables: string;
+  externalCalls: string;
+  humanTasks: string;
+  errorPaths: string;
+}
+
+export interface WorkflowStep {
+  action: string;
+  actor: string;
+  errorHandling?: string | null;
+}
+
+export interface WorkflowDetail {
+  workflowName: string;
+  steps: WorkflowStep[];
 }
 
 export interface DecisionRule {
-  condition?: string;
-  result?: string;
+  inputs: (string | number | boolean)[];
+  outputs: (string | number | boolean | null)[];
+  action: string;
 }
 
-export interface WorkflowDecision {
-  name?: string;
-  inputs?: string[];
-  outputs?: string[];
-  rules?: DecisionRule[];
+export interface DecisionTable {
+  tableName: string;
+  inputs: string[];
+  outputs: string[];
+  rules: DecisionRule[];
 }
 
-export interface WorkflowErrorHandling {
-  errorType?: string;
-  strategy?: ErrorStrategy;
-  fallback?: string;
+export interface WorkflowOrchestration {
+  workflowDefinitions: WorkflowDefinition[];
+  workflowDetails: WorkflowDetail[];
+  decisionTables: DecisionTable[];
 }
 
-export interface Workflow {
-  workflowName?: string;
-  workflowType?: WorkflowType;
-  activities?: WorkflowActivity[];
-  decisions?: WorkflowDecision[];
-  errorHandling?: WorkflowErrorHandling[];
+// Events and Notifications interfaces - required fields per new schema
+export interface EntityLifecycleEvent {
+  eventName: string; // pattern: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
+  primaryResource: string;
+  triggerCondition: string;
+  eventPayload: string;
+  interaction: 'Create' | 'Update' | 'Delete' | 'N/A';
+  fhirPathExpression?: string | null;
 }
 
-// Event interfaces
-export interface Event {
-  eventName?: string;
-  primaryResource?: string;
-  triggerCondition?: string;
-  eventPayload?: string;
-  interaction?: EventInteraction;
-  fhirPathExpression?: string;
-  retentionPeriod?: string;
-  reliability?: EventReliability;
+export interface EventsNotifications {
+  entityLifecycleEvents: EntityLifecycleEvent[];
 }
 
-// UI interfaces
-export interface UIScreen {
-  name?: string;
-  purpose?: string;
-  components?: string[];
-  performanceTarget?: string;
-  accessControl?: string;
-  mobileSupport?: boolean;
+// UI Technical Requirements interfaces - required fields per new schema
+export interface ScreenSpec {
+  name: string;
+  purpose: string;
+  screenComponents: string;
+  performanceTarget: string;
 }
 
-export interface UIComponent {
-  name?: string;
-  purpose?: string;
-  screens?: string[];
-  dataElements?: string[];
-  userActions?: string[];
-  note?: string;
-  accessibility?: string;
+export interface ComponentSpec {
+  name: string;
+  purpose: string;
+  screen: string;
+  dataElements: string;
+  userActions: string;
+  note?: string | null;
 }
 
-export interface UIRequirements {
-  screens?: UIScreen[];
-  components?: UIComponent[];
+export interface NotificationSpec {
+  name: string;
+  purpose: string;
+  channel: 'SMS' | 'Email' | 'Fax' | 'In-App' | 'External Vendor';
+  dataElements: string;
 }
 
-// Performance interfaces
+export interface GeneratedDocumentSpec {
+  name: string;
+  purpose: string;
+  type: 'CSV' | 'Word' | 'PDF' | 'Image' | 'Other';
+  dataElements: string;
+}
+
+export interface UITechnicalRequirements {
+  screenSpecs: ScreenSpec[];
+  componentSpecs: ComponentSpec[];
+  notificationSpecs: NotificationSpec[];
+  generatedDocumentSpecs?: GeneratedDocumentSpec[] | string;
+}
+
+// Performance and Scale interfaces - required fields per new schema
 export interface PerformanceTarget {
-  userAction?: string;
-  p50Target?: string;
-  p99Target?: string;
-  notes?: string;
-  sla?: string;
+  userAction: string;
+  p50Target: string;
+  p99Target: string;
+  notes?: string | null;
 }
 
 export interface LoadProjection {
-  metric?: string;
-  projectedVolume?: string;
-  peak?: string;
-  notes?: string;
+  metric: string;
+  projectedVolume: string;
+  peak?: string | null;
+  notes?: string | null;
 }
 
 export interface DataRetention {
-  dataType?: string;
-  retentionPeriod?: string;
-  archivalStrategy?: string;
-  notes?: string;
-  compliance?: string;
+  dataType: string;
+  retentionPeriod: string;
+  archivalStrategy: string;
+  notes?: string | null;
 }
 
 export interface GrowthProjection {
-  data?: string;
-  storageGrowthRate?: string;
-  hotStorageRequirement?: string;
-  annualColdStorageRequirement?: string;
-  notes?: string;
+  data: string;
+  storageGrowthRate: string;
+  hotStorageRequirement: string;
+  annualColdStorageRequirement: string;
+  notes?: string | null;
 }
 
-export interface Performance {
-  performanceTargets?: PerformanceTarget[];
-  loadProjections?: LoadProjection[];
-  dataRetention?: DataRetention[];
-  growthProjections?: GrowthProjection[];
+export interface PerformanceScale {
+  performanceTargets: PerformanceTarget[];
+  loadProjections: LoadProjection[];
+  dataRetention: DataRetention[];
+  growthProjections: GrowthProjection[];
 }
 
-// Testing interfaces
+// Testing and Quality interfaces - required fields per new schema
 export interface TestScenario {
-  type?: TestType;
-  description?: string;
-  steps?: string[];
-  expectedOutcome?: string;
-  priority?: TestPriority;
+  name: string;
+  type: 'Happy Path' | 'Failure';
+  given: string[];
+  when: string[];
+  then: string[];
 }
 
 export interface TestFeature {
-  feature?: string;
-  scenarios?: TestScenario[];
+  feature: string;
+  scenarios: TestScenario[];
 }
 
-export interface SmokeTest {
-  workflow?: string;
-  reason?: string;
-  keyChecks?: string[];
-  frequency?: string;
-  environment?: string;
+export interface ProductionSmokeTest {
+  workflow: string;
+  reason: string;
+  keyChecks: string;
 }
 
-export interface Monitoring {
-  metric?: string;
-  alertThreshold?: string;
-  action?: string;
-  severity?: TestPriority;
-  escalation?: string;
+export interface MonitoringAlerting {
+  metric: string;
+  alertThreshold: string;
+  action: string;
 }
 
-export interface Testing {
-  testScenarios?: TestFeature[];
-  smokeTests?: SmokeTest[];
-  monitoring?: Monitoring[];
+export interface TestingQuality {
+  testScenarios: TestFeature[];
+  productionSmokeTests: ProductionSmokeTest[];
+  monitoringAlerting: MonitoringAlerting[];
 }
 
-// Risk interfaces
-export interface Risk {
-  risk?: string;
-  identifiedBy?: string;
-  impact?: Impact;
-  probability?: Probability;
-  mitigationStrategy?: string;
-  owner?: string;
-  dueDate?: Date;
-  riskStatus?: RiskStatus;
+// Risks and Mitigations interfaces - required fields per new schema
+export interface TechnicalRisk {
+  risk: string;
+  identifiedBy: 'Product' | 'Technology' | 'Other';
+  impact: 'Low' | 'Medium' | 'High' | 'Critical';
+  probability: 'Low' | 'Medium' | 'High';
+  mitigationStrategy: string;
 }
 
-// Open Questions interface
-export interface OpenQuestion {
-  question?: string;
-  impactOnArchitecture?: string;
-  sizingImpact?: SizingImpact;
-  needByWhen?: string;
-  answer?: string;
-  answeredBy?: string;
-  answeredOn?: Date;
-  questionPriority?: TestPriority;
+export interface RisksMitigations {
+  technicalRisks: TechnicalRisk[];
 }
 
-// Main technical requirement interface
+// Open Questions interfaces - required fields per new schema
+export interface ArchitectureQuestion {
+  question: string;
+  impactOnArchitecture: string;
+  sizingImpact: 'Small' | 'Medium' | 'Large';
+  needByWhen: string;
+  answer?: string | null;
+  answeredBy?: string | null;
+  answeredOn?: string | null; // date format
+}
+
+export interface OpenQuestions {
+  architectureQuestions: ArchitectureQuestion[];
+}
+
+// Technical Requirements - Comprehensive Schema Only
 export interface TechnicalRequirement {
-  // Core required fields
+  // Database fields
   _id?: string;
-  title: string;
-  description: string;
-  priority?: Priority;
-  status?: Status;
-  projectId?: string;
+
+  // Required comprehensive schema fields
   metadata: Metadata;
-
-  // Problem context (support both naming conventions)
-  problemContext?: ProblemContext;
-  problemSolutionContext?: ProblemContext;
-
-  // Assumptions (support both simple and structured)
-  assumptionsSimple?: string[];
-  assumptions?: Assumption[];
-
-  // Security (support both naming conventions)
-  security?: Security;
-  securityAuthentication?: Security;
-
-  // Service dependencies and integrations
-  serviceDependencies?: ServiceDependencies;
-  graphqlRequirements?: GraphQLRequirements;
-
-  // Healthcare standards (flexible object for complex data)
-  healthcareStandards?: unknown;
-
-  // Workflow orchestration
-  workflowOrchestration?: unknown;
-
-  // Events and notifications
-  eventsNotifications?: unknown;
-
-  // UI technical requirements
-  uiTechnicalRequirements?: unknown;
-
-  // Performance and scale
-  performanceScale?: unknown;
-
-  // Testing quality
-  testingQuality?: unknown;
-
-  // Risks and mitigations
-  risksMitigations?: unknown;
-
-  // Open questions (support both formats)
-  openQuestions?: OpenQuestion[];
-  openQuestionsStructured?: unknown;
-
-  // Legacy structured fields for backward compatibility
-  fhirMapping?: FhirMapping[];
-  workflows?: Workflow[];
-  events?: Event[];
-  uiRequirements?: UIRequirements;
-  performance?: Performance;
-  testing?: Testing;
-  risks?: Risk[];
+  assumptions: string[];
+  problemSolutionContext: ProblemSolutionContext;
+  securityAuthentication: SecurityAuthentication;
+  serviceDependencies: ServiceDependencies;
+  healthcareStandards: HealthcareStandards;
+  workflowOrchestration: WorkflowOrchestration;
+  eventsNotifications: EventsNotifications;
+  uiTechnicalRequirements: UITechnicalRequirements;
+  performanceScale: PerformanceScale;
+  testingQuality: TestingQuality;
+  risksMitigations: RisksMitigations;
+  openQuestions: OpenQuestions;
 }
 
 // Create and Update DTO interfaces (type-only)
