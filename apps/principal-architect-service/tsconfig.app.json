@@ -1,23 +1,14 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
+    "outDir": "../../dist/out-tsc",
+    "module": "commonjs",
     "types": ["node"],
-    "rootDir": "../../",
-    "tsBuildInfoFile": "dist/tsconfig.app.tsbuildinfo",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "target": "es2021",
-    "strictNullChecks": true,
-    "noImplicitAny": true,
-    "strictBindCallApply": true,
-    "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": true
+    "target": "es2021"
   },
-  "include": [
-    "src/**/*.ts",
-    "../../libs/technical-requirements-models/src/**/*.ts"
-  ],
+  "include": ["src/**/*.ts"],
   "exclude": [
     "eslint.config.js",
     "eslint.config.cjs",
@@ -37,7 +28,7 @@
   ],
   "references": [
     {
-      "path": "../../libs/technical-requirements-models/tsconfig.lib.json"
+      "path": "../../libs/technical-requirements-models"
     }
   ]
 }

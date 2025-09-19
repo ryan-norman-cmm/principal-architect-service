@@ -1,13 +1,12 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "outDir": "../../dist/libs/technical-requirements-models",
+    "declaration": true,
+    "types": ["node"],
+    "emitDeclarationOnly": false,
+    "rootDir": "src"
   },
-  "include": ["src/**/*.ts", "config/**/*.json"],
-  "exclude": [
-    "src/**/*.spec.ts",
-    "src/**/*.test.ts",
-    "src/**/test-setup.ts",
-    "src/examples/**/*.test.ts"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }

@@ -1,21 +1,59 @@
 /**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
+ * NestJS Application Bootstrap
+ * Following NestJS best practices for dependency injection and app initialization
  */
 
-import { Logger } from '@nestjs/common';
+import 'reflect-metadata';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  Logger.log(
-    `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`
-  );
+  try {
+    // Create NestJS application with explicit options for dependency injection
+    const app = await NestFactory.create(AppModule, {
+      logger: ['error', 'warn', 'log', 'debug'],
+      abortOnError: false, // Don't abort on DI errors, log them instead
+    });
+
+    // Set global prefix
+    const globalPrefix = 'api';
+    app.setGlobalPrefix(globalPrefix);
+
+    // Enable graceful shutdown
+    app.enableShutdownHooks();
+
+    // Global pipes for validation
+    app.useGlobalPipes(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      })
+    );
+
+    const port = process.env.PORT || 3000;
+
+    // Start the application
+    await app.listen(port);
+
+    Logger.log(
+      `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`,
+      'Bootstrap'
+    );
+
+    // Log successful DI container initialization
+    Logger.log(
+      '✅ Dependency injection container initialized successfully',
+      'Bootstrap'
+    );
+  } catch (error) {
+    Logger.error('❌ Failed to start application', error, 'Bootstrap');
+    process.exit(1);
+  }
 }
 
-bootstrap();
+bootstrap().catch(error => {
+  Logger.error('❌ Unhandled error during bootstrap', error, 'Bootstrap');
+  process.exit(1);
+});

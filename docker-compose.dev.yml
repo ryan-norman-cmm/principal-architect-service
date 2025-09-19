@@ -1,20 +1,24 @@
 services:
-  # MongoDB database for development
+  # MongoDB database for development (no auth for local development)
   mongodb:
     image: mongo:7
     container_name: principal-architect-mongodb-dev
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: devpassword
       MONGO_INITDB_DATABASE: principal_architect_dev
     ports:
       - '27017:27017'
     volumes:
       - mongodb_dev_data:/data/db
-      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
     networks:
       - principal-architect-dev-network
+    command: mongod --noauth --bind_ip_all
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 networks:
   principal-architect-dev-network:

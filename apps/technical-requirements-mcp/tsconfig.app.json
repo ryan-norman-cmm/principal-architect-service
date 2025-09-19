@@ -15,7 +15,7 @@
   "exclude": ["src/**/*.test.ts", "src/**/*.spec.ts"],
   "references": [
     {
-      "path": "../../libs/technical-requirements-models/tsconfig.lib.json"
+      "path": "../../libs/technical-requirements-models"
     }
   ]
 }

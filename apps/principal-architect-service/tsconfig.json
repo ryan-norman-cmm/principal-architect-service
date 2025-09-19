@@ -4,9 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/technical-requirements-models"
-    },
-    {
       "path": "./tsconfig.app.json"
     },
     {

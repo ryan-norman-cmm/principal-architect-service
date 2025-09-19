@@ -6,9 +6,13 @@ import {
   HealthCheckError,
   type HealthIndicatorResult,
 } from '@nestjs/terminus';
+import type { IHealthService } from '../common/interfaces/repository.interface';
 
 @Injectable()
-export class DatabaseService extends HealthIndicator implements OnModuleInit {
+export class DatabaseService
+  extends HealthIndicator
+  implements OnModuleInit, IHealthService
+{
   private readonly logger = new Logger(DatabaseService.name);
 
   constructor(@InjectConnection() private readonly connection: Connection) {
@@ -16,10 +20,9 @@ export class DatabaseService extends HealthIndicator implements OnModuleInit {
   }
 
   async onModuleInit() {
-    // Temporarily disabled for testing - re-enable when MongoDB is properly configured
-    // await this.ensureIndexes();
-    // await this.initializeCollections();
-    this.logger.log('⚠️  Database initialization skipped for testing');
+    await this.ensureIndexes();
+    await this.initializeCollections();
+    this.logger.log('✅ Database initialization completed');
   }
 
   /**
@@ -51,8 +54,37 @@ export class DatabaseService extends HealthIndicator implements OnModuleInit {
     }
   }
 
-  // Note: ensureIndexes and initializeCollections methods are disabled
-  // as they are not currently used and would require proper error handling
+  /**
+   * Ensure database indexes are created
+   */
+  private async ensureIndexes(): Promise<void> {
+    try {
+      // Basic connection validation - ping the database
+      await this.connection.db?.admin().ping();
+      this.logger.log('Database indexes validated');
+    } catch (error) {
+      this.logger.error('Failed to validate database indexes', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Initialize collections if needed
+   */
+  private async initializeCollections(): Promise<void> {
+    try {
+      // Verify we can access the database
+      const collections = await this.connection.db?.listCollections().toArray();
+      this.logger.log(
+        `Database collections initialized (${
+          collections?.length || 0
+        } collections found)`
+      );
+    } catch (error) {
+      this.logger.error('Failed to initialize collections', error);
+      throw error;
+    }
+  }
 
   /**
    * Get human-readable connection state

@@ -121,7 +121,12 @@
       "Bash(nx build:*)",
       "Bash(npx eslint:*)",
       "Bash(npx ts-node:*)",
-      "Bash(brew services start:*)"
+      "Bash(brew services start:*)",
+      "Bash(env MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" timeout 10s node apps/principal-architect-service/dist/main.js)",
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" npx nx serve principal-architect-service)",
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node apps/principal-architect-service/dist/main.js)",
+      "Bash(awk:*)",
+      "Bash(xargs kill:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

@@ -5,52 +5,47 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nx/esbuild:esbuild",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+      "executor": "nx:run-commands",
       "options": {
-        "platform": "node",
-        "outputPath": "apps/principal-architect-service/dist",
-        "format": ["cjs"],
-        "bundle": true,
-        "main": "apps/principal-architect-service/src/main.ts",
-        "tsConfig": "apps/principal-architect-service/tsconfig.app.json",
-        "assets": ["apps/principal-architect-service/src/assets"],
-        "external": [
-          "express",
-          "mongoose",
-          "@nestjs/*",
-          "rxjs",
-          "class-validator",
-          "class-transformer"
-        ],
-        "esbuildOptions": {
-          "sourcemap": true,
-          "outExtension": {
-            ".js": ".js"
-          }
-        }
+        "command": "webpack-cli build",
+        "args": ["--node-env=production"],
+        "cwd": "apps/principal-architect-service"
       },
       "configurations": {
         "development": {
-          "esbuildOptions": {
-            "sourcemap": true,
-            "outExtension": {
-              ".js": ".js"
-            }
-          }
-        },
-        "production": {
-          "esbuildOptions": {
-            "sourcemap": true,
-            "outExtension": {
-              ".js": ".js"
-            }
-          }
+          "args": ["--node-env=development"]
         }
       }
     },
+    "prune-lockfile": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "executor": "@nx/js:prune-lockfile",
+      "outputs": [
+        "{workspaceRoot}/dist/principal-architect-service/package.json",
+        "{workspaceRoot}/dist/principal-architect-service/package-lock.json"
+      ],
+      "options": {
+        "buildTarget": "build"
+      }
+    },
+    "copy-workspace-modules": {
+      "dependsOn": ["build"],
+      "cache": true,
+      "outputs": [
+        "{workspaceRoot}/dist/principal-architect-service/workspace_modules"
+      ],
+      "executor": "@nx/js:copy-workspace-modules",
+      "options": {
+        "buildTarget": "build"
+      }
+    },
+    "prune": {
+      "dependsOn": ["prune-lockfile", "copy-workspace-modules"],
+      "executor": "nx:noop"
+    },
     "serve": {
+      "continuous": true,
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
       "dependsOn": ["build"],
@@ -67,12 +62,50 @@
         }
       }
     },
-    "type-check": {
+    "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc --noEmit --project apps/principal-architect-service/tsconfig.app.json"
+        "command": "vitest run",
+        "cwd": "apps/principal-architect-service"
+      }
+    },
+    "test:watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest",
+        "cwd": "apps/principal-architect-service"
+      }
+    },
+    "test:ui": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest --ui",
+        "cwd": "apps/principal-architect-service"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "apps/principal-architect-service/src/**/*.{ts,tsx}"
+        ]
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prettier --write \"apps/principal-architect-service/**/*.{js,ts,json,md}\"",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "format:check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prettier --check \"apps/principal-architect-service/**/*.{js,ts,json,md}\"",
+        "cwd": "{workspaceRoot}"
       }
     }
   },
-  "tags": ["npm:private"]
+  "tags": []
 }

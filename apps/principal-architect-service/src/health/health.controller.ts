@@ -5,8 +5,8 @@ import { DatabaseService } from '../database/database.service';
 @Controller('health')
 export class HealthController {
   constructor(
-    private health: HealthCheckService,
-    private database: DatabaseService
+    private readonly health: HealthCheckService,
+    private readonly database: DatabaseService
   ) {}
 
   @Get()

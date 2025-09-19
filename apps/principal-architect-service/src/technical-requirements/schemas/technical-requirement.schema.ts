@@ -3,18 +3,11 @@
 
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import type { Document } from 'mongoose';
-import type { SchemaRegistry } from '@principal-architect-service/technical-requirements-models';
-import type { z } from 'zod';
-
-// Get the type from our generated schema
-type TechnicalRequirementType = z.infer<
-  ReturnType<typeof SchemaRegistry.getZodSchema>
->;
 
 export type TechnicalRequirementDocument = TechnicalRequirement & Document;
 
 @Schema({ timestamps: true })
-export class TechnicalRequirement implements Partial<TechnicalRequirementType> {
+export class TechnicalRequirement {
   @Prop({ type: Object, required: true })
   metadata!: unknown;
 
