@@ -1,26 +1,45 @@
 services:
-  # MongoDB database
+  # MongoDB database (no auth for local development)
   mongodb:
-    image: mongo:7
+    image: mongo:7.0
     container_name: principal-architect-mongodb
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password123
-      MONGO_INITDB_DATABASE: principal_architect
+      MONGO_INITDB_DATABASE: principal-architect-service
     ports:
       - '27017:27017'
     volumes:
       - mongodb_data:/data/db
-      # Removed init script - now handled by NestJS application
     networks:
       - principal-architect-network
+    command: mongod --noauth --bind_ip_all
     healthcheck:
       test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # MongoDB test database
+  mongodb-test:
+    image: mongo:7.0
+    container_name: principal-architect-mongodb-test
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: principal-architect-service-test
+    ports:
+      - '27018:27017'
+    volumes:
+      - mongodb_test_data:/data/db
+    networks:
+      - principal-architect-network
+    command: mongod --noauth --bind_ip_all
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   # NestJS API Service
   api:
@@ -32,7 +51,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      MONGODB_URI: mongodb://admin:password123@mongodb:27017/principal_architect?authSource=admin
+      MONGODB_URI: mongodb://mongodb:27017/principal-architect-service
       JWT_SECRET: your-jwt-secret-change-in-production
     ports:
       - '3000:3000'
@@ -82,3 +101,6 @@ volumes:
   mongodb_data:
     driver: local
     name: principal-architect-mongodb-data
+  mongodb_test_data:
+    driver: local
+    name: principal-architect-mongodb-test-data

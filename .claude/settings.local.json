@@ -120,7 +120,8 @@
       "Bash(nx run:*)",
       "Bash(nx build:*)",
       "Bash(npx eslint:*)",
-      "Bash(npx ts-node:*)"
+      "Bash(npx ts-node:*)",
+      "Bash(brew services start:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
