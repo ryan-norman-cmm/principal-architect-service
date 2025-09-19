@@ -54,22 +54,55 @@ describe('TechnicalRequirementsService', () => {
   describe('create', () => {
     it('should create a technical requirement', async () => {
       const createDto: CreateTechnicalRequirementDto = {
-        title: 'Test Requirement',
-        description: 'Test description',
-        priority: 'high',
-        status: 'draft',
         metadata: {
-          feature: 'Test Feature',
-          purpose: 'Test Purpose',
+          feature: 'Test Requirement',
+          purpose: 'Test description for the requirement',
+          targetRelease: 'v1.0.0',
+          status: 'Draft',
+          created: '2024-01-01',
+          technicalLead: 'Test Lead',
+          productManager: 'Test PM',
         },
-        problemContext: {
+        assumptions: ['Test assumption'],
+        problemSolutionContext: {
           businessProblem: 'Test Problem',
-          technicalApproach: 'Test Approach',
+          highLevelTechnicalApproach: 'Test Approach',
+          keyTechnicalChallenges: 'Test challenges',
+          solutionArchitecture: 'Test architecture',
         },
-        security: {
+        securityAuthentication: {
           oauth2Scopes: [],
-          roleBasedAccess: [],
+          roleBasedAccessControls: [],
         },
+        serviceDependencies: { externalServices: [], internalServices: [] },
+        healthcareStandards: {
+          fhirVersion: 'R4',
+          fhirResources: [],
+          hl7Standards: [],
+          hipaaCompliance: { required: true, controls: [] },
+        },
+        workflowOrchestration: { workflowFramework: 'Test', workflowSteps: [] },
+        eventsNotifications: { eventTypes: [], notificationChannels: [] },
+        uiTechnicalRequirements: {
+          accessibilityCompliance: { standard: 'WCAG 2.1', level: 'AA' },
+          browserSupport: [],
+        },
+        performanceScale: {
+          expectedLoad: { concurrent: 100, peak: 1000 },
+          responseTime: { target: 200, maximum: 500 },
+          scalingStrategy: 'Test strategy',
+        },
+        testingQuality: {
+          testingStrategy: 'Test strategy',
+          testTypes: [],
+          qualityGates: [],
+        },
+        risksMitigations: {
+          technicalRisks: [],
+          securityRisks: [],
+          operationalRisks: [],
+        },
+        openQuestions: [],
       };
 
       mockModel.create.mockReturnValue(mockTechnicalRequirement);
@@ -137,8 +170,15 @@ describe('TechnicalRequirementsService', () => {
     it('should update a technical requirement', async () => {
       const id = '507f1f77bcf86cd799439011';
       const updateDto: UpdateTechnicalRequirementDto = {
-        title: 'Updated Requirement',
-        priority: 'critical',
+        metadata: {
+          feature: 'Updated Requirement',
+          purpose: 'Updated description',
+          targetRelease: 'v1.1.0',
+          status: 'Review',
+          created: '2024-01-01',
+          technicalLead: 'Test Lead',
+          productManager: 'Test PM',
+        },
       };
 
       const updatedRequirement = { ...mockTechnicalRequirement, ...updateDto };
@@ -157,7 +197,15 @@ describe('TechnicalRequirementsService', () => {
     it('should return null when technical requirement not found', async () => {
       const id = '507f1f77bcf86cd799439011';
       const updateDto: UpdateTechnicalRequirementDto = {
-        title: 'Updated Requirement',
+        metadata: {
+          feature: 'Updated Requirement',
+          purpose: 'Updated description',
+          targetRelease: 'v1.1.0',
+          status: 'Review',
+          created: '2024-01-01',
+          technicalLead: 'Test Lead',
+          productManager: 'Test PM',
+        },
       };
 
       mockModel.findByIdAndUpdate.mockReturnValue({

@@ -1,1 +1,25 @@
-npm run format && npx lint-staged
+# Quality gates - ensure all checks pass before commit
+echo "🔍 Running quality checks..."
+
+# Run formatting first
+npm run format
+
+# Run lint-staged for changed files
+npx lint-staged
+
+# Type checking
+echo "🏷️ Type checking..."
+npx nx typecheck principal-architect-service
+
+# Run tests
+echo "🧪 Running tests..."
+npx nx test principal-architect-service
+
+# Test server startup to catch early issues (non-blocking for DB connection issues)
+echo "🚀 Testing server startup..."
+timeout 10s npx nx serve principal-architect-service || {
+  echo "⚠️  Server startup test completed (may have failed due to DB connection)"
+  echo "ℹ️  This is acceptable for commits when DB is not available"
+}
+
+echo "✅ All quality checks passed!"

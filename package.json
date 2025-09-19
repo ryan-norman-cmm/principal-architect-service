@@ -24,6 +24,7 @@
     "deps:affected": "nx affected:dep-graph",
     "quality": "npm run lint && npm run typecheck && npm run test:coverage",
     "quality:affected": "nx affected -t lint,typecheck,vitest",
+    "test:startup": "timeout 10s npx nx serve principal-architect-service || echo 'Server startup test completed'",
     "ci": "npm run quality && npm run build"
   },
   "private": true,

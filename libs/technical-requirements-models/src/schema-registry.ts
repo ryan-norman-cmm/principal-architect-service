@@ -225,8 +225,5 @@ export class SchemaRegistry {
 // Type exports - Get types from generated Zod schemas
 // Use SchemaRegistry.getZodSchema('SchemaName') and z.infer<> to get TypeScript types
 
-// Initialize the registry automatically when this module is imported
-// Note: In practice, you might want to call this explicitly at application startup
-SchemaRegistry.initialize().catch(error => {
-  console.error('Failed to auto-initialize SchemaRegistry:', error);
-});
+// Note: Initialize the registry explicitly at application startup using:
+// SchemaRegistry.initialize().catch(error => console.error('Failed to initialize SchemaRegistry:', error));
