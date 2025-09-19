@@ -27,7 +27,7 @@ npx nx run-many -t build --parallel=3
 
 # Test server startup to catch early issues (non-blocking for DB connection issues)
 echo "🚀 Testing server startup..."
-timeout 10s npx nx serve principal-architect-service || {
+PORT=4753 timeout 10s npx nx serve principal-architect-service || {
   echo "⚠️  Server startup test completed (may have failed due to DB connection)"
   echo "ℹ️  This is acceptable for commits when DB is not available"
 }

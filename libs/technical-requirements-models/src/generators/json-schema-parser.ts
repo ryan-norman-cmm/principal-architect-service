@@ -58,13 +58,23 @@ export class JSONSchemaParser {
       return this.schemaCache;
     }
 
-    const schemaPath = path.join(
+    // Try the bundled location first (for MCP server)
+    let schemaPath = path.join(
       __dirname,
-      '..',
-      '..',
       'config',
       'technical-requirements.schema.json'
     );
+
+    // Fallback to development location (for library in source)
+    if (!fs.existsSync(schemaPath)) {
+      schemaPath = path.join(
+        __dirname,
+        '..',
+        '..',
+        'config',
+        'technical-requirements.schema.json'
+      );
+    }
 
     try {
       const schemaContent = fs.readFileSync(schemaPath, 'utf-8');

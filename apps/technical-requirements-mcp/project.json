@@ -15,7 +15,14 @@
         "bundle": true,
         "main": "apps/technical-requirements-mcp/src/main.ts",
         "tsConfig": "apps/technical-requirements-mcp/tsconfig.app.json",
-        "assets": ["apps/technical-requirements-mcp/src/assets"],
+        "assets": [
+          "apps/technical-requirements-mcp/src/assets",
+          {
+            "glob": "technical-requirements.schema.json",
+            "input": "libs/technical-requirements-models/config/",
+            "output": "config/"
+          }
+        ],
         "external": ["reflect-metadata"],
         "esbuildOptions": {
           "sourcemap": true,

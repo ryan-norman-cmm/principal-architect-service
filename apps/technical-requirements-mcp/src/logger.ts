@@ -10,7 +10,7 @@ export const logger = winston.createLogger({
   ),
   defaultMeta: { service: 'technical-requirements-mcp' },
   transports: [
-    // Write to stderr for MCP compatibility (MCP servers use stderr for logging)
+    // Write to stderr only for MCP compatibility (MCP servers use stderr for logging)
     new winston.transports.Console({
       format: winston.format.combine(
         winston.format.colorize(),
@@ -20,12 +20,3 @@ export const logger = winston.createLogger({
     }),
   ],
 });
-
-// If we're not in production, log to the console with simple formatting
-if (process.env.NODE_ENV !== 'production') {
-  logger.add(
-    new winston.transports.Console({
-      format: winston.format.simple(),
-    })
-  );
-}
