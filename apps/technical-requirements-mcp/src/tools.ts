@@ -1,7 +1,8 @@
 import axios from 'axios';
 import {
-  CreateTechnicalRequirementSchema,
-  UpdateTechnicalRequirementSchema,
+  getCreateTechnicalRequirementSchema,
+  getUpdateTechnicalRequirementSchema,
+  ensureSchemasInitialized,
 } from './schemas';
 
 const API_BASE_URL = process.env.API_URL || 'http://localhost:3000';
@@ -149,9 +150,12 @@ interface ToolCallArgs {
 
 export async function handleToolCall(name: string, args: ToolCallArgs) {
   try {
+    // Ensure schemas are initialized before using them
+    await ensureSchemasInitialized();
+
     switch (name) {
       case 'create_feature_requirements': {
-        const createData = CreateTechnicalRequirementSchema.parse(args);
+        const createData = getCreateTechnicalRequirementSchema().parse(args);
         const createResponse = await axios.post(
           `${API_BASE_URL}/technical-requirements`,
           createData
@@ -189,7 +193,9 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
       }
 
       case 'update_feature_requirements': {
-        const updateData = UpdateTechnicalRequirementSchema.parse(args.updates);
+        const updateData = getUpdateTechnicalRequirementSchema().parse(
+          args.updates
+        );
         const updateResponse = await axios.patch(
           `${API_BASE_URL}/technical-requirements/${args.id}`,
           updateData
