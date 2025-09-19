@@ -8,3 +8,4 @@ export * from './generators/json-schema-parser';
 export * from './generators/zod-generator';
 export * from './generators/dto-generator';
 export * from './generators/mongoose-generator';
+export * from './generators/schema-transformer';

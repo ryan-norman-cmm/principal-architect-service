@@ -1,6 +1,9 @@
 import { vi } from 'vitest';
-import { Test, TestingModule } from '@nestjs/testing';
-import { HealthCheckService, HealthIndicatorResult } from '@nestjs/terminus';
+import { Test, type TestingModule } from '@nestjs/testing';
+import {
+  HealthCheckService,
+  type HealthIndicatorResult,
+} from '@nestjs/terminus';
 import { HealthController } from './health.controller';
 import { DatabaseService } from '../database/database.service';
 

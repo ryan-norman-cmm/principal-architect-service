@@ -1,109 +1,50 @@
 import axios from 'axios';
 import {
-  getCreateTechnicalRequirementSchema,
   getUpdateTechnicalRequirementSchema,
   ensureSchemasInitialized,
 } from './schemas';
+import { SchemaTransformer } from '@principal-architect-service/technical-requirements-models';
 
 const API_BASE_URL = process.env.API_URL || 'http://localhost:3000';
 
-export const tools = [
-  {
-    name: 'create_feature_requirements',
-    description:
-      'Create comprehensive technical requirements for a new feature or service',
-    inputSchema: {
+// Generate dynamic input schema that supports both simple and comprehensive input
+const generateDynamicInputSchema = () => {
+  try {
+    return SchemaTransformer.generateMCPInputSchema('TechnicalRequirement');
+  } catch {
+    // Fallback schema if generation fails
+    return {
       type: 'object',
       properties: {
         title: {
           type: 'string',
-          description: 'Feature title',
+          description: 'Feature title (will map to metadata.feature)',
           minLength: 1,
           maxLength: 200,
         },
         description: {
           type: 'string',
-          description: 'Feature description',
+          description: 'Feature description (will map to metadata.purpose)',
           minLength: 1,
           maxLength: 1000,
-        },
-        priority: {
-          type: 'string',
-          enum: ['Low', 'Medium', 'High', 'Critical'],
-          description: 'Priority level',
         },
         status: {
           type: 'string',
           enum: ['Draft', 'Review', 'Approved', 'Final'],
           description: 'Current status',
         },
-        projectId: {
-          type: 'string',
-          description: 'Optional project ID',
-          maxLength: 100,
-        },
-        metadata: {
-          type: 'object',
-          properties: {
-            feature: { type: 'string' },
-            purpose: { type: 'string' },
-            targetRelease: { type: 'string' },
-            requirementStatus: {
-              type: 'string',
-              enum: ['Draft', 'Review', 'Approved', 'Final'],
-            },
-            technicalLead: { type: 'string' },
-            productManager: { type: 'string' },
-          },
-          required: [],
-        },
-        problemContext: {
-          type: 'object',
-          properties: {
-            businessProblem: { type: 'string' },
-            technicalApproach: { type: 'string' },
-            keyChallenges: { type: 'string' },
-            solutionArchitecture: { type: 'string' },
-          },
-          required: [],
-        },
-        security: {
-          type: 'object',
-          properties: {
-            oauth2Scopes: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  scope: { type: 'string' },
-                  purpose: { type: 'string' },
-                  userRoles: { type: 'array', items: { type: 'string' } },
-                },
-              },
-            },
-            roleBasedAccess: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  userRole: { type: 'string' },
-                  controlName: { type: 'string' },
-                  dataResource: { type: 'string' },
-                  accessLevel: {
-                    type: 'string',
-                    enum: ['Read', 'Write', 'Full'],
-                  },
-                  contextRestrictions: { type: 'string' },
-                  requiredScope: { type: 'string' },
-                },
-              },
-            },
-          },
-          required: [],
-        },
       },
-      required: ['title', 'description', 'metadata'],
-    },
+      required: ['title', 'description'],
+    };
+  }
+};
+
+export const tools = [
+  {
+    name: 'create_feature_requirements',
+    description:
+      'Create comprehensive technical requirements for a new feature or service. Supports both simple input (title, description) and comprehensive structured input matching the full technical requirements schema.',
+    inputSchema: generateDynamicInputSchema(),
   },
   {
     name: 'get_feature_requirements',
@@ -155,7 +96,30 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
 
     switch (name) {
       case 'create_feature_requirements': {
-        const createData = getCreateTechnicalRequirementSchema().parse(args);
+        // Use dynamic schema transformation to handle input with intelligent defaults
+        const transformationResult = SchemaTransformer.transformAndValidate(
+          'TechnicalRequirement',
+          args
+        );
+
+        if (!transformationResult.success) {
+          return {
+            content: [
+              {
+                type: 'text',
+                text: `Validation error: ${transformationResult.error.issues
+                  .map(
+                    (e: { path: string[]; message: string }) =>
+                      `${e.path.join('.')}: ${e.message}`
+                  )
+                  .join(', ')}`,
+              },
+            ],
+            isError: true,
+          };
+        }
+
+        const createData = transformationResult.data;
         const createResponse = await axios.post(
           `${API_BASE_URL}/technical-requirements`,
           createData
