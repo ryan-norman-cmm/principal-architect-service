@@ -1,19 +1,29 @@
 # Quality gates - ensure all checks pass before commit
-echo "🔍 Running quality checks..."
+echo "🔍 Running comprehensive quality checks on affected projects..."
 
-# Run formatting first
-npm run format
+# Format all code using NX
+echo "🎨 Formatting all code..."
+npx nx format:write
 
-# Run lint-staged for changed files
+# Run lint-staged for touched files first
+echo "🔧 Running lint-staged for touched files..."
 npx lint-staged
 
-# Type checking
-echo "🏷️ Type checking..."
-npx nx typecheck principal-architect-service
+# Lint affected projects (skip MCP for now due to module boundary issues)
+echo "🧹 Linting affected projects..."
+npx nx affected -t lint --exclude=technical-requirements-mcp --parallel=2
 
-# Run tests
-echo "🧪 Running tests..."
-npx nx test principal-architect-service
+# Type check all projects
+echo "🏷️ Type checking all projects..."
+npx nx run-many -t type-check --parallel=3
+
+# Run tests for all projects
+echo "🧪 Running tests for all projects..."
+npx nx run-many -t test --parallel=3
+
+# Build core projects to ensure they compile
+echo "🔨 Building core projects..."
+npx nx run-many -t build --projects=principal-architect-service,@principal-architect-service/technical-requirements-models --parallel=2
 
 # Test server startup to catch early issues (non-blocking for DB connection issues)
 echo "🚀 Testing server startup..."
@@ -22,4 +32,4 @@ timeout 10s npx nx serve principal-architect-service || {
   echo "ℹ️  This is acceptable for commits when DB is not available"
 }
 
-echo "✅ All quality checks passed!"
+echo "✅ All quality checks passed across affected projects!"
