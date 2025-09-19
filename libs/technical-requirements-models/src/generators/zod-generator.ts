@@ -12,7 +12,9 @@ export class ZodGenerator {
   static generateSchema(schemaName: string): z.ZodSchema {
     // Check cache first
     if (this.generatedSchemas.has(schemaName)) {
-      return this.generatedSchemas.get(schemaName)!;
+      const cached = this.generatedSchemas.get(schemaName);
+      if (!cached) throw new Error(`Schema not found: ${schemaName}`);
+      return cached;
     }
 
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
@@ -31,7 +33,7 @@ export class ZodGenerator {
    */
   private static buildObjectSchema(
     fields: Record<string, ParsedField>
-  ): z.ZodObject<any> {
+  ): z.ZodObject<z.ZodRawShape> {
     const shape: Record<string, z.ZodSchema> = {};
 
     for (const [fieldName, fieldDef] of Object.entries(fields)) {
@@ -87,12 +89,16 @@ export class ZodGenerator {
   /**
    * Build a Zod string schema with validations
    */
-  private static buildStringSchema(
-    field: ParsedField
-  ): z.ZodString | z.ZodEnum<any> {
+  private static buildStringSchema(field: ParsedField): z.ZodTypeAny {
     // Apply enum constraint first
     if (field.enum && field.enum.length > 0) {
-      return z.enum(field.enum as any);
+      // Ensure we have at least one enum value
+      const enumArray = Array.isArray(field.enum) ? field.enum : [field.enum];
+      if (enumArray.length === 0) {
+        throw new Error('Enum field must have at least one value');
+      }
+      // Cast to proper enum format for z.enum
+      return z.enum(enumArray as [string, ...string[]]);
     }
 
     let schema = z.string();
@@ -117,7 +123,7 @@ export class ZodGenerator {
   /**
    * Build a Zod array schema
    */
-  private static buildArraySchema(field: ParsedField): z.ZodArray<any> {
+  private static buildArraySchema(field: ParsedField): z.ZodArray<z.ZodSchema> {
     if (!field.items) {
       return z.array(z.unknown());
     }
@@ -171,7 +177,7 @@ export class ZodGenerator {
    */
   private static buildObjectSchemaWithLazyRefs(
     fields: Record<string, ParsedField>
-  ): z.ZodObject<any> {
+  ): z.ZodObject<z.ZodRawShape> {
     const shape: Record<string, z.ZodSchema> = {};
 
     for (const [fieldName, fieldDef] of Object.entries(fields)) {
@@ -229,7 +235,7 @@ export class ZodGenerator {
    */
   private static buildArraySchemaWithLazyRefs(
     field: ParsedField
-  ): z.ZodArray<any> {
+  ): z.ZodArray<z.ZodSchema> {
     if (!field.items) {
       return z.array(z.unknown());
     }
@@ -249,7 +255,8 @@ export class ZodGenerator {
     }
 
     // For nested objects that might be circular references, use lazy loading
-    return z.lazy(() => this.buildObjectSchemaWithLazyRefs(field.properties!));
+    const { properties } = field;
+    return z.lazy(() => this.buildObjectSchemaWithLazyRefs(properties));
   }
 
   /**

@@ -26,8 +26,9 @@ export class DTOGenerator {
    */
   static generateDTO(schemaName: string): DTOClassDefinition {
     // Check cache first
-    if (this.generatedDTOs.has(schemaName)) {
-      return this.generatedDTOs.get(schemaName)!;
+    const cached = this.generatedDTOs.get(schemaName);
+    if (cached) {
+      return cached;
     }
 
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);

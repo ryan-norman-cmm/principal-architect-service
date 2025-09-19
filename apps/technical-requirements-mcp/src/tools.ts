@@ -4,7 +4,7 @@ import {
   UpdateTechnicalRequirementSchema,
 } from './schemas';
 
-const API_BASE_URL = process.env.API_URL!;
+const API_BASE_URL = process.env.API_URL || 'http://localhost:3000';
 
 export const tools = [
   {
@@ -143,7 +143,11 @@ export const tools = [
   },
 ];
 
-export async function handleToolCall(name: string, args: any) {
+interface ToolCallArgs {
+  [key: string]: unknown;
+}
+
+export async function handleToolCall(name: string, args: ToolCallArgs) {
   try {
     switch (name) {
       case 'create_feature_requirements': {
@@ -207,7 +211,7 @@ export async function handleToolCall(name: string, args: any) {
       case 'find_requirements_by_feature': {
         const featureResponse = await axios.get(
           `${API_BASE_URL}/technical-requirements/by-feature/${encodeURIComponent(
-            args.feature
+            args.feature as string
           )}`
         );
         return {

@@ -3,17 +3,17 @@
 
 // Type-only export for TypeScript
 export interface CreateTechnicalRequirementDto {
-  metadata: any;
+  metadata: unknown;
   assumptions: string[];
-  problemSolutionContext: any;
-  securityAuthentication: any;
-  serviceDependencies: any;
-  healthcareStandards: any;
-  workflowOrchestration: any;
-  eventsNotifications: any;
-  uiTechnicalRequirements: any;
-  performanceScale: any;
-  testingQuality: any;
-  risksMitigations: any;
-  openQuestions: any;
+  problemSolutionContext: unknown;
+  securityAuthentication: unknown;
+  serviceDependencies: unknown;
+  healthcareStandards: unknown;
+  workflowOrchestration: unknown;
+  eventsNotifications: unknown;
+  uiTechnicalRequirements: unknown;
+  performanceScale: unknown;
+  testingQuality: unknown;
+  risksMitigations: unknown;
+  openQuestions: unknown;
 }

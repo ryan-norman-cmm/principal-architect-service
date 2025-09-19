@@ -11,6 +11,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { tools, handleToolCall } from './tools.js';
 import { prompts, getPromptTemplate } from './prompts.js';
+import { logger } from './logger.js';
 
 const server = new Server(
   {
@@ -73,25 +74,25 @@ server.setRequestHandler(GetPromptRequestSchema, async request => {
 async function main() {
   const transport = new StdioServerTransport();
 
-  console.error('Starting Technical Requirements MCP Server...');
-  console.error('API URL:', process.env.API_URL || 'http://localhost:3000');
+  logger.info('Starting Technical Requirements MCP Server...');
+  logger.info('API URL:', process.env.API_URL || 'http://localhost:3000');
 
   await server.connect(transport);
-  console.error('Server connected and ready!');
+  logger.info('Server connected and ready!');
 }
 
 // Handle shutdown gracefully
 process.on('SIGINT', async () => {
-  console.error('Shutting down...');
+  logger.info('Shutting down...');
   process.exit(0);
 });
 
 process.on('SIGTERM', async () => {
-  console.error('Shutting down...');
+  logger.info('Shutting down...');
   process.exit(0);
 });
 
 main().catch(error => {
-  console.error('Failed to start server:', error);
+  logger.error('Failed to start server:', error);
   process.exit(1);
 });

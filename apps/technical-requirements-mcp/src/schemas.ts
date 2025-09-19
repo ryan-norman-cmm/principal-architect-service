@@ -8,7 +8,9 @@ export const CreateTechnicalRequirementSchema = SchemaRegistry.getZodSchema(
   'TechnicalRequirement'
 );
 export const UpdateTechnicalRequirementSchema = (
-  SchemaRegistry.getZodSchema('TechnicalRequirement') as any
+  SchemaRegistry.getZodSchema(
+    'TechnicalRequirement'
+  ) as z.ZodObject<z.ZodRawShape>
 ).partial();
 
 // Simple type exports using Zod inference

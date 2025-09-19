@@ -44,7 +44,7 @@ export const prompts = [
 
 export function getPromptTemplate(
   name: string,
-  args: Record<string, any>
+  args: Record<string, unknown>
 ): string {
   switch (name) {
     case 'define_feature_requirements':
@@ -227,9 +227,9 @@ For each section, provide:
 Focus on actionable feedback that helps achieve template compliance and implementation readiness.`;
 
     case 'compare_features':
-      return `Compare technical requirements across multiple features: ${args.requirement_ids.join(
-        ', '
-      )}
+      return `Compare technical requirements across multiple features: ${(
+        args.requirement_ids as string[]
+      ).join(', ')}
 
 Analyze these requirements documents to identify optimization opportunities and architectural consistency.
 

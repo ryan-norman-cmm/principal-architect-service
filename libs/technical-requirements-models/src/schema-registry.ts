@@ -27,36 +27,29 @@ export class SchemaRegistry {
       return;
     }
 
-    try {
-      // Parse the JSON schema
-      JSONSchemaParser.getAllSchemaDefinitions();
+    // Parse the JSON schema
+    JSONSchemaParser.getAllSchemaDefinitions();
 
-      // Generate all Zod schemas
-      const zodSchemas = ZodGenerator.generateAllSchemas();
-      for (const [name, schema] of Object.entries(zodSchemas)) {
-        this.zodSchemas.set(name, schema);
-      }
-
-      // Generate all DTO definitions
-      const dtoDefinitions = DTOGenerator.generateAllDTOs();
-      for (const [name, definition] of Object.entries(dtoDefinitions)) {
-        this.dtoDefinitions.set(name, definition);
-      }
-
-      // Generate all Mongoose definitions
-      const mongooseDefinitions = MongooseGenerator.generateAllSchemas();
-      for (const [name, definition] of Object.entries(mongooseDefinitions)) {
-        this.mongooseDefinitions.set(name, definition);
-      }
-
-      this.initialized = true;
-      console.log(
-        `SchemaRegistry initialized with ${this.zodSchemas.size} schemas`
-      );
-    } catch (error) {
-      console.error('Failed to initialize SchemaRegistry:', error);
-      throw error;
+    // Generate all Zod schemas
+    const zodSchemas = ZodGenerator.generateAllSchemas();
+    for (const [name, schema] of Object.entries(zodSchemas)) {
+      this.zodSchemas.set(name, schema);
     }
+
+    // Generate all DTO definitions
+    const dtoDefinitions = DTOGenerator.generateAllDTOs();
+    for (const [name, definition] of Object.entries(dtoDefinitions)) {
+      this.dtoDefinitions.set(name, definition);
+    }
+
+    // Generate all Mongoose definitions
+    const mongooseDefinitions = MongooseGenerator.generateAllSchemas();
+    for (const [name, definition] of Object.entries(mongooseDefinitions)) {
+      this.mongooseDefinitions.set(name, definition);
+    }
+
+    this.initialized = true;
+    // SchemaRegistry initialized successfully
   }
 
   /**

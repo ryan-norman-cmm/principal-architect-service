@@ -22,7 +22,7 @@ import databaseConfig from '../config/database.config';
               connection.on('connected', () => {
                 Logger.log('Connected to MongoDB', 'DatabaseModule');
               });
-              connection.on('error', (error: any) => {
+              connection.on('error', (error: Error) => {
                 Logger.error(
                   'MongoDB connection error:',
                   error,

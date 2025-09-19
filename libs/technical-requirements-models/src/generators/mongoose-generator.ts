@@ -15,6 +15,19 @@ export interface MongoosePropertyDefinition {
   maxLength?: number;
 }
 
+interface MongoosePropertyConfig {
+  type: string;
+  required?: boolean;
+  enum?: string[];
+  match?: string | RegExp;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  default?: unknown;
+  ref?: string;
+}
+
 export interface MongooseClassDefinition {
   className: string;
   imports: string[];
@@ -36,8 +49,9 @@ export class MongooseGenerator {
    */
   static generateSchema(schemaName: string): MongooseClassDefinition {
     // Check cache first
-    if (this.generatedSchemas.has(schemaName)) {
-      return this.generatedSchemas.get(schemaName)!;
+    const cached = this.generatedSchemas.get(schemaName);
+    if (cached) {
+      return cached;
     }
 
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
@@ -121,7 +135,7 @@ export class MongooseGenerator {
     propConfig: string;
     type: string;
   } {
-    const config: Record<string, any> = {
+    const config: MongoosePropertyConfig = {
       type: 'String',
     };
 
@@ -138,11 +152,11 @@ export class MongooseGenerator {
     }
 
     if (field.minLength !== undefined) {
-      config.minlength = field.minLength;
+      config.minLength = field.minLength;
     }
 
     if (field.maxLength !== undefined) {
-      config.maxlength = field.maxLength;
+      config.maxLength = field.maxLength;
     }
 
     const propConfig = this.formatPropConfig(config);
@@ -158,7 +172,7 @@ export class MongooseGenerator {
     propConfig: string;
     type: string;
   } {
-    const config: Record<string, any> = {
+    const config: MongoosePropertyConfig = {
       type: 'Number',
     };
 
@@ -179,7 +193,7 @@ export class MongooseGenerator {
     propConfig: string;
     type: string;
   } {
-    const config: Record<string, any> = {
+    const config: MongoosePropertyConfig = {
       type: 'Boolean',
     };
 
@@ -200,7 +214,9 @@ export class MongooseGenerator {
     field: ParsedField,
     _imports: Set<string>
   ): { propConfig: string; type: string } {
-    const config: Record<string, any> = {};
+    const config: MongoosePropertyConfig = {
+      type: 'Array',
+    };
 
     if (field.required) {
       config.required = true;
@@ -248,7 +264,7 @@ export class MongooseGenerator {
     field: ParsedField,
     _imports: Set<string>
   ): { propConfig: string; type: string } {
-    const config: Record<string, any> = {
+    const config: MongoosePropertyConfig = {
       type: 'Object',
     };
 
@@ -289,7 +305,7 @@ export class MongooseGenerator {
   /**
    * Format @Prop decorator configuration
    */
-  private static formatPropConfig(config: Record<string, any>): string {
+  private static formatPropConfig(config: MongoosePropertyConfig): string {
     const entries = Object.entries(config);
 
     if (entries.length === 0) {

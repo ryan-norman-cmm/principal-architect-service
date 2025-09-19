@@ -4,12 +4,12 @@ import {
   type PipeTransform,
   type ArgumentMetadata,
 } from '@nestjs/common';
-import { validate } from 'class-validator';
+import { validate, type ValidationError } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 
 @Injectable()
-export class ValidationPipe implements PipeTransform<any> {
-  async transform(value: any, { metatype }: ArgumentMetadata) {
+export class ValidationPipe implements PipeTransform<unknown> {
+  async transform(value: unknown, { metatype }: ArgumentMetadata) {
     if (!metatype || !this.toValidate(metatype)) {
       return value;
     }
@@ -34,8 +34,8 @@ export class ValidationPipe implements PipeTransform<any> {
     return object;
   }
 
-  private toValidate(metatype: new (...args: any[]) => any): boolean {
-    const types: (new (...args: any[]) => any)[] = [
+  private toValidate(metatype: new (...args: unknown[]) => unknown): boolean {
+    const types: (new (...args: unknown[]) => unknown)[] = [
       String,
       Boolean,
       Number,
@@ -45,7 +45,7 @@ export class ValidationPipe implements PipeTransform<any> {
     return !types.includes(metatype);
   }
 
-  private buildErrorMessages(errors: any[]): string[] {
+  private buildErrorMessages(errors: ValidationError[]): string[] {
     const messages: string[] = [];
 
     for (const error of errors) {

@@ -16,43 +16,43 @@ export type TechnicalRequirementDocument = TechnicalRequirement & Document;
 @Schema({ timestamps: true })
 export class TechnicalRequirement implements Partial<TechnicalRequirementType> {
   @Prop({ type: Object, required: true })
-  metadata!: any;
+  metadata!: unknown;
 
   @Prop({ type: [String], required: true })
   assumptions!: string[];
 
   @Prop({ type: Object, required: true })
-  problemSolutionContext!: any;
+  problemSolutionContext!: unknown;
 
   @Prop({ type: Object, required: true })
-  securityAuthentication!: any;
+  securityAuthentication!: unknown;
 
   @Prop({ type: Object, required: true })
-  serviceDependencies!: any;
+  serviceDependencies!: unknown;
 
   @Prop({ type: Object, required: true })
-  healthcareStandards!: any;
+  healthcareStandards!: unknown;
 
   @Prop({ type: Object, required: true })
-  workflowOrchestration!: any;
+  workflowOrchestration!: unknown;
 
   @Prop({ type: Object, required: true })
-  eventsNotifications!: any;
+  eventsNotifications!: unknown;
 
   @Prop({ type: Object, required: true })
-  uiTechnicalRequirements!: any;
+  uiTechnicalRequirements!: unknown;
 
   @Prop({ type: Object, required: true })
-  performanceScale!: any;
+  performanceScale!: unknown;
 
   @Prop({ type: Object, required: true })
-  testingQuality!: any;
+  testingQuality!: unknown;
 
   @Prop({ type: Object, required: true })
-  risksMitigations!: any;
+  risksMitigations!: unknown;
 
   @Prop({ type: Object, required: true })
-  openQuestions!: any;
+  openQuestions!: unknown;
 }
 
 export const TechnicalRequirementSchema =

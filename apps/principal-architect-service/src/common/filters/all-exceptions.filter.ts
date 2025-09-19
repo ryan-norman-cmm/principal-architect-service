@@ -12,7 +12,7 @@ import { MongooseError } from 'mongoose';
 interface ValidationErrorDetail {
   field: string;
   message: string;
-  value?: any;
+  value?: unknown;
 }
 
 interface ErrorResponse {
@@ -71,7 +71,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         status === HttpStatus.BAD_REQUEST &&
         typeof exceptionResponse === 'object'
       ) {
-        const responseObj = exceptionResponse as any;
+        const responseObj = exceptionResponse as Record<string, unknown>;
 
         if (responseObj.message && Array.isArray(responseObj.message)) {
           return {
@@ -95,7 +95,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message:
           typeof exceptionResponse === 'string'
             ? exceptionResponse
-            : (exceptionResponse as any).message || exception.message,
+            : (exceptionResponse &&
+              typeof exceptionResponse === 'object' &&
+              'message' in exceptionResponse
+                ? ((exceptionResponse as Record<string, unknown>)
+                    .message as string)
+                : exception.message) || exception.message,
         error: exception.name,
         correlationId,
       };
@@ -197,11 +202,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
           error: 'Cast Error',
           details: [
             {
-              field: (error as any).path,
-              message: `Invalid ${(error as any).kind}: ${
-                (error as any).value
-              }`,
-              value: (error as any).value,
+              field: (error as unknown as Record<string, unknown>)
+                .path as string,
+              message: `Invalid ${
+                (error as unknown as Record<string, unknown>).kind
+              }: ${(error as unknown as Record<string, unknown>).value}`,
+              value: (error as unknown as Record<string, unknown>).value,
             },
           ],
           correlationId,
@@ -231,15 +237,24 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
   }
 
-  private parseMongooseValidationError(error: any): ValidationErrorDetail[] {
+  private parseMongooseValidationError(
+    error: unknown
+  ): ValidationErrorDetail[] {
     const details: ValidationErrorDetail[] = [];
 
-    if (error.errors) {
-      for (const [field, fieldError] of Object.entries(error.errors)) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'errors' in error &&
+      error.errors
+    ) {
+      for (const [field, fieldError] of Object.entries(
+        error.errors as Record<string, unknown>
+      )) {
         details.push({
           field,
-          message: (fieldError as any).message,
-          value: (fieldError as any).value,
+          message: (fieldError as Record<string, unknown>).message as string,
+          value: (fieldError as Record<string, unknown>).value,
         });
       }
     }
@@ -248,22 +263,48 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private isMongoError(
-    exception: any
-  ): exception is { code: number; keyValue: any } {
-    return exception && typeof exception.code === 'number';
+    exception: unknown
+  ): exception is { code: number; keyValue: Record<string, unknown> } {
+    return (
+      !!exception &&
+      typeof exception === 'object' &&
+      'code' in exception &&
+      typeof (exception as Record<string, unknown>).code === 'number'
+    );
   }
 
-  private extractDuplicateField(exception: any): string {
-    if (exception.keyValue) {
-      return Object.keys(exception.keyValue)[0] || 'field';
+  private extractDuplicateField(exception: unknown): string {
+    if (
+      exception &&
+      typeof exception === 'object' &&
+      'keyValue' in exception &&
+      typeof (exception as Record<string, unknown>).keyValue === 'object' &&
+      (exception as Record<string, unknown>).keyValue
+    ) {
+      return (
+        Object.keys(
+          (exception as Record<string, unknown>).keyValue as Record<
+            string,
+            unknown
+          >
+        )[0] || 'field'
+      );
     }
     return 'field';
   }
 
-  private extractDuplicateValue(exception: any): any {
-    if (exception.keyValue) {
-      const field = Object.keys(exception.keyValue)[0];
-      return field ? exception.keyValue[field] : null;
+  private extractDuplicateValue(exception: unknown): unknown {
+    if (
+      exception &&
+      typeof exception === 'object' &&
+      'keyValue' in exception &&
+      typeof (exception as Record<string, unknown>).keyValue === 'object' &&
+      (exception as Record<string, unknown>).keyValue
+    ) {
+      const keyValue = (exception as Record<string, unknown>)
+        .keyValue as Record<string, unknown>;
+      const field = Object.keys(keyValue)[0];
+      return field ? keyValue[field] : null;
     }
     return null;
   }

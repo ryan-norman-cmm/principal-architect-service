@@ -1,5 +1,7 @@
 // Test script to verify the schema generators work correctly
 
+/* eslint-disable no-console */
+
 import { SchemaRegistry } from '../schema-registry';
 import { JSONSchemaParser } from './json-schema-parser';
 import { ZodGenerator } from './zod-generator';
