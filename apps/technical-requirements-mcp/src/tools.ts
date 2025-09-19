@@ -3,12 +3,6 @@ import {
   CreateTechnicalRequirementSchema,
   UpdateTechnicalRequirementSchema,
 } from './schemas';
-import {
-  Priority,
-  Status,
-  RequirementStatus,
-  AccessLevel,
-} from '@principal-architect-service/technical-requirements-models';
 
 const API_BASE_URL = process.env.API_URL!;
 
@@ -34,12 +28,12 @@ export const tools = [
         },
         priority: {
           type: 'string',
-          enum: Object.values(Priority),
+          enum: ['Low', 'Medium', 'High', 'Critical'],
           description: 'Priority level',
         },
         status: {
           type: 'string',
-          enum: Object.values(Status),
+          enum: ['Draft', 'Review', 'Approved', 'Final'],
           description: 'Current status',
         },
         projectId: {
@@ -55,7 +49,7 @@ export const tools = [
             targetRelease: { type: 'string' },
             requirementStatus: {
               type: 'string',
-              enum: Object.values(RequirementStatus),
+              enum: ['Draft', 'Review', 'Approved', 'Final'],
             },
             technicalLead: { type: 'string' },
             productManager: { type: 'string' },
@@ -96,7 +90,7 @@ export const tools = [
                   dataResource: { type: 'string' },
                   accessLevel: {
                     type: 'string',
-                    enum: Object.values(AccessLevel),
+                    enum: ['Read', 'Write', 'Full'],
                   },
                   contextRestrictions: { type: 'string' },
                   requiredScope: { type: 'string' },
@@ -152,7 +146,7 @@ export const tools = [
 export async function handleToolCall(name: string, args: any) {
   try {
     switch (name) {
-      case 'create_feature_requirements':
+      case 'create_feature_requirements': {
         const createData = CreateTechnicalRequirementSchema.parse(args);
         const createResponse = await axios.post(
           `${API_BASE_URL}/technical-requirements`,
@@ -170,8 +164,9 @@ export async function handleToolCall(name: string, args: any) {
             },
           ],
         };
+      }
 
-      case 'get_feature_requirements':
+      case 'get_feature_requirements': {
         const getResponse = await axios.get(
           `${API_BASE_URL}/technical-requirements/${args.id}`
         );
@@ -187,8 +182,9 @@ export async function handleToolCall(name: string, args: any) {
             },
           ],
         };
+      }
 
-      case 'update_feature_requirements':
+      case 'update_feature_requirements': {
         const updateData = UpdateTechnicalRequirementSchema.parse(args.updates);
         const updateResponse = await axios.patch(
           `${API_BASE_URL}/technical-requirements/${args.id}`,
@@ -206,8 +202,9 @@ export async function handleToolCall(name: string, args: any) {
             },
           ],
         };
+      }
 
-      case 'find_requirements_by_feature':
+      case 'find_requirements_by_feature': {
         const featureResponse = await axios.get(
           `${API_BASE_URL}/technical-requirements/by-feature/${encodeURIComponent(
             args.feature
@@ -223,6 +220,7 @@ export async function handleToolCall(name: string, args: any) {
             },
           ],
         };
+      }
 
       default:
         throw new Error(`Unknown tool: ${name}`);

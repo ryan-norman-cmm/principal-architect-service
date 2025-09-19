@@ -1,7 +1,10 @@
 // Technical Requirements Models Library
-// Shared enums, types, and schemas for API and MCP applications
+// Dynamic schema generation from JSON Schema - Single Source of Truth
 
-export * from './enums';
-export * from './types';
-export * from './schemas';
-export * from './dto-factories';
+export * from './schema-registry';
+
+// Export generators for advanced use cases
+export * from './generators/json-schema-parser';
+export * from './generators/zod-generator';
+export * from './generators/dto-generator';
+export * from './generators/mongoose-generator';

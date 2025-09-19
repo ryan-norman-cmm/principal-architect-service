@@ -9,6 +9,6 @@
     "target": "es2022",
     "moduleResolution": "node"
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "config/**/*.json"],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }

@@ -1,13 +1,19 @@
-// Import DTOs from shared library
-export {
-  CreateTechnicalRequirementDto,
-  MetadataDto as CreateMetadataDto,
-  ProblemContextDto as CreateProblemContextDto,
-  OAuth2ScopeDto as CreateOAuth2ScopeDto,
-  RoleBasedAccessDto as CreateRoleBasedAccessDto,
-  SecurityDto as CreateSecurityDto,
-  InternalServiceDto as CreateInternalServiceDto,
-  ExternalEndpointDto as CreateExternalEndpointDto,
-  ExternalIntegrationsDto as CreateExternalIntegrationsDto,
-  ServiceDependenciesDto as CreateServiceDependenciesDto,
-} from '@principal-architect-service/technical-requirements-models';
+// Generated Create DTO for Technical Requirements
+// This file provides types from the shared schema registry
+
+// Type-only export for TypeScript
+export interface CreateTechnicalRequirementDto {
+  metadata: any;
+  assumptions: string[];
+  problemSolutionContext: any;
+  securityAuthentication: any;
+  serviceDependencies: any;
+  healthcareStandards: any;
+  workflowOrchestration: any;
+  eventsNotifications: any;
+  uiTechnicalRequirements: any;
+  performanceScale: any;
+  testingQuality: any;
+  risksMitigations: any;
+  openQuestions: any;
+}

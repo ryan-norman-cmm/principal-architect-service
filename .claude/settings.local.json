@@ -119,7 +119,8 @@
       "Bash(env)",
       "Bash(nx run:*)",
       "Bash(nx build:*)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(npx ts-node:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

@@ -3,10 +3,6 @@ import { getModelToken } from '@nestjs/mongoose';
 import { vi } from 'vitest';
 import { TechnicalRequirementsService } from './technical-requirements.service';
 import { TechnicalRequirement } from '../schemas/technical-requirement.schema';
-import {
-  Priority,
-  Status,
-} from '@principal-architect-service/technical-requirements-models';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
 
@@ -17,8 +13,8 @@ describe('TechnicalRequirementsService', () => {
     _id: '507f1f77bcf86cd799439011',
     title: 'Test Requirement',
     description: 'Test description',
-    priority: Priority.HIGH,
-    status: Status.DRAFT,
+    priority: 'high',
+    status: 'draft',
     projectId: 'project-123',
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -60,8 +56,8 @@ describe('TechnicalRequirementsService', () => {
       const createDto: CreateTechnicalRequirementDto = {
         title: 'Test Requirement',
         description: 'Test description',
-        priority: Priority.HIGH,
-        status: Status.DRAFT,
+        priority: 'high',
+        status: 'draft',
         metadata: {
           feature: 'Test Feature',
           purpose: 'Test Purpose',
@@ -142,7 +138,7 @@ describe('TechnicalRequirementsService', () => {
       const id = '507f1f77bcf86cd799439011';
       const updateDto: UpdateTechnicalRequirementDto = {
         title: 'Updated Requirement',
-        priority: Priority.CRITICAL,
+        priority: 'critical',
       };
 
       const updatedRequirement = { ...mockTechnicalRequirement, ...updateDto };

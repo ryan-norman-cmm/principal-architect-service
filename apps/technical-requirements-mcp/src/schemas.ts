@@ -1,17 +1,20 @@
-// MCP Schemas using shared technical requirements models
-// Phase 4: Migration to shared schema library
+// MCP Schemas using dynamic schema generation
 
-// Re-export schemas from shared library for MCP server use
-export {
-  CreateTechnicalRequirementSchema,
-  UpdateTechnicalRequirementSchema,
-  type CreateTechnicalRequirementSchemaInput,
-  type UpdateTechnicalRequirementSchemaInput,
-  type MetadataInput,
-  type ProblemSolutionContextInput,
-  type SecurityAuthenticationInput,
-} from '@principal-architect-service/technical-requirements-models';
+import type { z } from 'zod';
+import { SchemaRegistry } from '@principal-architect-service/technical-requirements-models';
 
-// Legacy type aliases for backward compatibility
-export type ProblemContextInput = ProblemSolutionContextInput;
-export type SecurityInput = SecurityAuthenticationInput;
+// Dynamic schema exports - generated from JSON Schema
+export const CreateTechnicalRequirementSchema = SchemaRegistry.getZodSchema(
+  'TechnicalRequirement'
+);
+export const UpdateTechnicalRequirementSchema = (
+  SchemaRegistry.getZodSchema('TechnicalRequirement') as any
+).partial();
+
+// Simple type exports using Zod inference
+export type CreateTechnicalRequirementSchemaInput = z.infer<
+  typeof CreateTechnicalRequirementSchema
+>;
+export type UpdateTechnicalRequirementSchemaInput = z.infer<
+  typeof UpdateTechnicalRequirementSchema
+>;

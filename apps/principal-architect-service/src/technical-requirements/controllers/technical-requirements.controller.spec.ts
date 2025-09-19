@@ -3,10 +3,6 @@ import { TechnicalRequirementsController } from './technical-requirements.contro
 import type { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
-import {
-  Priority,
-  Status,
-} from '@principal-architect-service/technical-requirements-models';
 
 describe('TechnicalRequirementsController', () => {
   let controller: TechnicalRequirementsController;
@@ -16,8 +12,8 @@ describe('TechnicalRequirementsController', () => {
     _id: '507f1f77bcf86cd799439011',
     title: 'Test Requirement',
     description: 'Test description',
-    priority: Priority.HIGH,
-    status: Status.DRAFT,
+    priority: 'high',
+    status: 'draft',
     projectId: 'project-123',
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -45,8 +41,8 @@ describe('TechnicalRequirementsController', () => {
       const createDto: CreateTechnicalRequirementDto = {
         title: 'Test Requirement',
         description: 'Test description',
-        priority: Priority.HIGH,
-        status: Status.DRAFT,
+        priority: 'high',
+        status: 'draft',
         metadata: {
           feature: 'Test Feature',
           purpose: 'Test Purpose',
@@ -119,7 +115,7 @@ describe('TechnicalRequirementsController', () => {
       const id = '507f1f77bcf86cd799439011';
       const updateDto: UpdateTechnicalRequirementDto = {
         title: 'Updated Requirement',
-        priority: Priority.CRITICAL,
+        priority: 'critical',
       };
 
       const updatedRequirement = { ...mockTechnicalRequirement, ...updateDto };
