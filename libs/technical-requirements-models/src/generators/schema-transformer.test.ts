@@ -409,4 +409,46 @@ describe('SchemaTransformer', () => {
       expect(validation.success).toBe(true);
     });
   });
+
+  describe('MCP input schema validation', () => {
+    it('should exclude ID fields from the create input schema', () => {
+      const mcpSchema = SchemaTransformer.generateMCPInputSchema(
+        'TechnicalRequirement'
+      );
+
+      // Should not have id or _id in properties
+      expect(mcpSchema.properties).not.toHaveProperty('id');
+      expect(mcpSchema.properties).not.toHaveProperty('_id');
+
+      // Should not have id or _id in required fields
+      const required = mcpSchema.required as string[];
+      expect(required).not.toContain('id');
+      expect(required).not.toContain('_id');
+
+      // Verify basic input fields are present
+      expect(mcpSchema.properties).toHaveProperty('title');
+      expect(mcpSchema.properties).toHaveProperty('description');
+      expect(required).toContain('title');
+      expect(required).toContain('description');
+    });
+
+    it('should generate schema suitable for create operations without ID suggestions', () => {
+      const mcpSchema = SchemaTransformer.generateMCPInputSchema(
+        'TechnicalRequirement'
+      );
+
+      // Convert to JSON string to check for any ID mentions in descriptions
+      const schemaJson = JSON.stringify(mcpSchema);
+
+      // Should not mention ID in any descriptions (case insensitive)
+      expect(schemaJson.toLowerCase()).not.toContain('require id');
+      expect(schemaJson.toLowerCase()).not.toContain('provide id');
+      expect(schemaJson.toLowerCase()).not.toContain('include id');
+
+      // Basic sanity checks
+      expect(mcpSchema.type).toBe('object');
+      expect(Array.isArray(mcpSchema.required)).toBe(true);
+      expect(typeof mcpSchema.properties).toBe('object');
+    });
+  });
 });
