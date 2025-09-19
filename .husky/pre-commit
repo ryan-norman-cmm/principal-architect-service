@@ -9,9 +9,9 @@ npx nx format:write
 echo "🔧 Running lint-staged for touched files..."
 npx lint-staged
 
-# Lint affected projects (skip MCP for now due to module boundary issues)
+# Lint affected projects
 echo "🧹 Linting affected projects..."
-npx nx affected -t lint --exclude=technical-requirements-mcp --parallel=2
+npx nx affected -t lint --parallel=3
 
 # Type check all projects
 echo "🏷️ Type checking all projects..."
@@ -23,7 +23,7 @@ npx nx run-many -t test --parallel=3
 
 # Build core projects to ensure they compile
 echo "🔨 Building core projects..."
-npx nx run-many -t build --projects=principal-architect-service,@principal-architect-service/technical-requirements-models --parallel=2
+npx nx run-many -t build --parallel=3
 
 # Test server startup to catch early issues (non-blocking for DB connection issues)
 echo "🚀 Testing server startup..."
