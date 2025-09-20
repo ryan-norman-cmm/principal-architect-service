@@ -2,22 +2,11 @@
 
 import type { z } from 'zod';
 import { ZodGenerator } from './generators/zod-generator';
-import {
-  DTOGenerator,
-  type DTOClassDefinition,
-} from './generators/dto-generator';
-import {
-  MongooseGenerator,
-  type MongooseClassDefinition,
-} from './generators/mongoose-generator';
 import { JSONSchemaParser } from './generators/json-schema-parser';
 
 export class SchemaRegistry {
   private static initialized = false;
   private static zodSchemas: Map<string, z.ZodSchema> = new Map();
-  private static dtoDefinitions: Map<string, DTOClassDefinition> = new Map();
-  private static mongooseDefinitions: Map<string, MongooseClassDefinition> =
-    new Map();
 
   /**
    * Initialize the schema registry by generating all schemas
@@ -34,18 +23,6 @@ export class SchemaRegistry {
     const zodSchemas = ZodGenerator.generateAllSchemas();
     for (const [name, schema] of Object.entries(zodSchemas)) {
       this.zodSchemas.set(name, schema);
-    }
-
-    // Generate all DTO definitions
-    const dtoDefinitions = DTOGenerator.generateAllDTOs();
-    for (const [name, definition] of Object.entries(dtoDefinitions)) {
-      this.dtoDefinitions.set(name, definition);
-    }
-
-    // Generate all Mongoose definitions
-    const mongooseDefinitions = MongooseGenerator.generateAllSchemas();
-    for (const [name, definition] of Object.entries(mongooseDefinitions)) {
-      this.mongooseDefinitions.set(name, definition);
     }
 
     this.initialized = true;
@@ -71,42 +48,6 @@ export class SchemaRegistry {
   }
 
   /**
-   * Get a DTO definition by name
-   */
-  static getDTODefinition(name: string): DTOClassDefinition {
-    if (!this.initialized) {
-      throw new Error(
-        'SchemaRegistry not initialized. Call initialize() first.'
-      );
-    }
-
-    const definition = this.dtoDefinitions.get(name);
-    if (!definition) {
-      throw new Error(`DTO definition not found: ${name}`);
-    }
-
-    return definition;
-  }
-
-  /**
-   * Get a Mongoose definition by name
-   */
-  static getMongooseDefinition(name: string): MongooseClassDefinition {
-    if (!this.initialized) {
-      throw new Error(
-        'SchemaRegistry not initialized. Call initialize() first.'
-      );
-    }
-
-    const definition = this.mongooseDefinitions.get(name);
-    if (!definition) {
-      throw new Error(`Mongoose definition not found: ${name}`);
-    }
-
-    return definition;
-  }
-
-  /**
    * Get all available schema names
    */
   static getAvailableSchemas(): string[] {
@@ -128,22 +69,6 @@ export class SchemaRegistry {
     }
 
     return this.zodSchemas.has(name);
-  }
-
-  /**
-   * Generate TypeScript code for a DTO class
-   */
-  static generateDTOCode(name: string): string {
-    const definition = this.getDTODefinition(name);
-    return DTOGenerator.generateClassCode(definition);
-  }
-
-  /**
-   * Generate TypeScript code for a Mongoose schema class
-   */
-  static generateMongooseCode(name: string): string {
-    const definition = this.getMongooseDefinition(name);
-    return MongooseGenerator.generateClassCode(definition);
   }
 
   /**
@@ -181,13 +106,9 @@ export class SchemaRegistry {
   static async reset(): Promise<void> {
     // Clear all caches
     this.zodSchemas.clear();
-    this.dtoDefinitions.clear();
-    this.mongooseDefinitions.clear();
 
     // Clear generator caches
     ZodGenerator.clearCache();
-    DTOGenerator.clearCache();
-    MongooseGenerator.clearCache();
 
     this.initialized = false;
 
@@ -201,15 +122,11 @@ export class SchemaRegistry {
   static getStats(): {
     initialized: boolean;
     zodSchemasCount: number;
-    dtoDefinitionsCount: number;
-    mongooseDefinitionsCount: number;
     availableSchemas: string[];
   } {
     return {
       initialized: this.initialized,
       zodSchemasCount: this.zodSchemas.size,
-      dtoDefinitionsCount: this.dtoDefinitions.size,
-      mongooseDefinitionsCount: this.mongooseDefinitions.size,
       availableSchemas: this.initialized ? this.getAvailableSchemas() : [],
     };
   }

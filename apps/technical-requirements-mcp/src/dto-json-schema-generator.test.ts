@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateJSONSchemaFromDTO } from './dto-json-schema-generator';
 import {
+  generateJSONSchemaFromDTO,
   MetadataDto,
   BasicInfoDto,
 } from '@principal-architect-service/technical-requirements-models';

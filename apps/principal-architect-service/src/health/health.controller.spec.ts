@@ -1,11 +1,10 @@
 import { vi } from 'vitest';
-import { Test, type TestingModule } from '@nestjs/testing';
-import {
+import type {
   HealthCheckService,
-  type HealthIndicatorResult,
+  HealthIndicatorResult,
 } from '@nestjs/terminus';
 import { HealthController } from './health.controller';
-import { DatabaseService } from '../database/database.service';
+import type { DatabaseService } from '../database/database.service';
 
 describe('HealthController', () => {
   let controller: HealthController;
@@ -41,23 +40,13 @@ describe('HealthController', () => {
       getConnectionInfo: vi.fn(),
     };
 
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [HealthController],
-      providers: [
-        {
-          provide: HealthCheckService,
-          useValue: mockHealthCheckService,
-        },
-        {
-          provide: DatabaseService,
-          useValue: mockDatabaseService,
-        },
-      ],
-    }).compile();
-
-    controller = module.get<HealthController>(HealthController);
-    healthCheckService = module.get<HealthCheckService>(HealthCheckService);
-    databaseService = module.get<DatabaseService>(DatabaseService);
+    // Use direct instantiation to avoid NestJS DI issues in tests
+    controller = new HealthController(
+      mockHealthCheckService,
+      mockDatabaseService
+    );
+    healthCheckService = mockHealthCheckService;
+    databaseService = mockDatabaseService;
   });
 
   afterEach(() => {

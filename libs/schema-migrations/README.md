@@ -94,7 +94,6 @@ The tests use MongoDB Memory Server for isolated testing and cover:
 This library integrates seamlessly with the technical requirements models:
 
 - Uses `SchemaRegistry` for dynamic schema generation
-- Leverages `MongooseGenerator` for MongoDB schema definitions
 - Applies `ZodGenerator` schemas for validation
 - Automatically handles schema transformations
 

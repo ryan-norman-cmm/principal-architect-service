@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import 'reflect-metadata';
-import { generateJSONSchemaFromDTO } from './dto-json-schema-generator';
+import { generateJSONSchemaFromDTO } from '@principal-architect-service/technical-requirements-models';
 import {
   IsNotEmpty,
   IsString,

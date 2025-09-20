@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { getMetadataStorage } from 'class-validator';
 
-export interface JSONSchemaProperty {
+export interface DTOJSONSchemaProperty {
   type: string;
   description?: string;
   minLength?: number;
@@ -9,12 +9,12 @@ export interface JSONSchemaProperty {
   minimum?: number;
   maximum?: number;
   enum?: string[] | number[];
-  items?: JSONSchemaProperty;
+  items?: DTOJSONSchemaProperty;
 }
 
-export interface JSONSchema {
+export interface DTOJSONSchema {
   type: 'object';
-  properties: Record<string, JSONSchemaProperty>;
+  properties: Record<string, DTOJSONSchemaProperty>;
   required: string[];
 }
 
@@ -29,7 +29,7 @@ export interface GenerationOptions {
 export function generateJSONSchemaFromDTO(
   dtoClass: new () => unknown,
   options: GenerationOptions = {}
-): JSONSchema {
+): DTOJSONSchema {
   const metadataStorage = getMetadataStorage();
   const validationMetadatas = metadataStorage.getTargetValidationMetadatas(
     dtoClass,
@@ -42,7 +42,7 @@ export function generateJSONSchemaFromDTO(
     throw new Error('No validation metadata found for DTO class');
   }
 
-  const properties: Record<string, JSONSchemaProperty> = {};
+  const properties: Record<string, DTOJSONSchemaProperty> = {};
   const required: string[] = [];
 
   // Group metadata by property
@@ -56,7 +56,7 @@ export function generateJSONSchemaFromDTO(
 
   // Process each property
   for (const [propertyName, metadatas] of Object.entries(propertyMetadata)) {
-    const property: JSONSchemaProperty = {
+    const property: DTOJSONSchemaProperty = {
       type: 'string', // default
       description: generateDescription(propertyName, options.mappings),
     };
@@ -116,7 +116,7 @@ export function generateJSONSchemaFromDTO(
 
   // Apply simplified mappings if provided
   if (options.simplified && options.mappings) {
-    const simplifiedProperties: Record<string, JSONSchemaProperty> = {};
+    const simplifiedProperties: Record<string, DTOJSONSchemaProperty> = {};
     const simplifiedRequired: string[] = [];
 
     for (const [simpleKey, dtoKey] of Object.entries(options.mappings)) {

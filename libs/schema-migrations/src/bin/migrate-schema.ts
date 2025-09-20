@@ -8,9 +8,7 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
-import * as path from 'path';
 import { SchemaMigrator, type MigrationOptions } from '../lib/schema-migrator';
-import { DTOFileGenerator } from '../lib/dto-generator';
 
 interface CLIOptions {
   dryRun: boolean;
@@ -23,13 +21,10 @@ interface CLIOptions {
   dbName: string;
   list: boolean;
   cleanup?: string;
-  generateDtos: boolean;
-  outputDir?: string;
 }
 
 class MigrationCLI {
   private migrator = new SchemaMigrator();
-  private dtoGenerator = new DTOFileGenerator();
 
   async run(): Promise<void> {
     const program = new Command();
@@ -63,9 +58,7 @@ class MigrationCLI {
         'principal-architect-service'
       )
       .option('-l, --list', 'List available backups', false)
-      .option('--cleanup <days>', 'Clean up backups older than specified days')
-      .option('--generate-dtos', 'Generate DTO files from schemas', false)
-      .option('--output-dir <dir>', 'Output directory for generated DTOs');
+      .option('--cleanup <days>', 'Clean up backups older than specified days');
 
     program.action(async (options: CLIOptions) => {
       try {
@@ -80,12 +73,6 @@ class MigrationCLI {
   }
 
   private async executeCommand(options: CLIOptions): Promise<void> {
-    // Handle DTO generation (doesn't require DB connection)
-    if (options.generateDtos) {
-      await this.executeGenerateDTOs(options);
-      return;
-    }
-
     // Determine MongoDB URI
     const mongoUri =
       options.mongoUri ||
@@ -223,73 +210,6 @@ class MigrationCLI {
         console.error(chalk.red(`   - ${error}`));
       });
       throw new Error('Migration failed');
-    }
-  }
-
-  private async executeGenerateDTOs(options: CLIOptions): Promise<void> {
-    const defaultOutputDir = path.join(
-      process.cwd(),
-      'apps',
-      'principal-architect-service',
-      'src',
-      'technical-requirements',
-      'dto'
-    );
-
-    const outputDir = options.outputDir || defaultOutputDir;
-
-    console.log(chalk.blue('🏗️  Generating DTO files...'));
-    console.log(chalk.blue(`📁 Output directory: ${outputDir}`));
-
-    if (options.dryRun) {
-      console.log(chalk.yellow('🏃 DRY RUN MODE - No files will be written'));
-    }
-
-    try {
-      const result = await this.dtoGenerator.generateDTOFiles({
-        outputDir,
-        dryRun: options.dryRun,
-        verbose: options.verbose,
-      });
-
-      if (result.success) {
-        console.log(chalk.green('🎉 DTO generation completed successfully!'));
-        console.log(
-          chalk.blue(`📊 Generated ${result.generatedFiles.length} DTO file(s)`)
-        );
-
-        if (options.verbose) {
-          result.generatedFiles.forEach(file => {
-            console.log(
-              chalk.blue(
-                `  ✅ ${file.fileName} (${file.properties} properties)`
-              )
-            );
-          });
-        }
-
-        if (result.errors.length > 0) {
-          console.log(
-            chalk.yellow(`⚠️  ${result.errors.length} error(s) occurred:`)
-          );
-          result.errors.forEach(error => {
-            console.log(
-              chalk.yellow(`    - ${error.schemaName}: ${error.error}`)
-            );
-          });
-        }
-
-        console.log(chalk.blue(`⏱️  Duration: ${result.duration}ms`));
-      } else {
-        console.error(chalk.red('❌ DTO generation failed'));
-        result.errors.forEach(error => {
-          console.error(chalk.red(`   - ${error.schemaName}: ${error.error}`));
-        });
-        throw new Error('DTO generation failed');
-      }
-    } catch (error) {
-      console.error(chalk.red(`💥 DTO generation error: ${error}`));
-      throw error;
     }
   }
 
