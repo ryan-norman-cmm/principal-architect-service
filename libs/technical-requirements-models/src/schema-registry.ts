@@ -3,10 +3,15 @@
 import type { z } from 'zod';
 import { ZodGenerator } from './generators/zod-generator';
 import { JSONSchemaParser } from './generators/json-schema-parser';
+import {
+  DTOGenerator,
+  type DTOClassDefinition,
+} from './generators/dto-generator';
 
 export class SchemaRegistry {
   private static initialized = false;
   private static zodSchemas: Map<string, z.ZodSchema> = new Map();
+  private static dtoDefinitions: Map<string, DTOClassDefinition> = new Map();
 
   /**
    * Initialize the schema registry by generating all schemas
@@ -23,6 +28,12 @@ export class SchemaRegistry {
     const zodSchemas = ZodGenerator.generateAllSchemas();
     for (const [name, schema] of Object.entries(zodSchemas)) {
       this.zodSchemas.set(name, schema);
+    }
+
+    // Generate all DTO definitions
+    const dtoDefinitions = DTOGenerator.generateAllDTOs();
+    for (const [name, definition] of Object.entries(dtoDefinitions)) {
+      this.dtoDefinitions.set(name, definition);
     }
 
     this.initialized = true;
@@ -72,6 +83,32 @@ export class SchemaRegistry {
   }
 
   /**
+   * Get a DTO definition by name
+   */
+  static getDTODefinition(name: string): DTOClassDefinition {
+    if (!this.initialized) {
+      throw new Error(
+        'SchemaRegistry not initialized. Call initialize() first.'
+      );
+    }
+
+    const definition = this.dtoDefinitions.get(name);
+    if (!definition) {
+      throw new Error(`DTO definition not found: ${name}`);
+    }
+
+    return definition;
+  }
+
+  /**
+   * Generate TypeScript code for a DTO class
+   */
+  static generateDTOCode(name: string): string {
+    const definition = this.getDTODefinition(name);
+    return DTOGenerator.generateClassCode(definition);
+  }
+
+  /**
    * Get validation function using Zod schema
    */
   static getValidator<T>(name: string): (data: unknown) => T {
@@ -106,9 +143,11 @@ export class SchemaRegistry {
   static async reset(): Promise<void> {
     // Clear all caches
     this.zodSchemas.clear();
+    this.dtoDefinitions.clear();
 
     // Clear generator caches
     ZodGenerator.clearCache();
+    DTOGenerator.clearCache();
 
     this.initialized = false;
 
@@ -122,11 +161,13 @@ export class SchemaRegistry {
   static getStats(): {
     initialized: boolean;
     zodSchemasCount: number;
+    dtoDefinitionsCount: number;
     availableSchemas: string[];
   } {
     return {
       initialized: this.initialized,
       zodSchemasCount: this.zodSchemas.size,
+      dtoDefinitionsCount: this.dtoDefinitions.size,
       availableSchemas: this.initialized ? this.getAvailableSchemas() : [],
     };
   }

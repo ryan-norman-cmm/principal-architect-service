@@ -24,6 +24,8 @@ The library is built with a modular architecture:
 
 ### CLI Commands
 
+#### Database Migrations
+
 ```bash
 # Preview migration changes (dry run)
 npm run migrate:dry-run
@@ -39,6 +41,19 @@ npm run migrate:rollback <backup-id>
 
 # Clean up old backups (older than 30 days)
 npm run migrate:cleanup
+```
+
+#### DTO Generation
+
+```bash
+# Generate DTOs from JSON schema
+npm run migrate:generate-dtos
+
+# Preview DTO generation (dry run)
+npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --generate-dtos --dry-run --verbose
+
+# Generate DTOs to custom directory
+npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --generate-dtos --output-dir ./custom-output
 ```
 
 ### Programmatic Usage

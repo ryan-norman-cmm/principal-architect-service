@@ -136,7 +136,8 @@
       "Bash(mongo:*)",
       "Bash(nx sync:*)",
       "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node main.js)",
-      "Bash(npx tsx:*)"
+      "Bash(npx tsx:*)",
+      "Read(//tmp/generated-dtos/**)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

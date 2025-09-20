@@ -30,7 +30,8 @@
     "migrate:apply": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --backup",
     "migrate:rollback": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --rollback",
     "migrate:list": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --list",
-    "migrate:cleanup": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --cleanup 30"
+    "migrate:cleanup": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --cleanup 30",
+    "migrate:generate-dtos": "npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --generate-dtos --verbose"
   },
   "private": true,
   "dependencies": {

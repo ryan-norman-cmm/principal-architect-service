@@ -151,6 +151,19 @@ docker stop mongodb-dev
 docker rm mongodb-dev
 ```
 
+### Schema Management
+
+```bash
+# Generate DTOs from JSON schema
+npm run migrate:generate-dtos
+
+# Preview DTO generation (dry run)
+npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --generate-dtos --dry-run --verbose
+
+# Generate DTOs to custom directory
+npx tsx libs/schema-migrations/src/bin/migrate-schema.ts --generate-dtos --output-dir ./custom-output
+```
+
 ## Environment Variables
 
 ### API Server
