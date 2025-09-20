@@ -27,16 +27,20 @@ describe('HealthController', () => {
     port: 27017,
   };
 
-  const mockHealthCheckService = {
-    check: vi.fn(),
-  };
-
-  const mockDatabaseService = {
-    isHealthy: vi.fn(),
-    getConnectionInfo: vi.fn(),
-  };
+  let mockHealthCheckService: any;
+  let mockDatabaseService: any;
 
   beforeEach(async () => {
+    // Create fresh mock instances for each test
+    mockHealthCheckService = {
+      check: vi.fn(),
+    };
+
+    mockDatabaseService = {
+      isHealthy: vi.fn(),
+      getConnectionInfo: vi.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HealthController],
       providers: [
@@ -144,6 +148,8 @@ describe('HealthController', () => {
 
       // Test that the controller has access to the injected services
       // This validates that NestJS DI is working correctly
+      mockDatabaseService.getConnectionInfo.mockReturnValue(mockConnectionInfo);
+
       expect(() => {
         // These calls should not throw if DI is working
         controller.getDatabaseInfo();
@@ -157,8 +163,8 @@ describe('HealthController', () => {
 
       // In TypeScript, readonly properties are still accessible in tests
       // but this validates the pattern is being followed
-      expect(controllerInstance.health).toBeDefined();
-      expect(controllerInstance.database).toBeDefined();
+      expect(controllerInstance.health).toBe(mockHealthCheckService);
+      expect(controllerInstance.database).toBe(mockDatabaseService);
     });
   });
 });

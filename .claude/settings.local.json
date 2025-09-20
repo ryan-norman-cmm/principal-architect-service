@@ -126,7 +126,8 @@
       "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" npx nx serve principal-architect-service)",
       "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node apps/principal-architect-service/dist/main.js)",
       "Bash(awk:*)",
-      "Bash(xargs kill:*)"
+      "Bash(xargs kill:*)",
+      "Bash(npm ls:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

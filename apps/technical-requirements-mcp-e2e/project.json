@@ -1,0 +1,38 @@
+{
+  "name": "technical-requirements-mcp-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/technical-requirements-mcp-e2e/src",
+  "projectType": "application",
+  "tags": ["type:e2e"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/technical-requirements-mcp-e2e",
+        "command": "vitest run",
+        "env": {
+          "NODE_ENV": "test",
+          "MONGODB_URI": "mongodb://localhost:27017/principal-architect-service-e2e-test"
+        }
+      },
+      "configurations": {
+        "watch": {
+          "command": "vitest"
+        },
+        "coverage": {
+          "command": "vitest run --coverage"
+        }
+      },
+      "dependsOn": [
+        {
+          "target": "build",
+          "projects": [
+            "technical-requirements-mcp",
+            "technical-requirements-client"
+          ]
+        }
+      ]
+    }
+  },
+  "implicitDependencies": ["technical-requirements-client"]
+}

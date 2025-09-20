@@ -1,0 +1,512 @@
+// Main MCP Client for Technical Requirements
+
+// MCP SDK types are handled automatically by the client methods
+import { MCPConnection } from './connection.js';
+import { ClaudeService, type ClaudeConfig } from './claude-service.js';
+import type {
+  TechnicalRequirement,
+  CreateFeatureRequirementsInput,
+  UpdateFeatureRequirementsInput,
+  ClientResponse,
+  ConnectionConfig,
+} from './types.js';
+
+interface MCPResponse {
+  content?: Array<{ type: string; text: string }>;
+  isError?: boolean;
+}
+
+export class TechnicalRequirementsClient {
+  private connection: MCPConnection;
+  private claudeService?: ClaudeService;
+
+  constructor(config: ConnectionConfig & { claudeConfig?: ClaudeConfig } = {}) {
+    this.connection = new MCPConnection(config);
+
+    // Initialize Claude service if API key is available
+    if (config.claudeConfig?.apiKey || process.env.CLAUDE_API_KEY) {
+      try {
+        this.claudeService = new ClaudeService(config.claudeConfig);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.warn(
+          'Claude API integration disabled:',
+          error instanceof Error ? error.message : 'Unknown error'
+        );
+      }
+    }
+  }
+
+  /**
+   * Connect to the MCP server
+   */
+  async connect(): Promise<void> {
+    await this.connection.connect();
+  }
+
+  /**
+   * Disconnect from the MCP server
+   */
+  async disconnect(): Promise<void> {
+    await this.connection.disconnect();
+  }
+
+  /**
+   * Check if connected to MCP server
+   */
+  get isConnected(): boolean {
+    return this.connection.isConnected;
+  }
+
+  /**
+   * Create comprehensive technical requirements for a new feature
+   */
+  async createFeatureRequirements(
+    input: CreateFeatureRequirementsInput
+  ): Promise<ClientResponse<TechnicalRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'create_feature_requirements',
+          arguments: input,
+        });
+      });
+
+      return this.parseToolResponse<TechnicalRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Get complete technical requirements document by ID
+   */
+  async getFeatureRequirements(
+    id: string
+  ): Promise<ClientResponse<TechnicalRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'get_feature_requirements',
+          arguments: { id },
+        });
+      });
+
+      return this.parseToolResponse<TechnicalRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Update existing feature technical requirements
+   */
+  async updateFeatureRequirements(
+    id: string,
+    updates: UpdateFeatureRequirementsInput
+  ): Promise<ClientResponse<TechnicalRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.request(
+          {
+            method: 'tools/call',
+            params: {
+              name: 'update_feature_requirements',
+              arguments: { id, updates },
+            },
+          },
+          CallToolRequestSchema
+        );
+      });
+
+      return this.parseToolResponse<TechnicalRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Find technical requirements by feature name
+   */
+  async findRequirementsByFeature(
+    feature: string
+  ): Promise<ClientResponse<TechnicalRequirement[]>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.request(
+          {
+            method: 'tools/call',
+            params: {
+              name: 'find_requirements_by_feature',
+              arguments: { feature },
+            },
+          },
+          CallToolRequestSchema
+        );
+      });
+
+      return this.parseToolResponse<TechnicalRequirement[]>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Execute operation with automatic connection management
+   */
+  async withClient<T>(
+    operation: (client: TechnicalRequirementsClient) => Promise<T>
+  ): Promise<T> {
+    const wasConnected = this.isConnected;
+
+    try {
+      if (!wasConnected) {
+        await this.connect();
+      }
+
+      return await operation(this);
+    } finally {
+      if (!wasConnected && this.isConnected) {
+        await this.disconnect();
+      }
+    }
+  }
+
+  /**
+   * Generate technical requirements using Claude AI
+   * This method uses Claude to generate comprehensive technical requirements
+   */
+  async generateRequirementsWithClaude(
+    featureName: string,
+    businessContext: string,
+    additionalContext?: Record<string, unknown>
+  ): Promise<ClientResponse<string>> {
+    if (!this.claudeService) {
+      return {
+        success: false,
+        error:
+          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+      };
+    }
+
+    try {
+      const claudeResponse = await this.claudeService.generateRequirements(
+        featureName,
+        businessContext,
+        additionalContext
+      );
+
+      if (claudeResponse.success && claudeResponse.content) {
+        return {
+          success: true,
+          data: claudeResponse.content,
+        };
+      } else {
+        return {
+          success: false,
+          error:
+            claudeResponse.error ||
+            'Failed to generate requirements with Claude',
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Process prompts from MCP server using Claude AI
+   * This method retrieves prompts from the MCP server and processes them with Claude
+   */
+  async processPromptWithClaude(
+    promptName: string,
+    promptArguments: Record<string, unknown> = {}
+  ): Promise<ClientResponse<string>> {
+    if (!this.claudeService) {
+      return {
+        success: false,
+        error:
+          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+      };
+    }
+
+    try {
+      // Get the prompt template from MCP server
+      const promptResponse = await this.connection.withConnection(
+        async client => {
+          return await client.getPrompt({
+            name: promptName,
+            arguments: promptArguments,
+          });
+        }
+      );
+
+      // Extract prompt text from MCP response
+      let promptText = '';
+      if (
+        promptResponse &&
+        promptResponse.messages &&
+        promptResponse.messages.length > 0
+      ) {
+        const message = promptResponse.messages[0];
+        if (message.content && message.content.type === 'text') {
+          promptText = message.content.text;
+        }
+      }
+
+      if (!promptText) {
+        return {
+          success: false,
+          error: 'Failed to retrieve prompt template from MCP server',
+        };
+      }
+
+      // Process with Claude
+      const claudeResponse =
+        await this.claudeService.processRequirementsWithClaude(
+          promptText,
+          promptArguments
+        );
+
+      if (claudeResponse.success && claudeResponse.content) {
+        return {
+          success: true,
+          data: claudeResponse.content,
+        };
+      } else {
+        return {
+          success: false,
+          error: claudeResponse.error || 'Failed to process prompt with Claude',
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Analyze requirements gaps using Claude AI
+   */
+  async analyzeRequirementsGapsWithClaude(
+    requirementId: string
+  ): Promise<ClientResponse<string>> {
+    if (!this.claudeService) {
+      return {
+        success: false,
+        error:
+          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+      };
+    }
+
+    try {
+      // First get the requirement document
+      const requirementResponse = await this.getFeatureRequirements(
+        requirementId
+      );
+      if (!requirementResponse.success) {
+        return {
+          success: false,
+          error: `Failed to retrieve requirement document: ${requirementResponse.error}`,
+        };
+      }
+
+      const requirementDocument = JSON.stringify(
+        requirementResponse.data,
+        null,
+        2
+      );
+
+      // Get the analysis prompt from MCP server
+      const promptResponse = await this.processPromptWithClaude(
+        'analyze_feature_gaps',
+        {
+          requirement_id: requirementId,
+        }
+      );
+
+      if (!promptResponse.success) {
+        return {
+          success: false,
+          error: `Failed to get analysis prompt: ${promptResponse.error}`,
+        };
+      }
+
+      // Analyze with Claude
+      const claudeResponse = await this.claudeService.analyzeRequirementsGaps(
+        requirementDocument,
+        promptResponse.data as string
+      );
+
+      if (claudeResponse.success && claudeResponse.content) {
+        return {
+          success: true,
+          data: claudeResponse.content,
+        };
+      } else {
+        return {
+          success: false,
+          error:
+            claudeResponse.error ||
+            'Failed to analyze requirements with Claude',
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Compare multiple requirements using Claude AI
+   */
+  async compareRequirementsWithClaude(
+    requirementIds: string[]
+  ): Promise<ClientResponse<string>> {
+    if (!this.claudeService) {
+      return {
+        success: false,
+        error:
+          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+      };
+    }
+
+    try {
+      // Get all requirement documents
+      const requirementDocuments: string[] = [];
+      for (const id of requirementIds) {
+        const response = await this.getFeatureRequirements(id);
+        if (response.success) {
+          requirementDocuments.push(JSON.stringify(response.data, null, 2));
+        } else {
+          return {
+            success: false,
+            error: `Failed to retrieve requirement document ${id}: ${response.error}`,
+          };
+        }
+      }
+
+      // Get the comparison prompt from MCP server
+      const promptResponse = await this.processPromptWithClaude(
+        'compare_features',
+        {
+          requirement_ids: requirementIds,
+        }
+      );
+
+      if (!promptResponse.success) {
+        return {
+          success: false,
+          error: `Failed to get comparison prompt: ${promptResponse.error}`,
+        };
+      }
+
+      // Compare with Claude
+      const claudeResponse = await this.claudeService.compareRequirements(
+        requirementDocuments,
+        promptResponse.data as string
+      );
+
+      if (claudeResponse.success && claudeResponse.content) {
+        return {
+          success: true,
+          data: claudeResponse.content,
+        };
+      } else {
+        return {
+          success: false,
+          error:
+            claudeResponse.error ||
+            'Failed to compare requirements with Claude',
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Check if Claude API integration is available
+   */
+  get hasClaudeIntegration(): boolean {
+    return !!this.claudeService;
+  }
+
+  /**
+   * Parse MCP tool response into typed client response
+   */
+  private parseToolResponse<T>(response: unknown): ClientResponse<T> {
+    try {
+      // Handle MCP SDK response format
+      if (
+        response &&
+        (response as MCPResponse).content &&
+        Array.isArray((response as MCPResponse).content)
+      ) {
+        const text = (response as MCPResponse).content?.[0]?.text || '{}';
+
+        // Handle error responses first
+        if ((response as MCPResponse).isError) {
+          return {
+            success: false,
+            error: text || 'MCP server error',
+          };
+        }
+
+        // Check if the response contains "Successfully" indicating success
+        if (text.includes('Successfully')) {
+          // Extract JSON from the success message
+          const jsonMatch = text.match(/Successfully [^:]+: ({[\s\S]*})/);
+          if (jsonMatch) {
+            const data = JSON.parse(jsonMatch[1]) as T;
+            return { success: true, data };
+          }
+        }
+
+        // Try to parse as direct JSON
+        const data = JSON.parse(text) as T;
+        return { success: true, data };
+      }
+
+      // Try to parse response directly as JSON
+      const data = JSON.parse(JSON.stringify(response)) as T;
+      return { success: true, data };
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to parse response: ${
+          error instanceof Error ? error.message : 'Invalid JSON'
+        }`,
+      };
+    }
+  }
+}
+
+// Export a convenience function for creating a client
+export function createTechnicalRequirementsClient(
+  config: ConnectionConfig = {}
+): TechnicalRequirementsClient {
+  return new TechnicalRequirementsClient(config);
+}

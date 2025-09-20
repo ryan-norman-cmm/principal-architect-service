@@ -13,7 +13,9 @@ export class SchemaTransformer {
   static generateDefaultsForSchema(schemaName: string): unknown {
     // Check cache first
     if (this.defaultsCache.has(schemaName)) {
-      return { ...this.defaultsCache.get(schemaName) };
+      return {
+        ...(this.defaultsCache.get(schemaName) as Record<string, unknown>),
+      };
     }
 
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
@@ -102,8 +104,19 @@ export class SchemaTransformer {
     const minLength = field.minLength || 0;
     let baseDefault = 'TBD';
 
+    // Handle event name patterns: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
+    if (field.name.includes('eventName') || field.name.includes('event_name')) {
+      baseDefault = 'patient.created';
+    }
+    // Handle storage growth rate fields specifically
+    else if (
+      field.name.includes('storageGrowthRate') ||
+      field.name.includes('storage_growth_rate')
+    ) {
+      baseDefault = '100 MB per month';
+    }
     // Generate contextual defaults based on field name
-    if (field.name.includes('Problem') || field.name.includes('problem')) {
+    else if (field.name.includes('Problem') || field.name.includes('problem')) {
       baseDefault =
         'Technical problem to be defined and analyzed during requirements gathering';
     } else if (
@@ -179,12 +192,61 @@ export class SchemaTransformer {
 
     const patternStr = field.pattern.source;
 
-    // Handle storage growth rate patterns
+    // Handle event name patterns: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
+    if (patternStr.includes('[a-z]+\\.[a-z]+')) {
+      return 'patient.created';
+    }
+
+    // Handle OAuth scope patterns: ^(patient|user|system)\/[A-Za-z]+\.(read|write|rs|cruds|\*)$
+    if (
+      patternStr.includes('patient|user|system') &&
+      patternStr.includes('read|write|rs|cruds')
+    ) {
+      return 'patient/Patient.read';
+    }
+
+    // Handle performance target patterns: ^<\s*\d+(\.\d+)?\s*(ms|seconds?|minutes?)$
+    if (
+      patternStr.includes('<\\s*\\d+') &&
+      patternStr.includes('ms|seconds?|minutes?')
+    ) {
+      return '< 200 ms';
+    }
+
+    // Handle storage patterns: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)$
     if (
       patternStr.includes('KB|MB|GB|TB') &&
-      patternStr.includes('day|week|month|year')
+      !patternStr.includes('day|week|month|year')
+    ) {
+      return '10 GB';
+    }
+
+    // Handle storage growth rate patterns: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)\s+per\s+(day|week|month|year)$
+    if (
+      patternStr.includes('KB|MB|GB|TB') &&
+      (patternStr.includes('day|week|month|year') || patternStr.includes('per'))
     ) {
       return '100 MB per month';
+    }
+
+    // Handle concurrent users patterns: ^\d+\s+concurrent\s+users?$
+    if (patternStr.includes('concurrent\\s+users?')) {
+      return '1000 concurrent users';
+    }
+
+    // Handle requests per second patterns: ^\d+\s+requests?\s+per\s+second$
+    if (patternStr.includes('requests?\\s+per\\s+second')) {
+      return '5000 requests per second';
+    }
+
+    // Handle percentage patterns with specific format: ^\d+(\.\d+)?%$
+    if (patternStr.includes('%') && patternStr.includes('\\d+')) {
+      return '99.9%';
+    }
+
+    // Handle time patterns: ^\d+(\.\d+)?\s*(seconds?|minutes?|hours?)$
+    if (patternStr.includes('seconds?|minutes?|hours?')) {
+      return '5 minutes';
     }
 
     // Handle version patterns
@@ -208,11 +270,6 @@ export class SchemaTransformer {
       (patternStr.includes('\\(') || patternStr.includes('-'))
     ) {
       return '(555) 123-4567';
-    }
-
-    // Handle percentage patterns
-    if (patternStr.includes('%')) {
-      return '95%';
     }
 
     // Handle file extension patterns
@@ -244,7 +301,7 @@ export class SchemaTransformer {
         itemDefault !== null &&
         !Array.isArray(itemDefault)
       ) {
-        const variedItem = { ...itemDefault };
+        const variedItem = { ...itemDefault } as Record<string, unknown>;
 
         // Add variation to string fields for better testing
         Object.keys(variedItem).forEach(key => {
@@ -284,38 +341,60 @@ export class SchemaTransformer {
       return defaults;
     }
 
-    const result = { ...defaults };
+    const result = { ...(defaults as Record<string, unknown>) };
 
     for (const [key, value] of Object.entries(input)) {
       if (value !== undefined && value !== null) {
         if (
           typeof value === 'object' &&
           !Array.isArray(value) &&
-          typeof defaults[key] === 'object' &&
-          !Array.isArray(defaults[key])
+          typeof (defaults as Record<string, unknown>)[key] === 'object' &&
+          !Array.isArray((defaults as Record<string, unknown>)[key])
         ) {
           // Recursively merge nested objects
-          result[key] = this.mergeWithDefaults(defaults[key] || {}, value);
+          result[key] = this.mergeWithDefaults(
+            (defaults as Record<string, unknown>)[key] || {},
+            value
+          );
         } else {
           // Direct assignment for primitives, arrays, and explicit nulls
-          result[key] = value;
+          (result as Record<string, unknown>)[key] = value;
         }
       }
     }
 
     // Handle special mapping for common MCP input fields
-    if (input.title && !result.metadata?.feature) {
-      if (!result.metadata) result.metadata = {};
-      result.metadata.feature = input.title;
+    if (
+      (input as Record<string, unknown>).title &&
+      !((result as Record<string, unknown>).metadata as Record<string, unknown>)
+        ?.feature
+    ) {
+      if (!(result as Record<string, unknown>).metadata)
+        (result as Record<string, unknown>).metadata = {};
+      (
+        (result as Record<string, unknown>).metadata as Record<string, unknown>
+      ).feature = (input as Record<string, unknown>).title;
     }
 
-    if (input.description && !result.metadata?.purpose) {
-      if (!result.metadata) result.metadata = {};
-      result.metadata.purpose = input.description;
+    if (
+      (input as Record<string, unknown>).description &&
+      !((result as Record<string, unknown>).metadata as Record<string, unknown>)
+        ?.purpose
+    ) {
+      if (!(result as Record<string, unknown>).metadata)
+        (result as Record<string, unknown>).metadata = {};
+      (
+        (result as Record<string, unknown>).metadata as Record<string, unknown>
+      ).purpose = (input as Record<string, unknown>).description;
     }
 
-    if (input.status && result.metadata) {
-      result.metadata.status = input.status;
+    if (
+      (input as Record<string, unknown>).status &&
+      (result as Record<string, unknown>).metadata
+    ) {
+      (
+        (result as Record<string, unknown>).metadata as Record<string, unknown>
+      ).status = (input as Record<string, unknown>).status;
     }
 
     return result;
@@ -545,12 +624,39 @@ export class SchemaTransformer {
     if (field.pattern) {
       const pattern = field.pattern.source;
       if (
+        pattern.includes('patient|user|system') &&
+        pattern.includes('read|write|rs|cruds')
+      ) {
+        constraints.push(`format: OAuth scope (e.g., "patient/Patient.read")`);
+      } else if (
+        pattern.includes('<\\s*\\d+') &&
+        pattern.includes('ms|seconds?|minutes?')
+      ) {
+        constraints.push(`format: performance target (e.g., "< 200 ms")`);
+      } else if (
+        pattern.includes('KB|MB|GB|TB') &&
+        !pattern.includes('day|week|month|year')
+      ) {
+        constraints.push(`format: storage size (e.g., "10 GB")`);
+      } else if (
         pattern.includes('KB|MB|GB|TB') &&
         pattern.includes('day|week|month|year')
       ) {
         constraints.push(
           `format: "number unit per timeframe" (e.g., "100 MB per month")`
         );
+      } else if (pattern.includes('concurrent\\s+users?')) {
+        constraints.push(
+          `format: concurrent users (e.g., "1000 concurrent users")`
+        );
+      } else if (pattern.includes('requests?\\s+per\\s+second')) {
+        constraints.push(
+          `format: requests per second (e.g., "5000 requests per second")`
+        );
+      } else if (pattern.includes('%') && pattern.includes('\\d+')) {
+        constraints.push(`format: percentage (e.g., "99.9%")`);
+      } else if (pattern.includes('seconds?|minutes?|hours?')) {
+        constraints.push(`format: time duration (e.g., "5 minutes")`);
       } else if (pattern.includes('\\d+\\.\\d+\\.\\d+')) {
         constraints.push(`format: version number (e.g., "1.0.0")`);
       } else {

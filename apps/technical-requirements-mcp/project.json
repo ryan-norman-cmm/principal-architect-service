@@ -49,6 +49,13 @@
           }
         }
       }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node apps/technical-requirements-mcp/dist/main.js"
+      }
     }
   },
   "tags": ["npm:private"]

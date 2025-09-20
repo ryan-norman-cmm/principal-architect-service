@@ -25,6 +25,13 @@
     "noImplicitReturns": true,
     "baseUrl": ".",
     "paths": {
+      "@principal-architect-service/apps": ["apps/src/index.ts"],
+      "@principal-architect-service/technical-requirements-client": [
+        "libs/technical-requirements-client/src/index.ts"
+      ],
+      "@principal-architect-service/technical-requirements-mcp-e2e": [
+        "apps/technical-requirements-mcp-e2e/src/index.ts"
+      ],
       "@principal-architect-service/technical-requirements-models": [
         "libs/technical-requirements-models/src/index.ts"
       ]
