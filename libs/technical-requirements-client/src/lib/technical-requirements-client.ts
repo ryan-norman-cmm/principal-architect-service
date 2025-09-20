@@ -3,6 +3,7 @@
 // MCP SDK types are handled automatically by the client methods
 import { MCPConnection } from './connection.js';
 import { ClaudeService, type ClaudeConfig } from './claude-service.js';
+import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import type {
   TechnicalRequirement,
   CreateFeatureRequirementsInput,
@@ -475,19 +476,46 @@ export class TechnicalRequirementsClient {
           };
         }
 
-        // Check if the response contains "Successfully" indicating success
-        if (text.includes('Successfully')) {
-          // Extract JSON from the success message
-          const jsonMatch = text.match(/Successfully [^:]+: ({[\s\S]*})/);
-          if (jsonMatch) {
-            const data = JSON.parse(jsonMatch[1]) as T;
-            return { success: true, data };
-          }
-        }
+        // Try to parse as direct JSON first (MCP best practice)
+        try {
+          const data = JSON.parse(text) as T;
+          return { success: true, data };
+        } catch {
+          // Fallback: Check for legacy message patterns
 
-        // Try to parse as direct JSON
-        const data = JSON.parse(text) as T;
-        return { success: true, data };
+          // Check if the response contains "Successfully" indicating success
+          if (text.includes('Successfully')) {
+            // Extract JSON from the success message
+            const jsonMatch = text.match(/Successfully [^:]+: ({[\s\S]*})/);
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for other success patterns like "Feature requirements: {json}"
+          if (text.includes('Feature requirements:')) {
+            const jsonMatch = text.match(/Feature requirements: ({[\s\S]*})/);
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for other patterns like "Requirements for feature: {json}"
+          if (text.includes('Requirements for feature')) {
+            const jsonMatch = text.match(
+              /Requirements for feature [^:]*: ({[\s\S]*})/
+            );
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // If all parsing attempts fail, throw the error
+          throw new Error('Unable to parse response as JSON');
+        }
       }
 
       // Try to parse response directly as JSON

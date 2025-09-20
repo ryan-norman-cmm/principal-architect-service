@@ -130,7 +130,13 @@
       "Bash(npm ls:*)",
       "Bash(brew services:*)",
       "Bash(mongosh:*)",
-      "Bash(MONGODB_URI=\"mongodb://localhost:27017\" npx nx serve principal-architect-service)"
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017\" npx nx serve principal-architect-service)",
+      "Bash(cp:*)",
+      "Bash(NODE_OPTIONS=\"--loader ts-node/esm\" node test-generators.ts)",
+      "Bash(mongo:*)",
+      "Bash(nx sync:*)",
+      "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node main.js)",
+      "Bash(npx tsx:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

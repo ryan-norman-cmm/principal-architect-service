@@ -1,0 +1,27 @@
+{
+  "name": "schema-migrations",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/schema-migrations/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/schema-migrations",
+        "tsConfig": "libs/schema-migrations/tsconfig.lib.json",
+        "packageJson": "libs/schema-migrations/package.json",
+        "main": "libs/schema-migrations/src/index.ts",
+        "assets": ["libs/schema-migrations/*.md"]
+      }
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "options": {
+        "passWithNoTests": true,
+        "reportsDirectory": "../../coverage/libs/schema-migrations"
+      }
+    }
+  }
+}

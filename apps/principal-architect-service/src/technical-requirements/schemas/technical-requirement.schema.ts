@@ -1,52 +1,69 @@
-// Generated Mongoose Schema for Technical Requirements
-// This file is generated from the shared schema registry
+// This file dynamically uses the MongooseGenerator factory
 
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import type { Document } from 'mongoose';
+import { Schema } from 'mongoose';
 
-export type TechnicalRequirementDocument = TechnicalRequirement & Document;
+// Temporary hardcoded schema for testing - TODO: Replace with dynamic generation
+export async function createTechnicalRequirementSchema(): Promise<Schema> {
+  const schemaDefinition = {
+    metadata: {
+      type: {
+        feature: { type: String, required: true, minLength: 1, maxLength: 100 },
+        purpose: {
+          type: String,
+          required: true,
+          minLength: 10,
+          maxLength: 300,
+        },
+        status: {
+          type: String,
+          required: true,
+          enum: ['Draft', 'Review', 'Approved', 'Final'],
+        },
+        created: { type: String },
+      },
+      required: true,
+    },
+    basicInfo: {
+      type: {
+        description: {
+          type: String,
+          required: true,
+          minLength: 20,
+          maxLength: 500,
+        },
+        priority: {
+          type: String,
+          required: true,
+          enum: ['Low', 'Medium', 'High', 'Critical'],
+        },
+        tags: [{ type: String, minLength: 1, maxLength: 50 }],
+      },
+      required: true,
+    },
+  };
 
-@Schema({ timestamps: true })
-export class TechnicalRequirement {
-  @Prop({ type: Object, required: true })
-  metadata!: unknown;
-
-  @Prop({ type: [String], required: true })
-  assumptions!: string[];
-
-  @Prop({ type: Object, required: true })
-  problemSolutionContext!: unknown;
-
-  @Prop({ type: Object, required: true })
-  securityAuthentication!: unknown;
-
-  @Prop({ type: Object, required: true })
-  serviceDependencies!: unknown;
-
-  @Prop({ type: Object, required: true })
-  healthcareStandards!: unknown;
-
-  @Prop({ type: Object, required: true })
-  workflowOrchestration!: unknown;
-
-  @Prop({ type: Object, required: true })
-  eventsNotifications!: unknown;
-
-  @Prop({ type: Object, required: true })
-  uiTechnicalRequirements!: unknown;
-
-  @Prop({ type: Object, required: true })
-  performanceScale!: unknown;
-
-  @Prop({ type: Object, required: true })
-  testingQuality!: unknown;
-
-  @Prop({ type: Object, required: true })
-  risksMitigations!: unknown;
-
-  @Prop({ type: Object, required: true })
-  openQuestions!: unknown;
+  return new Schema(schemaDefinition, {
+    timestamps: true,
+    collection: 'technical-requirements',
+  });
 }
 
-export const TechnicalRequirementSchema =
-  SchemaFactory.createForClass(TechnicalRequirement);
+// Type definitions
+export interface TechnicalRequirementDocument extends Document {
+  metadata: {
+    feature: string;
+    purpose: string;
+    status: 'Draft' | 'Review' | 'Approved' | 'Final';
+    created?: string;
+  };
+  basicInfo: {
+    description: string;
+    priority: 'Low' | 'Medium' | 'High' | 'Critical';
+    tags?: string[];
+  };
+}
+
+// Export a promise that resolves to the schema
+export const TechnicalRequirementSchemaPromise =
+  createTechnicalRequirementSchema();

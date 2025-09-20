@@ -1,79 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import mongoose from 'mongoose';
 import {
-  TechnicalRequirement,
+  createTechnicalRequirementSchema,
   type TechnicalRequirementDocument,
 } from '../schemas/technical-requirement.schema';
-import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
-import type { UpdateTechnicalRequirementDto } from '../dto/update-technical-requirement.dto';
 
 @Injectable()
 export class TechnicalRequirementsService {
-  constructor(
-    @InjectModel(TechnicalRequirement.name)
-    private technicalRequirementModel: Model<TechnicalRequirementDocument>
-  ) {}
+  private modelPromise: Promise<
+    mongoose.Model<TechnicalRequirementDocument>
+  > | null = null;
 
-  async create(
-    createTechnicalRequirementDto: CreateTechnicalRequirementDto
-  ): Promise<TechnicalRequirement> {
-    return this.technicalRequirementModel.create(createTechnicalRequirementDto);
+  private async getModel(): Promise<
+    mongoose.Model<TechnicalRequirementDocument>
+  > {
+    if (!this.modelPromise) {
+      this.modelPromise = this.createModel();
+    }
+    return this.modelPromise;
   }
 
-  async findAll(projectId?: string): Promise<TechnicalRequirement[]> {
-    const filter = projectId ? { projectId } : {};
-    return this.technicalRequirementModel.find(filter).exec();
+  private async createModel(): Promise<
+    mongoose.Model<TechnicalRequirementDocument>
+  > {
+    // Get the dynamically generated schema
+    const schema = await createTechnicalRequirementSchema();
+    return mongoose.model<TechnicalRequirementDocument>(
+      'TechnicalRequirement',
+      schema
+    );
   }
 
-  async findByFeature(feature: string): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel
-      .find({ 'metadata.feature': feature })
-      .exec();
-  }
-
-  async findByStatus(status: string): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel.find({ status }).exec();
-  }
-
-  async findByPriority(priority: string): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel.find({ priority }).exec();
-  }
-
-  async findByRequirementStatus(
-    requirementStatus: string
-  ): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel
-      .find({ 'metadata.requirementStatus': requirementStatus })
-      .exec();
-  }
-
-  async findWithRisks(): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel
-      .find({ risks: { $exists: true, $ne: [] } })
-      .exec();
-  }
-
-  async findWithOpenQuestions(): Promise<TechnicalRequirement[]> {
-    return this.technicalRequirementModel
-      .find({ openQuestions: { $exists: true, $ne: [] } })
-      .exec();
-  }
-
-  async findOne(id: string): Promise<TechnicalRequirement | null> {
-    return this.technicalRequirementModel.findById(id).exec();
-  }
-
-  async update(
-    id: string,
-    updateTechnicalRequirementDto: UpdateTechnicalRequirementDto
-  ): Promise<TechnicalRequirement | null> {
-    return this.technicalRequirementModel
-      .findByIdAndUpdate(id, updateTechnicalRequirementDto, { new: true })
-      .exec();
-  }
-
-  async remove(id: string): Promise<TechnicalRequirement | null> {
-    return this.technicalRequirementModel.findByIdAndDelete(id).exec();
+  async findOne(id: string): Promise<TechnicalRequirementDocument | null> {
+    const Model = await this.getModel();
+    return Model.findById(id).exec();
   }
 }

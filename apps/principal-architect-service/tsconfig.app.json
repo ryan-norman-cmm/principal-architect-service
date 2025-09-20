@@ -26,5 +26,9 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx"
   ],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/technical-requirements-models"
+    }
+  ]
 }

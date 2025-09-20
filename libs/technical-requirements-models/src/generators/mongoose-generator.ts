@@ -1,5 +1,9 @@
-// Mongoose Schema Generator - Generates Mongoose schemas from parsed JSON Schema definitions
+// Mongoose Schema Generator - Generates Mongoose schemas from Zod schemas
 
+/* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
+
+import { z } from 'zod';
+import { ZodGenerator } from './zod-generator';
 import {
   JSONSchemaParser,
   type ParsedField,
@@ -45,7 +49,7 @@ export class MongooseGenerator {
     new Map();
 
   /**
-   * Generate a Mongoose schema class definition from a parsed schema
+   * Generate a Mongoose schema class definition from a Zod schema
    */
   static generateSchema(schemaName: string): MongooseClassDefinition {
     // Check cache first
@@ -54,19 +58,181 @@ export class MongooseGenerator {
       return cached;
     }
 
+    // Try to get Zod schema first (new approach)
+    try {
+      const zodSchema = ZodGenerator.generateSchema(schemaName);
+      const mongooseClass = this.buildMongooseFromZodSchema(
+        schemaName,
+        zodSchema
+      );
+      this.generatedSchemas.set(schemaName, mongooseClass);
+      return mongooseClass;
+    } catch (error) {
+      // Fallback to parsed schema (legacy approach)
+      const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
+      if (!schemaDef) {
+        throw new Error(`Schema definition not found: ${schemaName}`);
+      }
+
+      const mongooseClass = this.buildMongooseClass(schemaDef);
+      this.generatedSchemas.set(schemaName, mongooseClass);
+      return mongooseClass;
+    }
+  }
+
+  /**
+   * Generate a Mongoose schema class definition from a parsed schema (legacy)
+   */
+  static generateSchemaFromParsedSchema(
+    schemaName: string
+  ): MongooseClassDefinition {
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
     if (!schemaDef) {
       throw new Error(`Schema definition not found: ${schemaName}`);
     }
 
-    const mongooseClass = this.buildMongooseClass(schemaDef);
-    this.generatedSchemas.set(schemaName, mongooseClass);
-
-    return mongooseClass;
+    return this.buildMongooseClass(schemaDef);
   }
 
   /**
-   * Build a Mongoose class definition from parsed schema
+   * Build a Mongoose class definition from a Zod schema
+   */
+  private static buildMongooseFromZodSchema(
+    schemaName: string,
+    zodSchema: z.ZodSchema
+  ): MongooseClassDefinition {
+    const className = `${schemaName}Schema`;
+    const imports = new Set<string>();
+    const classDecorators: string[] = [];
+    const properties: MongooseClassDefinition['properties'] = [];
+
+    // Add base imports
+    imports.add("import { Prop, Schema } from '@nestjs/mongoose';");
+
+    // Add class decorator
+    classDecorators.push('@Schema()');
+
+    // Extract properties from Zod schema
+    if (zodSchema instanceof z.ZodObject) {
+      const shape = zodSchema.shape;
+      for (const [fieldName, fieldSchema] of Object.entries(shape)) {
+        const propertyDef = this.buildPropertyFromZodSchema(
+          fieldName,
+          fieldSchema as z.ZodSchema,
+          imports
+        );
+        properties.push(propertyDef);
+      }
+    }
+
+    return {
+      className,
+      imports: Array.from(imports),
+      decorators: classDecorators,
+      properties,
+    };
+  }
+
+  /**
+   * Build property definition from Zod schema
+   */
+  private static buildPropertyFromZodSchema(
+    fieldName: string,
+    fieldSchema: z.ZodSchema,
+    imports: Set<string>
+  ): MongooseClassDefinition['properties'][0] {
+    let type = 'Object';
+    let required = true;
+    let config: MongoosePropertyConfig = { type };
+
+    // Handle optional fields
+    if (fieldSchema instanceof z.ZodOptional) {
+      required = false;
+      fieldSchema = (fieldSchema as any)._def.innerType;
+    }
+
+    // Handle nullable fields
+    if (fieldSchema instanceof z.ZodNullable) {
+      fieldSchema = (fieldSchema as any)._def.innerType;
+    }
+
+    // Handle different Zod types
+    if (fieldSchema instanceof z.ZodString) {
+      config = { type: 'String' };
+      type = 'string';
+
+      // Handle enum (check for ZodEnum after unwrapping)
+      const def = (fieldSchema as any)._def;
+      if (def && def.typeName === 'ZodEnum') {
+        config.enum = def.values;
+        type = def.values.map((v: string) => `'${v}'`).join(' | ');
+      }
+
+      // Handle string validations (basic support)
+      const checks = (fieldSchema as any)._def?.checks || [];
+      for (const check of checks) {
+        if (check.kind === 'min') {
+          config.minLength = check.value;
+        }
+        if (check.kind === 'max') {
+          config.maxLength = check.value;
+        }
+        if (check.kind === 'regex') {
+          config.match = check.regex;
+        }
+      }
+    } else if (fieldSchema instanceof z.ZodNumber) {
+      config = { type: 'Number' };
+      type = 'number';
+    } else if (fieldSchema instanceof z.ZodBoolean) {
+      config = { type: 'Boolean' };
+      type = 'boolean';
+    } else if (fieldSchema instanceof z.ZodArray) {
+      const elementType = fieldSchema.element;
+      if (elementType instanceof z.ZodString) {
+        config = { type: '[String]' };
+        type = 'string[]';
+      } else if (elementType instanceof z.ZodNumber) {
+        config = { type: '[Number]' };
+        type = 'number[]';
+      } else if (elementType instanceof z.ZodBoolean) {
+        config = { type: '[Boolean]' };
+        type = 'boolean[]';
+      } else if (elementType instanceof z.ZodObject) {
+        config = { type: '[Object]' };
+        type = 'object[]';
+      } else {
+        config = { type: '[Object]' };
+        type = 'unknown[]';
+      }
+    } else if (fieldSchema instanceof z.ZodObject) {
+      config = { type: 'Object' };
+      type = 'object';
+    } else if (fieldSchema instanceof z.ZodEnum) {
+      const def = (fieldSchema as any)._def;
+      config = {
+        type: 'String',
+        enum: def.values,
+      };
+      type = def.values.map((v: string) => `'${v}'`).join(' | ');
+    }
+
+    if (required) {
+      config.required = true;
+    }
+
+    const propConfig = this.formatPropConfig(config);
+
+    return {
+      name: fieldName,
+      propConfig,
+      type,
+      required,
+    };
+  }
+
+  /**
+   * Build a Mongoose class definition from parsed schema (legacy)
    */
   private static buildMongooseClass(
     schema: ParsedSchema

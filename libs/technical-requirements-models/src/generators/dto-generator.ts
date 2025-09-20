@@ -1,5 +1,9 @@
-// Class-Validator DTO Generator - Generates DTO classes from parsed JSON Schema definitions
+// Class-Validator DTO Generator - Generates DTO classes from Zod schemas
 
+/* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
+
+import { z } from 'zod';
+import { ZodGenerator } from './zod-generator';
 import {
   JSONSchemaParser,
   type ParsedField,
@@ -22,7 +26,7 @@ export class DTOGenerator {
   private static generatedDTOs: Map<string, DTOClassDefinition> = new Map();
 
   /**
-   * Generate a DTO class definition from a parsed schema
+   * Generate a DTO class definition from a Zod schema
    */
   static generateDTO(schemaName: string): DTOClassDefinition {
     // Check cache first
@@ -31,19 +35,178 @@ export class DTOGenerator {
       return cached;
     }
 
+    // Try to get Zod schema first (new approach)
+    try {
+      const zodSchema = ZodGenerator.generateSchema(schemaName);
+      const dtoClass = this.buildDTOFromZodSchema(schemaName, zodSchema);
+      this.generatedDTOs.set(schemaName, dtoClass);
+      return dtoClass;
+    } catch (error) {
+      // Fallback to parsed schema (legacy approach)
+      const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
+      if (!schemaDef) {
+        throw new Error(`Schema definition not found: ${schemaName}`);
+      }
+
+      const dtoClass = this.buildDTOClass(schemaDef);
+      this.generatedDTOs.set(schemaName, dtoClass);
+      return dtoClass;
+    }
+  }
+
+  /**
+   * Generate a DTO class definition from a parsed schema (legacy)
+   */
+  static generateDTOFromParsedSchema(schemaName: string): DTOClassDefinition {
     const schemaDef = JSONSchemaParser.getSchemaDefinition(schemaName);
     if (!schemaDef) {
       throw new Error(`Schema definition not found: ${schemaName}`);
     }
 
-    const dtoClass = this.buildDTOClass(schemaDef);
-    this.generatedDTOs.set(schemaName, dtoClass);
-
-    return dtoClass;
+    return this.buildDTOClass(schemaDef);
   }
 
   /**
-   * Build a DTO class definition from parsed schema
+   * Build a DTO class definition from a Zod schema
+   */
+  private static buildDTOFromZodSchema(
+    schemaName: string,
+    zodSchema: z.ZodSchema
+  ): DTOClassDefinition {
+    const className = `${schemaName}Dto`;
+    const imports = new Set<string>();
+    const classDecorators: string[] = [];
+    const properties: DTOClassDefinition['properties'] = [];
+
+    // Add base imports
+    imports.add("import { Type } from 'class-transformer';");
+
+    // Extract properties from Zod schema
+    if (zodSchema instanceof z.ZodObject) {
+      const shape = zodSchema.shape;
+      for (const [fieldName, fieldSchema] of Object.entries(shape)) {
+        const propertyDef = this.buildPropertyFromZodSchema(
+          fieldName,
+          fieldSchema as z.ZodSchema,
+          imports
+        );
+        properties.push(propertyDef);
+      }
+    }
+
+    return {
+      className,
+      imports: Array.from(imports),
+      decorators: classDecorators,
+      properties,
+    };
+  }
+
+  /**
+   * Build property definition from Zod schema
+   */
+  private static buildPropertyFromZodSchema(
+    fieldName: string,
+    fieldSchema: z.ZodSchema,
+    imports: Set<string>
+  ): DTOClassDefinition['properties'][0] {
+    const decorators: string[] = [];
+    let type = 'unknown';
+    let optional = false;
+
+    // Handle optional fields
+    if (fieldSchema instanceof z.ZodOptional) {
+      optional = true;
+      fieldSchema = (fieldSchema as any)._def.innerType;
+    }
+
+    // Handle nullable fields
+    if (fieldSchema instanceof z.ZodNullable) {
+      fieldSchema = (fieldSchema as any)._def.innerType;
+    }
+
+    // Add required/optional decorators
+    if (!optional) {
+      decorators.push('@IsNotEmpty()');
+      imports.add("import { IsNotEmpty } from 'class-validator';");
+    } else {
+      decorators.push('@IsOptional()');
+      imports.add("import { IsOptional } from 'class-validator';");
+    }
+
+    // Handle different Zod types
+    if (fieldSchema instanceof z.ZodString) {
+      decorators.push('@IsString()');
+      imports.add("import { IsString } from 'class-validator';");
+      type = 'string';
+
+      // Handle enum (check for ZodEnum after unwrapping)
+      const def = (fieldSchema as any)._def;
+      if (def && def.typeName === 'ZodEnum') {
+        const enumValues = def.values.map((v: string) => `'${v}'`).join(', ');
+        decorators.push(`@IsIn([${enumValues}])`);
+        imports.add("import { IsIn } from 'class-validator';");
+        type = def.values.map((v: string) => `'${v}'`).join(' | ');
+      }
+
+      // Handle string validations (basic support)
+      const checks = (fieldSchema as any)._def?.checks || [];
+      for (const check of checks) {
+        if (check.kind === 'min') {
+          decorators.push(`@MinLength(${check.value})`);
+          imports.add("import { MinLength } from 'class-validator';");
+        }
+        if (check.kind === 'max') {
+          decorators.push(`@MaxLength(${check.value})`);
+          imports.add("import { MaxLength } from 'class-validator';");
+        }
+      }
+    } else if (fieldSchema instanceof z.ZodNumber) {
+      decorators.push('@IsNumber()');
+      imports.add("import { IsNumber } from 'class-validator';");
+      type = 'number';
+    } else if (fieldSchema instanceof z.ZodBoolean) {
+      decorators.push('@IsBoolean()');
+      imports.add("import { IsBoolean } from 'class-validator';");
+      type = 'boolean';
+    } else if (fieldSchema instanceof z.ZodArray) {
+      decorators.push('@IsArray()');
+      imports.add("import { IsArray } from 'class-validator';");
+
+      const elementType = fieldSchema.element;
+      if (elementType instanceof z.ZodString) {
+        decorators.push('@IsString({ each: true })');
+        imports.add("import { IsString } from 'class-validator';");
+        type = 'string[]';
+      } else if (elementType instanceof z.ZodObject) {
+        decorators.push('@ValidateNested({ each: true })');
+        imports.add("import { ValidateNested } from 'class-validator';");
+        type = 'object[]';
+      } else {
+        type = 'unknown[]';
+      }
+    } else if (fieldSchema instanceof z.ZodObject) {
+      decorators.push('@ValidateNested()');
+      imports.add("import { ValidateNested } from 'class-validator';");
+      type = 'object';
+    } else if (fieldSchema instanceof z.ZodEnum) {
+      const def = (fieldSchema as any)._def;
+      const enumValues = def.values.map((v: string) => `'${v}'`).join(', ');
+      decorators.push(`@IsIn([${enumValues}])`);
+      imports.add("import { IsIn } from 'class-validator';");
+      type = def.values.map((v: string) => `'${v}'`).join(' | ');
+    }
+
+    return {
+      name: fieldName,
+      type,
+      decorators,
+      optional,
+    };
+  }
+
+  /**
+   * Build a DTO class definition from parsed schema (legacy)
    */
   private static buildDTOClass(schema: ParsedSchema): DTOClassDefinition {
     const className = `${schema.name}Dto`;

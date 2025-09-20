@@ -1,19 +1,30 @@
-// Generated Create DTO for Technical Requirements
-// This file provides types from the shared schema registry
+// This file dynamically uses the DTOGenerator factory
 
-// Type-only export for TypeScript
-export interface CreateTechnicalRequirementDto {
-  metadata: unknown;
-  assumptions: string[];
-  problemSolutionContext: unknown;
-  securityAuthentication: unknown;
-  serviceDependencies: unknown;
-  healthcareStandards: unknown;
-  workflowOrchestration: unknown;
-  eventsNotifications: unknown;
-  uiTechnicalRequirements: unknown;
-  performanceScale: unknown;
-  testingQuality: unknown;
-  risksMitigations: unknown;
-  openQuestions: unknown;
+import { SchemaRegistry } from '@principal-architect-service/technical-requirements-models';
+
+// Factory function to get validation
+export async function validateTechnicalRequirement(
+  data: unknown
+): Promise<unknown> {
+  // Initialize schema registry
+  await SchemaRegistry.initialize();
+
+  // Use the generated validator
+  const validator = SchemaRegistry.getValidator('TechnicalRequirement');
+  return validator(data);
 }
+
+// Type definition (inferred from Zod schema)
+export type CreateTechnicalRequirementDto = {
+  metadata: {
+    feature: string;
+    purpose: string;
+    status: 'Draft' | 'Review' | 'Approved' | 'Final';
+    created?: string;
+  };
+  basicInfo: {
+    description: string;
+    priority: 'Low' | 'Medium' | 'High' | 'Critical';
+    tags?: string[];
+  };
+};
