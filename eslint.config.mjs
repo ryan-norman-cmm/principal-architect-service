@@ -29,8 +29,8 @@ export default [
       '@nx/enforce-module-boundaries': [
         'error',
         {
-          enforceBuildableLibDependency: false,
-          allowCircularSelfDependency: true,
+          enforceBuildableLibDependency: true,
+          allowCircularSelfDependency: false,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {

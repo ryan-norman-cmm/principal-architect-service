@@ -159,7 +159,10 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
               {
                 type: 'text',
                 text: `Validation error: ${validationResult.error.issues
-                  .map(e => `${e.path.join('.')}: ${e.message}`)
+                  .map(
+                    (e: { path: string[]; message: string }) =>
+                      `${e.path.join('.')}: ${e.message}`
+                  )
                   .join(', ')}`,
               },
             ],

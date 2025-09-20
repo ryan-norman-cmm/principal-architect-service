@@ -58,7 +58,7 @@ This e2e test suite validates the complete workflow from MCP client through MCP 
 MONGODB_URI=mongodb://localhost:27017/principal-architect-service-e2e-test
 
 # Optional: Claude API integration
-CLAUDE_API_KEY=your-claude-api-key-here
+ANTHROPIC_API_KEY=your-claude-api-key-here
 ```
 
 ### Dependencies
@@ -201,7 +201,7 @@ npx nx build technical-requirements-mcp
 
 ```bash
 # Verify API key is set
-echo $CLAUDE_API_KEY
+echo $ANTHROPIC_API_KEY
 
 # Check network connectivity
 curl -s https://api.anthropic.com/v1/messages

@@ -259,32 +259,40 @@ class MigrationCLI {
         );
 
         if (options.verbose) {
-          result.generatedFiles.forEach(file => {
-            console.log(
-              chalk.blue(
-                `  ✅ ${file.fileName} (${file.properties} properties)`
-              )
-            );
-          });
+          result.generatedFiles.forEach(
+            (file: { fileName: string; properties: number }) => {
+              console.log(
+                chalk.blue(
+                  `  ✅ ${file.fileName} (${file.properties} properties)`
+                )
+              );
+            }
+          );
         }
 
         if (result.errors.length > 0) {
           console.log(
             chalk.yellow(`⚠️  ${result.errors.length} error(s) occurred:`)
           );
-          result.errors.forEach(error => {
-            console.log(
-              chalk.yellow(`    - ${error.schemaName}: ${error.error}`)
-            );
-          });
+          result.errors.forEach(
+            (error: { schemaName: string; error: string }) => {
+              console.log(
+                chalk.yellow(`    - ${error.schemaName}: ${error.error}`)
+              );
+            }
+          );
         }
 
         console.log(chalk.blue(`⏱️  Duration: ${result.duration}ms`));
       } else {
         console.error(chalk.red('❌ DTO generation failed'));
-        result.errors.forEach(error => {
-          console.error(chalk.red(`   - ${error.schemaName}: ${error.error}`));
-        });
+        result.errors.forEach(
+          (error: { schemaName: string; error: string }) => {
+            console.error(
+              chalk.red(`   - ${error.schemaName}: ${error.error}`)
+            );
+          }
+        );
         throw new Error('DTO generation failed');
       }
     } catch (error) {

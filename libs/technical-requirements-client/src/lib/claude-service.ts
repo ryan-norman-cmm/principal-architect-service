@@ -19,11 +19,11 @@ export class ClaudeService {
   private maxTokens: number;
 
   constructor(config: ClaudeConfig = {}) {
-    const apiKey = config.apiKey || process.env['CLAUDE_API_KEY'];
+    const apiKey = config.apiKey || process.env['ANTHROPIC_API_KEY'];
 
     if (!apiKey) {
       throw new Error(
-        'Claude API key is required. Set CLAUDE_API_KEY environment variable or pass apiKey in config.'
+        'Claude API key is required. Set ANTHROPIC_API_KEY environment variable or pass apiKey in config.'
       );
     }
 

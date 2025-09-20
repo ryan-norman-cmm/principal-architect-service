@@ -144,7 +144,10 @@
       "Bash(nx serve:*)",
       "Bash(nx show project:*)",
       "Bash(nx list)",
-      "Bash(nx list:*)"
+      "Bash(nx list:*)",
+      "Read(//private/tmp/**)",
+      "Bash(npx create-nx-workspace:*)",
+      "Bash(npx @nx/js:library:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

@@ -163,6 +163,64 @@ export class SchemaRegistry {
   }
 
   /**
+   * Get Mongoose schema definition from parsed JSON schema
+   */
+  static getMongooseDefinition(schemaName: string): Record<string, unknown> {
+    const schemas = JSONSchemaParser.getAllSchemaDefinitions();
+    const schema = schemas[schemaName];
+
+    if (!schema) {
+      throw new Error(`Schema not found: ${schemaName}`);
+    }
+
+    const mongooseDefinition: Record<string, unknown> = {};
+
+    // Convert parsed schema to Mongoose schema definition
+    for (const [fieldName, field] of Object.entries(schema.fields)) {
+      const mongooseField: Record<string, unknown> = {};
+
+      // Map field types
+      switch (field.type) {
+        case 'string':
+          mongooseField['type'] = String;
+          if (field.enum) {
+            mongooseField['enum'] = field.enum;
+          }
+          break;
+        case 'number':
+          mongooseField['type'] = Number;
+          break;
+        case 'boolean':
+          mongooseField['type'] = Boolean;
+          break;
+        case 'array':
+          mongooseField['type'] = [String]; // Default to string array
+          break;
+        case 'object':
+          mongooseField['type'] = Object;
+          break;
+        default:
+          mongooseField['type'] = String; // Default fallback
+      }
+
+      // Set required field
+      mongooseField['required'] = field.required;
+
+      // Add validation constraints
+      if (field.minLength) {
+        mongooseField['minlength'] = field.minLength;
+      }
+      if (field.maxLength) {
+        mongooseField['maxlength'] = field.maxLength;
+      }
+
+      mongooseDefinition[fieldName] = mongooseField;
+    }
+
+    return mongooseDefinition;
+  }
+
+  /**
    * Get registry statistics
    */
   static getStats(): {

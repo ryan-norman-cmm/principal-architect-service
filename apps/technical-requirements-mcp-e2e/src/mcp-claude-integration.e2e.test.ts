@@ -12,9 +12,9 @@
  * before these tests run.
  */
 
-import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import { createTechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
 import path from 'path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 interface TestContext {
   client: ReturnType<typeof createTechnicalRequirementsClient>;
@@ -37,7 +37,7 @@ const TEST_CONFIG = {
       'mongodb://localhost:27017?directConnection=true',
   },
   claude: {
-    requireApiKey: !!process.env.CLAUDE_API_KEY,
+    requireApiKey: !!process.env.ANTHROPIC_API_KEY,
     timeout: 30000, // Claude API calls can be slow
   },
   healthcare: {
@@ -76,9 +76,9 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
     testContext = {} as TestContext;
 
     // Check if Claude API key is available for AI tests
-    if (TEST_CONFIG.claude.requireApiKey && !process.env.CLAUDE_API_KEY) {
+    if (TEST_CONFIG.claude.requireApiKey && !process.env.ANTHROPIC_API_KEY) {
       console.warn(
-        '⚠️  CLAUDE_API_KEY not found - AI integration tests will be skipped'
+        '⚠️  ANTHROPIC_API_KEY not found - AI integration tests will be skipped'
       );
     }
 
@@ -90,8 +90,8 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
         MONGODB_URI: TEST_CONFIG.database.uri,
         NODE_ENV: 'test',
       },
-      claudeConfig: process.env.CLAUDE_API_KEY
-        ? { apiKey: process.env.CLAUDE_API_KEY }
+      claudeConfig: process.env.ANTHROPIC_API_KEY
+        ? { apiKey: process.env.ANTHROPIC_API_KEY }
         : undefined,
     });
   }, 30000);

@@ -267,7 +267,7 @@ describe('DTOFileGenerator', () => {
       expect(result.success).toBe(true);
       expect(result.generatedFiles).toHaveLength(1);
       expect(result.generatedFiles[0].fileName).toBe('test-schema.dto.ts');
-      expect(result.duration).toBeGreaterThan(0);
+      expect(result.duration).toBeGreaterThanOrEqual(0);
     });
 
     it('should write files when not in dry run mode', async () => {

@@ -1,15 +1,15 @@
 // Main MCP Client for Technical Requirements
 
 // MCP SDK types are handled automatically by the client methods
-import { MCPConnection } from './connection.js';
-import { ClaudeService, type ClaudeConfig } from './claude-service.js';
 import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { ClaudeService, type ClaudeConfig } from './claude-service.js';
+import { MCPConnection } from './connection.js';
 import type {
-  TechnicalRequirement,
-  CreateFeatureRequirementsInput,
-  UpdateFeatureRequirementsInput,
   ClientResponse,
   ConnectionConfig,
+  CreateFeatureRequirementsInput,
+  TechnicalRequirement,
+  UpdateFeatureRequirementsInput,
 } from './types.js';
 
 interface MCPResponse {
@@ -25,7 +25,7 @@ export class TechnicalRequirementsClient {
     this.connection = new MCPConnection(config);
 
     // Initialize Claude service if API key is available
-    if (config.claudeConfig?.apiKey || process.env['CLAUDE_API_KEY']) {
+    if (config.claudeConfig?.apiKey || process.env['ANTHROPIC_API_KEY']) {
       try {
         this.claudeService = new ClaudeService(config.claudeConfig);
       } catch (error) {
@@ -198,7 +198,7 @@ export class TechnicalRequirementsClient {
       return {
         success: false,
         error:
-          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+          'Claude API integration not available. Please configure ANTHROPIC_API_KEY.',
       };
     }
 
@@ -242,7 +242,7 @@ export class TechnicalRequirementsClient {
       return {
         success: false,
         error:
-          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+          'Claude API integration not available. Please configure ANTHROPIC_API_KEY.',
       };
     }
 
@@ -313,7 +313,7 @@ export class TechnicalRequirementsClient {
       return {
         success: false,
         error:
-          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+          'Claude API integration not available. Please configure ANTHROPIC_API_KEY.',
       };
     }
 
@@ -387,7 +387,7 @@ export class TechnicalRequirementsClient {
       return {
         success: false,
         error:
-          'Claude API integration not available. Please configure CLAUDE_API_KEY.',
+          'Claude API integration not available. Please configure ANTHROPIC_API_KEY.',
       };
     }
 

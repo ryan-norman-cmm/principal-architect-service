@@ -5,11 +5,11 @@ import 'reflect-metadata';
 
 export * from './schema-registry';
 
-// Export generators for advanced use cases (temporarily commented due to dependency issues)
+// Export generators for advanced use cases
 export * from './generators/json-schema-parser';
-// export * from './generators/zod-generator';
-// export * from './generators/dto-generator';
-// export * from './generators/dto-json-schema-generator';
+export * from './generators/dto-generator';
+export * from './generators/dto-json-schema-generator';
+// export * from './generators/zod-generator'; // Keep commented - has dependency issues
 
 // Export generated DTOs (temporarily using simple versions for migration testing)
 // export * from './dto/metadata.dto';
