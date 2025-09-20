@@ -4,6 +4,7 @@ import {
   createTechnicalRequirementSchema,
   type TechnicalRequirementDocument,
 } from '../schemas/technical-requirement.schema';
+import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 
 @Injectable()
 export class TechnicalRequirementsService {
@@ -31,8 +32,33 @@ export class TechnicalRequirementsService {
     );
   }
 
+  async create(
+    createDto: CreateTechnicalRequirementDto
+  ): Promise<TechnicalRequirementDocument> {
+    const Model = await this.getModel();
+    const requirement = new Model(createDto);
+    return requirement.save();
+  }
+
   async findOne(id: string): Promise<TechnicalRequirementDocument | null> {
     const Model = await this.getModel();
     return Model.findById(id).exec();
+  }
+
+  async update(
+    id: string,
+    updateDto: Partial<CreateTechnicalRequirementDto>
+  ): Promise<TechnicalRequirementDocument | null> {
+    const Model = await this.getModel();
+    return Model.findByIdAndUpdate(id, updateDto, { new: true }).exec();
+  }
+
+  async findByFeature(
+    feature: string
+  ): Promise<TechnicalRequirementDocument[]> {
+    const Model = await this.getModel();
+    return Model.find({
+      'metadata.feature': { $regex: feature, $options: 'i' },
+    }).exec();
   }
 }

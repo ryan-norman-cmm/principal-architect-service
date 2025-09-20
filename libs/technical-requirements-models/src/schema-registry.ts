@@ -1,16 +1,23 @@
 // Schema Registry - Central hub for all generated schemas
 
-import type { z } from 'zod';
-import { ZodGenerator } from './generators/zod-generator';
+// Temporarily commenting out for NX migration
+// import type { z } from 'zod';
+// import { ZodGenerator } from './generators/zod-generator';
 import { JSONSchemaParser } from './generators/json-schema-parser';
-import {
-  DTOGenerator,
-  type DTOClassDefinition,
-} from './generators/dto-generator';
+// import {
+//   DTOGenerator,
+//   type DTOClassDefinition,
+// } from './generators/dto-generator';
+
+// Temporary type definitions for migration
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ZodSchema = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DTOClassDefinition = any;
 
 export class SchemaRegistry {
   private static initialized = false;
-  private static zodSchemas: Map<string, z.ZodSchema> = new Map();
+  private static zodSchemas: Map<string, ZodSchema> = new Map();
   private static dtoDefinitions: Map<string, DTOClassDefinition> = new Map();
 
   /**
@@ -24,17 +31,17 @@ export class SchemaRegistry {
     // Parse the JSON schema
     JSONSchemaParser.getAllSchemaDefinitions();
 
-    // Generate all Zod schemas
-    const zodSchemas = ZodGenerator.generateAllSchemas();
-    for (const [name, schema] of Object.entries(zodSchemas)) {
-      this.zodSchemas.set(name, schema);
-    }
+    // Generate all Zod schemas (temporarily disabled for NX migration)
+    // const zodSchemas = ZodGenerator.generateAllSchemas();
+    // for (const [name, schema] of Object.entries(zodSchemas)) {
+    //   this.zodSchemas.set(name, schema);
+    // }
 
-    // Generate all DTO definitions
-    const dtoDefinitions = DTOGenerator.generateAllDTOs();
-    for (const [name, definition] of Object.entries(dtoDefinitions)) {
-      this.dtoDefinitions.set(name, definition);
-    }
+    // Generate all DTO definitions (temporarily disabled for NX migration)
+    // const dtoDefinitions = DTOGenerator.generateAllDTOs();
+    // for (const [name, definition] of Object.entries(dtoDefinitions)) {
+    //   this.dtoDefinitions.set(name, definition);
+    // }
 
     this.initialized = true;
     // SchemaRegistry initialized successfully
@@ -43,7 +50,7 @@ export class SchemaRegistry {
   /**
    * Get a Zod schema by name
    */
-  static getZodSchema(name: string): z.ZodSchema {
+  static getZodSchema(name: string): ZodSchema {
     if (!this.initialized) {
       throw new Error(
         'SchemaRegistry not initialized. Call initialize() first.'
@@ -104,8 +111,9 @@ export class SchemaRegistry {
    * Generate TypeScript code for a DTO class
    */
   static generateDTOCode(name: string): string {
-    const definition = this.getDTODefinition(name);
-    return DTOGenerator.generateClassCode(definition);
+    const _definition = this.getDTODefinition(name);
+    // return DTOGenerator.generateClassCode(definition);
+    throw new Error('DTOGenerator temporarily disabled for NX migration');
   }
 
   /**
@@ -121,11 +129,10 @@ export class SchemaRegistry {
   /**
    * Get safe validation function using Zod schema (returns success/error result)
    */
-  static getSafeValidator<T>(
-    name: string
-  ): (
+  static getSafeValidator<T>(name: string): (
     data: unknown
-  ) => { success: true; data: T } | { success: false; error: z.ZodError } {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ) => { success: true; data: T } | { success: false; error: any } {
     const schema = this.getZodSchema(name);
     return (data: unknown) => {
       const result = schema.safeParse(data);
@@ -145,9 +152,9 @@ export class SchemaRegistry {
     this.zodSchemas.clear();
     this.dtoDefinitions.clear();
 
-    // Clear generator caches
-    ZodGenerator.clearCache();
-    DTOGenerator.clearCache();
+    // Clear generator caches (temporarily disabled for NX migration)
+    // ZodGenerator.clearCache();
+    // DTOGenerator.clearCache();
 
     this.initialized = false;
 

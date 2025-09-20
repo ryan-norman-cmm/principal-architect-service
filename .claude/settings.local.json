@@ -137,7 +137,14 @@
       "Bash(nx sync:*)",
       "Bash(MONGODB_URI=\"mongodb://localhost:27017/principal-architect-service\" node main.js)",
       "Bash(npx tsx:*)",
-      "Read(//tmp/generated-dtos/**)"
+      "Read(//tmp/generated-dtos/**)",
+      "Read(//Users/rnorman/.claude/**)",
+      "Bash(export API_URL=\"http://localhost:3000/api\")",
+      "Bash(nx test:*)",
+      "Bash(nx serve:*)",
+      "Bash(nx show project:*)",
+      "Bash(nx list)",
+      "Bash(nx list:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

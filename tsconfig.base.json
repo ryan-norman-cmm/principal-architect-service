@@ -26,6 +26,7 @@
     "baseUrl": ".",
     "paths": {
       "@principal-architect-service/apps": ["apps/src/index.ts"],
+      "@principal-architect-service/libs": ["libs/src/index.ts"],
       "@principal-architect-service/schema-migrations": [
         "libs/schema-migrations/src/index.ts"
       ],
@@ -37,7 +38,8 @@
       ],
       "@principal-architect-service/technical-requirements-models": [
         "libs/technical-requirements-models/src/index.ts"
-      ]
+      ],
+      "@principal-architect-service/test-lib": ["test-libs/src/index.ts"]
     }
   }
 }

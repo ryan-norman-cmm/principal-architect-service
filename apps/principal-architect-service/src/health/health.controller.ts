@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthCheckService, HealthCheck } from '@nestjs/terminus';
-import { DatabaseService } from '../database/database.service';
+import { HealthCheck, type HealthCheckService } from '@nestjs/terminus';
+import type { DatabaseService } from '../database/database.service';
 
 @Controller('health')
 export class HealthController {

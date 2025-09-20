@@ -1,0 +1,19 @@
+{
+  "name": "technical-requirements-models",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/technical-requirements-models/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/technical-requirements-models",
+        "main": "libs/technical-requirements-models/src/index.ts",
+        "tsConfig": "libs/technical-requirements-models/tsconfig.lib.json",
+        "assets": ["libs/technical-requirements-models/*.md"]
+      }
+    }
+  }
+}
