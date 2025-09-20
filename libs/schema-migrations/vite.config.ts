@@ -24,5 +24,7 @@ export default defineConfig({
       reportsDirectory: '../../coverage/libs/schema-migrations',
       provider: 'v8',
     },
+    hookTimeout: 30000, // 30 seconds for MongoDB setup
+    testTimeout: 30000, // 30 seconds per test
   },
 });

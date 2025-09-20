@@ -4,7 +4,7 @@ import { SchemaRegistry } from '@principal-architect-service/technical-requireme
 import * as fs from 'fs/promises';
 
 // Mock dependencies
-vi.mock('../../../technical-requirements-models/src/schema-registry', () => ({
+vi.mock('@principal-architect-service/technical-requirements-models', () => ({
   SchemaRegistry: {
     initialize: vi.fn(),
     getAvailableSchemas: vi.fn(),
@@ -56,7 +56,7 @@ describe('DTOFileGenerator', () => {
             name: 'feature',
             type: 'string',
             decorators: ['@IsString()'],
-            required: true,
+            optional: false,
           },
         ],
       };
@@ -209,7 +209,7 @@ describe('DTOFileGenerator', () => {
             name: 'feature',
             type: 'string',
             decorators: ['@IsString()'],
-            required: true,
+            optional: false,
           },
         ],
       };

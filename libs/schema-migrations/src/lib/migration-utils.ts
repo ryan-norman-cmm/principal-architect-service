@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
 
-import { Db } from 'mongodb';
+import type { Db } from 'mongodb';
 
 export interface ValidationResult {
   totalDocuments: number;
@@ -21,7 +21,7 @@ export interface MigrationBatchResult {
   }>;
 }
 
-export interface MigrationOptions {
+export interface BatchMigrationOptions {
   batchSize?: number;
   dryRun?: boolean;
   onProgress?: (processed: number, total: number) => void;
@@ -124,7 +124,7 @@ export class MigrationUtils {
     const cursor = collection.find({});
 
     await cursor.forEach(doc => {
-      const result = validator(doc);
+      const result = validator(doc as T);
       if (result.success) {
         validDocuments++;
       } else {
@@ -150,7 +150,7 @@ export class MigrationUtils {
   async migrateDocumentsBatch<T>(
     collectionName: string,
     transform: DocumentTransform<T>,
-    options: MigrationOptions = {}
+    options: BatchMigrationOptions = {}
   ): Promise<MigrationBatchResult> {
     const { batchSize = 100, dryRun = false, onProgress } = options;
 
@@ -172,11 +172,11 @@ export class MigrationUtils {
 
     for (const doc of docs) {
       try {
-        const transformedDoc = transform(doc);
+        const transformedDoc = transform(doc as T);
 
         if (!dryRun) {
           // Update the document with transformed data
-          const { _id, ...updateData } = transformedDoc;
+          const { _id, ...updateData } = transformedDoc as any;
           await collection.updateOne({ _id: doc._id }, { $set: updateData });
         }
 
@@ -286,7 +286,7 @@ export class MigrationUtils {
   /**
    * Clean up old backups (older than specified days)
    */
-  async cleanupOldBackups(olderThanDays: number = 30): Promise<string[]> {
+  async cleanupOldBackups(olderThanDays = 30): Promise<string[]> {
     const backups = await this.listBackups();
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - olderThanDays);

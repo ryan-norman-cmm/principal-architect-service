@@ -1,9 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import type { Db } from 'mongodb';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId, type Db } from 'mongodb';
 import { MigrationUtils } from './migration-utils';
 
 describe('MigrationUtils', () => {
@@ -35,8 +32,8 @@ describe('MigrationUtils', () => {
       // Arrange
       const collectionName = 'test-collection';
       const testData = [
-        { _id: 1, name: 'Test 1', value: 'Value 1' },
-        { _id: 2, name: 'Test 2', value: 'Value 2' },
+        { _id: new ObjectId(), name: 'Test 1', value: 'Value 1' },
+        { _id: new ObjectId(), name: 'Test 2', value: 'Value 2' },
       ];
 
       await db.collection(collectionName).insertMany(testData);
@@ -82,8 +79,8 @@ describe('MigrationUtils', () => {
     it('should restore a backup to the original collection', async () => {
       // Arrange
       const collectionName = 'restore-test';
-      const originalData = [{ _id: 1, name: 'Original' }];
-      const newData = [{ _id: 2, name: 'Modified' }];
+      const originalData = [{ _id: new ObjectId(), name: 'Original' }];
+      const newData = [{ _id: new ObjectId(), name: 'Modified' }];
 
       await db.collection(collectionName).insertMany(originalData);
       const backupId = await migrationUtils.createBackup(collectionName);
@@ -124,8 +121,8 @@ describe('MigrationUtils', () => {
         });
 
       const testData = [
-        { _id: 1, valid: true },
-        { _id: 2, valid: false },
+        { _id: new ObjectId(), valid: true },
+        { _id: new ObjectId(), valid: false },
       ];
 
       await db.collection('validation-test').insertMany(testData);
@@ -169,7 +166,7 @@ describe('MigrationUtils', () => {
       // Arrange
       const collectionName = 'batch-migration-test';
       const testData = Array.from({ length: 15 }, (_, i) => ({
-        _id: i + 1,
+        _id: new ObjectId(),
         value: `value-${i + 1}`,
         needsMigration: true,
       }));
@@ -209,7 +206,8 @@ describe('MigrationUtils', () => {
     it('should handle dry run mode', async () => {
       // Arrange
       const collectionName = 'dry-run-test';
-      const testData = [{ _id: 1, value: 'original' }];
+      const testId = new ObjectId();
+      const testData = [{ _id: testId, value: 'original' }];
 
       await db.collection(collectionName).insertMany(testData);
 
@@ -232,7 +230,7 @@ describe('MigrationUtils', () => {
       // Verify original data unchanged
       const originalDoc = await db
         .collection(collectionName)
-        .findOne({ _id: 1 });
+        .findOne({ _id: testId });
       expect(originalDoc?.value).toBe('original');
     });
   });

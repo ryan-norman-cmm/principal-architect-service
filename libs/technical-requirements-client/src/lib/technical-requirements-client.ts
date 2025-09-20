@@ -25,7 +25,7 @@ export class TechnicalRequirementsClient {
     this.connection = new MCPConnection(config);
 
     // Initialize Claude service if API key is available
-    if (config.claudeConfig?.apiKey || process.env.CLAUDE_API_KEY) {
+    if (config.claudeConfig?.apiKey || process.env['CLAUDE_API_KEY']) {
       try {
         this.claudeService = new ClaudeService(config.claudeConfig);
       } catch (error) {
@@ -252,7 +252,7 @@ export class TechnicalRequirementsClient {
         async client => {
           return await client.getPrompt({
             name: promptName,
-            arguments: promptArguments,
+            arguments: promptArguments as { [x: string]: string },
           });
         }
       );

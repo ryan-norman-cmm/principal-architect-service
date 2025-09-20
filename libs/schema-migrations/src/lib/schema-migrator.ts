@@ -1,8 +1,7 @@
 /* eslint-disable no-console, @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
 
-import type { Db } from 'mongodb';
-import { MongoClient } from 'mongodb';
-import { SchemaRegistry } from '../../../technical-requirements-models/src/schema-registry';
+import { MongoClient, type Db } from 'mongodb';
+import { SchemaRegistry } from '@principal-architect-service/technical-requirements-models';
 import { MigrationUtils, type ValidationResult } from './migration-utils';
 
 export interface MigrationOptions {
@@ -244,7 +243,7 @@ export class SchemaMigrator {
   /**
    * Clean up old backups
    */
-  async cleanupBackups(olderThanDays: number = 30): Promise<string[]> {
+  async cleanupBackups(olderThanDays = 30): Promise<string[]> {
     if (!this.isConnected()) {
       throw new Error('Not connected to database. Call connect() first.');
     }
@@ -384,7 +383,7 @@ export class SchemaMigrator {
   private async validateSampleDocuments(
     collectionName: string,
     validator: any,
-    sampleSize: number = 10
+    sampleSize = 10
   ): Promise<ValidationResult | null> {
     try {
       const collection = this.db!.collection(collectionName);

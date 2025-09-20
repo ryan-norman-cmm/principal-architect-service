@@ -19,7 +19,7 @@ export class ClaudeService {
   private maxTokens: number;
 
   constructor(config: ClaudeConfig = {}) {
-    const apiKey = config.apiKey || process.env.CLAUDE_API_KEY;
+    const apiKey = config.apiKey || process.env['CLAUDE_API_KEY'];
 
     if (!apiKey) {
       throw new Error(

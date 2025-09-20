@@ -1,14 +1,13 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, prefer-destructuring */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import type { Db } from 'mongodb';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId, type Db } from 'mongodb';
 import { SchemaMigrator } from './schema-migrator';
-import { SchemaRegistry } from '../../../technical-requirements-models/src/schema-registry';
+import { SchemaRegistry } from '@principal-architect-service/technical-requirements-models';
 
 // Mock SchemaRegistry
-vi.mock('../../../technical-requirements-models/src/schema-registry', () => ({
+vi.mock('@principal-architect-service/technical-requirements-models', () => ({
   SchemaRegistry: {
     initialize: vi.fn(),
     getMongooseDefinition: vi.fn(),
@@ -115,7 +114,7 @@ describe('SchemaMigrator', () => {
       const collectionName = 'technical-requirements';
       const testData = [
         {
-          _id: 1,
+          _id: new ObjectId(),
           metadata: {
             feature: 'test',
             purpose: 'testing purposes',
@@ -151,7 +150,7 @@ describe('SchemaMigrator', () => {
       const collectionName = 'technical-requirements';
       const testData = [
         {
-          _id: 1,
+          _id: new ObjectId(),
           metadata: {
             feature: 'test',
             purpose: 'testing migration',
@@ -196,8 +195,8 @@ describe('SchemaMigrator', () => {
 
       const collectionName = 'technical-requirements';
       const testData = [
-        { _id: 1, metadata: { status: 'Draft' } },
-        { _id: 2, metadata: { status: 'InvalidStatus' } },
+        { _id: new ObjectId(), metadata: { status: 'Draft' } },
+        { _id: new ObjectId(), metadata: { status: 'InvalidStatus' } },
       ];
 
       await db.collection(collectionName).insertMany(testData);
@@ -232,9 +231,10 @@ describe('SchemaMigrator', () => {
     it('should rollback to a previous backup', async () => {
       // Arrange
       const collectionName = 'technical-requirements';
+      const testId = new ObjectId();
       const originalData = [
         {
-          _id: 1,
+          _id: testId,
           metadata: {
             feature: 'original',
             purpose: 'testing rollback functionality',
@@ -264,7 +264,10 @@ describe('SchemaMigrator', () => {
       // Modify data
       await db
         .collection(collectionName)
-        .updateOne({ _id: 1 }, { $set: { 'metadata.feature': 'modified' } });
+        .updateOne(
+          { _id: testId },
+          { $set: { 'metadata.feature': 'modified' } }
+        );
 
       // Act
       const rollbackResult = await migrator.rollback(backupId);
@@ -274,7 +277,7 @@ describe('SchemaMigrator', () => {
 
       const restoredDoc = await db
         .collection(collectionName)
-        .findOne({ _id: 1 });
+        .findOne({ _id: testId });
       expect(restoredDoc?.metadata.feature).toBe('original');
     });
 
@@ -311,13 +314,13 @@ describe('SchemaMigrator', () => {
       });
 
       // Create backup using utils directly to avoid duplicate key errors
-      const utils = migrator['utils'];
+      const utils = migrator['utils']!;
       const backupId1 = await utils.createBackup(collectionName);
 
       // Wait a moment to ensure different timestamps
       await new Promise(resolve => setTimeout(resolve, 1100));
 
-      const backupId2 = await utils.createBackup(collectionName);
+      const backupId2 = await utils!.createBackup(collectionName);
 
       // Act
       const backups = await migrator.listBackups();

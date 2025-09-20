@@ -4,131 +4,74 @@ import {
   getUpdateTechnicalRequirementSchema,
   ensureSchemasInitialized,
 } from './schemas';
+import { generateJSONSchemaFromDTO } from './dto-json-schema-generator';
+import {
+  MetadataDto,
+  BasicInfoDto,
+} from '@principal-architect-service/technical-requirements-models';
 
 const API_BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
 
-// Convert Zod schema to JSON Schema format for MCP
-const _zodToJsonSchema = (_zodSchema: unknown): Record<string, unknown> => {
-  // Get the actual schema shape
-  const shape = (_zodSchema as Record<string, unknown>)?._def?.shape || {};
-  const properties: Record<string, unknown> = {};
-  const required: string[] = [];
+// Remove unused Zod introspection function - replaced with DTO generator
 
-  // Add simplified input fields that map to the complex schema
-  properties.title = {
-    type: 'string',
-    description: 'Feature title (maps to metadata.feature)',
-    minLength: 1,
-    maxLength: 200,
-  };
+// Generate MCP input schema from DTOs
+const generateMCPInputSchema = () => {
+  try {
+    // Generate simplified schema combining metadata and basic info
+    const metadataSchema = generateJSONSchemaFromDTO(MetadataDto, {
+      simplified: true,
+      mappings: {
+        title: 'feature',
+        status: 'status',
+      },
+    });
 
-  properties.description = {
-    type: 'string',
-    description: 'Feature description (maps to basicInfo.description)',
-    minLength: 1,
-    maxLength: 1000,
-  };
+    const basicInfoSchema = generateJSONSchemaFromDTO(BasicInfoDto, {
+      simplified: true,
+      mappings: {
+        description: 'description',
+        priority: 'priority',
+      },
+    });
 
-  // Extract status enum from the actual Zod schema if it exists
-  if (shape.status) {
-    const statusDef = shape.status._def;
-    if (statusDef?.values) {
-      properties.status = {
-        type: 'string',
-        enum: statusDef.values,
-        description: 'Current status',
-      };
-    } else {
-      properties.status = {
-        type: 'string',
-        description: 'Current status',
-      };
-    }
-  } else {
-    properties.status = {
-      type: 'string',
-      enum: ['Draft', 'Review', 'Approved', 'Final'],
-      description: 'Current status',
+    // Combine the schemas
+    return {
+      type: 'object',
+      properties: {
+        ...metadataSchema.properties,
+        ...basicInfoSchema.properties,
+      },
+      required: ['title', 'description'], // Keep it simple for MCP input
+    };
+  } catch {
+    // Fallback to hardcoded schema if DTO generation fails
+    return {
+      type: 'object',
+      properties: {
+        title: {
+          type: 'string',
+          description: 'Feature title (maps to metadata.feature)',
+          minLength: 1,
+          maxLength: 100,
+        },
+        description: {
+          type: 'string',
+          description: 'Feature description (maps to basicInfo.description)',
+          minLength: 20,
+          maxLength: 500,
+        },
+        status: {
+          type: 'string',
+          enum: ['Draft', 'Review', 'Approved', 'Final'],
+          description: 'Current status',
+        },
+      },
+      required: ['title', 'description'],
     };
   }
-
-  required.push('title', 'description');
-
-  return {
-    type: 'object',
-    properties,
-    required,
-  };
 };
 
-// Generate MCP input schema from Zod schema
-const generateMCPInputSchema = () => {
-  // For now, return a simple schema since schema initialization is async
-  // and tools definition is synchronous. The actual Zod schema will be used
-  // during validation in the handler.
-  return {
-    type: 'object',
-    properties: {
-      title: {
-        type: 'string',
-        description: 'Feature title (maps to metadata.feature)',
-        minLength: 1,
-        maxLength: 200,
-      },
-      description: {
-        type: 'string',
-        description: 'Feature description (maps to basicInfo.description)',
-        minLength: 1,
-        maxLength: 1000,
-      },
-      status: {
-        type: 'string',
-        enum: ['Draft', 'Review', 'Approved', 'Final'],
-        description: 'Current status',
-      },
-    },
-    required: ['title', 'description'],
-  };
-};
-
-// Generate default structure based on Zod schema with valid defaults
-const _generateDefaultFromZodSchema = (
-  _zodSchema: unknown
-): Record<string, unknown> => {
-  const shape = (_zodSchema as Record<string, unknown>)?._def?.shape || {};
-  const result: Record<string, unknown> = {};
-
-  for (const [key, field] of Object.entries(shape)) {
-    const fieldDef = (field as Record<string, unknown>)._def;
-
-    if (fieldDef?.typeName === 'ZodObject') {
-      // Recursively handle nested objects
-      result[key] = _generateDefaultFromZodSchema(field);
-    } else if (fieldDef?.typeName === 'ZodArray') {
-      // Arrays default to empty
-      result[key] = [];
-    } else if (fieldDef?.typeName === 'ZodString') {
-      // Generate valid defaults for strings with minimum length requirements
-      const minLength =
-        fieldDef?.checks?.find(
-          (check: Record<string, unknown>) => check.kind === 'min'
-        )?.value || 0;
-      if (minLength > 0) {
-        result[key] = 'A'.repeat(minLength);
-      } else {
-        result[key] = '';
-      }
-    } else if (fieldDef?.typeName === 'ZodEnum') {
-      // Use first enum value as default
-      result[key] = fieldDef.values?.[0] || '';
-    } else {
-      // Default fallback
-      result[key] = '';
-    }
-  }
-
-  return result;
-};
+// Remove unused Zod default generation function - replaced with DTO generator
 
 // Map simple MCP input to simplified technical requirement structure
 const mapInputToTechnicalRequirement = (input: Record<string, unknown>) => {

@@ -49,7 +49,10 @@ export class MCPConnection {
       // Set timeout if specified
       if (this.config.timeout) {
         setTimeout(() => {
-          if (this.client && !this.client.closed) {
+          if (
+            this.client &&
+            !(this.client as unknown as { closed: boolean }).closed
+          ) {
             this.disconnect();
           }
         }, this.config.timeout);
@@ -66,7 +69,10 @@ export class MCPConnection {
 
   async disconnect(): Promise<void> {
     try {
-      if (this.client && !this.client.closed) {
+      if (
+        this.client &&
+        !(this.client as unknown as { closed: boolean }).closed
+      ) {
         await this.client.close();
       }
     } catch (error) {
@@ -84,11 +90,17 @@ export class MCPConnection {
   }
 
   get isConnected(): boolean {
-    return this.client !== null && !this.client.closed;
+    return (
+      this.client !== null &&
+      !(this.client as unknown as { closed: boolean }).closed
+    );
   }
 
   get mcpClient(): Client {
-    if (!this.client || this.client.closed) {
+    if (
+      !this.client ||
+      (this.client as unknown as { closed: boolean }).closed
+    ) {
       throw new Error('Not connected to MCP server. Call connect() first.');
     }
     return this.client;
@@ -108,7 +120,7 @@ export class MCPConnection {
       return await operation(this.mcpClient);
     } catch (error) {
       // If connection error, clean up and re-throw
-      if (this.client?.closed) {
+      if ((this.client as unknown as { closed: boolean })?.closed) {
         this.cleanup();
       }
       throw error;

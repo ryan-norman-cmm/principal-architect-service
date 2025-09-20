@@ -155,6 +155,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -182,6 +183,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -201,6 +203,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -231,6 +234,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -322,6 +326,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -357,6 +362,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
@@ -381,6 +387,7 @@ describe('TechnicalRequirementsClient', () => {
       mockConnection.withConnection.mockImplementation(async operation => {
         const mockClient = {
           request: vi.fn().mockResolvedValue(mockResponse),
+          callTool: vi.fn().mockResolvedValue(mockResponse),
         };
         return operation(mockClient as any);
       });
