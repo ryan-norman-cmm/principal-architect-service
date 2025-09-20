@@ -5,38 +5,11 @@ import {
 } from './schemas';
 import { SchemaTransformer } from '@principal-architect-service/technical-requirements-models';
 
-const API_BASE_URL = process.env.API_URL || 'http://localhost:3000';
+const API_BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
 
 // Generate dynamic input schema that supports both simple and comprehensive input
 const generateDynamicInputSchema = () => {
-  try {
-    return SchemaTransformer.generateMCPInputSchema('TechnicalRequirement');
-  } catch {
-    // Fallback schema if generation fails
-    return {
-      type: 'object',
-      properties: {
-        title: {
-          type: 'string',
-          description: 'Feature title (will map to metadata.feature)',
-          minLength: 1,
-          maxLength: 200,
-        },
-        description: {
-          type: 'string',
-          description: 'Feature description (will map to metadata.purpose)',
-          minLength: 1,
-          maxLength: 1000,
-        },
-        status: {
-          type: 'string',
-          enum: ['Draft', 'Review', 'Approved', 'Final'],
-          description: 'Current status',
-        },
-      },
-      required: ['title', 'description'],
-    };
-  }
+  return SchemaTransformer.generateMCPInputSchema('TechnicalRequirement');
 };
 
 export const tools = [
@@ -108,10 +81,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
               {
                 type: 'text',
                 text: `Validation error: ${transformationResult.error.issues
-                  .map(
-                    (e: { path: string[]; message: string }) =>
-                      `${e.path.join('.')}: ${e.message}`
-                  )
+                  .map(e => `${e.path.join('.')}: ${e.message}`)
                   .join(', ')}`,
               },
             ],

@@ -51,7 +51,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      MONGODB_URI: mongodb://mongodb:27017/principal-architect-service
+      MONGODB_URI: mongodb://mongodb:27017
       JWT_SECRET: your-jwt-secret-change-in-production
     ports:
       - '3000:3000'

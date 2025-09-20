@@ -155,7 +155,7 @@ docker rm mongodb-dev
 
 ### API Server
 
-- `MONGODB_URI` - MongoDB connection string (default: `mongodb://localhost:27017/principal-architect-service`)
+- `MONGODB_URI` - MongoDB connection string (default: `mongodb://localhost:27017?directConnection=true`)
 - `PORT` - Server port (default: `3000`)
 
 ### MCP Server

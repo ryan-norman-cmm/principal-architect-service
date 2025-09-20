@@ -265,8 +265,8 @@ export function validateHIPAAContent(content: string): boolean {
  * Utility function to create test database connection URI
  */
 export function createTestDatabaseURI(testName: string): string {
-  const cleanTestName = testName.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-  return `mongodb://localhost:27017/principal-architect-e2e-${cleanTestName}`;
+  const _cleanTestName = testName.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+  return `mongodb://localhost:27017?directConnection=true`;
 }
 
 /**

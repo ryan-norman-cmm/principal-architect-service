@@ -34,7 +34,7 @@ const TEST_CONFIG = {
   database: {
     uri:
       process.env.MONGODB_URI ||
-      'mongodb://localhost:27017/principal-architect-service-e2e-test',
+      'mongodb://localhost:27017?directConnection=true',
   },
   claude: {
     requireApiKey: !!process.env.CLAUDE_API_KEY,

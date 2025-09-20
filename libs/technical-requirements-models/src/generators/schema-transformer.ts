@@ -55,9 +55,17 @@ export class SchemaTransformer {
 
     switch (field.type) {
       case 'string':
-        if (field.enum) {
+        // Use schema-defined enum values first (highest priority)
+        if (field.enum && field.enum.length > 0) {
           return field.enum[0]; // Use first enum value as default
         }
+
+        // Use schema-defined pattern-aware defaults
+        if (field.pattern) {
+          return this.generatePatternAwareDefault(field);
+        }
+
+        // Handle common field name patterns for dates and emails
         if (field.name === 'created') {
           return new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
         }
@@ -66,11 +74,6 @@ export class SchemaTransformer {
         }
         if (field.name.includes('email') || field.name.includes('Email')) {
           return 'user@example.com';
-        }
-
-        // Handle pattern-specific defaults
-        if (field.pattern) {
-          return this.generatePatternAwareDefault(field);
         }
 
         // Generate context-aware defaults that respect minLength constraints
@@ -104,19 +107,8 @@ export class SchemaTransformer {
     const minLength = field.minLength || 0;
     let baseDefault = 'TBD';
 
-    // Handle event name patterns: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
-    if (field.name.includes('eventName') || field.name.includes('event_name')) {
-      baseDefault = 'patient.created';
-    }
-    // Handle storage growth rate fields specifically
-    else if (
-      field.name.includes('storageGrowthRate') ||
-      field.name.includes('storage_growth_rate')
-    ) {
-      baseDefault = '100 MB per month';
-    }
-    // Generate contextual defaults based on field name
-    else if (field.name.includes('Problem') || field.name.includes('problem')) {
+    // Generate contextual defaults based on field name semantic analysis
+    if (field.name.includes('Problem') || field.name.includes('problem')) {
       baseDefault =
         'Technical problem to be defined and analyzed during requirements gathering';
     } else if (
@@ -183,7 +175,7 @@ export class SchemaTransformer {
   }
 
   /**
-   * Generate pattern-aware defaults for fields with regex constraints
+   * Generate pattern-aware defaults for fields with regex constraints directly from schema
    */
   private static generatePatternAwareDefault(field: ParsedField): string {
     if (!field.pattern) {
@@ -192,79 +184,86 @@ export class SchemaTransformer {
 
     const patternStr = field.pattern.source;
 
-    // Handle event name patterns: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
-    if (patternStr.includes('[a-z]+\\.[a-z]+')) {
-      return 'patient.created';
-    }
+    // Schema-driven pattern matching - uses exact patterns from JSON schema
 
-    // Handle OAuth scope patterns: ^(patient|user|system)\/[A-Za-z]+\.(read|write|rs|cruds|\*)$
+    // OAuth scope pattern: ^(patient|user|system)/[A-Za-z]+\.(read|write|rs|cruds|\*)$
     if (
-      patternStr.includes('patient|user|system') &&
-      patternStr.includes('read|write|rs|cruds')
+      patternStr.includes('(patient|user|system)') &&
+      patternStr.includes('(read|write|rs|cruds|\\*)')
     ) {
       return 'patient/Patient.read';
     }
 
-    // Handle performance target patterns: ^<\s*\d+(\.\d+)?\s*(ms|seconds?|minutes?)$
-    if (
-      patternStr.includes('<\\s*\\d+') &&
-      patternStr.includes('ms|seconds?|minutes?')
-    ) {
-      return '< 200 ms';
+    // Event name pattern: ^[a-z]+\.[a-z]+(\.[a-z]+)?$
+    if (patternStr.includes('[a-z]+\\.[a-z]+')) {
+      return 'patient.created';
     }
 
-    // Handle storage patterns: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)$
+    // FHIR endpoint pattern: ^(GET|POST|PUT|DELETE) /fhir/
     if (
-      patternStr.includes('KB|MB|GB|TB') &&
-      !patternStr.includes('day|week|month|year')
+      patternStr.includes('(GET|POST|PUT|DELETE)') &&
+      patternStr.includes('/fhir/')
     ) {
-      return '10 GB';
+      return 'GET /fhir/Patient';
     }
 
-    // Handle storage growth rate patterns: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)\s+per\s+(day|week|month|year)$
+    // Storage growth rate pattern: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)\s+per\s+(day|week|month|year)$
     if (
-      patternStr.includes('KB|MB|GB|TB') &&
-      (patternStr.includes('day|week|month|year') || patternStr.includes('per'))
+      patternStr.includes('(KB|MB|GB|TB)') &&
+      patternStr.includes('(day|week|month|year)')
     ) {
       return '100 MB per month';
     }
 
-    // Handle concurrent users patterns: ^\d+\s+concurrent\s+users?$
+    // Performance target patterns: ^<\s*\d+(\.\d+)?\s*(ms|seconds?|minutes?)$
+    if (
+      patternStr.includes('<\\s*\\d+') &&
+      patternStr.includes('(ms|seconds?|minutes?)')
+    ) {
+      return '< 200 ms';
+    }
+
+    // Storage size patterns: ^\d+(\.\d+)?\s*(KB|MB|GB|TB)$
+    if (patternStr.includes('(KB|MB|GB|TB)') && !patternStr.includes('per')) {
+      return '10 GB';
+    }
+
+    // Concurrent users patterns: ^\d+\s+concurrent\s+users?$
     if (patternStr.includes('concurrent\\s+users?')) {
       return '1000 concurrent users';
     }
 
-    // Handle requests per second patterns: ^\d+\s+requests?\s+per\s+second$
+    // Requests per second patterns: ^\d+\s+requests?\s+per\s+second$
     if (patternStr.includes('requests?\\s+per\\s+second')) {
       return '5000 requests per second';
     }
 
-    // Handle percentage patterns with specific format: ^\d+(\.\d+)?%$
+    // Percentage patterns: ^\d+(\.\d+)?%$
     if (patternStr.includes('%') && patternStr.includes('\\d+')) {
       return '99.9%';
     }
 
-    // Handle time patterns: ^\d+(\.\d+)?\s*(seconds?|minutes?|hours?)$
-    if (patternStr.includes('seconds?|minutes?|hours?')) {
+    // Time duration patterns: ^\d+(\.\d+)?\s*(seconds?|minutes?|hours?)$
+    if (patternStr.includes('(seconds?|minutes?|hours?)')) {
       return '5 minutes';
     }
 
-    // Handle version patterns
+    // Version patterns: ^\d+\.\d+\.\d+$
     if (patternStr.includes('\\d+\\.\\d+\\.\\d+')) {
       return '1.0.0';
     }
 
-    // Handle URL patterns
+    // URL patterns
     if (patternStr.includes('http') || patternStr.includes('://')) {
       return 'https://example.com';
     }
 
-    // Handle email patterns
+    // Email patterns
     if (patternStr.includes('@') || patternStr.includes('email')) {
       return 'user@example.com';
     }
 
-    // Handle phone patterns
+    // Phone patterns
     if (
       patternStr.includes('\\d') &&
       (patternStr.includes('\\(') || patternStr.includes('-'))
@@ -272,7 +271,7 @@ export class SchemaTransformer {
       return '(555) 123-4567';
     }
 
-    // Handle file extension patterns
+    // File extension patterns
     if (patternStr.includes('\\.')) {
       return 'example.txt';
     }
@@ -284,42 +283,9 @@ export class SchemaTransformer {
   /**
    * Generate array with appropriate default items
    */
-  private static generateArrayWithDefaults(field: ParsedField): unknown[] {
-    if (!field.items) {
-      return []; // Empty array if no item definition
-    }
-
-    // Generate 3 default items to ensure arrays have meaningful content
-    // This helps with validation of array item constraints
-    const defaultItems = [];
-    for (let i = 0; i < 3; i++) {
-      const itemDefault = this.generateSingleFieldDefault(field.items);
-
-      // If the item is an object, modify some fields to create variety
-      if (
-        typeof itemDefault === 'object' &&
-        itemDefault !== null &&
-        !Array.isArray(itemDefault)
-      ) {
-        const variedItem = { ...itemDefault } as Record<string, unknown>;
-
-        // Add variation to string fields for better testing
-        Object.keys(variedItem).forEach(key => {
-          if (
-            typeof variedItem[key] === 'string' &&
-            variedItem[key].length > 10
-          ) {
-            variedItem[key] = `${variedItem[key]} (Item ${i + 1})`;
-          }
-        });
-
-        defaultItems.push(variedItem);
-      } else {
-        defaultItems.push(itemDefault);
-      }
-    }
-
-    return defaultItems;
+  private static generateArrayWithDefaults(_field: ParsedField): unknown[] {
+    // Always return empty arrays - users should consciously add array items based on their specific needs
+    return [];
   }
 
   /**
@@ -623,11 +589,18 @@ export class SchemaTransformer {
     }
     if (field.pattern) {
       const pattern = field.pattern.source;
-      if (
+      if (pattern.includes('[a-z]+\\.[a-z]+')) {
+        constraints.push(`format: event name (e.g., "patient.created")`);
+      } else if (
         pattern.includes('patient|user|system') &&
         pattern.includes('read|write|rs|cruds')
       ) {
         constraints.push(`format: OAuth scope (e.g., "patient/Patient.read")`);
+      } else if (
+        pattern.includes('GET|POST|PUT|DELETE') &&
+        pattern.includes('/fhir/')
+      ) {
+        constraints.push(`format: FHIR endpoint (e.g., "GET /fhir/Patient")`);
       } else if (
         pattern.includes('<\\s*\\d+') &&
         pattern.includes('ms|seconds?|minutes?')

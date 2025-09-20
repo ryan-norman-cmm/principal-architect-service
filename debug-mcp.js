@@ -17,8 +17,7 @@ async function debugMCPOperations() {
     command: 'node',
     args: [serverPath],
     env: {
-      MONGODB_URI:
-        'mongodb://localhost:27017/principal-architect-service-e2e-test',
+      MONGODB_URI: 'mongodb://localhost:27017?directConnection=true',
       NODE_ENV: 'test',
     },
   });

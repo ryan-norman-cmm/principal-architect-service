@@ -12,7 +12,7 @@
         "command": "vitest run",
         "env": {
           "NODE_ENV": "test",
-          "MONGODB_URI": "mongodb://localhost:27017/principal-architect-service-e2e-test"
+          "MONGODB_URI": "mongodb://localhost:27017?directConnection=true"
         }
       },
       "configurations": {
