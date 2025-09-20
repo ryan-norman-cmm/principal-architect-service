@@ -114,7 +114,7 @@ export class MongooseGenerator {
 
     // Extract properties from Zod schema
     if (zodSchema instanceof z.ZodObject) {
-      const shape = zodSchema.shape;
+      const { shape } = zodSchema;
       for (const [fieldName, fieldSchema] of Object.entries(shape)) {
         const propertyDef = this.buildPropertyFromZodSchema(
           fieldName,

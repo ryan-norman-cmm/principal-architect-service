@@ -1,8 +1,6 @@
-// Generated Update DTO for Technical Requirements
-// This file provides types from the shared schema registry
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateTechnicalRequirementDto } from './create-technical-requirement.dto';
 
-import type { CreateTechnicalRequirementDto } from './create-technical-requirement.dto';
-
-// Update DTO is a partial of the create DTO
-export type UpdateTechnicalRequirementDto =
-  Partial<CreateTechnicalRequirementDto>;
+export class UpdateTechnicalRequirementDto extends PartialType(
+  CreateTechnicalRequirementDto
+) {}

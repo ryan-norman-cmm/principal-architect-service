@@ -1,7 +1,6 @@
 // This file dynamically uses the MongooseGenerator factory
 
-import type { Document } from 'mongoose';
-import { Schema } from 'mongoose';
+import { Schema, type Document } from 'mongoose';
 
 // Temporary hardcoded schema for testing - TODO: Replace with dynamic generation
 export async function createTechnicalRequirementSchema(): Promise<Schema> {
