@@ -63,17 +63,4 @@ export class TechnicalRequirementsController {
       );
     }
   }
-
-  @Get('by-feature/:feature')
-  async findByFeature(@Param('feature') feature: string) {
-    try {
-      const requirements =
-        await this.technicalRequirementsService.findByFeature(feature);
-      return requirements;
-    } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'Failed to search requirements'
-      );
-    }
-  }
 }

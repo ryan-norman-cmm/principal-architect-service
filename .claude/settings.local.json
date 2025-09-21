@@ -147,7 +147,10 @@
       "Bash(nx list:*)",
       "Read(//private/tmp/**)",
       "Bash(npx create-nx-workspace:*)",
-      "Bash(npx @nx/js:library:*)"
+      "Bash(npx @nx/js:library:*)",
+      "Bash(docker-compose:*)",
+      "WebFetch(domain:stackoverflow.com)",
+      "Bash(nx affected:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
