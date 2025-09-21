@@ -11,8 +11,7 @@
         "cwd": "apps/technical-requirements-mcp-e2e",
         "command": "vitest run",
         "env": {
-          "NODE_ENV": "test",
-          "MONGODB_URI": "mongodb://localhost:27017?directConnection=true"
+          "NODE_ENV": "test"
         }
       },
       "configurations": {

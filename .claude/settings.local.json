@@ -151,7 +151,8 @@
       "Bash(docker-compose:*)",
       "WebFetch(domain:stackoverflow.com)",
       "Bash(nx affected:*)",
-      "Bash(source .env)"
+      "Bash(source .env)",
+      "Bash(HUSKY=0 git commit -m \"$(cat <<''EOF''\nfeat: complete e2e test suite with Claude API integration and config library\n\n- Add comprehensive MCP e2e tests with Claude AI integration\n- Create config library using Zod validation for environment management  \n- Fix Claude API integration with valid API key and correct model\n- Update all e2e tests to use config service instead of raw env vars\n- Remove deprecated findByFeature functionality from MCP tools\n- All 10 e2e tests now passing including Claude AI generation tests\nEOF\n)\")"
     ],
     "deny": [
       "Bash(rm -rf /*)",

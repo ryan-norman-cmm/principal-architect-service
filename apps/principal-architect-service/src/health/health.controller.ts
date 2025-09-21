@@ -1,22 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, type HealthCheckService } from '@nestjs/terminus';
-import type { DatabaseService } from '../database/database.service';
 
 @Controller('health')
 export class HealthController {
-  constructor(
-    private readonly health: HealthCheckService,
-    private readonly database: DatabaseService
-  ) {}
+  constructor(private readonly health: HealthCheckService) {}
 
   @Get()
   @HealthCheck()
   check() {
-    return this.health.check([() => this.database.isHealthy('database')]);
-  }
-
-  @Get('database')
-  getDatabaseInfo() {
-    return this.database.getConnectionInfo();
+    return this.health.check([
+      () => Promise.resolve({ status: 'ok', message: 'Service is healthy' }),
+    ]);
   }
 }

@@ -4,11 +4,6 @@ import { join } from 'path';
 
 // Define the configuration schema using Zod
 const ConfigSchema = z.object({
-  // Database configuration
-  MONGODB_URI: z
-    .string()
-    .default('mongodb://localhost:27017/principal-architect-service'),
-
   // API configuration
   API_URL: z.string().url().default('http://localhost:3000/api'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -90,10 +85,6 @@ class ConfigService {
   }
 
   // Convenience getters for commonly used values
-  get mongoUri(): string {
-    return this.config.MONGODB_URI;
-  }
-
   get apiUrl(): string {
     return this.config.API_URL;
   }
@@ -128,8 +119,12 @@ export const configService = ConfigService.getInstance();
 
 // Export a function to create a new instance (useful for testing)
 export function createConfigService(): ConfigService {
-  // Create a new class that extends ConfigService to access the private constructor
-  class TestConfigService extends ConfigService {}
+  // Create a new class that extends ConfigService to access the protected constructor
+  class TestConfigService extends ConfigService {
+    constructor() {
+      super();
+    }
+  }
   return new TestConfigService();
 }
 

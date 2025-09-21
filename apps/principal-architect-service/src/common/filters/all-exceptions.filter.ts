@@ -7,7 +7,6 @@ import {
   type ArgumentsHost,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { MongooseError } from 'mongoose';
 
 interface ValidationErrorDetail {
   field: string;
@@ -106,37 +105,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
-    // Handle MongoDB/Mongoose errors
-    if (exception instanceof MongooseError) {
-      return this.handleMongooseError(
-        exception,
-        timestamp,
-        path,
-        method,
-        correlationId
-      );
-    }
-
-    // Handle MongoDB duplicate key errors
-    if (this.isMongoError(exception) && exception.code === 11000) {
-      const duplicateField = this.extractDuplicateField(exception);
-      return {
-        statusCode: HttpStatus.CONFLICT,
-        timestamp,
-        path,
-        method,
-        message: `A technical requirement with this ${duplicateField} already exists`,
-        error: 'Duplicate Entry',
-        details: [
-          {
-            field: duplicateField,
-            message: `This ${duplicateField} is already in use`,
-            value: this.extractDuplicateValue(exception),
-          },
-        ],
-        correlationId,
-      };
-    }
 
     // Handle unexpected errors
     const message =
@@ -172,142 +140,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
     });
   }
 
-  private handleMongooseError(
-    error: MongooseError,
-    timestamp: string,
-    path: string,
-    method: string,
-    correlationId: string
-  ): ErrorResponse {
-    switch (error.name) {
-      case 'ValidationError':
-        return {
-          statusCode: HttpStatus.BAD_REQUEST,
-          timestamp,
-          path,
-          method,
-          message: 'Database validation failed',
-          error: 'Validation Error',
-          details: this.parseMongooseValidationError(error),
-          correlationId,
-        };
-
-      case 'CastError':
-        return {
-          statusCode: HttpStatus.BAD_REQUEST,
-          timestamp,
-          path,
-          method,
-          message: 'Invalid data format provided',
-          error: 'Cast Error',
-          details: [
-            {
-              field: (error as unknown as Record<string, unknown>)
-                .path as string,
-              message: `Invalid ${
-                (error as unknown as Record<string, unknown>).kind
-              }: ${(error as unknown as Record<string, unknown>).value}`,
-              value: (error as unknown as Record<string, unknown>).value,
-            },
-          ],
-          correlationId,
-        };
-
-      case 'DocumentNotFoundError':
-        return {
-          statusCode: HttpStatus.NOT_FOUND,
-          timestamp,
-          path,
-          method,
-          message: 'Technical requirement not found',
-          error: 'Not Found',
-          correlationId,
-        };
-
-      default:
-        return {
-          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-          timestamp,
-          path,
-          method,
-          message: error.message || 'Database error occurred',
-          error: 'Database Error',
-          correlationId,
-        };
-    }
-  }
-
-  private parseMongooseValidationError(
-    error: unknown
-  ): ValidationErrorDetail[] {
-    const details: ValidationErrorDetail[] = [];
-
-    if (
-      error &&
-      typeof error === 'object' &&
-      'errors' in error &&
-      error.errors
-    ) {
-      for (const [field, fieldError] of Object.entries(
-        error.errors as Record<string, unknown>
-      )) {
-        details.push({
-          field,
-          message: (fieldError as Record<string, unknown>).message as string,
-          value: (fieldError as Record<string, unknown>).value,
-        });
-      }
-    }
-
-    return details;
-  }
-
-  private isMongoError(
-    exception: unknown
-  ): exception is { code: number; keyValue: Record<string, unknown> } {
-    return (
-      !!exception &&
-      typeof exception === 'object' &&
-      'code' in exception &&
-      typeof (exception as Record<string, unknown>).code === 'number'
-    );
-  }
-
-  private extractDuplicateField(exception: unknown): string {
-    if (
-      exception &&
-      typeof exception === 'object' &&
-      'keyValue' in exception &&
-      typeof (exception as Record<string, unknown>).keyValue === 'object' &&
-      (exception as Record<string, unknown>).keyValue
-    ) {
-      return (
-        Object.keys(
-          (exception as Record<string, unknown>).keyValue as Record<
-            string,
-            unknown
-          >
-        )[0] || 'field'
-      );
-    }
-    return 'field';
-  }
-
-  private extractDuplicateValue(exception: unknown): unknown {
-    if (
-      exception &&
-      typeof exception === 'object' &&
-      'keyValue' in exception &&
-      typeof (exception as Record<string, unknown>).keyValue === 'object' &&
-      (exception as Record<string, unknown>).keyValue
-    ) {
-      const keyValue = (exception as Record<string, unknown>)
-        .keyValue as Record<string, unknown>;
-      const field = Object.keys(keyValue)[0];
-      return field ? keyValue[field] : null;
-    }
-    return null;
-  }
 
   private generateCorrelationId(): string {
     return (

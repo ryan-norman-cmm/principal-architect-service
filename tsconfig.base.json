@@ -30,9 +30,6 @@
       "@principal-architect-service/reference-lib": [
         "libs/reference-lib/src/index.ts"
       ],
-      "@principal-architect-service/schema-migrations": [
-        "libs/schema-migrations/src/index.ts"
-      ],
       "@principal-architect-service/technical-requirements-client": [
         "libs/technical-requirements-client/src/index.ts"
       ],

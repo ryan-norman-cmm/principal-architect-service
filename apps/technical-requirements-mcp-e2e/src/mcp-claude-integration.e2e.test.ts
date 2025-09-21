@@ -32,11 +32,6 @@ const TEST_CONFIG = {
     startupTimeout: 15000,
     shutdownTimeout: 5000,
   },
-  database: {
-    uri:
-      process.env.MONGODB_URI ||
-      'mongodb://localhost:27017?directConnection=true',
-  },
   claude: {
     requireApiKey: !!configService.claudeApiKey,
     timeout: 30000, // Claude API calls can be slow
@@ -90,7 +85,6 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
       command: 'node',
       args: [TEST_CONFIG.mcp.serverPath],
       env: {
-        MONGODB_URI: TEST_CONFIG.database.uri,
         NODE_ENV: 'test',
         ANTHROPIC_API_KEY: configService.claudeApiKey,
       },

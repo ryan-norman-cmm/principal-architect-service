@@ -31,7 +31,6 @@ describe('ConfigService', () => {
     const validConfig = {
       NODE_ENV: 'test',
       ANTHROPIC_API_KEY: 'test-key',
-      MONGODB_URI: 'mongodb://localhost:27017/test',
       API_URL: 'http://localhost:3001/api',
       PORT: '3001',
     };

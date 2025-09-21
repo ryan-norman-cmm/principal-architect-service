@@ -78,12 +78,6 @@
           "targetName": "typecheck"
         }
       }
-    },
-    {
-      "plugin": "@nx/jest/plugin",
-      "options": {
-        "targetName": "test"
-      }
     }
   ],
   "targetDefaults": {
