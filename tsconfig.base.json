@@ -25,6 +25,7 @@
     "baseUrl": ".",
     "paths": {
       "@principal-architect-service/apps": ["apps/src/index.ts"],
+      "@principal-architect-service/config": ["config/src/index.ts"],
       "@principal-architect-service/libs": ["libs/src/index.ts"],
       "@principal-architect-service/reference-lib": [
         "libs/reference-lib/src/index.ts"

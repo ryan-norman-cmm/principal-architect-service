@@ -31,7 +31,7 @@ export class ClaudeService {
       apiKey,
     });
 
-    this.model = config.model || 'claude-3-5-sonnet-20241022';
+    this.model = config.model || 'claude-3-haiku-20240307';
     this.maxTokens = config.maxTokens || 4000;
   }
 

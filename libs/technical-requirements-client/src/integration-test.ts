@@ -83,28 +83,10 @@ async function runIntegrationTest() {
       console.log('✅ Successfully updated technical requirement!');
       console.log('New Status:', updateResult.data?.metadata?.status);
 
-      // 4. Find Requirements by Feature
-      console.log('\n🔍 Searching for requirements by feature name...');
-      const searchResult = await client.findRequirementsByFeature(
-        'E-Commerce Shopping Cart System'
-      );
-
-      if (!searchResult.success) {
-        throw new Error(`Failed to search requirements: ${searchResult.error}`);
-      }
-
-      console.log('✅ Successfully found requirements!');
+      // 4. Note: Search functionality removed as requested
       console.log(
-        `Found ${searchResult.data?.length} requirements matching the feature`
+        '\n📝 Note: Search by feature functionality has been removed as requested'
       );
-
-      if (searchResult.data && searchResult.data.length > 0) {
-        searchResult.data.forEach((req, index) => {
-          console.log(
-            `  ${index + 1}. ${req.metadata.feature} (${req.metadata.status})`
-          );
-        });
-      }
 
       // 5. Test Error Handling - Try to get non-existent requirement
       console.log('\n⚠️  Testing error handling with non-existent ID...');

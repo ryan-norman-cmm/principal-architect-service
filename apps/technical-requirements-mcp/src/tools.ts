@@ -1,14 +1,30 @@
 import axios from 'axios';
-import {
-  getCreateTechnicalRequirementSchema,
-  getUpdateTechnicalRequirementSchema,
-  ensureSchemasInitialized,
-} from './schemas';
+import { z } from 'zod';
 import {
   generateJSONSchemaFromDTO,
   MetadataDto,
   BasicInfoDto,
 } from '@principal-architect-service/technical-requirements-models';
+
+// Local Zod schemas for MCP validation (replacing SchemaRegistry dependency)
+const TechnicalRequirementSchema = z.object({
+  metadata: z.object({
+    feature: z.string().min(1).max(100),
+    purpose: z.string().min(1).max(500),
+    status: z.enum(['Draft', 'Review', 'Approved', 'Final']),
+    created: z.string().optional(),
+  }),
+  basicInfo: z.object({
+    description: z.string().min(20).max(500),
+    priority: z.enum(['Low', 'Medium', 'High', 'Critical']),
+    tags: z.array(z.string()).optional(),
+  }),
+});
+
+// Helper functions for schema access
+const getCreateTechnicalRequirementSchema = () => TechnicalRequirementSchema;
+const getUpdateTechnicalRequirementSchema = () =>
+  TechnicalRequirementSchema.partial();
 
 const API_BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
 
@@ -122,17 +138,6 @@ export const tools = [
       required: ['id', 'updates'],
     },
   },
-  {
-    name: 'find_requirements_by_feature',
-    description: 'Find technical requirements by feature name',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        feature: { type: 'string', description: 'Feature name to search for' },
-      },
-      required: ['feature'],
-    },
-  },
 ];
 
 interface ToolCallArgs {
@@ -141,9 +146,6 @@ interface ToolCallArgs {
 
 export async function handleToolCall(name: string, args: ToolCallArgs) {
   try {
-    // Ensure schemas are initialized before using them
-    await ensureSchemasInitialized();
-
     switch (name) {
       case 'create_feature_requirements': {
         // Map simple input to full technical requirement structure
@@ -159,10 +161,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
               {
                 type: 'text',
                 text: `Validation error: ${validationResult.error.issues
-                  .map(
-                    (e: { path: string[]; message: string }) =>
-                      `${e.path.join('.')}: ${e.message}`
-                  )
+                  .map(e => `${e.path.join('.')}: ${e.message}`)
                   .join(', ')}`,
               },
             ],
@@ -212,22 +211,6 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(updateResponse.data, null, 2),
-            },
-          ],
-        };
-      }
-
-      case 'find_requirements_by_feature': {
-        const featureResponse = await axios.get(
-          `${API_BASE_URL}/technical-requirements/by-feature/${encodeURIComponent(
-            args.feature as string
-          )}`
-        );
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify(featureResponse.data, null, 2),
             },
           ],
         };

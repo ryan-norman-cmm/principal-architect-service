@@ -136,35 +136,6 @@ export class TechnicalRequirementsClient {
   }
 
   /**
-   * Find technical requirements by feature name
-   */
-  async findRequirementsByFeature(
-    feature: string
-  ): Promise<ClientResponse<TechnicalRequirement[]>> {
-    try {
-      const response = await this.connection.withConnection(async client => {
-        return await client.request(
-          {
-            method: 'tools/call',
-            params: {
-              name: 'find_requirements_by_feature',
-              arguments: { feature },
-            },
-          },
-          CallToolRequestSchema
-        );
-      });
-
-      return this.parseToolResponse<TechnicalRequirement[]>(response);
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      };
-    }
-  }
-
-  /**
    * Execute operation with automatic connection management
    */
   async withClient<T>(

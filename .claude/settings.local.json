@@ -150,7 +150,8 @@
       "Bash(npx @nx/js:library:*)",
       "Bash(docker-compose:*)",
       "WebFetch(domain:stackoverflow.com)",
-      "Bash(nx affected:*)"
+      "Bash(nx affected:*)",
+      "Bash(source .env)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

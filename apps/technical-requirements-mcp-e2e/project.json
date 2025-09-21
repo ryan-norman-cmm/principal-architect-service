@@ -34,5 +34,5 @@
       ]
     }
   },
-  "implicitDependencies": ["technical-requirements-client"]
+  "implicitDependencies": ["technical-requirements-client", "config"]
 }
