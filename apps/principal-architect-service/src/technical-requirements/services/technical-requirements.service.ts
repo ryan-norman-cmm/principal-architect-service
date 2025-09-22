@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import {
-  type FileStorageService,
+  FileStorageService,
   type StoredTechnicalRequirement,
 } from './file-storage.service';
 

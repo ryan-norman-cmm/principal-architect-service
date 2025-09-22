@@ -8,7 +8,8 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
-import type { TechnicalRequirementsService } from '../services/technical-requirements.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 
 @Controller('technical-requirements')

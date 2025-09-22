@@ -121,7 +121,7 @@ export const configService = ConfigService.getInstance();
 export function createConfigService(): ConfigService {
   // Create a new class that extends ConfigService to access the protected constructor
   class TestConfigService extends ConfigService {
-    constructor() {
+    public constructor() {
       super();
     }
   }

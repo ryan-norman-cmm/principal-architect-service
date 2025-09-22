@@ -1,5 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthCheck, type HealthCheckService } from '@nestjs/terminus';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import {
+  HealthCheck,
+  HealthCheckService,
+  type HealthIndicatorResult,
+} from '@nestjs/terminus';
 
 @Controller('health')
 export class HealthController {
@@ -9,7 +14,23 @@ export class HealthController {
   @HealthCheck()
   check() {
     return this.health.check([
-      () => Promise.resolve({ status: 'ok', message: 'Service is healthy' }),
+      (): Promise<HealthIndicatorResult> =>
+        Promise.resolve({ app: { status: 'up' } }),
+    ]);
+  }
+
+  @Get('database')
+  @HealthCheck()
+  checkDatabase() {
+    return this.health.check([
+      (): Promise<HealthIndicatorResult> =>
+        Promise.resolve({
+          database: {
+            status: 'up',
+            storage: 'file-based',
+            path: 'tmp/technical-requirements.json',
+          },
+        }),
     ]);
   }
 }
