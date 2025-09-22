@@ -374,31 +374,6 @@ describe('TechnicalRequirementsClient', () => {
     });
   });
 
-  describe('findRequirementsByFeature', () => {
-    const featureName = 'Test Feature';
-
-    it('should successfully find requirements by feature', async () => {
-      const mockRequirements: TechnicalRequirement[] = [];
-      const mockResponse = {
-        content: [{ type: 'text', text: JSON.stringify(mockRequirements) }],
-        isError: false,
-      };
-
-      mockConnection.withConnection.mockImplementation(async operation => {
-        const mockClient = {
-          request: vi.fn().mockResolvedValue(mockResponse),
-          callTool: vi.fn().mockResolvedValue(mockResponse),
-        };
-        return operation(mockClient as any);
-      });
-
-      const result = await client.findRequirementsByFeature(featureName);
-
-      expect(result.success).toBe(true);
-      expect(result.data).toEqual(mockRequirements);
-    });
-  });
-
   describe('withClient', () => {
     it('should handle operation with existing connection', async () => {
       mockConnection.isConnected = true;

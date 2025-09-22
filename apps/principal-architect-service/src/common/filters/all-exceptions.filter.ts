@@ -105,7 +105,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
-
     // Handle unexpected errors
     const message =
       exception instanceof Error ? exception.message : 'Internal server error';
@@ -139,7 +138,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     });
   }
-
 
   private generateCorrelationId(): string {
     return (

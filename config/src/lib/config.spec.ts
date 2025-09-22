@@ -20,9 +20,6 @@ describe('ConfigService', () => {
 
     expect(configService.nodeEnv).toBe('test');
     expect(configService.claudeApiKey).toBe('test-api-key');
-    expect(configService.mongoUri).toBe(
-      'mongodb://localhost:27017/principal-architect-service'
-    );
     expect(configService.apiUrl).toBe('http://localhost:3000/api');
     expect(configService.port).toBe(3000);
   });

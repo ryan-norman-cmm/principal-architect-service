@@ -39,11 +39,21 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       expect(response.data).toHaveProperty('status');
     });
 
-    test('should return database connection info', async () => {
-      const response = await testContext.httpClient.get('/health/database');
+    test('should return readiness status', async () => {
+      const response = await testContext.httpClient.get('/health/ready');
 
       expect(response.status).toBe(200);
-      expect(response.data).toBeDefined();
+      expect(response.data).toHaveProperty('status', 'ready');
+      expect(response.data).toHaveProperty('timestamp');
+    });
+
+    test('should return liveness status', async () => {
+      const response = await testContext.httpClient.get('/health/live');
+
+      expect(response.status).toBe(200);
+      expect(response.data).toHaveProperty('status', 'alive');
+      expect(response.data).toHaveProperty('timestamp');
+      expect(response.data).toHaveProperty('pid');
     });
   });
 

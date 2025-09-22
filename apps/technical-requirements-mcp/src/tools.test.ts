@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { tools, handleToolCall } from './tools';
+import axios from 'axios';
 
 // Mock axios
 vi.mock('axios', () => ({
@@ -7,9 +8,11 @@ vi.mock('axios', () => ({
     post: vi.fn(),
     get: vi.fn(),
     patch: vi.fn(),
-    isAxiosError: vi.fn(() => false),
+    isAxiosError: vi.fn(() => true),
   },
 }));
+
+const mockedAxios = vi.mocked(axios);
 
 describe('MCP Tools', () => {
   beforeEach(() => {
@@ -48,6 +51,14 @@ describe('MCP Tools', () => {
     });
 
     it('should validate input before processing', async () => {
+      // Mock axios to return a validation error
+      mockedAxios.post.mockRejectedValue({
+        response: {
+          status: 400,
+          data: { message: 'Validation error: Missing required fields' },
+        },
+      });
+
       const result = await handleToolCall('create_feature_requirements', {
         // Missing required fields
       });

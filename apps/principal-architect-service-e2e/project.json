@@ -11,8 +11,7 @@
         "cwd": "apps/principal-architect-service-e2e",
         "command": "vitest run",
         "env": {
-          "NODE_ENV": "test",
-          "MONGODB_URI": "mongodb://localhost:27017/principal-architect-service-e2e-test"
+          "NODE_ENV": "test"
         }
       },
       "configurations": {
@@ -31,10 +30,13 @@
       ]
     },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "apps/principal-architect-service-e2e/jest.config.ts"
+        "cwd": "apps/principal-architect-service-e2e",
+        "command": "vitest run",
+        "env": {
+          "NODE_ENV": "test"
+        }
       }
     }
   },

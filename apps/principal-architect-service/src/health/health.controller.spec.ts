@@ -1,77 +1,47 @@
-import { vi } from 'vitest';
-import type { HealthCheckService } from '@nestjs/terminus';
 import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
   let controller: HealthController;
-  let healthCheckService: HealthCheckService;
 
-  const mockHealthCheckService = {
-    check: vi.fn(),
-  };
-
-  beforeEach(async () => {
-    // Use direct instantiation to avoid NestJS DI issues in tests
-    controller = new HealthController(mockHealthCheckService as any);
-    healthCheckService = mockHealthCheckService as any;
-  });
-
-  afterEach(() => {
-    vi.clearAllMocks();
+  beforeEach(() => {
+    controller = new HealthController();
   });
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
 
-  it('should have HealthCheckService injected', () => {
-    expect(healthCheckService).toBeDefined();
-    expect(healthCheckService).toBe(mockHealthCheckService);
-  });
-
   describe('check', () => {
-    it('should perform health check and return healthy status', async () => {
-      const expectedResult = { app: { status: 'up' } };
+    it('should return health status with uptime', () => {
+      const result = controller.check();
 
-      mockHealthCheckService.check.mockImplementation(async checks => {
-        // Execute the health check function passed to the service
-        const checkFunction = checks[0];
-        const result = await checkFunction();
-        return result;
-      });
-
-      const result = await controller.check();
-
-      expect(healthCheckService.check).toHaveBeenCalledWith([
-        expect.any(Function),
-      ]);
-      expect(result).toEqual(expectedResult);
+      expect(result).toHaveProperty('status', 'ok');
+      expect(result).toHaveProperty('timestamp');
+      expect(result).toHaveProperty('uptime');
+      expect(typeof result.uptime).toBe('number');
+      expect(new Date(result.timestamp)).toBeInstanceOf(Date);
     });
   });
 
-  describe('checkDatabase', () => {
-    it('should perform database health check and return file storage status', async () => {
-      const expectedResult = {
-        database: {
-          status: 'up',
-          storage: 'file-based',
-          path: 'tmp/technical-requirements.json',
-        },
-      };
+  describe('ready', () => {
+    it('should return readiness status', () => {
+      const result = controller.ready();
 
-      mockHealthCheckService.check.mockImplementation(async checks => {
-        // Execute the health check function passed to the service
-        const checkFunction = checks[0];
-        const result = await checkFunction();
-        return result;
-      });
+      expect(result).toHaveProperty('status', 'ready');
+      expect(result).toHaveProperty('timestamp');
+      expect(new Date(result.timestamp)).toBeInstanceOf(Date);
+    });
+  });
 
-      const result = await controller.checkDatabase();
+  describe('live', () => {
+    it('should return liveness status with process ID', () => {
+      const result = controller.live();
 
-      expect(healthCheckService.check).toHaveBeenCalledWith([
-        expect.any(Function),
-      ]);
-      expect(result).toEqual(expectedResult);
+      expect(result).toHaveProperty('status', 'alive');
+      expect(result).toHaveProperty('timestamp');
+      expect(result).toHaveProperty('pid');
+      expect(typeof result.pid).toBe('number');
+      expect(new Date(result.timestamp)).toBeInstanceOf(Date);
     });
   });
 });
