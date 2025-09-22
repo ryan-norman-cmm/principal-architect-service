@@ -4,11 +4,5 @@
   "private": true,
   "type": "commonjs",
   "main": "./src/index.js",
-  "types": "./src/index.d.ts",
-  "dependencies": {
-    "class-validator": "^0.14.2",
-    "reflect-metadata": "^0.1.13",
-    "tslib": "^2.3.0",
-    "zod": "^4.1.9"
-  }
+  "types": "./src/index.d.ts"
 }
