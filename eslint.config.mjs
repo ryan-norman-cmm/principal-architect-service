@@ -114,6 +114,7 @@ export default [
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       'no-console': 'off',
+      '@nx/enforce-module-boundaries': 'off',
     },
   },
   {

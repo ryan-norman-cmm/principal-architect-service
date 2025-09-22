@@ -9,7 +9,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { TechnicalRequirementsService } from '../services/technical-requirements.service';
-import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
+import { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 
 @Controller('technical-requirements')
 export class TechnicalRequirementsController {

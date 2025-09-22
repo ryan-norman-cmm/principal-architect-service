@@ -79,3 +79,159 @@ export const createValidTechnicalRequirement = () => {
     },
   };
 };
+
+export const createComplexTechnicalRequirement = () => {
+  const timestamp = Date.now();
+  const randomNum = Math.floor(Math.random() * 1000);
+
+  return {
+    metadata: {
+      feature: `complex-e2e-testing-${timestamp}-${randomNum}`,
+      purpose:
+        'Comprehensive end-to-end testing for complex technical requirements schema validation',
+      status: 'Draft',
+      created: new Date().toISOString().split('T')[0],
+      targetRelease: 'v2.0.0',
+      technicalLead: 'Test Engineer',
+      productManager: 'Test PM',
+    },
+    basicInfo: {
+      description: `A comprehensive test requirement with complex schema validation including all enterprise features - ${timestamp}`,
+      priority: 'High',
+      tags: ['test', 'e2e', 'complex', 'enterprise'],
+    },
+    assumptions: [
+      'OAuth2 authentication is properly configured',
+      'FHIR server endpoints are available and accessible',
+      'Database performance meets SLA requirements',
+    ],
+    problemSolutionContext: {
+      businessProblem:
+        'Healthcare providers need streamlined access to patient medication management with automated prior authorization workflows',
+      highLevelTechnicalApproach:
+        'Implement FHIR-based integration with automated workflow orchestration using BPM engine and DMN decision tables',
+      keyTechnicalChallenges:
+        'Complex integration patterns, real-time event processing, and maintaining data consistency across distributed systems',
+      solutionArchitecture:
+        'Microservices architecture with event-driven communication, FHIR REST APIs, and centralized workflow orchestration',
+    },
+    securityAuthentication: {
+      oauth2Scopes: [
+        {
+          scope: 'patient/Patient.read',
+          purpose: 'Read patient demographic and clinical data',
+          userRoles: ['Provider', 'Care Coordinator'],
+        },
+        {
+          scope: 'user/PriorAuth.write',
+          purpose: 'Create and update prior authorization requests',
+          userRoles: ['Provider'],
+        },
+      ],
+      roleBasedAccessControls: [
+        {
+          userRole: 'Provider',
+          controlName: 'Patient Data Access',
+          dataResource: 'Patient',
+          accessLevel: 'Read',
+          contextRestrictions: 'Own patients only',
+          requiredScope: 'patient/Patient.read',
+        },
+      ],
+    },
+    serviceDependencies: {
+      internalServices: [
+        {
+          service: 'Patient Service',
+          fhirEndpoint: 'GET /fhir/Patient?name=Smith',
+          purpose: 'Retrieve patient demographic information for authorization',
+        },
+      ],
+      externalIntegrations: {
+        outgoingEndpoints: [
+          {
+            system: 'Prior Auth System',
+            endpoint: 'initiate_prior_authorization',
+            type: 'External',
+            apiType: 'REST',
+            authentication: 'OAuth2 Bearer Token',
+            purpose: 'Submit prior authorization requests to external payer',
+          },
+        ],
+        incomingEndpoints: [
+          {
+            system: 'Payer System',
+            endpoint: 'receive_pa_status_updates',
+            type: 'External',
+            apiType: 'Webhook',
+            authentication: 'JWT Signature Verification',
+            purpose: 'Receive real-time updates on prior authorization status',
+          },
+        ],
+      },
+      graphqlRequirements: {
+        requiredQueries: [
+          {
+            queryName: 'getPatientMedications',
+            purpose: 'Fetch patient medication history for prior auth context',
+            dataResources: 'Patient, MedicationRequest',
+            operationType: 'FHIR Search',
+          },
+        ],
+        requiredMutations: [
+          {
+            mutationName: 'createPriorAuthRequest',
+            purpose: 'Submit new prior authorization request',
+            operation: 'Create prior authorization task',
+            operationType: 'FHIR Create',
+          },
+        ],
+      },
+    },
+    healthcareStandards: {
+      fhirResourceMapping: [
+        {
+          useCase: 'Prior authorization request submission',
+          fhirResource: 'Task',
+          profile: 'Da Vinci ePA Task Profile',
+        },
+        {
+          useCase: 'Patient medication history retrieval',
+          fhirResource: 'MedicationRequest',
+          profile: 'US Core MedicationRequest',
+        },
+      ],
+    },
+    performanceScale: {
+      performanceTargets: [
+        {
+          userAction: 'Load patient medication list',
+          p50Target: '< 500 ms',
+          p99Target: '< 2 seconds',
+        },
+      ],
+      loadProjections: [
+        {
+          metric: 'API requests per minute',
+          projectedVolume: '1000 requests/minute',
+          peak: '5000 requests/minute',
+        },
+      ],
+      dataRetention: [
+        {
+          dataType: 'Prior authorization requests',
+          retentionPeriod: '7 years',
+          archivalStrategy: 'Cold storage after 2 years',
+        },
+      ],
+      growthProjections: [
+        {
+          data: 'Prior authorization records',
+          storageGrowthRate: '100 MB per month',
+          hotStorageRequirement: '5 GB',
+          annualColdStorageRequirement: '50 GB',
+        },
+      ],
+    },
+  };
+};
