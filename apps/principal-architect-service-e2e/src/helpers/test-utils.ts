@@ -4,6 +4,7 @@ export interface TestContext {
   httpClient: AxiosInstance;
   baseURL: string;
   createdRequirementIds: string[];
+  createdBusinessRuleDocumentIds: string[];
 }
 
 export async function createTestClient(): Promise<TestContext> {
@@ -34,15 +35,24 @@ export async function createTestClient(): Promise<TestContext> {
     );
   }
 
-  return { httpClient, baseURL, createdRequirementIds: [] };
+  return {
+    httpClient,
+    baseURL,
+    createdRequirementIds: [],
+    createdBusinessRuleDocumentIds: [],
+  };
 }
 
 export async function cleanupTestClient(context: TestContext): Promise<void> {
   // Note: Service doesn't have DELETE endpoint, but test data is stored in files
   // This is acceptable for e2e testing as test files can be cleaned up between test runs
-  if (context.createdRequirementIds.length > 0) {
+  const totalCreated =
+    context.createdRequirementIds.length +
+    context.createdBusinessRuleDocumentIds.length;
+
+  if (totalCreated > 0) {
     console.log(
-      `Note: Created ${context.createdRequirementIds.length} test requirements in file storage`
+      `Note: Created ${context.createdRequirementIds.length} test requirements and ${context.createdBusinessRuleDocumentIds.length} test business rule documents in file storage`
     );
     console.log(
       'Test data will remain in files for manual inspection if needed'
@@ -56,6 +66,13 @@ export function trackCreatedRequirement(
   id: string
 ): void {
   context.createdRequirementIds.push(id);
+}
+
+export function trackCreatedBusinessRuleDocument(
+  context: TestContext,
+  id: string
+): void {
+  context.createdBusinessRuleDocumentIds.push(id);
 }
 
 export const createValidTechnicalRequirement = () => {
@@ -229,6 +246,106 @@ export const createComplexTechnicalRequirement = () => {
           hotStorageRequirement: '5 GB',
           annualColdStorageRequirement: '50 GB',
         },
+      ],
+    },
+  };
+};
+
+export const createValidBusinessRuleDocument = () => {
+  const timestamp = Date.now();
+  const randomNum = Math.floor(Math.random() * 1000);
+
+  return {
+    metadata: {
+      documentName: `E2E Test Business Rule Document ${timestamp}`,
+      productInitiative: `Product Initiative ${randomNum}`,
+      status: 'Draft', // Valid enum: Draft, Review, Approved, Final
+      owner: 'E2E Test Owner',
+    },
+    scopeDefinition: {
+      problemStatement:
+        'End-to-end testing requires comprehensive validation of business rule document creation and management functionality',
+      scopeDescription:
+        'This document defines the scope for testing business rule document CRUD operations through automated e2e testing',
+      targetUsers: ['Developers', 'QA Engineers', 'Product Managers'],
+    },
+    businessRequirements: {
+      functionalRequirements: [
+        'System must support creating business rule documents via REST API',
+        'System must validate all required fields during document creation',
+      ],
+      acceptanceCriteria: [
+        'Document creation returns 201 status with generated ID',
+        'Document retrieval returns complete document data',
+      ],
+    },
+  };
+};
+
+export const createComplexBusinessRuleDocument = () => {
+  const timestamp = Date.now();
+  const randomNum = Math.floor(Math.random() * 1000);
+
+  return {
+    metadata: {
+      documentName: `Complex E2E Test Business Rule Document ${timestamp}`,
+      productInitiative: `Advanced Product Initiative ${randomNum}`,
+      status: 'Draft',
+      owner: 'E2E Test Lead',
+      createdDate: new Date().toISOString().split('T')[0],
+      lastModified: new Date().toISOString().split('T')[0],
+    },
+    scopeDefinition: {
+      problemStatement:
+        'Complex business rules require comprehensive documentation and validation processes to ensure proper implementation across distributed systems',
+      scopeDescription:
+        'This document establishes the framework for managing complex business logic validation, approval workflows, and cross-system integration requirements',
+      outOfScope: [
+        'Legacy system migration requirements',
+        'Third-party vendor compliance validation',
+      ],
+      targetUsers: [
+        'Technical Architects',
+        'Business Analysts',
+        'Compliance Officers',
+        'Development Teams',
+      ],
+    },
+    businessRequirements: {
+      functionalRequirements: [
+        'System must support multi-level approval workflows for business rule changes',
+        'System must provide audit trail for all business rule modifications',
+        'System must validate business rule consistency across all integration points',
+      ],
+      nonFunctionalRequirements: [
+        'Business rule evaluation must complete within 100ms for real-time decisions',
+        'System must support 10,000 concurrent business rule evaluations',
+      ],
+      acceptanceCriteria: [
+        'All business rule changes require documented approval before implementation',
+        'System provides real-time validation feedback during rule configuration',
+        'Audit logs capture all rule changes with user attribution and timestamps',
+      ],
+      constraints: [
+        'Must comply with SOX requirements for financial business rules',
+        'Cannot modify rules during peak business hours without emergency approval',
+      ],
+    },
+    additionalContext: {
+      dependencies: [
+        'Identity Management Service for user authentication',
+        'Audit Service for compliance logging',
+        'Notification Service for approval workflows',
+      ],
+      assumptions: [
+        'Users have appropriate permissions for their assigned business domains',
+        'Network connectivity is available for real-time rule validation',
+        'Database performance meets SLA requirements for rule evaluation',
+      ],
+      risks: [
+        'Complex rule interdependencies may create validation bottlenecks',
+        'High-frequency rule changes could impact system performance',
+        'Regulatory changes may require rapid rule modification capabilities',
       ],
     },
   };
