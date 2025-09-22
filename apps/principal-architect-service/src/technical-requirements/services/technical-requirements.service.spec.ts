@@ -1,9 +1,8 @@
-import { Test, type TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { TechnicalRequirementsService } from './technical-requirements.service';
-import {
+import type {
   FileStorageService,
-  type StoredTechnicalRequirement,
+  StoredTechnicalRequirement,
 } from './file-storage.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 
@@ -32,25 +31,20 @@ describe('TechnicalRequirementsService', () => {
     updatedAt: new Date('2024-01-01'),
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        TechnicalRequirementsService,
-        {
-          provide: FileStorageService,
-          useValue: {
-            create: vi.fn(),
-            findOne: vi.fn(),
-            update: vi.fn(),
-          },
-        },
-      ],
-    }).compile();
+  const mockFileStorageService = {
+    create: vi.fn(),
+    findOne: vi.fn(),
+    update: vi.fn(),
+  };
 
-    service = module.get<TechnicalRequirementsService>(
-      TechnicalRequirementsService
-    );
-    fileStorageService = module.get<FileStorageService>(FileStorageService);
+  beforeEach(async () => {
+    // Use direct instantiation to avoid NestJS DI issues in tests
+    service = new TechnicalRequirementsService(mockFileStorageService as any);
+    fileStorageService = mockFileStorageService as any;
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
   });
 
   it('should be defined', () => {

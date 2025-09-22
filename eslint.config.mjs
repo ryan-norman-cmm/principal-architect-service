@@ -25,6 +25,14 @@ export default [
   },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.base.json',
+        ecmaFeatures: {
+          decorators: true,
+        },
+      },
+    },
     rules: {
       '@nx/enforce-module-boundaries': [
         'error',
@@ -81,7 +89,11 @@ export default [
       '@typescript-eslint/no-empty-function': 'error',
       '@typescript-eslint/consistent-type-imports': [
         'error',
-        { prefer: 'type-imports', disallowTypeAnnotations: false },
+        {
+          prefer: 'type-imports',
+          disallowTypeAnnotations: false,
+          fixStyle: 'separate-type-imports',
+        },
       ],
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       'no-useless-catch': 'error',
@@ -102,6 +114,28 @@ export default [
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       'no-console': 'off',
+    },
+  },
+  {
+    files: [
+      '**/*.controller.ts',
+      '**/*.service.ts',
+      '**/*.module.ts',
+      '**/*.guard.ts',
+      '**/*.interceptor.ts',
+      '**/*.decorator.ts',
+      '**/*.filter.ts',
+      '**/*.pipe.ts',
+    ],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        {
+          prefer: 'type-imports',
+          disallowTypeAnnotations: false,
+          fixStyle: 'separate-type-imports',
+        },
+      ],
     },
   },
   {
