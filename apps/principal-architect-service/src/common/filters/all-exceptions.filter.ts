@@ -37,10 +37,39 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const correlationId = this.generateCorrelationId();
 
     // Log the exception for debugging
-    this.logger.error(
-      `Exception caught [${correlationId}]: ${exception}`,
-      exception instanceof Error ? exception.stack : undefined
-    );
+    if (
+      exception instanceof HttpException &&
+      exception.getStatus() === HttpStatus.BAD_REQUEST
+    ) {
+      const exceptionResponse = exception.getResponse();
+
+      // Log validation errors with more detail
+      if (
+        typeof exceptionResponse === 'object' &&
+        'message' in (exceptionResponse as Record<string, unknown>) &&
+        Array.isArray((exceptionResponse as Record<string, unknown>).message)
+      ) {
+        this.logger.warn(
+          `Validation error [${correlationId}]: ${request.method} ${request.url}`,
+          {
+            validationErrors: (exceptionResponse as Record<string, unknown>)
+              .message,
+            userAgent: request.headers['user-agent'],
+            ip: request.ip,
+          }
+        );
+      } else {
+        this.logger.error(
+          `Bad Request [${correlationId}]: ${exception.message}`,
+          exception.stack
+        );
+      }
+    } else {
+      this.logger.error(
+        `Exception caught [${correlationId}]: ${exception}`,
+        exception instanceof Error ? exception.stack : undefined
+      );
+    }
 
     const errorResponse = this.buildErrorResponse(
       exception,

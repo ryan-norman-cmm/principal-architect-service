@@ -1,6 +1,7 @@
 import {
   Injectable,
   BadRequestException,
+  Logger,
   type PipeTransform,
   type ArgumentMetadata,
 } from '@nestjs/common';
@@ -9,6 +10,7 @@ import { plainToInstance } from 'class-transformer';
 
 @Injectable()
 export class ValidationPipe implements PipeTransform<unknown> {
+  private readonly logger = new Logger(ValidationPipe.name);
   async transform(value: unknown, { metatype }: ArgumentMetadata) {
     if (!metatype || !this.toValidate(metatype)) {
       return value;
@@ -24,6 +26,13 @@ export class ValidationPipe implements PipeTransform<unknown> {
 
     if (errors.length > 0) {
       const validationMessages = this.buildErrorMessages(errors);
+
+      // Log detailed validation errors for debugging
+      this.logger.warn(`Validation failed for ${metatype.name}:`, {
+        validationErrors: validationMessages,
+        inputData: this.sanitizeInputData(value),
+      });
+
       throw new BadRequestException({
         message: validationMessages,
         error: 'Validation failed',
@@ -64,5 +73,62 @@ export class ValidationPipe implements PipeTransform<unknown> {
     }
 
     return messages;
+  }
+
+  private sanitizeInputData(value: unknown): unknown {
+    // Create a sanitized version of input data for logging
+    // Remove sensitive fields and limit object size for logs
+    if (value === null || value === undefined) {
+      return value;
+    }
+
+    if (typeof value !== 'object') {
+      return value;
+    }
+
+    try {
+      const sanitized = JSON.parse(JSON.stringify(value));
+
+      // Remove potentially sensitive fields
+      const sensitiveFields = [
+        'password',
+        'token',
+        'secret',
+        'key',
+        'credentials',
+      ];
+      this.removeSensitiveFields(sanitized, sensitiveFields);
+
+      // Truncate large objects to prevent log spam
+      return this.truncateForLogging(sanitized, 1000);
+    } catch {
+      return '[Unparseable object]';
+    }
+  }
+
+  private removeSensitiveFields(
+    obj: Record<string, unknown>,
+    sensitiveFields: string[]
+  ): void {
+    if (obj && typeof obj === 'object') {
+      for (const key in obj) {
+        if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
+          obj[key] = '[REDACTED]';
+        } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+          this.removeSensitiveFields(
+            obj[key] as Record<string, unknown>,
+            sensitiveFields
+          );
+        }
+      }
+    }
+  }
+
+  private truncateForLogging(obj: unknown, maxLength: number): unknown {
+    const jsonString = JSON.stringify(obj);
+    if (jsonString.length > maxLength) {
+      return `${JSON.parse(jsonString.substring(0, maxLength))}... [TRUNCATED]`;
+    }
+    return obj;
   }
 }
