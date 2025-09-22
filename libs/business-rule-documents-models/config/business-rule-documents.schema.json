@@ -1,0 +1,164 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "documentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Name of the business rule document"
+        },
+        "productInitiative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Product initiative this document relates to"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Review", "Approved", "Final"],
+          "description": "Current status of the document"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Owner/author of the document"
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Date when document was created"
+        },
+        "lastModified": {
+          "type": "string",
+          "format": "date",
+          "description": "Date when document was last modified"
+        }
+      },
+      "required": ["documentName", "productInitiative", "status", "owner"],
+      "additionalProperties": false
+    },
+    "scopeDefinition": {
+      "type": "object",
+      "properties": {
+        "problemStatement": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000,
+          "description": "Statement of the business problem being addressed"
+        },
+        "scopeDescription": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000,
+          "description": "Description of the scope boundaries for the solution"
+        },
+        "outOfScope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "description": "Items explicitly excluded from the scope"
+        },
+        "targetUsers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "description": "User segments or roles affected by this initiative"
+        }
+      },
+      "required": ["problemStatement", "scopeDescription", "targetUsers"],
+      "additionalProperties": false
+    },
+    "businessRequirements": {
+      "type": "object",
+      "properties": {
+        "functionalRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "minItems": 1,
+          "description": "What the system must do functionally"
+        },
+        "nonFunctionalRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "description": "Performance, compliance, and other non-functional requirements"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "minItems": 1,
+          "description": "Definition of done criteria"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "description": "Business constraints that limit the solution"
+        }
+      },
+      "required": ["functionalRequirements", "acceptanceCriteria"],
+      "additionalProperties": false
+    },
+    "additionalContext": {
+      "type": "object",
+      "properties": {
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "description": "Other initiatives or systems this depends on"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "description": "Business assumptions made during planning"
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "description": "Business risks identified for this initiative"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["metadata", "scopeDefinition", "businessRequirements"],
+  "additionalProperties": false
+}

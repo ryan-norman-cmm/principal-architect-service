@@ -5,10 +5,13 @@ import { CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { ClaudeService, type ClaudeConfig } from './claude-service.js';
 import { MCPConnection } from './connection.js';
 import type {
+  BusinessRuleDocument,
   ClientResponse,
   ConnectionConfig,
+  CreateBusinessRuleDocumentInput,
   CreateFeatureRequirementsInput,
   TechnicalRequirement,
+  UpdateBusinessRuleDocumentInput,
   UpdateFeatureRequirementsInput,
 } from './types.js';
 
@@ -127,6 +130,76 @@ export class TechnicalRequirementsClient {
       });
 
       return this.parseToolResponse<TechnicalRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Create a business rule document
+   */
+  async createBusinessRuleDocument(
+    input: CreateBusinessRuleDocumentInput
+  ): Promise<ClientResponse<BusinessRuleDocument>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'create_business_rule_document',
+          arguments: input,
+        });
+      });
+
+      return this.parseToolResponse<BusinessRuleDocument>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Get complete business rule document by ID
+   */
+  async getBusinessRuleDocument(
+    id: string
+  ): Promise<ClientResponse<BusinessRuleDocument>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'get_business_rule_document',
+          arguments: { id },
+        });
+      });
+
+      return this.parseToolResponse<BusinessRuleDocument>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Update existing business rule document
+   */
+  async updateBusinessRuleDocument(
+    id: string,
+    updates: UpdateBusinessRuleDocumentInput
+  ): Promise<ClientResponse<BusinessRuleDocument>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'update_business_rule_document',
+          arguments: { id, updates },
+        });
+      });
+
+      return this.parseToolResponse<BusinessRuleDocument>(response);
     } catch (error) {
       return {
         success: false,
@@ -477,6 +550,26 @@ export class TechnicalRequirementsClient {
           if (text.includes('Requirements for feature')) {
             const jsonMatch = text.match(
               /Requirements for feature [^:]*: ({[\s\S]*})/
+            );
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for business rule document patterns
+          if (text.includes('Business rule document:')) {
+            const jsonMatch = text.match(/Business rule document: ({[\s\S]*})/);
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for business rule document creation patterns
+          if (text.includes('Successfully created business rule document:')) {
+            const jsonMatch = text.match(
+              /Successfully created business rule document: ({[\s\S]*})/
             );
             if (jsonMatch) {
               const data = JSON.parse(jsonMatch[1]) as T;

@@ -157,3 +157,68 @@ export interface ToolResponse {
   }>;
   isError?: boolean;
 }
+
+// Business Rule Document types
+export interface BusinessRuleDocument {
+  _id?: string;
+  metadata: {
+    documentName: string;
+    productInitiative: string;
+    status: 'Draft' | 'Review' | 'Approved' | 'Final';
+    owner: string;
+    createdDate?: string;
+    lastModified?: string;
+  };
+  scopeDefinition: {
+    problemStatement: string;
+    scopeDescription: string;
+    outOfScope?: string[];
+    targetUsers: string[];
+  };
+  businessRequirements: {
+    functionalRequirements: string[];
+    nonFunctionalRequirements?: string[];
+    acceptanceCriteria: string[];
+    constraints?: string[];
+  };
+  additionalContext?: {
+    dependencies?: string[];
+    assumptions?: string[];
+    risks?: string[];
+  };
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface CreateBusinessRuleDocumentInput {
+  metadata: {
+    documentName: string;
+    productInitiative: string;
+    status: 'Draft' | 'Review' | 'Approved' | 'Final';
+    owner: string;
+    createdDate?: string;
+    lastModified?: string;
+  };
+  scopeDefinition: {
+    problemStatement: string;
+    scopeDescription: string;
+    outOfScope?: string[];
+    targetUsers: string[];
+  };
+  businessRequirements: {
+    functionalRequirements: string[];
+    nonFunctionalRequirements?: string[];
+    acceptanceCriteria: string[];
+    constraints?: string[];
+  };
+  additionalContext?: {
+    dependencies?: string[];
+    assumptions?: string[];
+    risks?: string[];
+  };
+  [key: string]: unknown;
+}
+
+export interface UpdateBusinessRuleDocumentInput {
+  [key: string]: unknown;
+}
