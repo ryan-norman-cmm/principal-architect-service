@@ -27,10 +27,17 @@ async function runIntegrationTest() {
 
       // Test data: Create a fake technical requirements document
       const testRequirement: CreateFeatureRequirementsInput = {
-        title: 'E-Commerce Shopping Cart System',
-        description:
-          'Implement a comprehensive shopping cart system with persistent storage, real-time updates, and payment integration',
-        status: 'Draft',
+        metadata: {
+          feature: 'E-Commerce Shopping Cart System',
+          purpose:
+            'Implement a comprehensive shopping cart system with persistent storage, real-time updates, and payment integration',
+          status: 'Draft',
+        },
+        basicInfo: {
+          description:
+            'Implement a comprehensive shopping cart system with persistent storage, real-time updates, and payment integration',
+          priority: 'High',
+        },
       };
 
       console.log('\n📝 Creating technical requirement...');

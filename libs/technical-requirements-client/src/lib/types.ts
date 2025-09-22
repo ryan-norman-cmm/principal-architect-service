@@ -119,10 +119,17 @@ export interface TechnicalRequirement {
 }
 
 export interface CreateFeatureRequirementsInput {
-  title: string;
-  description: string;
-  status?: 'Draft' | 'Review' | 'Approved' | 'Final';
-  // Optional: full schema structure for advanced users
+  metadata: {
+    feature: string;
+    purpose: string;
+    status: 'Draft' | 'Review' | 'Approved' | 'Final';
+    created?: string;
+  };
+  basicInfo: {
+    description: string;
+    priority: 'Low' | 'Medium' | 'High' | 'Critical';
+    tags?: string[];
+  };
   [key: string]: unknown;
 }
 

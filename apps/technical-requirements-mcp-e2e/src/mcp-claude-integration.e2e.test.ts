@@ -113,9 +113,15 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
 
       await testContext.client.withClient(async client => {
         const result = await client.createFeatureRequirements({
-          title: testFeature.name,
-          description: testFeature.description,
-          status: 'Draft',
+          metadata: {
+            feature: testFeature.name,
+            purpose: 'Test feature for validation',
+            status: 'Draft',
+          },
+          basicInfo: {
+            description: testFeature.description,
+            priority: 'Medium',
+          },
         });
 
         console.log('🔍 Create result:', JSON.stringify(result, null, 2));
@@ -132,9 +138,15 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
       await testContext.client.withClient(async client => {
         // Create a requirement first
         const createResult = await client.createFeatureRequirements({
-          title: testFeature.name,
-          description: testFeature.description,
-          status: 'Draft',
+          metadata: {
+            feature: testFeature.name,
+            purpose: 'Test feature for validation',
+            status: 'Draft',
+          },
+          basicInfo: {
+            description: testFeature.description,
+            priority: 'Medium',
+          },
         });
 
         expect(createResult.success).toBe(true);
