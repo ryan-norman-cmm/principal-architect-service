@@ -29,7 +29,7 @@ export async function createTestClient(): Promise<TestContext> {
   } catch (error) {
     throw new Error(
       `Cannot connect to principal-architect-service at ${baseURL}. ` +
-        `Please ensure the service is running with: MONGODB_URI="mongodb://localhost:27017/principal-architect-service-e2e-test" npx nx serve principal-architect-service\n` +
+        `Please ensure the service is running with: npx nx serve principal-architect-service\n` +
         `Original error: ${(error as Error).message}`
     );
   }
@@ -38,18 +38,16 @@ export async function createTestClient(): Promise<TestContext> {
 }
 
 export async function cleanupTestClient(context: TestContext): Promise<void> {
-  // Note: Service doesn't have DELETE endpoint, but test data is isolated in test database
-  // This is acceptable for e2e testing as test database can be reset between test runs
+  // Note: Service doesn't have DELETE endpoint, but test data is stored in files
+  // This is acceptable for e2e testing as test files can be cleaned up between test runs
   if (context.createdRequirementIds.length > 0) {
     console.log(
-      `Note: Created ${context.createdRequirementIds.length} test requirements in test database`
+      `Note: Created ${context.createdRequirementIds.length} test requirements in file storage`
     );
     console.log(
-      'Test data will remain in database for manual inspection if needed'
+      'Test data will remain in files for manual inspection if needed'
     );
-    console.log(
-      'Test database can be reset with: mongo principal-architect-service-e2e-test --eval "db.dropDatabase()"'
-    );
+    console.log('Test files can be cleaned up by removing the data directory');
   }
 }
 
