@@ -10,9 +10,12 @@ import type {
   ConnectionConfig,
   CreateBusinessRuleDocumentInput,
   CreateFeatureRequirementsInput,
+  CreateProductRequirementsInput,
+  ProductRequirement,
   TechnicalRequirement,
   UpdateBusinessRuleDocumentInput,
   UpdateFeatureRequirementsInput,
+  UpdateProductRequirementsInput,
 } from './types.js';
 
 interface MCPResponse {
@@ -493,6 +496,76 @@ export class TechnicalRequirementsClient {
   }
 
   /**
+   * Create a product requirements document
+   */
+  async createProductRequirements(
+    input: CreateProductRequirementsInput
+  ): Promise<ClientResponse<ProductRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'create_product_requirements',
+          arguments: input,
+        });
+      });
+
+      return this.parseToolResponse<ProductRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Get complete product requirements document by ID
+   */
+  async getProductRequirements(
+    id: string
+  ): Promise<ClientResponse<ProductRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'get_product_requirements',
+          arguments: { id },
+        });
+      });
+
+      return this.parseToolResponse<ProductRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
+   * Update existing product requirements document
+   */
+  async updateProductRequirements(
+    id: string,
+    updates: UpdateProductRequirementsInput
+  ): Promise<ClientResponse<ProductRequirement>> {
+    try {
+      const response = await this.connection.withConnection(async client => {
+        return await client.callTool({
+          name: 'update_product_requirements',
+          arguments: { id, updates },
+        });
+      });
+
+      return this.parseToolResponse<ProductRequirement>(response);
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+
+  /**
    * Check if Claude API integration is available
    */
   get hasClaudeIntegration(): boolean {
@@ -570,6 +643,26 @@ export class TechnicalRequirementsClient {
           if (text.includes('Successfully created business rule document:')) {
             const jsonMatch = text.match(
               /Successfully created business rule document: ({[\s\S]*})/
+            );
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for product requirements patterns
+          if (text.includes('Product requirements:')) {
+            const jsonMatch = text.match(/Product requirements: ({[\s\S]*})/);
+            if (jsonMatch) {
+              const data = JSON.parse(jsonMatch[1]) as T;
+              return { success: true, data };
+            }
+          }
+
+          // Check for product requirements creation patterns
+          if (text.includes('Successfully created product requirements:')) {
+            const jsonMatch = text.match(
+              /Successfully created product requirements: ({[\s\S]*})/
             );
             if (jsonMatch) {
               const data = JSON.parse(jsonMatch[1]) as T;

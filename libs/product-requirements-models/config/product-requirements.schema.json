@@ -1,0 +1,359 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Product Requirements Document Schema",
+  "description": "Comprehensive JSON schema for validating product requirements documents, designed for product management and stakeholder communication with detailed field descriptions",
+  "type": "object",
+  "required": ["metadata", "productDefinition"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Core administrative information about the product requirements document",
+      "required": ["productName", "purpose", "status", "owner"],
+      "properties": {
+        "productName": {
+          "type": "string",
+          "description": "Name of the product or feature being specified",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose and overview of this product requirements document",
+          "minLength": 10,
+          "maxLength": 300
+        },
+        "targetRelease": {
+          "type": "string",
+          "description": "Target release version or milestone",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Review", "Approved", "Final"],
+          "description": "Current status of the product requirements"
+        },
+        "owner": {
+          "type": "string",
+          "description": "Product owner or product manager responsible for this document",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "created": {
+          "type": "string",
+          "format": "date",
+          "description": "Creation date in YYYY-MM-DD format"
+        },
+        "lastModified": {
+          "type": "string",
+          "format": "date",
+          "description": "Last modification date in YYYY-MM-DD format"
+        }
+      },
+      "additionalProperties": false
+    },
+    "productDefinition": {
+      "type": "object",
+      "description": "Core product definition and value proposition",
+      "required": ["problemStatement", "solutionOverview", "targetUsers"],
+      "properties": {
+        "problemStatement": {
+          "type": "string",
+          "description": "Clear statement of the problem this product solves",
+          "minLength": 20,
+          "maxLength": 500
+        },
+        "solutionOverview": {
+          "type": "string",
+          "description": "High-level overview of the proposed solution",
+          "minLength": 20,
+          "maxLength": 500
+        },
+        "targetUsers": {
+          "type": "array",
+          "description": "Primary user segments or personas",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "minItems": 1
+        },
+        "valueProposition": {
+          "type": "string",
+          "description": "Key value proposition and benefits to users",
+          "minLength": 10,
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false
+    },
+    "userStories": {
+      "type": "object",
+      "description": "User stories and functional requirements",
+      "properties": {
+        "epics": {
+          "type": "array",
+          "description": "High-level user epics",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 300
+              },
+              "userStories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": ["title", "description"],
+            "additionalProperties": false
+          }
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "description": "Overall acceptance criteria for the product",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "businessRequirements": {
+      "type": "object",
+      "description": "Business context and requirements",
+      "properties": {
+        "businessGoals": {
+          "type": "array",
+          "description": "Key business objectives this product supports",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          }
+        },
+        "successMetrics": {
+          "type": "array",
+          "description": "Measurable success criteria and KPIs",
+          "items": {
+            "type": "object",
+            "properties": {
+              "metric": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 100
+              },
+              "target": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 50
+              },
+              "timeframe": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 50
+              }
+            },
+            "required": ["metric", "target"],
+            "additionalProperties": false
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "description": "Business constraints and limitations",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "userExperience": {
+      "type": "object",
+      "description": "User experience and interface requirements",
+      "properties": {
+        "userJourneys": {
+          "type": "array",
+          "description": "Key user journeys and workflows",
+          "items": {
+            "type": "object",
+            "properties": {
+              "journeyName": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 100
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 200
+                }
+              },
+              "painPoints": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": ["journeyName", "steps"],
+            "additionalProperties": false
+          }
+        },
+        "designPrinciples": {
+          "type": "array",
+          "description": "UI/UX design principles and guidelines",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "technicalConsiderations": {
+      "type": "object",
+      "description": "High-level technical requirements and constraints",
+      "properties": {
+        "platformRequirements": {
+          "type": "array",
+          "description": "Platform and device requirements",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 100
+          }
+        },
+        "integrationRequirements": {
+          "type": "array",
+          "description": "Required integrations with existing systems",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 150
+          }
+        },
+        "performanceRequirements": {
+          "type": "array",
+          "description": "Performance and scalability requirements",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 150
+          }
+        },
+        "securityRequirements": {
+          "type": "array",
+          "description": "Security and compliance requirements",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 150
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stakeholders": {
+      "type": "object",
+      "description": "Stakeholder information and communication",
+      "properties": {
+        "primaryStakeholders": {
+          "type": "array",
+          "description": "Primary stakeholders and their roles",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "role": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "responsibility": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 200
+              }
+            },
+            "required": ["name", "role"],
+            "additionalProperties": false
+          }
+        },
+        "communicationPlan": {
+          "type": "string",
+          "description": "Communication plan and review schedule",
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false
+    },
+    "risks": {
+      "type": "object",
+      "description": "Risk assessment and mitigation",
+      "properties": {
+        "identifiedRisks": {
+          "type": "array",
+          "description": "Identified product and business risks",
+          "items": {
+            "type": "object",
+            "properties": {
+              "riskDescription": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 200
+              },
+              "probability": {
+                "type": "string",
+                "enum": ["Low", "Medium", "High"]
+              },
+              "impact": {
+                "type": "string",
+                "enum": ["Low", "Medium", "High"]
+              },
+              "mitigation": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "riskDescription",
+              "probability",
+              "impact",
+              "mitigation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

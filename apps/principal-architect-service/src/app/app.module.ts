@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TechnicalRequirementsModule } from '../technical-requirements/technical-requirements.module';
 import { BusinessRuleDocumentsModule } from '../business-rule-documents/business-rule-documents.module';
+import { ProductRequirementsModule } from '../product-requirements/product-requirements.module';
 import { HealthModule } from '../health/health.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { ValidationPipe } from '../common/pipes/validation.pipe';
@@ -17,6 +18,7 @@ import { ValidationPipe } from '../common/pipes/validation.pipe';
     }),
     TechnicalRequirementsModule,
     BusinessRuleDocumentsModule,
+    ProductRequirementsModule,
     HealthModule,
   ],
   controllers: [AppController],
