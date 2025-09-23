@@ -1,0 +1,30 @@
+{
+  "name": "confluence-client",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/confluence-client/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/confluence-client",
+        "main": "libs/confluence-client/src/index.ts",
+        "tsConfig": "libs/confluence-client/tsconfig.lib.json",
+        "assets": ["libs/confluence-client/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": ["{workspaceRoot}/coverage/libs/confluence-client"],
+      "options": {
+        "passWithNoTests": true,
+        "reportsDirectory": "../../coverage/libs/confluence-client"
+      }
+    }
+  },
+  "tags": []
+}

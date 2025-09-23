@@ -1,0 +1,7 @@
+// Public API for the Confluence Integration Library
+export * from './lib/confluence.service';
+export * from './lib/confluence-client';
+export * from './lib/types/confluence.types';
+export * from './lib/templates/technical-requirements.template';
+export * from './lib/mappers/requirements-to-confluence.mapper';
+export * from './config/confluence.config';
