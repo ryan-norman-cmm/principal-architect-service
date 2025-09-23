@@ -42,6 +42,7 @@
     "axios": "^1.12.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
+    "confluence.js": "^2.1.0",
     "express": "^5.1.0",
     "joi": "^18.0.1",
     "reflect-metadata": "^0.1.13",

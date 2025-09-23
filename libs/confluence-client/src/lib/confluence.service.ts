@@ -101,9 +101,7 @@ export class ConfluenceService {
     }
   }
 
-  async findPageByTitle(
-    title: string
-  ): Promise<{
+  async findPageByTitle(title: string): Promise<{
     id: string;
     title: string;
     webUrl: string;
@@ -119,6 +117,47 @@ export class ConfluenceService {
     } catch {
       // Page search failed
       return null;
+    }
+  }
+
+  async getChildPages(parentPageId?: string) {
+    try {
+      const pageId = parentPageId || this.config.getConfig().parentPageId;
+      if (!pageId) {
+        throw new Error('No parent page ID provided');
+      }
+
+      return await this.client.getChildPages(pageId);
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to get child pages: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
+  async searchPages(query: string) {
+    try {
+      return await this.client.searchPages(query);
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to search pages: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
+  async getPageContent(pageId: string) {
+    try {
+      return await this.client.getPageContent(pageId);
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to get page content: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
     }
   }
 

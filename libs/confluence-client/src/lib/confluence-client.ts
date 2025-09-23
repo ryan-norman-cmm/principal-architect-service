@@ -6,23 +6,28 @@ import type {
 } from './types/confluence.types';
 
 export class ConfluenceClientWrapper {
+  private baseUrl: string;
+  private headers: Record<string, string>;
+
   constructor(private config: ConfluenceConfig) {
-    // For now, just store the config.
-    // TODO: Implement actual confluence.js integration
+    this.baseUrl = `${config.baseUrl}/wiki/rest/api`;
+    this.headers = {
+      Authorization: `Basic ${Buffer.from(
+        `${config.email}:${config.apiToken}`
+      ).toString('base64')}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    };
   }
 
   async testConnection(): Promise<boolean> {
     try {
-      // TODO: Implement actual connection test
-      // For now, just validate that we have required config
-      return Boolean(
-        this.config.baseUrl &&
-          this.config.email &&
-          this.config.apiToken &&
-          this.config.spaceKey
-      );
+      const response = await fetch(`${this.baseUrl}/user/current`, {
+        method: 'GET',
+        headers: this.headers,
+      });
+      return response.ok;
     } catch {
-      // Connection test failed silently
       return false;
     }
   }
@@ -31,20 +36,50 @@ export class ConfluenceClientWrapper {
     request: ConfluencePageRequest
   ): Promise<ConfluencePageResponse> {
     try {
-      // TODO: Implement actual page creation using confluence.js
-      // For now, return a mock response
-      const mockId = `mock-${Date.now()}`;
-      return {
-        id: mockId,
+      const body: {
+        type: string;
+        title: string;
+        space: { key: string };
+        body: { storage: { value: string; representation: string } };
+        ancestors?: { id: string }[];
+      } = {
+        type: 'page',
         title: request.title,
-        webUrl: `${this.config.baseUrl}/wiki/spaces/${request.spaceKey}/pages/${mockId}`,
-        spaceKey: request.spaceKey,
+        space: { key: request.spaceKey },
+        body: {
+          storage: {
+            value: request.content,
+            representation: 'storage',
+          },
+        },
+      };
+
+      if (request.parentId) {
+        body.ancestors = [{ id: request.parentId }];
+      }
+
+      const response = await fetch(`${this.baseUrl}/content`, {
+        method: 'POST',
+        headers: this.headers,
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`HTTP ${response.status}: ${error}`);
+      }
+
+      const data = await response.json();
+      return {
+        id: data.id,
+        title: data.title,
+        webUrl: `${this.config.baseUrl}${data._links.webui}`,
+        spaceKey: data.space.key,
         version: {
-          number: 1,
+          number: data.version.number,
         },
       };
     } catch (error: unknown) {
-      // Page creation failed
       throw new Error(
         `Failed to create page: ${
           error instanceof Error ? error.message : 'Unknown error'
@@ -57,19 +92,42 @@ export class ConfluenceClientWrapper {
     request: ConfluencePageUpdateRequest
   ): Promise<ConfluencePageResponse> {
     try {
-      // TODO: Implement actual page update using confluence.js
-      // For now, return a mock response
-      return {
-        id: request.id,
+      const body = {
+        type: 'page',
         title: request.title,
-        webUrl: `${this.config.baseUrl}/wiki/spaces/MOCK/pages/${request.id}`,
-        spaceKey: 'MOCK',
+        body: {
+          storage: {
+            value: request.content,
+            representation: 'storage',
+          },
+        },
         version: {
           number: request.version + 1,
         },
       };
+
+      const response = await fetch(`${this.baseUrl}/content/${request.id}`, {
+        method: 'PUT',
+        headers: this.headers,
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`HTTP ${response.status}: ${error}`);
+      }
+
+      const data = await response.json();
+      return {
+        id: data.id,
+        title: data.title,
+        webUrl: `${this.config.baseUrl}${data._links.webui}`,
+        spaceKey: data.space.key,
+        version: {
+          number: data.version.number,
+        },
+      };
     } catch (error: unknown) {
-      // Page update failed
       throw new Error(
         `Failed to update page: ${
           error instanceof Error ? error.message : 'Unknown error'
@@ -79,27 +137,172 @@ export class ConfluenceClientWrapper {
   }
 
   async findPageByTitle(
-    _title: string,
-    _spaceKey: string
+    title: string,
+    spaceKey: string
   ): Promise<ConfluencePageResponse | null> {
     try {
-      // TODO: Implement actual page search using confluence.js
-      // For now, return null (page not found)
-      return null;
+      const cql = encodeURIComponent(
+        `title="${title}" and space="${spaceKey}"`
+      );
+      const response = await fetch(
+        `${this.baseUrl}/content/search?cql=${cql}&limit=1`,
+        {
+          method: 'GET',
+          headers: this.headers,
+        }
+      );
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const data = await response.json();
+      if (data.results.length === 0) {
+        return null;
+      }
+
+      const page = data.results[0];
+      return {
+        id: page.id,
+        title: page.title,
+        webUrl: `${this.config.baseUrl}${page._links.webui}`,
+        spaceKey: page.space.key,
+        version: {
+          number: page.version.number,
+        },
+      };
     } catch {
-      // Page search failed
       return null;
     }
   }
 
-  async deletePage(_pageId: string): Promise<boolean> {
+  async deletePage(pageId: string): Promise<boolean> {
     try {
-      // TODO: Implement actual page deletion using confluence.js
-      // For now, return true (success)
-      return true;
+      const response = await fetch(`${this.baseUrl}/content/${pageId}`, {
+        method: 'DELETE',
+        headers: this.headers,
+      });
+      return response.ok;
     } catch {
-      // Page deletion failed
       return false;
+    }
+  }
+
+  async getChildPages(parentPageId: string): Promise<ConfluencePageResponse[]> {
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/content/${parentPageId}/child/page?expand=space,version`,
+        {
+          method: 'GET',
+          headers: this.headers,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+      }
+
+      const data = await response.json();
+      return data.results.map(
+        (page: {
+          id: string;
+          title: string;
+          _links: { webui: string };
+          space: { key: string };
+          version: { number: number };
+        }) => ({
+          id: page.id,
+          title: page.title,
+          webUrl: `${this.config.baseUrl}${page._links.webui}`,
+          spaceKey: page.space.key,
+          version: {
+            number: page.version.number,
+          },
+        })
+      );
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to get child pages: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
+  async searchPages(
+    query: string,
+    spaceKey?: string
+  ): Promise<ConfluencePageResponse[]> {
+    try {
+      const space = spaceKey || this.config.spaceKey;
+      const cql = encodeURIComponent(`title~"${query}" and space="${space}"`);
+      const response = await fetch(
+        `${this.baseUrl}/content/search?cql=${cql}&limit=50&expand=space,version`,
+        {
+          method: 'GET',
+          headers: this.headers,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+      }
+
+      const data = await response.json();
+      return data.results.map(
+        (page: {
+          id: string;
+          title: string;
+          _links: { webui: string };
+          space?: { key: string };
+          version?: { number: number };
+        }) => ({
+          id: page.id,
+          title: page.title,
+          webUrl: `${this.config.baseUrl}${page._links.webui}`,
+          spaceKey: page.space?.key || space,
+          version: {
+            number: page.version?.number || 1,
+          },
+        })
+      );
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to search pages: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
+  async getPageContent(
+    pageId: string
+  ): Promise<{ title: string; content: string; version: number }> {
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/content/${pageId}?expand=body.storage,version`,
+        {
+          method: 'GET',
+          headers: this.headers,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+      }
+
+      const data = await response.json();
+      return {
+        title: data.title,
+        content: data.body.storage.value,
+        version: data.version.number,
+      };
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to get page content: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
     }
   }
 }

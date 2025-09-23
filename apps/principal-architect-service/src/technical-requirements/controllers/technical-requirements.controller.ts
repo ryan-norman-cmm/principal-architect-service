@@ -8,6 +8,7 @@ import {
   Body,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
@@ -71,5 +72,30 @@ export class TechnicalRequirementsController {
       configuration,
       status: isConfigured ? 'healthy' : 'not configured',
     };
+  }
+
+  @Get('confluence/pages')
+  async getConfluencePages() {
+    return this.confluenceService.getChildPages();
+  }
+
+  @Get('confluence/pages/:parentPageId')
+  async getConfluencePagesForParent(
+    @Param('parentPageId') parentPageId: string
+  ) {
+    return this.confluenceService.getChildPages(parentPageId);
+  }
+
+  @Get('confluence/search')
+  async searchConfluencePages(@Query('q') query: string) {
+    if (!query) {
+      throw new Error('Query parameter "q" is required');
+    }
+    return this.confluenceService.searchPages(query);
+  }
+
+  @Get('confluence/content/:pageId')
+  async getConfluencePageContent(@Param('pageId') pageId: string) {
+    return this.confluenceService.getPageContent(pageId);
   }
 }

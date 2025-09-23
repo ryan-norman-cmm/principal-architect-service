@@ -47,6 +47,7 @@ export interface TemplateContext {
     requirement?: string;
     priority?: string;
     status?: string;
+    acceptanceCriteria?: string;
   }>;
   nonFunctionalRequirements?: Array<{
     id?: string;
@@ -55,6 +56,7 @@ export interface TemplateContext {
     requirement?: string;
     targetValue?: string;
     value?: string;
+    measurementMethod?: string;
   }>;
   technicalSpecs?: {
     architecture?: string;
