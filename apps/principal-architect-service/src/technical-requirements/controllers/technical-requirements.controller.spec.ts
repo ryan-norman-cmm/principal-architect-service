@@ -46,11 +46,14 @@ describe('TechnicalRequirementsController', () => {
       expect(result).toEqual(mockTechnicalRequirement);
     });
 
-    it('should throw NotFoundException when requirement not found', async () => {
+    it('should let service NotFoundException bubble up when requirement not found', async () => {
       const id = '507f1f77bcf86cd799439011';
-      mockService.findOne.mockResolvedValue(null);
+      const notFoundError = new NotFoundException(
+        'Technical requirement with ID 507f1f77bcf86cd799439011 not found'
+      );
+      mockService.findOne.mockRejectedValue(notFoundError);
 
-      await expect(controller.findOne(id)).rejects.toThrow(NotFoundException);
+      await expect(controller.findOne(id)).rejects.toThrow(notFoundError);
     });
   });
 });

@@ -3,10 +3,11 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Param,
   Body,
-  NotFoundException,
-  BadRequestException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
@@ -18,49 +19,32 @@ export class TechnicalRequirementsController {
   ) {}
 
   @Post()
-  async create(@Body() createDto: CreateTechnicalRequirementDto) {
-    try {
-      const requirement = await this.technicalRequirementsService.create(
-        createDto
-      );
-      return requirement;
-    } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'Failed to create requirement'
-      );
-    }
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body() createDto: CreateTechnicalRequirementDto) {
+    return this.technicalRequirementsService.create(createDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.technicalRequirementsService.findAll();
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const requirement = await this.technicalRequirementsService.findOne(id);
-    if (!requirement) {
-      throw new NotFoundException('Technical requirement not found');
-    }
-    return requirement;
+  findOne(@Param('id') id: string) {
+    return this.technicalRequirementsService.findOne(id);
   }
 
   @Patch(':id')
-  async update(
+  update(
     @Param('id') id: string,
     @Body() updateDto: Partial<CreateTechnicalRequirementDto>
   ) {
-    try {
-      const requirement = await this.technicalRequirementsService.update(
-        id,
-        updateDto
-      );
-      if (!requirement) {
-        throw new NotFoundException('Technical requirement not found');
-      }
-      return requirement;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'Failed to update requirement'
-      );
-    }
+    return this.technicalRequirementsService.update(id, updateDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string): Promise<void> {
+    return this.technicalRequirementsService.remove(id);
   }
 }

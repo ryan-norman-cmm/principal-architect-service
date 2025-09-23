@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { BusinessRuleDocumentsController } from './business-rule-documents.controller';
 import type { CreateBusinessRuleDocumentDto } from '../dto/create-business-rule-document.dto';
 
@@ -55,7 +55,7 @@ describe('BusinessRuleDocumentsController', () => {
       expect(result).toEqual(expectedResult);
     });
 
-    it('should throw BadRequestException when service throws an error', async () => {
+    it('should let service errors bubble up', async () => {
       const dto: CreateBusinessRuleDocumentDto = {
         metadata: {
           documentName: 'Test Document',
@@ -76,9 +76,10 @@ describe('BusinessRuleDocumentsController', () => {
         },
       };
 
-      mockService.create.mockRejectedValue(new Error('Creation failed'));
+      const serviceError = new Error('Creation failed');
+      mockService.create.mockRejectedValue(serviceError);
 
-      await expect(controller.create(dto)).rejects.toThrow(BadRequestException);
+      await expect(controller.create(dto)).rejects.toThrow(serviceError);
     });
   });
 
@@ -114,11 +115,14 @@ describe('BusinessRuleDocumentsController', () => {
       expect(result).toEqual(expectedResult);
     });
 
-    it('should throw NotFoundException when document is not found', async () => {
+    it('should let service NotFoundException bubble up', async () => {
       const id = 'non-existent-id';
-      mockService.findOne.mockResolvedValue(null);
+      const notFoundError = new NotFoundException(
+        'Business rule document with ID non-existent-id not found'
+      );
+      mockService.findOne.mockRejectedValue(notFoundError);
 
-      await expect(controller.findOne(id)).rejects.toThrow(NotFoundException);
+      await expect(controller.findOne(id)).rejects.toThrow(notFoundError);
     });
   });
 
@@ -158,7 +162,7 @@ describe('BusinessRuleDocumentsController', () => {
       expect(result).toEqual(expectedResult);
     });
 
-    it('should throw NotFoundException when document to update is not found', async () => {
+    it('should let service NotFoundException bubble up when document to update is not found', async () => {
       const id = 'non-existent-id';
       const updateDto = {
         metadata: {
@@ -169,14 +173,17 @@ describe('BusinessRuleDocumentsController', () => {
         },
       };
 
-      mockService.update.mockResolvedValue(null);
+      const notFoundError = new NotFoundException(
+        'Business rule document with ID non-existent-id not found'
+      );
+      mockService.update.mockRejectedValue(notFoundError);
 
       await expect(controller.update(id, updateDto)).rejects.toThrow(
-        NotFoundException
+        notFoundError
       );
     });
 
-    it('should throw BadRequestException when service throws an error', async () => {
+    it('should let service errors bubble up', async () => {
       const id = 'test-id';
       const updateDto = {
         metadata: {
@@ -187,10 +194,11 @@ describe('BusinessRuleDocumentsController', () => {
         },
       };
 
-      mockService.update.mockRejectedValue(new Error('Update failed'));
+      const serviceError = new Error('Update failed');
+      mockService.update.mockRejectedValue(serviceError);
 
       await expect(controller.update(id, updateDto)).rejects.toThrow(
-        BadRequestException
+        serviceError
       );
     });
   });

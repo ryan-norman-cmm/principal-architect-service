@@ -12,6 +12,13 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
+export enum BusinessRuleDocumentStatus {
+  DRAFT = 'Draft',
+  REVIEW = 'Review',
+  APPROVED = 'Approved',
+  FINAL = 'Final',
+}
+
 export class MetadataDto {
   @IsString()
   @IsNotEmpty()
@@ -25,8 +32,8 @@ export class MetadataDto {
   @MaxLength(200)
   productInitiative!: string;
 
-  @IsEnum(['Draft', 'Review', 'Approved', 'Final'])
-  status!: 'Draft' | 'Review' | 'Approved' | 'Final';
+  @IsEnum(BusinessRuleDocumentStatus)
+  status!: BusinessRuleDocumentStatus;
 
   @IsString()
   @IsNotEmpty()

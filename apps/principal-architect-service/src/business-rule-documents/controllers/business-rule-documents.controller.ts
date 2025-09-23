@@ -3,10 +3,11 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Param,
   Body,
-  NotFoundException,
-  BadRequestException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { BusinessRuleDocumentsService } from '../services/business-rule-documents.service';
 import { CreateBusinessRuleDocumentDto } from '../dto/create-business-rule-document.dto';
@@ -16,48 +17,32 @@ export class BusinessRuleDocumentsController {
   constructor(private readonly service: BusinessRuleDocumentsService) {}
 
   @Post()
-  async create(@Body() createDto: CreateBusinessRuleDocumentDto) {
-    try {
-      const document = await this.service.create(createDto);
-      return document;
-    } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error
-          ? error.message
-          : 'Failed to create business rule document'
-      );
-    }
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body() createDto: CreateBusinessRuleDocumentDto) {
+    return this.service.create(createDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.service.findAll();
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const document = await this.service.findOne(id);
-    if (!document) {
-      throw new NotFoundException('Business rule document not found');
-    }
-    return document;
+  findOne(@Param('id') id: string) {
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  async update(
+  update(
     @Param('id') id: string,
     @Body() updateDto: Partial<CreateBusinessRuleDocumentDto>
   ) {
-    try {
-      const document = await this.service.update(id, updateDto);
-      if (!document) {
-        throw new NotFoundException('Business rule document not found');
-      }
-      return document;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-      throw new BadRequestException(
-        error instanceof Error
-          ? error.message
-          : 'Failed to update business rule document'
-      );
-    }
+    return this.service.update(id, updateDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string): Promise<void> {
+    return this.service.remove(id);
   }
 }

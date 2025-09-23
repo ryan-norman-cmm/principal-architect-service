@@ -1,14 +1,14 @@
 import { vi } from 'vitest';
 import { TechnicalRequirementsService } from './technical-requirements.service';
 import type {
-  FileStorageService,
+  TechnicalRequirementsStorageService,
   StoredTechnicalRequirement,
-} from './file-storage.service';
+} from './technical-requirements-storage.service';
 import type { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 
 describe('TechnicalRequirementsService', () => {
   let service: TechnicalRequirementsService;
-  let fileStorageService: FileStorageService;
+  let fileStorageService: TechnicalRequirementsStorageService;
 
   const mockCreateDto: CreateTechnicalRequirementDto = {
     metadata: {
@@ -26,15 +26,17 @@ describe('TechnicalRequirementsService', () => {
 
   const mockStoredRequirement: StoredTechnicalRequirement = {
     ...mockCreateDto,
-    _id: 'test-id-123',
+    id: 'test-id-123',
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
 
   const mockFileStorageService = {
     create: vi.fn(),
-    findOne: vi.fn(),
+    findAll: vi.fn(),
+    findById: vi.fn(),
     update: vi.fn(),
+    delete: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -67,24 +69,24 @@ describe('TechnicalRequirementsService', () => {
   describe('findOne', () => {
     it('should return a technical requirement by id', async () => {
       const id = 'test-id-123';
-      vi.mocked(fileStorageService.findOne).mockResolvedValue(
+      vi.mocked(fileStorageService.findById).mockResolvedValue(
         mockStoredRequirement
       );
 
       const result = await service.findOne(id);
 
-      expect(fileStorageService.findOne).toHaveBeenCalledWith(id);
+      expect(fileStorageService.findById).toHaveBeenCalledWith(id);
       expect(result).toEqual(mockStoredRequirement);
     });
 
-    it('should return null when technical requirement not found', async () => {
+    it('should throw NotFoundException when technical requirement not found', async () => {
       const id = 'non-existent-id';
-      vi.mocked(fileStorageService.findOne).mockResolvedValue(null);
+      vi.mocked(fileStorageService.findById).mockResolvedValue(null);
 
-      const result = await service.findOne(id);
-
-      expect(fileStorageService.findOne).toHaveBeenCalledWith(id);
-      expect(result).toBeNull();
+      await expect(service.findOne(id)).rejects.toThrow(
+        'Technical requirement with ID non-existent-id not found'
+      );
+      expect(fileStorageService.findById).toHaveBeenCalledWith(id);
     });
   });
 
@@ -96,28 +98,33 @@ describe('TechnicalRequirementsService', () => {
       };
       const updatedRequirement = { ...mockStoredRequirement, ...updateDto };
 
+      vi.mocked(fileStorageService.findById).mockResolvedValue(
+        mockStoredRequirement
+      );
       vi.mocked(fileStorageService.update).mockResolvedValue(
         updatedRequirement
       );
 
       const result = await service.update(id, updateDto);
 
+      expect(fileStorageService.findById).toHaveBeenCalledWith(id);
       expect(fileStorageService.update).toHaveBeenCalledWith(id, updateDto);
       expect(result).toEqual(updatedRequirement);
     });
 
-    it('should return null when updating non-existent requirement', async () => {
+    it('should throw NotFoundException when updating non-existent requirement', async () => {
       const id = 'non-existent-id';
       const updateDto = {
         metadata: { ...mockCreateDto.metadata, status: 'Review' as const },
       };
 
-      vi.mocked(fileStorageService.update).mockResolvedValue(null);
+      vi.mocked(fileStorageService.findById).mockResolvedValue(null);
 
-      const result = await service.update(id, updateDto);
-
-      expect(fileStorageService.update).toHaveBeenCalledWith(id, updateDto);
-      expect(result).toBeNull();
+      await expect(service.update(id, updateDto)).rejects.toThrow(
+        'Technical requirement with ID non-existent-id not found'
+      );
+      expect(fileStorageService.findById).toHaveBeenCalledWith(id);
+      expect(fileStorageService.update).not.toHaveBeenCalled();
     });
   });
 });

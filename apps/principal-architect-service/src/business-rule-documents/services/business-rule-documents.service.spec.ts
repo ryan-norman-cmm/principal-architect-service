@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { BusinessRuleDocumentsService } from './business-rule-documents.service';
 import type { CreateBusinessRuleDocumentDto } from '../dto/create-business-rule-document.dto';
 
@@ -6,12 +7,18 @@ describe('BusinessRuleDocumentsService', () => {
 
   const mockStorageService = {
     create: vi.fn(),
-    findOne: vi.fn(),
+    findAll: vi.fn(),
+    findById: vi.fn(),
     update: vi.fn(),
+    delete: vi.fn(),
   };
 
   beforeEach(() => {
     service = new BusinessRuleDocumentsService(mockStorageService as any);
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -42,7 +49,7 @@ describe('BusinessRuleDocumentsService', () => {
 
       const expectedResult = {
         ...dto,
-        _id: 'test-id',
+        id: 'test-id',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -59,7 +66,7 @@ describe('BusinessRuleDocumentsService', () => {
     it('should call storage.findOne with the provided id', async () => {
       const id = 'test-id';
       const expectedResult = {
-        _id: id,
+        id,
         metadata: {
           documentName: 'Test Document',
           productInitiative: 'Test Initiative',
@@ -79,27 +86,27 @@ describe('BusinessRuleDocumentsService', () => {
         updatedAt: new Date(),
       };
 
-      mockStorageService.findOne.mockResolvedValue(expectedResult);
+      mockStorageService.findById.mockResolvedValue(expectedResult);
 
       const result = await service.findOne(id);
 
-      expect(mockStorageService.findOne).toHaveBeenCalledWith(id);
+      expect(mockStorageService.findById).toHaveBeenCalledWith(id);
       expect(result).toEqual(expectedResult);
     });
 
-    it('should return null when document is not found', async () => {
+    it('should throw NotFoundException when document is not found', async () => {
       const id = 'non-existent-id';
-      mockStorageService.findOne.mockResolvedValue(null);
+      mockStorageService.findById.mockResolvedValue(null);
 
-      const result = await service.findOne(id);
-
-      expect(mockStorageService.findOne).toHaveBeenCalledWith(id);
-      expect(result).toBeNull();
+      await expect(service.findOne(id)).rejects.toThrow(
+        'Business rule document with ID non-existent-id not found'
+      );
+      expect(mockStorageService.findById).toHaveBeenCalledWith(id);
     });
   });
 
   describe('update', () => {
-    it('should call storage.update with the provided id and update DTO', async () => {
+    it('should update a document successfully', async () => {
       const id = 'test-id';
       const updateDto = {
         metadata: {
@@ -110,9 +117,14 @@ describe('BusinessRuleDocumentsService', () => {
         },
       };
 
-      const expectedResult = {
-        _id: id,
-        metadata: updateDto.metadata,
+      const existingDocument = {
+        id,
+        metadata: {
+          documentName: 'Original Document',
+          productInitiative: 'Test Initiative',
+          status: 'Draft' as const,
+          owner: 'Test Owner',
+        },
         scopeDefinition: {
           problemStatement: 'Test problem statement',
           scopeDescription: 'Test scope description',
@@ -126,15 +138,23 @@ describe('BusinessRuleDocumentsService', () => {
         updatedAt: new Date(),
       };
 
+      const expectedResult = {
+        ...existingDocument,
+        ...updateDto,
+        updatedAt: new Date(),
+      };
+
+      mockStorageService.findById.mockResolvedValue(existingDocument);
       mockStorageService.update.mockResolvedValue(expectedResult);
 
       const result = await service.update(id, updateDto);
 
+      expect(mockStorageService.findById).toHaveBeenCalledWith(id);
       expect(mockStorageService.update).toHaveBeenCalledWith(id, updateDto);
       expect(result).toEqual(expectedResult);
     });
 
-    it('should return null when document to update is not found', async () => {
+    it('should throw NotFoundException when document to update is not found', async () => {
       const id = 'non-existent-id';
       const updateDto = {
         metadata: {
@@ -145,12 +165,13 @@ describe('BusinessRuleDocumentsService', () => {
         },
       };
 
-      mockStorageService.update.mockResolvedValue(null);
+      mockStorageService.findById.mockResolvedValue(null);
 
-      const result = await service.update(id, updateDto);
-
-      expect(mockStorageService.update).toHaveBeenCalledWith(id, updateDto);
-      expect(result).toBeNull();
+      await expect(service.update(id, updateDto)).rejects.toThrow(
+        'Business rule document with ID non-existent-id not found'
+      );
+      expect(mockStorageService.findById).toHaveBeenCalledWith(id);
+      expect(mockStorageService.update).not.toHaveBeenCalled();
     });
   });
 });

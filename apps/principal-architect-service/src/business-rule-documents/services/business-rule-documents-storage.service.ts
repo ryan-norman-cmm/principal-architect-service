@@ -1,179 +1,117 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { v4 as uuidv4 } from 'uuid';
 import type { CreateBusinessRuleDocumentDto } from '../dto/create-business-rule-document.dto';
 
 export interface StoredBusinessRuleDocument
   extends CreateBusinessRuleDocumentDto {
-  _id: string;
+  id: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 @Injectable()
 export class BusinessRuleDocumentsStorageService {
-  private readonly logger = new Logger(
-    BusinessRuleDocumentsStorageService.name
-  );
-  private readonly storagePath = path.join(
-    process.cwd(),
-    'tmp',
-    'business-rule-documents.json'
-  );
+  private readonly storageDir = '/tmp/business-rule-documents';
 
   constructor() {
-    this.initializeStorage();
-  }
-
-  private async initializeStorage(): Promise<void> {
-    await this.ensureStorageDirectory();
-    await this.ensureValidStorageFile();
-  }
-
-  private async ensureValidStorageFile(): Promise<void> {
-    try {
-      const data = await fs.readFile(this.storagePath, 'utf8');
-
-      if (!data.trim()) {
-        await this.writeData([]);
-        this.logger.log('Initialized empty storage file');
-        return;
-      }
-
-      JSON.parse(data);
-      this.logger.log('Storage file is valid');
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        await this.writeData([]);
-        this.logger.log('Created new storage file');
-      } else {
-        this.logger.warn('Storage file is corrupted, resetting');
-        await this.resetStorageFile();
-      }
-    }
+    this.ensureStorageDirectory();
   }
 
   private async ensureStorageDirectory(): Promise<void> {
     try {
-      const dir = path.dirname(this.storagePath);
-      await fs.mkdir(dir, { recursive: true });
-    } catch (error) {
-      this.logger.error('Failed to create storage directory', error);
+      await fs.access(this.storageDir);
+    } catch {
+      await fs.mkdir(this.storageDir, { recursive: true });
     }
-  }
-
-  private async readData(): Promise<StoredBusinessRuleDocument[]> {
-    try {
-      const data = await fs.readFile(this.storagePath, 'utf8');
-
-      if (!data.trim()) {
-        this.logger.warn(
-          'Storage file is empty, initializing with empty array'
-        );
-        return [];
-      }
-
-      return JSON.parse(data);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return [];
-      }
-
-      if (error instanceof SyntaxError) {
-        this.logger.error(
-          'Storage file contains invalid JSON, resetting to empty array',
-          error
-        );
-        await this.resetStorageFile();
-        return [];
-      }
-
-      this.logger.error('Failed to read storage file', error);
-      return [];
-    }
-  }
-
-  private async resetStorageFile(): Promise<void> {
-    try {
-      const backupPath = `${this.storagePath}.backup.${Date.now()}`;
-      try {
-        await fs.copyFile(this.storagePath, backupPath);
-        this.logger.warn(`Corrupted storage file backed up to: ${backupPath}`);
-      } catch (copyError) {
-        this.logger.warn('Could not backup corrupted file', copyError);
-      }
-
-      await this.writeData([]);
-      this.logger.log('Storage file reset to empty array');
-    } catch (error) {
-      this.logger.error('Failed to reset storage file', error);
-    }
-  }
-
-  private async writeData(data: StoredBusinessRuleDocument[]): Promise<void> {
-    try {
-      await fs.writeFile(this.storagePath, JSON.stringify(data, null, 2));
-    } catch (error) {
-      this.logger.error('Failed to write storage file', error);
-      throw error;
-    }
-  }
-
-  private generateId(): string {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
   }
 
   async create(
     dto: CreateBusinessRuleDocumentDto
   ): Promise<StoredBusinessRuleDocument> {
-    const data = await this.readData();
     const now = new Date();
-
     const document: StoredBusinessRuleDocument = {
       ...dto,
-      _id: this.generateId(),
+      id: uuidv4(),
       createdAt: now,
       updatedAt: now,
     };
 
-    data.push(document);
-    await this.writeData(data);
-
-    this.logger.log(`Created business rule document with ID: ${document._id}`);
+    const filePath = path.join(this.storageDir, `${document.id}.json`);
+    await fs.writeFile(filePath, JSON.stringify(document, null, 2));
     return document;
   }
 
-  async findOne(id: string): Promise<StoredBusinessRuleDocument | null> {
-    const data = await this.readData();
-    return data.find(item => item._id === id) || null;
+  async findAll(): Promise<StoredBusinessRuleDocument[]> {
+    try {
+      const files = await fs.readdir(this.storageDir);
+      const jsonFiles = files.filter(file => file.endsWith('.json'));
+
+      const documents = await Promise.all(
+        jsonFiles.map(async file => {
+          const filePath = path.join(this.storageDir, file);
+          const content = await fs.readFile(filePath, 'utf-8');
+          return JSON.parse(content) as StoredBusinessRuleDocument;
+        })
+      );
+
+      return documents.sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return [];
+      }
+      throw error;
+    }
+  }
+
+  async findById(id: string): Promise<StoredBusinessRuleDocument | null> {
+    try {
+      const filePath = path.join(this.storageDir, `${id}.json`);
+      const content = await fs.readFile(filePath, 'utf-8');
+      return JSON.parse(content) as StoredBusinessRuleDocument;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return null;
+      }
+      throw error;
+    }
   }
 
   async update(
     id: string,
     updateDto: Partial<CreateBusinessRuleDocumentDto>
   ): Promise<StoredBusinessRuleDocument | null> {
-    const data = await this.readData();
-    const index = data.findIndex(item => item._id === id);
-
-    if (index === -1) {
+    const existing = await this.findById(id);
+    if (!existing) {
       return null;
     }
 
     const updated = {
-      ...data[index],
+      ...existing,
       ...updateDto,
+      id: existing.id, // Ensure ID doesn't change
       updatedAt: new Date(),
     };
 
-    data[index] = updated;
-    await this.writeData(data);
-
-    this.logger.log(`Updated business rule document with ID: ${id}`);
+    const filePath = path.join(this.storageDir, `${id}.json`);
+    await fs.writeFile(filePath, JSON.stringify(updated, null, 2));
     return updated;
   }
 
-  async deleteAll(): Promise<void> {
-    await this.writeData([]);
-    this.logger.log('Cleared all business rule documents');
+  async delete(id: string): Promise<boolean> {
+    try {
+      const filePath = path.join(this.storageDir, `${id}.json`);
+      await fs.unlink(filePath);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return false;
+      }
+      throw error;
+    }
   }
 }

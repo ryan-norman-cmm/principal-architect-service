@@ -21,6 +21,58 @@ import {
   OpenQuestionsDto,
 } from './additional-requirement-sections.dto';
 
+export enum TechnicalRequirementStatus {
+  DRAFT = 'Draft',
+  REVIEW = 'Review',
+  APPROVED = 'Approved',
+  FINAL = 'Final',
+}
+
+export enum Priority {
+  LOW = 'Low',
+  MEDIUM = 'Medium',
+  HIGH = 'High',
+  CRITICAL = 'Critical',
+}
+
+export enum AccessType {
+  READ = 'Read',
+  WRITE = 'Write',
+  FULL = 'Full',
+}
+
+export enum IntegrationPattern {
+  EXTERNAL = 'External',
+  ACQUISITION = 'Acquisition',
+  LEGACY = 'Legacy',
+}
+
+export enum ApiType {
+  REST = 'REST',
+  KAFKA = 'Kafka',
+  GRAPHQL = 'GraphQL',
+  SOAP = 'SOAP',
+}
+
+export enum EventType {
+  WEBHOOK = 'Webhook',
+  KAFKA = 'Kafka',
+  WEBSOCKET = 'WebSocket',
+}
+
+export enum FhirReadOperation {
+  FHIR_READ = 'FHIR Read',
+  FHIR_SEARCH = 'FHIR Search',
+  NON_FHIR = 'Non-FHIR',
+}
+
+export enum FhirWriteOperation {
+  FHIR_CREATE = 'FHIR Create',
+  FHIR_UPDATE = 'FHIR Update',
+  FHIR_DELETE = 'FHIR Delete',
+  NON_FHIR = 'Non-FHIR',
+}
+
 export class MetadataDto {
   @IsString()
   @IsNotEmpty()
@@ -34,8 +86,8 @@ export class MetadataDto {
   @MaxLength(300)
   purpose!: string;
 
-  @IsEnum(['Draft', 'Review', 'Approved', 'Final'])
-  status!: 'Draft' | 'Review' | 'Approved' | 'Final';
+  @IsEnum(TechnicalRequirementStatus)
+  status!: TechnicalRequirementStatus;
 
   @IsOptional()
   @IsString()
@@ -81,8 +133,8 @@ export class BasicInfoDto {
   @MaxLength(500)
   description!: string;
 
-  @IsEnum(['Low', 'Medium', 'High', 'Critical'])
-  priority!: 'Low' | 'Medium' | 'High' | 'Critical';
+  @IsEnum(Priority)
+  priority!: Priority;
 
   @IsOptional()
   @IsArray()
@@ -158,7 +210,7 @@ export class RoleBasedAccessControlDto {
   @MaxLength(100)
   dataResource!: string;
 
-  @IsEnum(['Read', 'Write', 'Full'])
+  @IsEnum(AccessType)
   accessLevel!: 'Read' | 'Write' | 'Full';
 
   @IsString()
@@ -219,7 +271,7 @@ export class ExternalEndpointDto {
   @MaxLength(100)
   endpoint!: string;
 
-  @IsEnum(['External', 'Acquisition', 'Legacy'])
+  @IsEnum(IntegrationPattern)
   type!: 'External' | 'Acquisition' | 'Legacy';
 
   @IsString()
@@ -236,12 +288,12 @@ export class ExternalEndpointDto {
 }
 
 export class OutgoingEndpointDto extends ExternalEndpointDto {
-  @IsEnum(['REST', 'Kafka', 'GraphQL', 'SOAP'])
+  @IsEnum(ApiType)
   apiType!: 'REST' | 'Kafka' | 'GraphQL' | 'SOAP';
 }
 
 export class IncomingEndpointDto extends ExternalEndpointDto {
-  @IsEnum(['Webhook', 'Kafka', 'WebSocket'])
+  @IsEnum(EventType)
   apiType!: 'Webhook' | 'Kafka' | 'WebSocket';
 }
 
@@ -276,7 +328,7 @@ export class GraphQLQueryDto {
   @MaxLength(200)
   dataResources!: string;
 
-  @IsEnum(['FHIR Read', 'FHIR Search', 'Non-FHIR'])
+  @IsEnum(FhirReadOperation)
   operationType!: 'FHIR Read' | 'FHIR Search' | 'Non-FHIR';
 }
 
@@ -299,7 +351,7 @@ export class GraphQLMutationDto {
   @MaxLength(200)
   operation!: string;
 
-  @IsEnum(['FHIR Create', 'FHIR Update', 'FHIR Delete', 'Non-FHIR'])
+  @IsEnum(FhirWriteOperation)
   operationType!: 'FHIR Create' | 'FHIR Update' | 'FHIR Delete' | 'Non-FHIR';
 }
 
