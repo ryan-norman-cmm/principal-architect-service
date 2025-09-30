@@ -1,0 +1,1046 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technical Requirements Specification Schema",
+  "type": "object",
+  "required": [
+    "metadata",
+    "assumptions",
+    "problemSolutionContext",
+    "securityAuthentication",
+    "serviceDependencies",
+    "healthcareStandards",
+    "workflowOrchestration",
+    "eventsNotifications",
+    "uiTechnicalRequirements",
+    "performanceScale",
+    "testingQuality",
+    "risksMitigations",
+    "openQuestions"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "feature",
+        "purpose",
+        "targetRelease",
+        "status",
+        "created",
+        "technicalLead",
+        "productManager"
+      ],
+      "properties": {
+        "feature": {
+          "type": "string",
+          "description": "Name of the feature being specified"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of this technical specification"
+        },
+        "targetRelease": {
+          "type": "string",
+          "description": "Target release version"
+        },
+        "businessRulesDocument": {
+          "type": ["string", "null"],
+          "description": "Reference to business rules document"
+        },
+        "productRequirements": {
+          "type": ["string", "null"],
+          "description": "Reference to product requirements document"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Review", "Approved", "Final"],
+          "description": "Current status of the specification"
+        },
+        "created": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Creation date of the specification"
+        },
+        "approved": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Approval date if applicable"
+        },
+        "technicalLead": {
+          "type": "string",
+          "description": "Name of the technical lead"
+        },
+        "productManager": {
+          "type": "string",
+          "description": "Name of the product manager"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of assumptions made for this technical specification"
+    },
+    "problemSolutionContext": {
+      "type": "object",
+      "required": [
+        "businessProblem",
+        "highLevelTechnicalApproach",
+        "keyTechnicalChallenges",
+        "solutionArchitecture"
+      ],
+      "properties": {
+        "businessProblem": {
+          "type": "string",
+          "description": "Technical interpretation of the business problem"
+        },
+        "highLevelTechnicalApproach": {
+          "type": "string",
+          "description": "Overview of the technical approach to solve the problem"
+        },
+        "keyTechnicalChallenges": {
+          "type": "string",
+          "description": "Main technical challenges to be addressed"
+        },
+        "solutionArchitecture": {
+          "type": "string",
+          "description": "High-level solution architecture description"
+        }
+      }
+    },
+    "securityAuthentication": {
+      "type": "object",
+      "required": ["oauth2Scopes", "roleBasedAccessControls"],
+      "properties": {
+        "oauth2Scopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scope", "purpose", "userRoles"],
+            "properties": {
+              "scope": {
+                "type": "string",
+                "pattern": "^(patient|user|system)/[A-Za-z]+\\.(read|write|rs|cruds|\\*)$",
+                "description": "OAuth2 scope following SMART on FHIR patterns"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of this scope"
+              },
+              "userRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "User roles that require this scope"
+              }
+            }
+          }
+        },
+        "roleBasedAccessControls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "userRole",
+              "controlName",
+              "dataResource",
+              "accessLevel",
+              "contextRestrictions",
+              "requiredScope"
+            ],
+            "properties": {
+              "userRole": {
+                "type": "string",
+                "description": "Business role or user type"
+              },
+              "controlName": {
+                "type": "string",
+                "description": "Descriptive name for this access control"
+              },
+              "dataResource": {
+                "type": "string",
+                "description": "Single resource this control applies to"
+              },
+              "accessLevel": {
+                "type": "string",
+                "enum": ["Read", "Write", "Full"],
+                "description": "Level of access granted"
+              },
+              "contextRestrictions": {
+                "type": "string",
+                "description": "How data access is restricted"
+              },
+              "requiredScope": {
+                "type": "string",
+                "description": "OAuth2 scope(s) needed for this control"
+              }
+            }
+          }
+        }
+      }
+    },
+    "serviceDependencies": {
+      "type": "object",
+      "required": [
+        "internalServices",
+        "externalIntegrations",
+        "graphqlRequirements"
+      ],
+      "properties": {
+        "internalServices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["service", "fhirEndpoint", "purpose"],
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "Name of the internal service"
+              },
+              "fhirEndpoint": {
+                "type": "string",
+                "pattern": "^(GET|POST|PUT|DELETE) /fhir/",
+                "description": "FHIR REST API endpoint"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of this endpoint call"
+              }
+            }
+          }
+        },
+        "externalIntegrations": {
+          "type": "object",
+          "required": ["outgoingEndpoints", "incomingEndpoints"],
+          "properties": {
+            "outgoingEndpoints": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "system",
+                  "endpoint",
+                  "type",
+                  "apiType",
+                  "authentication",
+                  "purpose"
+                ],
+                "properties": {
+                  "system": {
+                    "type": "string",
+                    "description": "External system name"
+                  },
+                  "endpoint": {
+                    "type": "string",
+                    "description": "Endpoint name or operation"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["External", "Acquisition", "Legacy"],
+                    "description": "Type of external system"
+                  },
+                  "apiType": {
+                    "type": "string",
+                    "enum": ["REST", "Kafka", "GraphQL", "SOAP"],
+                    "description": "API protocol type"
+                  },
+                  "authentication": {
+                    "type": "string",
+                    "description": "Authentication method used"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Purpose of this integration"
+                  }
+                }
+              }
+            },
+            "incomingEndpoints": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "system",
+                  "endpoint",
+                  "type",
+                  "apiType",
+                  "authentication",
+                  "purpose"
+                ],
+                "properties": {
+                  "system": {
+                    "type": "string",
+                    "description": "External system name"
+                  },
+                  "endpoint": {
+                    "type": "string",
+                    "description": "Webhook or callback endpoint"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["External", "Acquisition", "Legacy"],
+                    "description": "Type of external system"
+                  },
+                  "apiType": {
+                    "type": "string",
+                    "enum": ["Webhook", "Kafka", "WebSocket"],
+                    "description": "Incoming API type"
+                  },
+                  "authentication": {
+                    "type": "string",
+                    "description": "Authentication method used"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Purpose of this webhook"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "graphqlRequirements": {
+          "type": "object",
+          "required": ["requiredQueries", "requiredMutations"],
+          "properties": {
+            "requiredQueries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "queryName",
+                  "purpose",
+                  "dataResources",
+                  "operationType"
+                ],
+                "properties": {
+                  "queryName": {
+                    "type": "string",
+                    "description": "Name of the GraphQL query"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Purpose of this query"
+                  },
+                  "dataResources": {
+                    "type": "string",
+                    "description": "Data resources accessed"
+                  },
+                  "operationType": {
+                    "type": "string",
+                    "enum": ["FHIR Read", "FHIR Search", "Non-FHIR"],
+                    "description": "Type of operation"
+                  }
+                }
+              }
+            },
+            "requiredMutations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "mutationName",
+                  "purpose",
+                  "operation",
+                  "operationType"
+                ],
+                "properties": {
+                  "mutationName": {
+                    "type": "string",
+                    "description": "Name of the GraphQL mutation"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "description": "Purpose of this mutation"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "description": "Operation being performed"
+                  },
+                  "operationType": {
+                    "type": "string",
+                    "enum": [
+                      "FHIR Create",
+                      "FHIR Update",
+                      "FHIR Delete",
+                      "Non-FHIR"
+                    ],
+                    "description": "Type of operation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "healthcareStandards": {
+      "type": "object",
+      "required": ["fhirResourceMapping"],
+      "properties": {
+        "fhirResourceMapping": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["useCase", "fhirResource", "profile"],
+            "properties": {
+              "useCase": {
+                "type": "string",
+                "description": "Use case for this FHIR resource"
+              },
+              "fhirResource": {
+                "type": "string",
+                "description": "FHIR resource type"
+              },
+              "profile": {
+                "type": "string",
+                "description": "FHIR profile to use"
+              }
+            }
+          }
+        }
+      }
+    },
+    "workflowOrchestration": {
+      "type": "object",
+      "required": ["workflowDefinitions", "workflowDetails", "decisionTables"],
+      "properties": {
+        "workflowDefinitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "workflowName",
+              "workflowType",
+              "bpmElements",
+              "dmnTables",
+              "externalCalls",
+              "humanTasks",
+              "errorPaths"
+            ],
+            "properties": {
+              "workflowName": {
+                "type": "string",
+                "description": "Name of the workflow"
+              },
+              "workflowType": {
+                "type": "string",
+                "enum": [
+                  "Saga/Compensation",
+                  "State Machine",
+                  "Sequential",
+                  "Service Task",
+                  "Event-Driven",
+                  "Human-Centric"
+                ],
+                "description": "Type of workflow pattern"
+              },
+              "bpmElements": {
+                "type": "string",
+                "description": "BPM elements description"
+              },
+              "dmnTables": {
+                "type": "string",
+                "description": "Number and type of decision tables"
+              },
+              "externalCalls": {
+                "type": "string",
+                "description": "External service calls description"
+              },
+              "humanTasks": {
+                "type": "string",
+                "description": "Human interaction points"
+              },
+              "errorPaths": {
+                "type": "string",
+                "description": "Error handling paths"
+              }
+            }
+          }
+        },
+        "workflowDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["workflowName", "steps"],
+            "properties": {
+              "workflowName": {
+                "type": "string",
+                "description": "Name of the workflow being detailed"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["action", "actor"],
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "description": "Action being performed"
+                    },
+                    "actor": {
+                      "type": "string",
+                      "description": "Who performs the action"
+                    },
+                    "errorHandling": {
+                      "type": ["string", "null"],
+                      "description": "Error handling for this step"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "decisionTables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tableName", "inputs", "outputs", "rules"],
+            "properties": {
+              "tableName": {
+                "type": "string",
+                "description": "Name of the decision table"
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Input columns for the decision table"
+              },
+              "outputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Output columns for the decision table"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["inputs", "outputs", "action"],
+                  "properties": {
+                    "inputs": {
+                      "type": "array",
+                      "items": {
+                        "type": ["string", "number", "boolean"]
+                      },
+                      "description": "Input values for this rule"
+                    },
+                    "outputs": {
+                      "type": "array",
+                      "items": {
+                        "type": ["string", "number", "boolean", "null"]
+                      },
+                      "description": "Output values for this rule"
+                    },
+                    "action": {
+                      "type": "string",
+                      "description": "Action to take for this rule"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventsNotifications": {
+      "type": "object",
+      "required": ["entityLifecycleEvents"],
+      "properties": {
+        "entityLifecycleEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "eventName",
+              "primaryResource",
+              "triggerCondition",
+              "eventPayload",
+              "interaction"
+            ],
+            "properties": {
+              "eventName": {
+                "type": "string",
+                "pattern": "^[a-z]+\\.[a-z]+(\\.[a-z]+)?$",
+                "description": "Domain-based event name"
+              },
+              "primaryResource": {
+                "type": "string",
+                "description": "Primary FHIR or domain resource"
+              },
+              "triggerCondition": {
+                "type": "string",
+                "description": "Condition that triggers this event"
+              },
+              "eventPayload": {
+                "type": "string",
+                "description": "Structure of event payload"
+              },
+              "interaction": {
+                "type": "string",
+                "enum": ["Create", "Update", "Delete", "N/A"],
+                "description": "Type of interaction"
+              },
+              "fhirPathExpression": {
+                "type": ["string", "null"],
+                "description": "FHIRPath expression if applicable"
+              }
+            }
+          }
+        }
+      }
+    },
+    "uiTechnicalRequirements": {
+      "type": "object",
+      "required": ["screenSpecs", "componentSpecs", "notificationSpecs"],
+      "properties": {
+        "screenSpecs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "purpose",
+              "screenComponents",
+              "performanceTarget"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Screen name"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of the screen"
+              },
+              "screenComponents": {
+                "type": "string",
+                "description": "Components needed on this screen"
+              },
+              "performanceTarget": {
+                "type": "string",
+                "description": "Performance requirements"
+              }
+            }
+          }
+        },
+        "componentSpecs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "purpose",
+              "screen",
+              "dataElements",
+              "userActions"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Component name"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of the component"
+              },
+              "screen": {
+                "type": "string",
+                "description": "Screen containing this component"
+              },
+              "dataElements": {
+                "type": "string",
+                "description": "Data elements displayed"
+              },
+              "userActions": {
+                "type": "string",
+                "description": "User actions available"
+              },
+              "note": {
+                "type": ["string", "null"],
+                "description": "Additional technical notes"
+              }
+            }
+          }
+        },
+        "notificationSpecs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "purpose", "channel", "dataElements"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Notification name"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of the notification"
+              },
+              "channel": {
+                "type": "string",
+                "enum": ["SMS", "Email", "Fax", "In-App", "External Vendor"],
+                "description": "Delivery channel"
+              },
+              "dataElements": {
+                "type": "string",
+                "description": "Data elements in notification"
+              }
+            }
+          }
+        },
+        "generatedDocumentSpecs": {
+          "type": ["array", "string"],
+          "items": {
+            "type": "object",
+            "required": ["name", "purpose", "type", "dataElements"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Document name"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Purpose of the document"
+              },
+              "type": {
+                "type": "string",
+                "enum": ["CSV", "Word", "PDF", "Image", "Other"],
+                "description": "Document type"
+              },
+              "dataElements": {
+                "type": "string",
+                "description": "Data elements in document"
+              }
+            }
+          }
+        }
+      }
+    },
+    "performanceScale": {
+      "type": "object",
+      "required": [
+        "performanceTargets",
+        "loadProjections",
+        "dataRetention",
+        "growthProjections"
+      ],
+      "properties": {
+        "performanceTargets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["userAction", "p50Target", "p99Target"],
+            "properties": {
+              "userAction": {
+                "type": "string",
+                "description": "User action being measured"
+              },
+              "p50Target": {
+                "type": "string",
+                "description": "50th percentile target"
+              },
+              "p99Target": {
+                "type": "string",
+                "description": "99th percentile target"
+              },
+              "notes": {
+                "type": ["string", "null"],
+                "description": "Additional notes"
+              }
+            }
+          }
+        },
+        "loadProjections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["metric", "projectedVolume"],
+            "properties": {
+              "metric": {
+                "type": "string",
+                "description": "Metric being projected"
+              },
+              "projectedVolume": {
+                "type": "string",
+                "description": "Projected volume or 'Not specified'"
+              },
+              "peak": {
+                "type": ["string", "null"],
+                "description": "Peak volume"
+              },
+              "notes": {
+                "type": ["string", "null"],
+                "description": "Additional notes"
+              }
+            }
+          }
+        },
+        "dataRetention": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["dataType", "retentionPeriod", "archivalStrategy"],
+            "properties": {
+              "dataType": {
+                "type": "string",
+                "description": "Type of data"
+              },
+              "retentionPeriod": {
+                "type": "string",
+                "description": "How long to retain data"
+              },
+              "archivalStrategy": {
+                "type": "string",
+                "description": "Strategy for archiving"
+              },
+              "notes": {
+                "type": ["string", "null"],
+                "description": "Additional notes"
+              }
+            }
+          }
+        },
+        "growthProjections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "data",
+              "storageGrowthRate",
+              "hotStorageRequirement",
+              "annualColdStorageRequirement"
+            ],
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "Data entity"
+              },
+              "storageGrowthRate": {
+                "type": "string",
+                "description": "Growth rate per time period"
+              },
+              "hotStorageRequirement": {
+                "type": "string",
+                "description": "Hot storage needed"
+              },
+              "annualColdStorageRequirement": {
+                "type": "string",
+                "description": "Annual cold storage needed"
+              },
+              "notes": {
+                "type": ["string", "null"],
+                "description": "Growth planning details"
+              }
+            }
+          }
+        }
+      }
+    },
+    "testingQuality": {
+      "type": "object",
+      "required": [
+        "testScenarios",
+        "productionSmokeTests",
+        "monitoringAlerting"
+      ],
+      "properties": {
+        "testScenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "scenarios"],
+            "properties": {
+              "feature": {
+                "type": "string",
+                "description": "Feature being tested"
+              },
+              "scenarios": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "type", "given", "when", "then"],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Scenario name"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": ["Happy Path", "Failure"],
+                      "description": "Type of scenario"
+                    },
+                    "given": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Preconditions"
+                    },
+                    "when": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Actions taken"
+                    },
+                    "then": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Expected outcomes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "productionSmokeTests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["workflow", "reason", "keyChecks"],
+            "properties": {
+              "workflow": {
+                "type": "string",
+                "description": "Workflow to test"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this is critical"
+              },
+              "keyChecks": {
+                "type": "string",
+                "description": "Key validation checks"
+              }
+            }
+          }
+        },
+        "monitoringAlerting": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["metric", "alertThreshold", "action"],
+            "properties": {
+              "metric": {
+                "type": "string",
+                "description": "Metric to monitor"
+              },
+              "alertThreshold": {
+                "type": "string",
+                "description": "Threshold for alerting"
+              },
+              "action": {
+                "type": "string",
+                "description": "Response action required"
+              }
+            }
+          }
+        }
+      }
+    },
+    "risksMitigations": {
+      "type": "object",
+      "required": ["technicalRisks"],
+      "properties": {
+        "technicalRisks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "risk",
+              "identifiedBy",
+              "impact",
+              "probability",
+              "mitigationStrategy"
+            ],
+            "properties": {
+              "risk": {
+                "type": "string",
+                "description": "Description of the risk"
+              },
+              "identifiedBy": {
+                "type": "string",
+                "enum": ["Product", "Technology", "Other"],
+                "description": "Who identified the risk"
+              },
+              "impact": {
+                "type": "string",
+                "enum": ["Low", "Medium", "High", "Critical"],
+                "description": "Impact level if realized"
+              },
+              "probability": {
+                "type": "string",
+                "enum": ["Low", "Medium", "High"],
+                "description": "Likelihood of occurrence"
+              },
+              "mitigationStrategy": {
+                "type": "string",
+                "description": "Strategy to mitigate the risk"
+              }
+            }
+          }
+        }
+      }
+    },
+    "openQuestions": {
+      "type": "object",
+      "required": ["architectureQuestions"],
+      "properties": {
+        "architectureQuestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "impactOnArchitecture",
+              "sizingImpact",
+              "needByWhen"
+            ],
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "The open question"
+              },
+              "impactOnArchitecture": {
+                "type": "string",
+                "description": "How this impacts the architecture"
+              },
+              "sizingImpact": {
+                "type": "string",
+                "enum": ["Small", "Medium", "Large"],
+                "description": "Impact on effort sizing"
+              },
+              "needByWhen": {
+                "type": "string",
+                "description": "When answer is needed"
+              },
+              "answer": {
+                "type": ["string", "null"],
+                "description": "Answer if provided"
+              },
+              "answeredBy": {
+                "type": ["string", "null"],
+                "description": "Who provided the answer"
+              },
+              "answeredOn": {
+                "type": ["string", "null"],
+                "format": "date",
+                "description": "Date answer was provided"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

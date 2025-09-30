@@ -3,43 +3,55 @@ import { NotFoundException } from '@nestjs/common';
 import { ProductRequirementsService } from './product-requirements.service';
 import type { ProductRequirementsFileStorage as _ProductRequirementsFileStorage } from './storage/product-requirements-file.storage';
 import type { CreateProductRequirementsDto } from './dto';
-import type { ProductRequirement } from './interfaces/product-requirement.interface';
+import type { ProductRequirementsDocument } from '@principal-architect-service/product-requirements-models';
 
 describe('ProductRequirementsService', () => {
   let service: ProductRequirementsService;
   let storage: any;
 
-  const mockProductRequirement: ProductRequirement = {
-    id: 'test-id',
-    metadata: {
-      productName: 'Test Product',
-      purpose: 'Test purpose for the product',
-      status: 'Draft',
-      owner: 'Test Owner',
-      created: '2024-01-01',
-      lastModified: '2024-01-01',
-    },
-    productDefinition: {
-      problemStatement:
-        'This is a test problem statement that needs to be addressed',
-      solutionOverview: 'This is a test solution overview',
-      targetUsers: ['Test User Group'],
-    },
-  };
+  const mockProductRequirement: ProductRequirementsDocument & { _id: string } =
+    {
+      _id: 'test-id',
+      project_metadata: {
+        project_name: 'Test Product',
+        document_version: '1.0',
+        created_date: '2024-01-01',
+        last_modified: '2024-01-01',
+        author: 'Test Owner',
+      },
+      feature_summary: {},
+      requirement_open_items: [],
+      problem_and_solution: {},
+      users_and_stakeholders: {},
+      workflows: [],
+      ui_requirements: {},
+      notifications: {},
+      access_permissions: {},
+      services_integrations: {},
+      requirements_priority: {},
+      open_questions_risks: {},
+      appendix: {},
+    };
 
   const mockCreateDto: CreateProductRequirementsDto = {
-    metadata: {
-      productName: 'Test Product',
-      purpose: 'Test purpose for the product',
-      status: 'Draft',
-      owner: 'Test Owner',
+    project_metadata: {
+      project_name: 'Test Product',
+      document_version: '1.0',
+      created_date: '2024-01-01',
+      author: 'Test Owner',
     },
-    productDefinition: {
-      problemStatement:
-        'This is a test problem statement that needs to be addressed',
-      solutionOverview: 'This is a test solution overview',
-      targetUsers: ['Test User Group'],
-    },
+    feature_summary: {},
+    requirement_open_items: [],
+    problem_and_solution: {},
+    users_and_stakeholders: {},
+    workflows: [],
+    ui_requirements: {},
+    notifications: {},
+    access_permissions: {},
+    services_integrations: {},
+    requirements_priority: {},
+    open_questions_risks: {},
+    appendix: {},
   };
 
   beforeEach(async () => {
@@ -72,13 +84,12 @@ describe('ProductRequirementsService', () => {
       expect(result).toEqual(mockProductRequirement);
       expect(storage.save).toHaveBeenCalledWith(
         expect.objectContaining({
-          id: expect.any(String),
-          metadata: expect.objectContaining({
-            ...mockCreateDto.metadata,
-            created: expect.any(String),
-            lastModified: expect.any(String),
+          _id: expect.any(String),
+          project_metadata: expect.objectContaining({
+            ...mockCreateDto.project_metadata,
+            created_date: expect.any(String),
+            last_modified: expect.any(String),
           }),
-          productDefinition: mockCreateDto.productDefinition,
         })
       );
     });
@@ -117,7 +128,13 @@ describe('ProductRequirementsService', () => {
 
   describe('update', () => {
     it('should update a product requirement', async () => {
-      const updateDto = { metadata: { productName: 'Updated Product' } };
+      const updateDto = {
+        project_metadata: {
+          project_name: 'Updated Product',
+          document_version: '1.0',
+          created_date: '2024-01-01',
+        },
+      };
       const updatedRequirement = { ...mockProductRequirement, ...updateDto };
 
       storage.findById.mockResolvedValue(mockProductRequirement);
@@ -134,7 +151,11 @@ describe('ProductRequirementsService', () => {
 
       await expect(
         service.update('non-existent-id', {
-          metadata: { productName: 'Updated' },
+          project_metadata: {
+            project_name: 'Updated',
+            document_version: '1.0',
+            created_date: '2024-01-01',
+          },
         })
       ).rejects.toThrow(NotFoundException);
     });
@@ -144,7 +165,13 @@ describe('ProductRequirementsService', () => {
       storage.update.mockResolvedValue(null);
 
       await expect(
-        service.update('test-id', { metadata: { productName: 'Updated' } })
+        service.update('test-id', {
+          project_metadata: {
+            project_name: 'Updated',
+            document_version: '1.0',
+            created_date: '2024-01-01',
+          },
+        })
       ).rejects.toThrow(NotFoundException);
     });
   });

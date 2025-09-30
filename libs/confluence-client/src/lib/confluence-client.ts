@@ -32,24 +32,62 @@ export class ConfluenceClientWrapper {
     }
   }
 
+  /**
+   * Sanitizes content for the new Confluence editor by removing outer body tags
+   * and ensuring compatibility with ADF (Atlassian Document Format)
+   */
+  private sanitizeContentForNewEditor(content: string): string {
+    // Remove outer <body> tags if present to ensure new editor compatibility
+    let cleanContent = content.trim();
+
+    // Remove opening <body> tag with any attributes
+    cleanContent = cleanContent.replace(/^<body[^>]*>/i, '');
+
+    // Remove closing </body> tag
+    cleanContent = cleanContent.replace(/<\/body>$/i, '');
+
+    // Trim any remaining whitespace
+    cleanContent = cleanContent.trim();
+
+    return cleanContent;
+  }
+
   async createPage(
     request: ConfluencePageRequest
   ): Promise<ConfluencePageResponse> {
     try {
+      // Ensure content is compatible with new editor by removing any outer body tags
+      const cleanContent = this.sanitizeContentForNewEditor(request.content);
+
       const body: {
         type: string;
         title: string;
         space: { key: string };
         body: { storage: { value: string; representation: string } };
         ancestors?: { id: string }[];
+        metadata?: {
+          properties: {
+            editor: {
+              value: string;
+            };
+          };
+        };
       } = {
         type: 'page',
         title: request.title,
         space: { key: request.spaceKey },
         body: {
           storage: {
-            value: request.content,
+            value: cleanContent,
             representation: 'storage',
+          },
+        },
+        // Force new editor (v2) by setting metadata property
+        metadata: {
+          properties: {
+            editor: {
+              value: 'v2',
+            },
           },
         },
       };
@@ -92,12 +130,15 @@ export class ConfluenceClientWrapper {
     request: ConfluencePageUpdateRequest
   ): Promise<ConfluencePageResponse> {
     try {
+      // Ensure content is compatible with new editor
+      const cleanContent = this.sanitizeContentForNewEditor(request.content);
+
       const body = {
         type: 'page',
         title: request.title,
         body: {
           storage: {
-            value: request.content,
+            value: cleanContent,
             representation: 'storage',
           },
         },

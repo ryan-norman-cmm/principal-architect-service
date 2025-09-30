@@ -1,0 +1,912 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technical Estimation Schema",
+  "type": "object",
+  "required": [
+    "metadata",
+    "securityAuthentication",
+    "serviceDependencies",
+    "healthcareStandards",
+    "workflowOrchestration",
+    "eventsNotifications",
+    "uiTechnicalRequirements",
+    "performanceScale",
+    "testingQuality",
+    "platformCapabilities",
+    "summary",
+    "assumptions",
+    "criticalPath"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "feature",
+        "purpose",
+        "targetRelease",
+        "status",
+        "created",
+        "technicalLead",
+        "productManager",
+        "estimator"
+      ],
+      "properties": {
+        "feature": {
+          "type": "string",
+          "description": "Name of the feature being estimated"
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of the estimation document"
+        },
+        "targetRelease": {
+          "type": "string",
+          "description": "Target release version"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Review", "Approved", "Final"],
+          "description": "Current status of the estimation"
+        },
+        "created": {
+          "type": "string",
+          "format": "date",
+          "description": "Creation date of the estimation"
+        },
+        "technicalLead": {
+          "type": "string",
+          "description": "Name of the technical lead"
+        },
+        "productManager": {
+          "type": "string",
+          "description": "Name of the product manager"
+        },
+        "estimator": {
+          "type": "string",
+          "description": "Name or role of the person creating the estimation"
+        }
+      }
+    },
+    "securityAuthentication": {
+      "type": "object",
+      "required": ["oauth2Scopes", "roleBasedAccessControls", "subtotalWeeks"],
+      "properties": {
+        "oauth2Scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/estimationItem"
+          }
+        },
+        "roleBasedAccessControls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/estimationItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for security and authentication"
+        }
+      }
+    },
+    "serviceDependencies": {
+      "type": "object",
+      "required": ["subtotalWeeks"],
+      "properties": {
+        "internalServicesFHIR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/estimationItem"
+          }
+        },
+        "internalServicesNonFHIR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/estimationItem"
+          }
+        },
+        "externalIntegrationsOutgoing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/integrationItem"
+          }
+        },
+        "externalIntegrationsIncoming": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/integrationItem"
+          }
+        },
+        "subgraphQueries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/graphqlItem"
+          }
+        },
+        "subgraphMutations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/graphqlItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for service dependencies"
+        }
+      }
+    },
+    "healthcareStandards": {
+      "type": "object",
+      "required": ["fhirResourceProfiles", "subtotalWeeks"],
+      "properties": {
+        "fhirResourceProfiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/fhirProfileItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for healthcare standards"
+        }
+      }
+    },
+    "workflowOrchestration": {
+      "type": "object",
+      "required": ["bpmWorkflows", "subtotalWeeks"],
+      "properties": {
+        "bpmWorkflows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/workflowItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for workflow orchestration"
+        }
+      }
+    },
+    "eventsNotifications": {
+      "type": "object",
+      "required": ["subtotalWeeks"],
+      "properties": {
+        "eventPublishersFHIR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/eventItem"
+          }
+        },
+        "eventPublishersNonFHIR": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/eventItem"
+          }
+        },
+        "eventConsumers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/eventItem"
+          }
+        },
+        "notificationDelivery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/notificationItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for events and notifications"
+        }
+      }
+    },
+    "uiTechnicalRequirements": {
+      "type": "object",
+      "required": ["screens", "components", "subtotalWeeks"],
+      "properties": {
+        "screens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/uiScreenItem"
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/uiComponentItem"
+          }
+        },
+        "documentGeneration": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/documentItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for UI requirements"
+        }
+      }
+    },
+    "performanceScale": {
+      "type": "object",
+      "required": [
+        "performanceOptimizations",
+        "dataMigrationArchival",
+        "subtotalWeeks"
+      ],
+      "properties": {
+        "performanceOptimizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/performanceItem"
+          }
+        },
+        "dataMigrationArchival": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/migrationItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for performance and scale"
+        }
+      }
+    },
+    "testingQuality": {
+      "type": "object",
+      "required": [
+        "featureE2ETests",
+        "smokeTests",
+        "monitoringAlerting",
+        "subtotalWeeks"
+      ],
+      "properties": {
+        "featureE2ETests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/testItem"
+          }
+        },
+        "smokeTests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/testItem"
+          }
+        },
+        "monitoringAlerting": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/monitorItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for testing and quality"
+        }
+      }
+    },
+    "platformCapabilities": {
+      "type": "object",
+      "required": ["platformServicesSetup", "subtotalWeeks"],
+      "properties": {
+        "platformServicesSetup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/platformServiceItem"
+          }
+        },
+        "subtotalWeeks": {
+          "type": "number",
+          "description": "Total weeks for platform capabilities"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["totalsByCategory", "grandTotalWeeks"],
+      "properties": {
+        "totalsByCategory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["category", "weeks"],
+            "properties": {
+              "category": {
+                "type": "string",
+                "description": "Category name"
+              },
+              "weeks": {
+                "type": "number",
+                "description": "Total weeks for this category"
+              }
+            }
+          }
+        },
+        "grandTotalWeeks": {
+          "type": "number",
+          "description": "Grand total of all estimated weeks"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "required": ["keyAssumptions", "externalDependencies", "openQuestions"],
+      "properties": {
+        "keyAssumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["assumption", "validated"],
+            "properties": {
+              "assumption": {
+                "type": "string"
+              },
+              "validated": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "externalDependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["dependency", "impact", "resolved"],
+            "properties": {
+              "dependency": {
+                "type": "string"
+              },
+              "impact": {
+                "type": "string"
+              },
+              "resolved": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "openQuestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["question", "potentialImpact"],
+            "properties": {
+              "question": {
+                "type": "string"
+              },
+              "potentialImpact": {
+                "type": "string"
+              },
+              "estimatedAdditionalWeeks": {
+                "type": "string",
+                "description": "Range of additional weeks if this feature is needed"
+              }
+            }
+          }
+        }
+      }
+    },
+    "criticalPath": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "weeks", "blocker"],
+        "properties": {
+          "item": {
+            "type": "string",
+            "description": "Critical path item name"
+          },
+          "weeks": {
+            "type": "number",
+            "description": "Estimated weeks for this item"
+          },
+          "blocker": {
+            "type": "string",
+            "description": "What this item blocks"
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Priority order (1 being highest)"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional notes about the estimation"
+    }
+  },
+  "definitions": {
+    "estimationItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "complexity",
+        "devWeeks",
+        "qaWeeks",
+        "deployWeeks",
+        "multiplier",
+        "totalWeeks"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the item being estimated"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"],
+          "description": "Type of work required"
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"],
+          "description": "Complexity level"
+        },
+        "devWeeks": {
+          "type": "number",
+          "description": "Development weeks (base)"
+        },
+        "qaWeeks": {
+          "type": "number",
+          "description": "QA weeks"
+        },
+        "deployWeeks": {
+          "type": "number",
+          "description": "Deployment weeks (base)"
+        },
+        "multiplier": {
+          "type": "number",
+          "description": "Complexity multiplier applied"
+        },
+        "totalWeeks": {
+          "type": "number",
+          "description": "Total calculated weeks"
+        },
+        "batchingApplied": {
+          "type": "boolean",
+          "description": "Whether batching reduction was applied"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes"
+        }
+      }
+    },
+    "integrationItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "endpointAdapter": {
+              "type": "string",
+              "description": "Specific endpoint adapter name"
+            },
+            "system": {
+              "type": "string",
+              "description": "External system/vendor name"
+            }
+          }
+        }
+      ]
+    },
+    "graphqlItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "dataSource",
+        "type",
+        "complexity",
+        "devWeeks",
+        "qaWeeks",
+        "deployWeeks",
+        "totalWeeks"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Query or mutation name"
+        },
+        "dataSource": {
+          "type": "string",
+          "enum": ["FHIR", "Non-FHIR"],
+          "description": "Data source type"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "devWeeks": {
+          "type": "number"
+        },
+        "qaWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number"
+        },
+        "totalWeeks": {
+          "type": "number"
+        }
+      }
+    },
+    "fhirProfileItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "profileName": {
+              "type": "string",
+              "description": "Name of the FHIR profile"
+            },
+            "fhirResource": {
+              "type": "string",
+              "description": "Base FHIR resource type"
+            },
+            "profileType": {
+              "type": "string",
+              "enum": ["US Core", "Custom", "IG", "Standard"],
+              "description": "Type of FHIR profile"
+            }
+          }
+        }
+      ]
+    },
+    "workflowItem": {
+      "type": "object",
+      "required": [
+        "workflowName",
+        "workflowType",
+        "complexity",
+        "devWeeks",
+        "qaWeeks",
+        "deployWeeks",
+        "totalWeeks"
+      ],
+      "properties": {
+        "workflowName": {
+          "type": "string"
+        },
+        "workflowType": {
+          "type": "string",
+          "enum": [
+            "Saga/Compensation",
+            "State Machine",
+            "Sequential",
+            "Service Task"
+          ],
+          "description": "Type of workflow pattern"
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "devWeeks": {
+          "type": "number"
+        },
+        "qaWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number"
+        },
+        "totalWeeks": {
+          "type": "number"
+        },
+        "complexityFactors": {
+          "type": "object",
+          "properties": {
+            "bpmElements": {
+              "type": "integer",
+              "description": "Number of BPM elements"
+            },
+            "externalCalls": {
+              "type": "integer",
+              "description": "Number of external service calls"
+            },
+            "humanTasks": {
+              "type": "integer",
+              "description": "Number of human interaction points"
+            },
+            "compensationLogic": {
+              "type": "boolean",
+              "description": "Whether compensation logic is required"
+            }
+          }
+        }
+      }
+    },
+    "eventItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "eventTopicName": {
+              "type": "string",
+              "description": "Event topic or name"
+            },
+            "eventEntity": {
+              "type": "string",
+              "description": "Entity type for the event"
+            }
+          }
+        }
+      ]
+    },
+    "notificationItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "templateName": {
+              "type": "string",
+              "description": "Notification template name"
+            },
+            "channel": {
+              "type": "string",
+              "enum": ["SMS", "Email", "Fax", "In-App", "External"],
+              "description": "Notification delivery channel"
+            }
+          }
+        }
+      ]
+    },
+    "uiScreenItem": {
+      "type": "object",
+      "required": [
+        "screenName",
+        "screenPurpose",
+        "type",
+        "complexity",
+        "devWeeks",
+        "qaWeeks",
+        "totalWeeks"
+      ],
+      "properties": {
+        "screenName": {
+          "type": "string"
+        },
+        "screenPurpose": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "devWeeks": {
+          "type": "number"
+        },
+        "qaWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number",
+          "description": "Usually N/A for UI screens"
+        },
+        "totalWeeks": {
+          "type": "number"
+        }
+      }
+    },
+    "uiComponentItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "componentName": {
+              "type": "string"
+            },
+            "componentPurpose": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "documentItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "documentName": {
+              "type": "string"
+            },
+            "documentType": {
+              "type": "string",
+              "enum": ["CSV", "Word", "PDF", "Image", "Other"]
+            }
+          }
+        }
+      ]
+    },
+    "performanceItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "componentName": {
+              "type": "string"
+            },
+            "optimizationType": {
+              "type": "string",
+              "enum": ["Caching", "Indexing", "Query Optimization", "Other"]
+            }
+          }
+        }
+      ]
+    },
+    "migrationItem": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/definitions/estimationItem" },
+        {
+          "properties": {
+            "migrationName": {
+              "type": "string"
+            },
+            "migrationType": {
+              "type": "string",
+              "enum": ["Data Migration", "Archival Setup", "Other"]
+            }
+          }
+        }
+      ]
+    },
+    "testItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "testScope",
+        "type",
+        "complexity",
+        "devWeeks",
+        "totalWeeks"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "testScope": {
+          "type": "string",
+          "description": "Scope or purpose of the test"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "devWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number"
+        },
+        "multiplier": {
+          "type": "number"
+        },
+        "totalWeeks": {
+          "type": "number"
+        }
+      }
+    },
+    "monitorItem": {
+      "type": "object",
+      "required": [
+        "monitorName",
+        "monitoringType",
+        "type",
+        "complexity",
+        "devWeeks",
+        "deployWeeks",
+        "multiplier",
+        "totalWeeks"
+      ],
+      "properties": {
+        "monitorName": {
+          "type": "string"
+        },
+        "monitoringType": {
+          "type": "string",
+          "enum": ["APM", "External Integration", "Custom"],
+          "description": "Type of monitoring"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "devWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number"
+        },
+        "multiplier": {
+          "type": "number"
+        },
+        "totalWeeks": {
+          "type": "number"
+        }
+      }
+    },
+    "platformServiceItem": {
+      "type": "object",
+      "required": [
+        "platformService",
+        "setupType",
+        "type",
+        "complexity",
+        "setupWeeks",
+        "qaWeeks",
+        "deployWeeks",
+        "multiplier",
+        "totalWeeks"
+      ],
+      "properties": {
+        "platformService": {
+          "type": "string",
+          "description": "Name of the platform service"
+        },
+        "setupType": {
+          "type": "string",
+          "enum": ["Configuration", "Full Setup"],
+          "description": "Type of setup required"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["New", "Enhancement", "Existing"]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "setupWeeks": {
+          "type": "number"
+        },
+        "qaWeeks": {
+          "type": "number"
+        },
+        "deployWeeks": {
+          "type": "number"
+        },
+        "multiplier": {
+          "type": "number"
+        },
+        "totalWeeks": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

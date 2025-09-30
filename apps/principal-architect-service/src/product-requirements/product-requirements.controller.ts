@@ -14,7 +14,7 @@ import {
   CreateProductRequirementsDto,
   UpdateProductRequirementsDto,
 } from './dto';
-import { ProductRequirement } from './interfaces/product-requirement.interface';
+import type { ProductRequirementsDocument } from '@principal-architect-service/product-requirements-models';
 
 @Controller('product-requirements')
 export class ProductRequirementsController {
@@ -26,17 +26,17 @@ export class ProductRequirementsController {
   @HttpCode(HttpStatus.CREATED)
   create(
     @Body() createProductRequirementsDto: CreateProductRequirementsDto
-  ): Promise<ProductRequirement> {
+  ): Promise<ProductRequirementsDocument> {
     return this.productRequirementsService.create(createProductRequirementsDto);
   }
 
   @Get()
-  findAll(): Promise<ProductRequirement[]> {
+  findAll(): Promise<ProductRequirementsDocument[]> {
     return this.productRequirementsService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<ProductRequirement> {
+  findOne(@Param('id') id: string): Promise<ProductRequirementsDocument> {
     return this.productRequirementsService.findOne(id);
   }
 
@@ -44,7 +44,7 @@ export class ProductRequirementsController {
   update(
     @Param('id') id: string,
     @Body() updateProductRequirementsDto: UpdateProductRequirementsDto
-  ): Promise<ProductRequirement> {
+  ): Promise<ProductRequirementsDocument> {
     return this.productRequirementsService.update(
       id,
       updateProductRequirementsDto

@@ -4,7 +4,7 @@ import {
   CreateProductRequirementsDto,
   UpdateProductRequirementsDto,
 } from './dto';
-import { ProductRequirement } from './interfaces/product-requirement.interface';
+import type { ProductRequirementsDocument } from '@principal-architect-service/product-requirements-models';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -13,28 +13,28 @@ export class ProductRequirementsService {
 
   async create(
     createDto: CreateProductRequirementsDto
-  ): Promise<ProductRequirement> {
+  ): Promise<ProductRequirementsDocument> {
     const id = uuidv4();
     const now = new Date().toISOString().split('T')[0];
 
-    const productRequirement: ProductRequirement = {
-      id,
+    const productRequirement: ProductRequirementsDocument & { _id: string } = {
+      _id: id,
       ...createDto,
-      metadata: {
-        ...createDto.metadata,
-        created: createDto.metadata.created || now,
-        lastModified: createDto.metadata.lastModified || now,
+      project_metadata: {
+        ...createDto.project_metadata,
+        created_date: createDto.project_metadata.created_date || now,
+        last_modified: now,
       },
     };
 
     return this.storage.save(productRequirement);
   }
 
-  async findAll(): Promise<ProductRequirement[]> {
+  async findAll(): Promise<ProductRequirementsDocument[]> {
     return this.storage.findAll();
   }
 
-  async findOne(id: string): Promise<ProductRequirement> {
+  async findOne(id: string): Promise<ProductRequirementsDocument> {
     const productRequirement = await this.storage.findById(id);
     if (!productRequirement) {
       throw new NotFoundException(
@@ -47,7 +47,7 @@ export class ProductRequirementsService {
   async update(
     id: string,
     updateDto: UpdateProductRequirementsDto
-  ): Promise<ProductRequirement> {
+  ): Promise<ProductRequirementsDocument> {
     const existing = await this.storage.findById(id);
     if (!existing) {
       throw new NotFoundException(
@@ -57,7 +57,7 @@ export class ProductRequirementsService {
 
     const updated = await this.storage.update(
       id,
-      updateDto as Partial<ProductRequirement>
+      updateDto as Partial<ProductRequirementsDocument>
     );
     if (!updated) {
       throw new NotFoundException(

@@ -1,0 +1,135 @@
+import axios from 'axios';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const API_BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
+
+// Load the JSON schema from the schemas directory
+const productRequirementsSchemaPath = path.resolve(
+  __dirname,
+  '../../../schemas/product-requirements.schema.json'
+);
+const productRequirementsSchema = JSON.parse(
+  fs.readFileSync(productRequirementsSchemaPath, 'utf8')
+);
+
+export const tools = [
+  {
+    name: 'create_product_requirements',
+    description:
+      'Create comprehensive product requirements document for a new product or feature. Supports structured input for metadata, product definition, user stories, business requirements, user experience, technical considerations, stakeholders, and risks.',
+    inputSchema: productRequirementsSchema,
+  },
+  {
+    name: 'list_product_requirements',
+    description: 'List all product requirements documents',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_product_requirements',
+    description: 'Get complete product requirements document by ID',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Product requirements ID' },
+      },
+      required: ['id'],
+    },
+  },
+];
+
+interface ToolCallArgs {
+  [key: string]: unknown;
+}
+
+export async function handleToolCall(name: string, args: ToolCallArgs) {
+  try {
+    switch (name) {
+      case 'create_product_requirements': {
+        const createResponse = await axios.post(
+          `${API_BASE_URL}/product-requirements`,
+          args
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(createResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'list_product_requirements': {
+        const listResponse = await axios.get(
+          `${API_BASE_URL}/product-requirements`
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(listResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'get_product_requirements': {
+        const { id } = args as { id: string };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        const getResponse = await axios.get(
+          `${API_BASE_URL}/product-requirements/${id}`
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      default:
+        throw new Error(`Unknown tool: ${name}`);
+    }
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const errorMessage = error.response?.data?.message || error.message;
+      const statusCode = error.response?.status;
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              error: true,
+              message: errorMessage,
+              statusCode,
+              details: error.response?.data,
+            }),
+          },
+        ],
+        isError: true,
+      };
+    }
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({
+            error: true,
+            message:
+              error instanceof Error ? error.message : 'Unknown error occurred',
+          }),
+        },
+      ],
+      isError: true,
+    };
+  }
+}

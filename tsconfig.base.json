@@ -25,9 +25,18 @@
     "baseUrl": ".",
     "paths": {
       "@principal-architect-service/apps": ["apps/src/index.ts"],
+      "@principal-architect-service/business-rule-documents-models": [
+        "libs/business-rule-documents-models/src/index.ts"
+      ],
       "@principal-architect-service/config": ["config/src/index.ts"],
       "@principal-architect-service/confluence-client": [
         "libs/confluence-client/src/index.ts"
+      ],
+      "@principal-architect-service/epic-vertical-slices-models": [
+        "libs/epic-vertical-slices-models/src/index.ts"
+      ],
+      "@principal-architect-service/product-requirements-models": [
+        "libs/product-requirements-models/src/index.ts"
       ],
       "@principal-architect-service/reference-lib": [
         "libs/reference-lib/src/index.ts"

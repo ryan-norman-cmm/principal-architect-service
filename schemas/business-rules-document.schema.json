@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Simplified Business Requirements Document Schema",
+  "type": "object",
+  "required": [
+    "document_metadata",
+    "overview",
+    "features",
+    "users",
+    "integrations"
+  ],
+  "properties": {
+    "document_metadata": {
+      "type": "object",
+      "properties": {
+        "document_id": { "type": "string" },
+        "initiative_name": { "type": "string" },
+        "priority": { "type": "string" },
+        "target_release": { "type": "string" },
+        "document_status": { "type": "string" },
+        "document_owner": { "type": "string" },
+        "related_documents": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "overview": {
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "business_objectives": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "success_criteria": { "type": "array", "items": { "type": "string" } },
+        "scope_included": { "type": "array", "items": { "type": "string" } },
+        "scope_excluded": { "type": "array", "items": { "type": "string" } },
+        "open_questions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "feature_id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "mvp_status": {
+            "type": "string",
+            "enum": ["included", "excluded", "conditional"]
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "user_types": { "type": "array", "items": { "type": "string" } },
+          "triggers": { "type": "array", "items": { "type": "string" } },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "dependencies": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "users": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user_id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "primary_use_cases": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "pain_points": { "type": "array", "items": { "type": "string" } },
+          "features_used": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "system_id": { "type": "string" },
+          "name": { "type": "string" },
+          "purpose": { "type": "string" },
+          "integration_type": {
+            "type": "string",
+            "enum": ["api", "webhook", "file", "database"]
+          },
+          "data_flow": {
+            "type": "string",
+            "enum": ["inbound", "outbound", "bidirectional"]
+          },
+          "criticality": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "existing": { "type": "boolean" }
+        }
+      }
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workflow_id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "trigger": { "type": "string" },
+          "steps": { "type": "array", "items": { "type": "string" } },
+          "participants": { "type": "array", "items": { "type": "string" } },
+          "success_outcome": { "type": "string" }
+        }
+      }
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_name": { "type": "string" },
+          "description": { "type": "string" },
+          "key_attributes": { "type": "array", "items": { "type": "string" } },
+          "sources": { "type": "array", "items": { "type": "string" } },
+          "usage": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "research_insights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "insight": { "type": "string" },
+          "source": { "type": "string" },
+          "impact": { "type": "string" },
+          "related_features": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

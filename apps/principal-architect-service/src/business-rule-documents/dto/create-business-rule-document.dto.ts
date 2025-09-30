@@ -1,157 +1,80 @@
-import {
-  IsString,
-  IsEnum,
-  IsOptional,
-  IsArray,
-  MinLength,
-  MaxLength,
-  ValidateNested,
-  IsNotEmpty,
-  IsDateString,
-  ArrayMinSize,
-} from 'class-validator';
-import { Type } from 'class-transformer';
+import type { BusinessRulesDocument } from '@principal-architect-service/business-rule-documents-models';
 
-export enum BusinessRuleDocumentStatus {
-  DRAFT = 'Draft',
-  REVIEW = 'Review',
-  APPROVED = 'Approved',
-  FINAL = 'Final',
-}
+// Simple DTO that matches the interface structure from the models library
+// TypeScript types provide compile-time validation
+export class CreateBusinessRuleDocumentDto implements BusinessRulesDocument {
+  document_metadata!: {
+    document_id?: string;
+    initiative_name?: string;
+    priority?: string;
+    target_release?: string;
+    document_status?: string;
+    document_owner?: string;
+    related_documents?: string[];
+  };
 
-export class MetadataDto {
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(1)
-  @MaxLength(200)
-  documentName!: string;
+  overview!: {
+    description?: string;
+    business_objectives?: string[];
+    success_criteria?: string[];
+    scope_included?: string[];
+    scope_excluded?: string[];
+    open_questions?: string[];
+  };
 
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(1)
-  @MaxLength(200)
-  productInitiative!: string;
+  features!: Array<{
+    feature_id?: string;
+    name?: string;
+    description?: string;
+    mvp_status?: 'included' | 'excluded' | 'conditional';
+    priority?: 'critical' | 'high' | 'medium' | 'low';
+    user_types?: string[];
+    triggers?: string[];
+    acceptance_criteria?: string[];
+    dependencies?: string[];
+  }>;
 
-  @IsEnum(BusinessRuleDocumentStatus)
-  status!: BusinessRuleDocumentStatus;
+  users!: Array<{
+    user_id?: string;
+    name?: string;
+    description?: string;
+    primary_use_cases?: string[];
+    pain_points?: string[];
+    features_used?: string[];
+  }>;
 
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(2)
-  @MaxLength(100)
-  owner!: string;
+  integrations!: Array<{
+    system_id?: string;
+    name?: string;
+    purpose?: string;
+    integration_type?: 'api' | 'webhook' | 'file' | 'database';
+    data_flow?: 'inbound' | 'outbound' | 'bidirectional';
+    criticality?: 'critical' | 'high' | 'medium' | 'low';
+    existing?: boolean;
+  }>;
 
-  @IsOptional()
-  @IsDateString()
-  createdDate?: string;
+  workflows?: Array<{
+    workflow_id?: string;
+    name?: string;
+    description?: string;
+    trigger?: string;
+    steps?: string[];
+    participants?: string[];
+    success_outcome?: string;
+  }>;
 
-  @IsOptional()
-  @IsDateString()
-  lastModified?: string;
-}
+  data?: Array<{
+    entity_name?: string;
+    description?: string;
+    key_attributes?: string[];
+    sources?: string[];
+    usage?: string[];
+  }>;
 
-export class ScopeDefinitionDto {
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(20)
-  @MaxLength(1000)
-  problemStatement!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(20)
-  @MaxLength(1000)
-  scopeDescription!: string;
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(5, { each: true })
-  @MaxLength(200, { each: true })
-  outOfScope?: string[];
-
-  @IsArray()
-  @ArrayMinSize(1)
-  @IsString({ each: true })
-  @MinLength(2, { each: true })
-  @MaxLength(100, { each: true })
-  @IsNotEmpty({ each: true })
-  targetUsers!: string[];
-}
-
-export class BusinessRequirementsDto {
-  @IsArray()
-  @ArrayMinSize(1)
-  @IsString({ each: true })
-  @MinLength(10, { each: true })
-  @MaxLength(500, { each: true })
-  @IsNotEmpty({ each: true })
-  functionalRequirements!: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(10, { each: true })
-  @MaxLength(500, { each: true })
-  nonFunctionalRequirements?: string[];
-
-  @IsArray()
-  @ArrayMinSize(1)
-  @IsString({ each: true })
-  @MinLength(10, { each: true })
-  @MaxLength(300, { each: true })
-  @IsNotEmpty({ each: true })
-  acceptanceCriteria!: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(5, { each: true })
-  @MaxLength(200, { each: true })
-  constraints?: string[];
-}
-
-export class AdditionalContextDto {
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(5, { each: true })
-  @MaxLength(200, { each: true })
-  dependencies?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(10, { each: true })
-  @MaxLength(300, { each: true })
-  assumptions?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  @MinLength(10, { each: true })
-  @MaxLength(300, { each: true })
-  risks?: string[];
-}
-
-export class CreateBusinessRuleDocumentDto {
-  @ValidateNested()
-  @Type(() => MetadataDto)
-  @IsNotEmpty()
-  metadata!: MetadataDto;
-
-  @ValidateNested()
-  @Type(() => ScopeDefinitionDto)
-  @IsNotEmpty()
-  scopeDefinition!: ScopeDefinitionDto;
-
-  @ValidateNested()
-  @Type(() => BusinessRequirementsDto)
-  @IsNotEmpty()
-  businessRequirements!: BusinessRequirementsDto;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => AdditionalContextDto)
-  additionalContext?: AdditionalContextDto;
+  research_insights?: Array<{
+    insight?: string;
+    source?: string;
+    impact?: string;
+    related_features?: string[];
+  }>;
 }

@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { ProductRequirementsFileStorage } from './product-requirements-file.storage';
-import type { ProductRequirement } from '../interfaces/product-requirement.interface';
+import type { ProductRequirementsDocument } from '@principal-architect-service/product-requirements-models';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
@@ -10,23 +10,29 @@ describe('ProductRequirementsFileStorage', () => {
   let storage: ProductRequirementsFileStorage;
   const mockFs = fs as any;
 
-  const mockProductRequirement: ProductRequirement = {
-    id: 'test-id',
-    metadata: {
-      productName: 'Test Product',
-      purpose: 'Test purpose for the product',
-      status: 'Draft',
-      owner: 'Test Owner',
-      created: '2024-01-01',
-      lastModified: '2024-01-01',
-    },
-    productDefinition: {
-      problemStatement:
-        'This is a test problem statement that needs to be addressed',
-      solutionOverview: 'This is a test solution overview',
-      targetUsers: ['Test User Group'],
-    },
-  };
+  const mockProductRequirement: ProductRequirementsDocument & { _id: string } =
+    {
+      _id: 'test-id',
+      project_metadata: {
+        project_name: 'Test Product',
+        document_version: '1.0',
+        created_date: '2024-01-01',
+        last_modified: '2024-01-01',
+        author: 'Test Owner',
+      },
+      feature_summary: {},
+      requirement_open_items: [],
+      problem_and_solution: {},
+      users_and_stakeholders: {},
+      workflows: [],
+      ui_requirements: {},
+      notifications: {},
+      access_permissions: {},
+      services_integrations: {},
+      requirements_priority: {},
+      open_questions_risks: {},
+      appendix: {},
+    };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -88,17 +94,17 @@ describe('ProductRequirementsFileStorage', () => {
       ] as any);
       mockFs.readFile
         .mockResolvedValueOnce(
-          JSON.stringify({ ...mockProductRequirement, id: 'test-id' })
+          JSON.stringify({ ...mockProductRequirement, _id: 'test-id' })
         )
         .mockResolvedValueOnce(
-          JSON.stringify({ ...mockProductRequirement, id: 'test-id-2' })
+          JSON.stringify({ ...mockProductRequirement, _id: 'test-id-2' })
         );
 
       const result = await storage.findAll();
 
       expect(result).toHaveLength(2);
-      expect(result[0].id).toBe('test-id');
-      expect(result[1].id).toBe('test-id-2');
+      expect((result[0] as any)._id).toBe('test-id');
+      expect((result[1] as any)._id).toBe('test-id-2');
     });
 
     it('should return empty array when directory not found', async () => {
@@ -162,7 +168,13 @@ describe('ProductRequirementsFileStorage', () => {
 
   describe('update', () => {
     it('should update an existing product requirement', async () => {
-      const updates = { metadata: { productName: 'Updated Product' } };
+      const updates = {
+        project_metadata: {
+          project_name: 'Updated Product',
+          document_version: '1.0',
+          created_date: '2024-01-01',
+        },
+      };
 
       mockFs.readFile.mockResolvedValue(JSON.stringify(mockProductRequirement));
       mockFs.writeFile.mockResolvedValue(undefined);
@@ -172,10 +184,10 @@ describe('ProductRequirementsFileStorage', () => {
       expect(result).toEqual(
         expect.objectContaining({
           ...mockProductRequirement,
-          metadata: expect.objectContaining({
-            ...mockProductRequirement.metadata,
-            productName: 'Updated Product',
-            lastModified: expect.any(String),
+          project_metadata: expect.objectContaining({
+            ...mockProductRequirement.project_metadata,
+            project_name: 'Updated Product',
+            last_modified: expect.any(String),
           }),
         })
       );
@@ -197,8 +209,12 @@ describe('ProductRequirementsFileStorage', () => {
 
     it('should preserve the original ID', async () => {
       const updates = {
-        id: 'different-id',
-        metadata: { productName: 'Updated Product' },
+        _id: 'different-id',
+        project_metadata: {
+          project_name: 'Updated Product',
+          document_version: '1.0',
+          created_date: '2024-01-01',
+        },
       };
 
       mockFs.readFile.mockResolvedValue(JSON.stringify(mockProductRequirement));
@@ -206,7 +222,7 @@ describe('ProductRequirementsFileStorage', () => {
 
       const result = await storage.update('test-id', updates);
 
-      expect(result?.id).toBe('test-id'); // Original ID should be preserved
+      expect((result as any)?._id).toBe('test-id'); // Original ID should be preserved
     });
   });
 });

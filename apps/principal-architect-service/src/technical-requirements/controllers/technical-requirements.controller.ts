@@ -59,7 +59,11 @@ export class TechnicalRequirementsController {
       throw new Error(`Technical requirement with ID ${id} not found`);
     }
 
-    return this.confluenceService.publishTechnicalRequirements(requirement);
+    // Cast to any for Confluence compatibility (Confluence uses older interface)
+    return this.confluenceService.publishTechnicalRequirements(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      requirement as any
+    );
   }
 
   @Get('confluence/health')

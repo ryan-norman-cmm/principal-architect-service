@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { ProductRequirement } from '../interfaces/product-requirement.interface';
+import type { ProductRequirementsDocument } from '@principal-architect-service/product-requirements-models';
 
 @Injectable()
 export class ProductRequirementsFileStorage {
@@ -20,21 +20,21 @@ export class ProductRequirementsFileStorage {
   }
 
   async save(
-    productRequirement: ProductRequirement
-  ): Promise<ProductRequirement> {
+    productRequirement: ProductRequirementsDocument & { _id: string }
+  ): Promise<ProductRequirementsDocument> {
     const filePath = path.join(
       this.storageDir,
-      `${productRequirement.id}.json`
+      `${productRequirement._id}.json`
     );
     await fs.writeFile(filePath, JSON.stringify(productRequirement, null, 2));
     return productRequirement;
   }
 
-  async findById(id: string): Promise<ProductRequirement | null> {
+  async findById(id: string): Promise<ProductRequirementsDocument | null> {
     try {
       const filePath = path.join(this.storageDir, `${id}.json`);
       const content = await fs.readFile(filePath, 'utf-8');
-      return JSON.parse(content) as ProductRequirement;
+      return JSON.parse(content) as ProductRequirementsDocument;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return null;
@@ -43,7 +43,7 @@ export class ProductRequirementsFileStorage {
     }
   }
 
-  async findAll(): Promise<ProductRequirement[]> {
+  async findAll(): Promise<ProductRequirementsDocument[]> {
     try {
       const files = await fs.readdir(this.storageDir);
       const jsonFiles = files.filter(file => file.endsWith('.json'));
@@ -52,17 +52,21 @@ export class ProductRequirementsFileStorage {
         jsonFiles.map(async file => {
           const filePath = path.join(this.storageDir, file);
           const content = await fs.readFile(filePath, 'utf-8');
-          return JSON.parse(content) as ProductRequirement;
+          return JSON.parse(content) as ProductRequirementsDocument;
         })
       );
 
       return productRequirements.sort(
         (a, b) =>
           new Date(
-            b.metadata.lastModified || b.metadata.created || ''
+            b.project_metadata.last_modified ||
+              b.project_metadata.created_date ||
+              ''
           ).getTime() -
           new Date(
-            a.metadata.lastModified || a.metadata.created || ''
+            a.project_metadata.last_modified ||
+              a.project_metadata.created_date ||
+              ''
           ).getTime()
       );
     } catch (error) {
@@ -88,24 +92,27 @@ export class ProductRequirementsFileStorage {
 
   async update(
     id: string,
-    updates: Partial<ProductRequirement>
-  ): Promise<ProductRequirement | null> {
+    updates: Partial<ProductRequirementsDocument>
+  ): Promise<ProductRequirementsDocument | null> {
     const existing = await this.findById(id);
     if (!existing) {
       return null;
     }
 
+    const existingWithId = existing as ProductRequirementsDocument & {
+      _id: string;
+    };
     const updated = {
       ...existing,
       ...updates,
-      id: existing.id, // Ensure ID doesn't change
-      metadata: {
-        ...existing.metadata,
-        ...updates.metadata,
-        lastModified: new Date().toISOString().split('T')[0],
+      _id: existingWithId._id, // Ensure ID doesn't change
+      project_metadata: {
+        ...existing.project_metadata,
+        ...updates.project_metadata,
+        last_modified: new Date().toISOString().split('T')[0],
       },
     };
 
-    return this.save(updated);
+    return this.save(updated as ProductRequirementsDocument & { _id: string });
   }
 }

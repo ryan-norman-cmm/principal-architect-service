@@ -1,0 +1,19 @@
+{
+  "name": "business-rule-documents-models",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/business-rule-documents-models/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/business-rule-documents-models",
+        "main": "libs/business-rule-documents-models/src/index.ts",
+        "tsConfig": "libs/business-rule-documents-models/tsconfig.lib.json",
+        "assets": ["libs/business-rule-documents-models/*.md"]
+      }
+    }
+  }
+}
