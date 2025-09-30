@@ -7,6 +7,7 @@ import { TechnicalRequirementsModule } from '../technical-requirements/technical
 import { BusinessRuleDocumentsModule } from '../business-rule-documents/business-rule-documents.module';
 import { ProductRequirementsModule } from '../product-requirements/product-requirements.module';
 import { EpicVerticalSlicesModule } from '../epic-vertical-slices/epic-vertical-slices.module';
+import { TechnicalEstimatesModule } from '../technical-estimates/technical-estimates.module';
 import { HealthModule } from '../health/health.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { ValidationPipe } from '../common/pipes/validation.pipe';
@@ -21,6 +22,7 @@ import { ValidationPipe } from '../common/pipes/validation.pipe';
     BusinessRuleDocumentsModule,
     ProductRequirementsModule,
     EpicVerticalSlicesModule,
+    TechnicalEstimatesModule,
     HealthModule,
   ],
   controllers: [AppController],

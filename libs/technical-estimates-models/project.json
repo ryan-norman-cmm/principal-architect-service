@@ -1,0 +1,9 @@
+{
+  "name": "technical-estimates-models",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/technical-estimates-models/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project technical-estimates-models --web",
+  "targets": {}
+}

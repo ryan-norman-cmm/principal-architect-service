@@ -41,6 +41,9 @@
       "@principal-architect-service/reference-lib": [
         "libs/reference-lib/src/index.ts"
       ],
+      "@principal-architect-service/technical-estimates-models": [
+        "libs/technical-estimates-models/src/index.ts"
+      ],
       "@principal-architect-service/technical-requirements-client": [
         "libs/technical-requirements-client/src/index.ts"
       ],
