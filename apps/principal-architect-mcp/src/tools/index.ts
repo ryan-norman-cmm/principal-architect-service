@@ -88,7 +88,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   if (
     name === 'create_initiative_release' ||
     name === 'list_initiative_releases' ||
-    name === 'get_initiative_release'
+    name === 'get_initiative_release' ||
+    name === 'update_initiative_release'
   ) {
     return handleInitiativeReleasesToolCall(name, args);
   }

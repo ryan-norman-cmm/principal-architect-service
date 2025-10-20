@@ -37,7 +37,7 @@ async function main() {
   const transport = new StdioServerTransport();
 
   logger.info('Starting Principal Architect Unified MCP Server...');
-  logger.info(`Registered ${tools.length} tools across 5 domains`);
+  logger.info(`Registered ${tools.length} tools across 6 domains`);
   logger.info('API URL:', API_BASE_URL);
 
   await server.connect(transport);

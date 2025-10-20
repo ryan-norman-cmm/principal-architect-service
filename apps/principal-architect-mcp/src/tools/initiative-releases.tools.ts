@@ -45,6 +45,27 @@ export const initiativeReleasesTools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_initiative_release',
+    description:
+      'Update an existing initiative release plan with partial changes. Accepts any subset of the initiative release schema fields. All fields are optional except id. Common updates: adding new releases, updating priorities, refining validation metrics, adjusting sequencing rationale.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Initiative release UUID to update. Required field.',
+        },
+        updates: {
+          ...initiativeReleasesSchema,
+          required: [], // Make all fields optional for updates
+          description:
+            'Partial updates to apply. Can include any combination of metadata, release_overview, or releases fields.',
+        },
+      },
+      required: ['id'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -113,6 +134,50 @@ export async function handleInitiativeReleasesToolCall(
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_initiative_release': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
+          try {
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
+          } catch {
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
+          }
+        }
+
+        const updateResponse = await apiClient.patch(
+          `/initiative-releases/${id}`,
+          payload
+        );
+        logger.info(`Updated initiative release: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };

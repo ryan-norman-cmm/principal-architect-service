@@ -38,6 +38,7 @@ export class InitiativeReleasesController {
   }
 
   @Patch(':id')
+  @UsePipes(new JsonSchemaValidationPipe())
   update(
     @Param('id') id: string,
     @Body() updateDto: Partial<CreateInitiativeReleaseDto>
