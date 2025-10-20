@@ -75,7 +75,8 @@ describe('ValidationPipe', () => {
       expect(validate).toHaveBeenCalledWith(transformedObject, {
         whitelist: false,
         forbidNonWhitelisted: false,
-        transform: true,
+        forbidUnknownValues: false,
+        transform: false,
         validateCustomDecorators: true,
         skipMissingProperties: false,
       });

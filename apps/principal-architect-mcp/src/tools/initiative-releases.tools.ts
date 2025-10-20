@@ -60,9 +60,20 @@ export async function handleInitiativeReleasesToolCall(
 
     switch (name) {
       case 'create_initiative_release': {
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = args;
+        if ('data' in args && typeof args.data === 'string') {
+          try {
+            payload = JSON.parse(args.data as string);
+            logger.info('Parsed stringified data from Claude Desktop');
+          } catch {
+            logger.warn('Failed to parse data field, using args as-is');
+          }
+        }
+
         const createResponse = await apiClient.post(
           '/initiative-releases',
-          args
+          payload
         );
         logger.info('Initiative release created successfully');
         return {

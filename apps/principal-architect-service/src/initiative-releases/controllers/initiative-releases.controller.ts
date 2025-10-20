@@ -8,9 +8,11 @@ import {
   Body,
   HttpCode,
   HttpStatus,
+  UsePipes,
 } from '@nestjs/common';
 import { InitiativeReleasesService } from '../services/initiative-releases.service';
 import { CreateInitiativeReleaseDto } from '../dto/create-initiative-release.dto';
+import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
 
 @Controller('initiative-releases')
 export class InitiativeReleasesController {
@@ -20,6 +22,7 @@ export class InitiativeReleasesController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @UsePipes(new JsonSchemaValidationPipe())
   create(@Body() createDto: CreateInitiativeReleaseDto) {
     return this.initiativeReleasesService.create(createDto);
   }
