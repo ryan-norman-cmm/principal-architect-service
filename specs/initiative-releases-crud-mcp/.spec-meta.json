@@ -1,0 +1,11 @@
+{
+  "feature": "initiative-releases-crud-mcp",
+  "created": "2025-10-20T17:12:00Z",
+  "phase": "implementation",
+  "lastUpdated": "2025-10-20T18:30:00Z",
+  "branchName": "spec/initiative-releases-crud-mcp",
+  "status": "ready-for-implementation",
+  "tasksGenerated": true,
+  "totalTasks": 7,
+  "estimatedHours": 28
+}

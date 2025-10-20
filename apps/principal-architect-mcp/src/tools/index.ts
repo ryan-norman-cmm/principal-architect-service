@@ -18,14 +18,19 @@ import {
   technicalEstimatesTools,
   handleTechnicalEstimatesToolCall,
 } from './technical-estimates.tools.js';
+import {
+  initiativeReleasesTools,
+  handleInitiativeReleasesToolCall,
+} from './initiative-releases.tools.js';
 
-// Aggregate all tools from all domains (15 total)
+// Aggregate all tools from all domains (18 total)
 export const tools = [
   ...epicVerticalSlicesTools,
   ...technicalRequirementsTools,
   ...productRequirementsTools,
   ...businessRuleDocumentsTools,
   ...technicalEstimatesTools,
+  ...initiativeReleasesTools,
 ];
 
 interface ToolCallArgs {
@@ -77,6 +82,15 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'get_technical_estimate'
   ) {
     return handleTechnicalEstimatesToolCall(name, args);
+  }
+
+  // Initiative Releases tools
+  if (
+    name === 'create_initiative_release' ||
+    name === 'list_initiative_releases' ||
+    name === 'get_initiative_release'
+  ) {
+    return handleInitiativeReleasesToolCall(name, args);
   }
 
   // Unknown tool

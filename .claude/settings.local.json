@@ -162,7 +162,8 @@
       "mcp__nx-mcp__nx_workspace",
       "mcp__nx-mcp__nx_project_details",
       "Read(//Users/rnorman/**)",
-      "Bash(HUSKY=0 git commit -m \"$(cat <<''EOF''\nfeat: add update operations to all MCP services\n\n- Add update tool definitions to product-requirements-mcp\n- Add update tool definitions to business-rule-documents-mcp\n- Add update tool definitions to epic-vertical-slices-mcp\n- Add update tool definitions to technical-estimates-mcp\n- All update tools follow same pattern as technical-requirements-mcp\n- Each update tool accepts id and partial updates object\n- Updates are sent via PATCH to respective API endpoints\n- All affected MCPs built successfully\nEOF\n)\")"
+      "Bash(HUSKY=0 git commit -m \"$(cat <<''EOF''\nfeat: add update operations to all MCP services\n\n- Add update tool definitions to product-requirements-mcp\n- Add update tool definitions to business-rule-documents-mcp\n- Add update tool definitions to epic-vertical-slices-mcp\n- Add update tool definitions to technical-estimates-mcp\n- All update tools follow same pattern as technical-requirements-mcp\n- Each update tool accepts id and partial updates object\n- Updates are sent via PATCH to respective API endpoints\n- All affected MCPs built successfully\nEOF\n)\")",
+      "Bash(test -f ./specs/initiative-releases-crud-mcp/requirements.md)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
