@@ -39,6 +39,22 @@ export const tools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_product_requirements',
+    description: 'Update existing product requirements document',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Product requirements ID' },
+        updates: {
+          type: 'object',
+          description: 'Partial product requirements to update',
+          properties: productRequirementsSchema.properties,
+        },
+      },
+      required: ['id', 'updates'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -90,6 +106,28 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_product_requirements': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+        const updateResponse = await axios.patch(
+          `${API_BASE_URL}/product-requirements/${id}`,
+          updates
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };

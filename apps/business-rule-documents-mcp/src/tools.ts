@@ -39,6 +39,22 @@ export const tools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_business_rule_document',
+    description: 'Update existing business rule document',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Business rule document ID' },
+        updates: {
+          type: 'object',
+          description: 'Partial business rule document to update',
+          properties: businessRuleDocumentsSchema.properties,
+        },
+      },
+      required: ['id', 'updates'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -90,6 +106,28 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_business_rule_document': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+        const updateResponse = await axios.patch(
+          `${API_BASE_URL}/business-rule-documents/${id}`,
+          updates
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };

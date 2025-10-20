@@ -39,6 +39,22 @@ export const tools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_epic_breakdown',
+    description: 'Update existing epic vertical slices breakdown',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Epic breakdown ID' },
+        updates: {
+          type: 'object',
+          description: 'Partial epic breakdown to update',
+          properties: epicVerticalSlicesSchema.properties,
+        },
+      },
+      required: ['id', 'updates'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -90,6 +106,28 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_epic_breakdown': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+        const updateResponse = await axios.patch(
+          `${API_BASE_URL}/epic-vertical-slices/${id}`,
+          updates
+        );
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };
