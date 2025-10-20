@@ -52,6 +52,16 @@ export class ValidationPipe implements PipeTransform<unknown> {
         message: validationMessages,
         error: 'Validation failed',
         statusCode: 400,
+        details: {
+          totalErrors: validationMessages.length,
+          hint: 'All required fields must be provided and match the schema. Check the error list above for specific issues.',
+          recoverySteps: [
+            'Review each error message for the specific field that failed validation',
+            'Ensure all required fields are present in your request',
+            'Check that field values match the expected type and constraints',
+            'Refer to the API schema documentation for field requirements',
+          ],
+        },
       });
     }
 

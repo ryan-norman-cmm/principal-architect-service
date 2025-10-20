@@ -17,12 +17,13 @@ export const initiativeReleasesTools = [
   {
     name: 'create_initiative_release',
     description:
-      'Create an initiative release plan that breaks down initiatives into sequenced, prioritized releases optimized for value delivery. Supports structured input for metadata, release overview, and detailed releases.',
+      'Create a value-delivery focused initiative release plan. Break down initiatives into sequenced, prioritized releases optimized for incremental value delivery. Required fields: metadata (initiative_name, initiative_id, total_releases, target_release), release_overview (summary_table, key_insights), releases (array of release objects). Each release must include: release_id (REL-XXX pattern), name, category (MVP/CONDITIONAL/DEFER), priority_score (0-10), value_summary, scope, validation.',
     inputSchema: initiativeReleasesSchema,
   },
   {
     name: 'list_initiative_releases',
-    description: 'List all initiative release plans',
+    description:
+      'Retrieve all initiative release plans. Returns list sorted by most recently updated first. No input parameters required. Use this to discover existing initiatives before creating or updating.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -30,11 +31,16 @@ export const initiativeReleasesTools = [
   },
   {
     name: 'get_initiative_release',
-    description: 'Get complete initiative release plan by ID',
+    description:
+      'Retrieve a complete initiative release plan by ID. Returns full details including metadata, release overview with summary table and key insights, and all detailed release information. Required: id (UUID format from list or create response).',
     inputSchema: {
       type: 'object',
       properties: {
-        id: { type: 'string', description: 'Initiative release ID' },
+        id: {
+          type: 'string',
+          description:
+            'Initiative release UUID. Get from list_initiative_releases or returned from create_initiative_release.',
+        },
       },
       required: ['id'],
     },
