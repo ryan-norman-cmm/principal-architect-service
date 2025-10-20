@@ -11,6 +11,82 @@ export interface HealthcareTestFeature {
   expectedKeywords?: string[];
 }
 
+/**
+ * Create a minimal valid technical requirements document for testing
+ */
+export function createMinimalTechnicalRequirement(
+  feature: string,
+  description: string
+) {
+  return {
+    metadata: {
+      feature,
+      purpose: 'Test feature for validation',
+      targetRelease: 'v1.0',
+      status: 'Draft' as const,
+      created: new Date().toISOString().split('T')[0],
+      technicalLead: 'Test Lead',
+      productManager: 'Test PM',
+    },
+    assumptions: ['Test assumption'],
+    problemSolutionContext: {
+      businessProblem: description,
+      highLevelTechnicalApproach: 'RESTful API with FHIR R4 support',
+      keyTechnicalChallenges: 'Data integration and compliance',
+      solutionArchitecture: 'Microservices architecture',
+    },
+    securityAuthentication: {
+      oauth2Scopes: [],
+      roleBasedAccessControls: [],
+    },
+    serviceDependencies: {
+      internalServices: [],
+      externalIntegrations: {
+        outgoingEndpoints: [],
+        incomingEndpoints: [],
+      },
+      graphqlRequirements: {
+        requiredQueries: [],
+        requiredMutations: [],
+      },
+    },
+    healthcareStandards: {
+      fhirResourceMapping: [],
+    },
+    workflowOrchestration: {
+      workflowDefinitions: [],
+      workflowDetails: [],
+      decisionTables: [],
+    },
+    eventsNotifications: {
+      entityLifecycleEvents: [],
+    },
+    uiTechnicalRequirements: {
+      screenSpecs: [],
+      componentSpecs: [],
+      notificationSpecs: [],
+      generatedDocumentSpecs: [],
+    },
+    performanceScale: {
+      performanceTargets: [],
+      loadProjections: [],
+      dataRetention: [],
+      growthProjections: [],
+    },
+    testingQuality: {
+      testScenarios: [],
+      productionSmokeTests: [],
+      monitoringAlerting: [],
+    },
+    risksMitigations: {
+      technicalRisks: [],
+    },
+    openQuestions: {
+      architectureQuestions: [],
+    },
+  };
+}
+
 export const HEALTHCARE_TEST_FEATURES: HealthcareTestFeature[] = [
   {
     name: 'Electronic Health Records (EHR) Integration',

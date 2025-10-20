@@ -16,6 +16,7 @@ import { createTechnicalRequirementsClient } from '@principal-architect-service/
 import { configService } from '@principal-architect-service/config';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { createMinimalTechnicalRequirement } from './test-helpers.js';
 
 interface TestContext {
   client: ReturnType<typeof createTechnicalRequirementsClient>;
@@ -24,10 +25,10 @@ interface TestContext {
 // Test configuration
 const TEST_CONFIG = {
   mcp: {
-    // Use the built MCP server from NX's build output
+    // Use the unified MCP server from NX's build output
     serverPath: path.resolve(
       __dirname,
-      '../../../apps/technical-requirements-mcp/dist/main.js'
+      '../../../dist/apps/principal-architect-mcp/main.js'
     ),
     startupTimeout: 15000,
     shutdownTimeout: 5000,
@@ -112,17 +113,12 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
       const testFeature = TEST_CONFIG.healthcare.testFeatures[0];
 
       await testContext.client.withClient(async client => {
-        const result = await client.createFeatureRequirements({
-          metadata: {
-            feature: testFeature.name,
-            purpose: 'Test feature for validation',
-            status: 'Draft',
-          },
-          basicInfo: {
-            description: testFeature.description,
-            priority: 'Medium',
-          },
-        });
+        const result = await client.createFeatureRequirements(
+          createMinimalTechnicalRequirement(
+            testFeature.name,
+            testFeature.description
+          )
+        );
 
         console.log('🔍 Create result:', JSON.stringify(result, null, 2));
 
@@ -137,17 +133,12 @@ describe('Technical Requirements MCP Server E2E Tests', () => {
 
       await testContext.client.withClient(async client => {
         // Create a requirement first
-        const createResult = await client.createFeatureRequirements({
-          metadata: {
-            feature: testFeature.name,
-            purpose: 'Test feature for validation',
-            status: 'Draft',
-          },
-          basicInfo: {
-            description: testFeature.description,
-            priority: 'Medium',
-          },
-        });
+        const createResult = await client.createFeatureRequirements(
+          createMinimalTechnicalRequirement(
+            testFeature.name,
+            testFeature.description
+          )
+        );
 
         expect(createResult.success).toBe(true);
         const documentId = createResult.data?.id || createResult.data?._id;

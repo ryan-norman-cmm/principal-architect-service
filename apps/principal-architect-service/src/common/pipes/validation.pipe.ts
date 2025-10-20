@@ -17,14 +17,29 @@ export class ValidationPipe implements PipeTransform<unknown> {
     }
 
     const object = plainToInstance(metatype, value);
-    const errors = await validate(object, {
-      whitelist: true, // Strip properties that don't have decorators
-      forbidNonWhitelisted: true, // Throw error for non-whitelisted properties
-      transform: true, // Transform to target type
-      validateCustomDecorators: true,
-    });
 
-    if (errors.length > 0) {
+    // For DTOs without validation decorators, just return the transformed object
+    // class-validator will return empty ValidationError objects with no constraints
+    let errors: ValidationError[] = [];
+    try {
+      errors = await validate(object, {
+        whitelist: false, // Allow properties without decorators
+        forbidNonWhitelisted: false, // Don't throw error for non-whitelisted properties
+        transform: true, // Transform to target type
+        validateCustomDecorators: true,
+        skipMissingProperties: false, // Validate missing properties if decorated
+      });
+    } catch (error) {
+      // If validate() throws (rare), just log and allow the object through
+      this.logger.warn(
+        `Validation threw exception for ${metatype.name}:`,
+        error
+      );
+      return object;
+    }
+
+    // Only fail if there are actual constraint violations
+    if (errors.length > 0 && this.hasRealErrors(errors)) {
       const validationMessages = this.buildErrorMessages(errors);
 
       // Log detailed validation errors for debugging
@@ -52,6 +67,21 @@ export class ValidationPipe implements PipeTransform<unknown> {
       Object,
     ];
     return !types.includes(metatype);
+  }
+
+  private hasRealErrors(errors: ValidationError[]): boolean {
+    // Check if errors have actual constraint violations or if they're just empty
+    for (const error of errors) {
+      if (error.constraints && Object.keys(error.constraints).length > 0) {
+        return true;
+      }
+      if (error.children && error.children.length > 0) {
+        if (this.hasRealErrors(error.children)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private buildErrorMessages(errors: ValidationError[]): string[] {

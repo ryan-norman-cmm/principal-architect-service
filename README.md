@@ -76,18 +76,48 @@ npx nx serve technical-requirements-mcp
 - `GET /api/technical-requirements/with-risks` - Requirements with risks
 - `GET /api/technical-requirements/with-open-questions` - Requirements with open questions
 
+## MCP Servers
+
+This monorepo includes multiple MCP (Model Context Protocol) servers for Claude Desktop integration:
+
+### Unified MCP Server (RECOMMENDED)
+
+The **Principal Architect Unified MCP Server** consolidates all 5 domain-specific MCP servers into a single server with 15 tools across 5 domains:
+
+- Epic Vertical Slices (3 tools)
+- Technical Requirements (3 tools)
+- Product Requirements (3 tools)
+- Business Rule Documents (3 tools)
+- Technical Estimates (3 tools)
+
+**Benefits**: Single configuration, no tool name collisions, shared infrastructure, easier maintenance.
+
+See [apps/principal-architect-mcp/README.md](apps/principal-architect-mcp/README.md) for complete documentation.
+
+### Legacy Individual MCP Servers (DEPRECATED)
+
+The following individual MCP servers are deprecated in favor of the unified server:
+
+- `epic-vertical-slices-mcp` - Epic vertical slices management
+- `technical-requirements-mcp` - Technical requirements management
+- `product-requirements-mcp` - Product requirements management
+- `business-rule-documents-mcp` - Business rule documents management
+- `technical-estimates-mcp` - Technical estimates management
+
+These servers will remain functional but are no longer actively maintained. Migrate to the unified server for better experience.
+
 ## Claude Desktop Integration
 
-### 1. Configure Claude Desktop MCP
+### 1. Configure Claude Desktop MCP (Unified Server)
 
 Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
 
 ```json
 {
   "mcpServers": {
-    "technical-requirements": {
+    "principal-architect": {
       "command": "npx",
-      "args": ["nx", "serve", "technical-requirements-mcp"],
+      "args": ["nx", "serve", "principal-architect-mcp"],
       "cwd": "/path/to/principal-architect-service",
       "env": {
         "API_URL": "http://localhost:3000/api"
@@ -99,12 +129,37 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 
 ### 2. Available MCP Tools
 
-Once configured, Claude Desktop will have access to:
+Once configured, Claude Desktop will have access to 15 tools:
 
-- **`create_feature_requirements`** - Create comprehensive technical requirements
-- **`get_feature_requirements`** - Retrieve requirements by ID
-- **`update_feature_requirements`** - Update existing requirements
-- **`find_requirements_by_feature`** - Search requirements by feature name
+**Epic Vertical Slices**
+
+- `create_epic_vertical_slice` - Create epic vertical slices breakdown
+- `list_epic_vertical_slices` - List all epic breakdowns
+- `get_epic_vertical_slice` - Get epic breakdown by ID
+
+**Technical Requirements**
+
+- `create_technical_requirements` - Create technical requirements
+- `list_technical_requirements` - List all technical requirements
+- `get_technical_requirements` - Get technical requirements by ID
+
+**Product Requirements**
+
+- `create_product_requirements` - Create product requirements
+- `list_product_requirements` - List all product requirements
+- `get_product_requirements` - Get product requirements by ID
+
+**Business Rule Documents**
+
+- `create_business_rule_document` - Create business rule document
+- `list_business_rule_documents` - List all business rule documents
+- `get_business_rule_document` - Get business rule document by ID
+
+**Technical Estimates**
+
+- `create_technical_estimate` - Create technical estimation document
+- `list_technical_estimates` - List all technical estimates
+- `get_technical_estimate` - Get technical estimate by ID
 
 ### 3. Example Usage in Claude
 

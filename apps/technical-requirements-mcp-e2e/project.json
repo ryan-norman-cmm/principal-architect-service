@@ -26,7 +26,7 @@
         {
           "target": "build",
           "projects": [
-            "technical-requirements-mcp",
+            "principal-architect-mcp",
             "technical-requirements-client"
           ]
         }

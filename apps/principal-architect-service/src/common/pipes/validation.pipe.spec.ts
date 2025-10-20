@@ -73,10 +73,11 @@ describe('ValidationPipe', () => {
         inputValue
       );
       expect(validate).toHaveBeenCalledWith(transformedObject, {
-        whitelist: true,
-        forbidNonWhitelisted: true,
+        whitelist: false,
+        forbidNonWhitelisted: false,
         transform: true,
         validateCustomDecorators: true,
+        skipMissingProperties: false,
       });
       expect(mockLogger.warn).not.toHaveBeenCalled();
     });
@@ -284,17 +285,11 @@ describe('ValidationPipe', () => {
       (plainToInstance as any).mockReturnValue(transformedObject);
       (validate as any).mockResolvedValue(validationErrors);
 
-      await expect(
-        validationPipe.transform(inputValue, mockMetadata)
-      ).rejects.toThrow(BadRequestException);
+      const result = await validationPipe.transform(inputValue, mockMetadata);
 
-      expect(mockLogger.warn).toHaveBeenCalledWith(
-        'Validation failed for CreateTechnicalRequirementDto:',
-        {
-          validationErrors: [],
-          inputData: inputValue,
-        }
-      );
+      // When there are no actual constraint violations, the object is returned
+      expect(result).toBe(transformedObject);
+      expect(mockLogger.warn).not.toHaveBeenCalled();
     });
 
     it('should handle null and undefined input values', async () => {

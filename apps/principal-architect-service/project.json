@@ -51,7 +51,8 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "principal-architect-service:build",
-        "runBuildTargetDependencies": true
+        "runBuildTargetDependencies": true,
+        "inspect": false
       },
       "configurations": {
         "development": {
