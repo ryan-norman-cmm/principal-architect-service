@@ -1,8 +1,4 @@
 import {
-  epicVerticalSlicesTools,
-  handleEpicVerticalSlicesToolCall,
-} from './epic-vertical-slices.tools.js';
-import {
   technicalRequirementsTools,
   handleTechnicalRequirementsToolCall,
 } from './technical-requirements.tools.js';
@@ -23,9 +19,8 @@ import {
   handleInitiativeReleasesToolCall,
 } from './initiative-releases.tools.js';
 
-// Aggregate all tools from all domains (18 total)
+// Aggregate all tools from all domains (15 total)
 export const tools = [
-  ...epicVerticalSlicesTools,
   ...technicalRequirementsTools,
   ...productRequirementsTools,
   ...businessRuleDocumentsTools,
@@ -39,15 +34,6 @@ interface ToolCallArgs {
 
 // Unified handler that routes to the appropriate domain handler
 export async function handleToolCall(name: string, args: ToolCallArgs) {
-  // Epic Vertical Slices tools
-  if (
-    name.startsWith('create_epic_') ||
-    name.startsWith('list_epic_') ||
-    name.startsWith('get_epic_')
-  ) {
-    return handleEpicVerticalSlicesToolCall(name, args);
-  }
-
   // Technical Requirements tools (legacy names: feature_requirements)
   if (
     name === 'create_feature_requirements' ||

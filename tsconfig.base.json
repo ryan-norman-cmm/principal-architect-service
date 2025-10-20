@@ -32,9 +32,6 @@
       "@principal-architect-service/confluence-client": [
         "libs/confluence-client/src/index.ts"
       ],
-      "@principal-architect-service/epic-vertical-slices-models": [
-        "libs/epic-vertical-slices-models/src/index.ts"
-      ],
       "@principal-architect-service/product-requirements-models": [
         "libs/product-requirements-models/src/index.ts"
       ],
