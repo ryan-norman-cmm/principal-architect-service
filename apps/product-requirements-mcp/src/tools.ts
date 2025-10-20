@@ -2,7 +2,7 @@ import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const API_BASE_URL = process.env.API_URL || 'http://localhost:3000/api';
+const API_BASE_URL = process.env.API_URL || 'http://localhost:3001/api';
 
 // Load the JSON schema from the schemas directory
 const productRequirementsSchemaPath = path.resolve(

@@ -9,7 +9,7 @@ export interface TestContext {
 
 export async function createTestClient(): Promise<TestContext> {
   // Connect to already running service
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3001;
   const baseURL = `http://localhost:${port}/api`;
 
   // Create HTTP client for making requests

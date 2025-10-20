@@ -27,12 +27,12 @@ async function bootstrap() {
     app.useGlobalPipes(
       new ValidationPipe({
         transform: true,
-        whitelist: true,
-        forbidNonWhitelisted: true,
+        whitelist: false,
+        forbidNonWhitelisted: false,
       })
     );
 
-    const port = process.env.PORT || 3000;
+    const port = process.env.PORT || 3001;
 
     // Start the application
     await app.listen(port);

@@ -75,7 +75,7 @@ async function main() {
   const transport = new StdioServerTransport();
 
   logger.info('Starting Technical Requirements MCP Server...');
-  logger.info('API URL:', process.env.API_URL || 'http://localhost:3000');
+  logger.info('API URL:', process.env.API_URL || 'http://localhost:3001');
 
   await server.connect(transport);
   logger.info('Server connected and ready!');
