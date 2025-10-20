@@ -39,6 +39,27 @@ export const businessRuleDocumentsTools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_business_rule_document',
+    description:
+      'Update an existing business rule document with partial changes. Accepts any subset of the business rule document schema fields. All fields are optional except id. Common updates: refining scope, updating business requirements, adding context.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Business rule document UUID to update. Required field.',
+        },
+        updates: {
+          ...businessRuleDocumentsSchema,
+          required: [], // Make all fields optional for updates
+          description:
+            'Partial updates to apply. Can include any combination of business rule document fields.',
+        },
+      },
+      required: ['id'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -54,9 +75,20 @@ export async function handleBusinessRuleDocumentsToolCall(
 
     switch (name) {
       case 'create_business_rule_document': {
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = args;
+        if ('data' in args && typeof args.data === 'string') {
+          try {
+            payload = JSON.parse(args.data as string);
+            logger.info('Parsed stringified data from Claude Desktop');
+          } catch {
+            logger.warn('Failed to parse data field, using args as-is');
+          }
+        }
+
         const createResponse = await apiClient.post(
           '/business-rule-documents',
-          args
+          payload
         );
         logger.info('Business rule document created successfully');
         return {
@@ -98,6 +130,50 @@ export async function handleBusinessRuleDocumentsToolCall(
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_business_rule_document': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
+          try {
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
+          } catch {
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
+          }
+        }
+
+        const updateResponse = await apiClient.patch(
+          `/business-rule-documents/${id}`,
+          payload
+        );
+        logger.info(`Updated business rule document: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };

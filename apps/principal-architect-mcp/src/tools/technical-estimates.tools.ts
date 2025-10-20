@@ -39,6 +39,27 @@ export const technicalEstimatesTools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_technical_estimate',
+    description:
+      'Update an existing technical estimation document with partial changes. Accepts any subset of the technical estimates schema fields. All fields are optional except id. Common updates: refining time estimates, updating breakdowns, adjusting complexity assessments.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Technical estimate UUID to update. Required field.',
+        },
+        updates: {
+          ...technicalEstimatesSchema,
+          required: [], // Make all fields optional for updates
+          description:
+            'Partial updates to apply. Can include any combination of technical estimates fields.',
+        },
+      },
+      required: ['id'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -54,9 +75,20 @@ export async function handleTechnicalEstimatesToolCall(
 
     switch (name) {
       case 'create_technical_estimate': {
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = args;
+        if ('data' in args && typeof args.data === 'string') {
+          try {
+            payload = JSON.parse(args.data as string);
+            logger.info('Parsed stringified data from Claude Desktop');
+          } catch {
+            logger.warn('Failed to parse data field, using args as-is');
+          }
+        }
+
         const createResponse = await apiClient.post(
           '/technical-estimates',
-          args
+          payload
         );
         logger.info('Technical estimate created successfully');
         return {
@@ -96,6 +128,50 @@ export async function handleTechnicalEstimatesToolCall(
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_technical_estimate': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
+          try {
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
+          } catch {
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
+          }
+        }
+
+        const updateResponse = await apiClient.patch(
+          `/technical-estimates/${id}`,
+          payload
+        );
+        logger.info(`Updated technical estimate: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };

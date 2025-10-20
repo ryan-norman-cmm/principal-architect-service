@@ -19,7 +19,8 @@ import {
   handleInitiativeReleasesToolCall,
 } from './initiative-releases.tools.js';
 
-// Aggregate all tools from all domains (15 total)
+// Aggregate all tools from all domains (20 total: 4 per domain except initiative-releases with 4)
+// Each domain has: create, list, get, update
 export const tools = [
   ...technicalRequirementsTools,
   ...productRequirementsTools,
@@ -38,7 +39,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   if (
     name === 'create_feature_requirements' ||
     name === 'list_feature_requirements' ||
-    name === 'get_feature_requirements'
+    name === 'get_feature_requirements' ||
+    name === 'update_feature_requirements'
   ) {
     return handleTechnicalRequirementsToolCall(name, args);
   }
@@ -47,7 +49,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   if (
     name === 'create_product_requirements' ||
     name === 'list_product_requirements' ||
-    name === 'get_product_requirements'
+    name === 'get_product_requirements' ||
+    name === 'update_product_requirements'
   ) {
     return handleProductRequirementsToolCall(name, args);
   }
@@ -56,7 +59,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   if (
     name === 'create_business_rule_document' ||
     name === 'list_business_rule_documents' ||
-    name === 'get_business_rule_document'
+    name === 'get_business_rule_document' ||
+    name === 'update_business_rule_document'
   ) {
     return handleBusinessRuleDocumentsToolCall(name, args);
   }
@@ -65,7 +69,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   if (
     name === 'create_technical_estimate' ||
     name === 'list_technical_estimates' ||
-    name === 'get_technical_estimate'
+    name === 'get_technical_estimate' ||
+    name === 'update_technical_estimate'
   ) {
     return handleTechnicalEstimatesToolCall(name, args);
   }

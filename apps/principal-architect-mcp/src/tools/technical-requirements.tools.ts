@@ -39,6 +39,27 @@ export const technicalRequirementsTools = [
       required: ['id'],
     },
   },
+  {
+    name: 'update_feature_requirements',
+    description:
+      'Update an existing technical requirements document with partial changes. Accepts any subset of the technical requirements schema fields. All fields are optional except id. Common updates: refining requirements, updating validation criteria, adding new sections.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'Technical requirement UUID to update. Required field.',
+        },
+        updates: {
+          ...technicalRequirementsSchema,
+          required: [], // Make all fields optional for updates
+          description:
+            'Partial updates to apply. Can include any combination of technical requirements fields.',
+        },
+      },
+      required: ['id'],
+    },
+  },
 ];
 
 interface ToolCallArgs {
@@ -54,9 +75,20 @@ export async function handleTechnicalRequirementsToolCall(
 
     switch (name) {
       case 'create_feature_requirements': {
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = args;
+        if ('data' in args && typeof args.data === 'string') {
+          try {
+            payload = JSON.parse(args.data as string);
+            logger.info('Parsed stringified data from Claude Desktop');
+          } catch {
+            logger.warn('Failed to parse data field, using args as-is');
+          }
+        }
+
         const createResponse = await apiClient.post(
           '/technical-requirements',
-          args
+          payload
         );
         logger.info('Technical requirements created successfully');
         return {
@@ -98,6 +130,50 @@ export async function handleTechnicalRequirementsToolCall(
             {
               type: 'text',
               text: JSON.stringify(getResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_feature_requirements': {
+        const { id, updates } = args as { id: string; updates: unknown };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
+          try {
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
+          } catch {
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
+          }
+        }
+
+        const updateResponse = await apiClient.patch(
+          `/technical-requirements/${id}`,
+          payload
+        );
+        logger.info(`Updated technical requirements: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(updateResponse.data, null, 2),
             },
           ],
         };
