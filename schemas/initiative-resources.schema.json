@@ -10,17 +10,17 @@
       "description": "Name of the initiative resource"
     },
     "description": {
-      "type": "string",
+      "type": ["string", "null"],
       "description": "Optional description of the resource"
     },
     "confluenceUrl": {
-      "type": "string",
+      "type": ["string", "null"],
       "format": "uri",
       "maxLength": 500,
       "description": "Optional Confluence URL for the resource"
     },
     "jiraUrl": {
-      "type": "string",
+      "type": ["string", "null"],
       "format": "uri",
       "maxLength": 500,
       "description": "Optional Jira URL for the resource"
