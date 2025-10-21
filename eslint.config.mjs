@@ -10,18 +10,18 @@ export default [
   ...nx.configs['flat/javascript'],
   prettier,
   {
-    ignores: [
-      '**/dist',
-      '**/node_modules',
-      '**/coverage',
-      '**/tmp',
-      '**/.nx',
-      '**/vite.config.*.timestamp*',
-      '**/vitest.config.*.timestamp*',
-      '**/test-output',
-      '**/.swc',
-      '**/.claude',
-    ],
+      "ignores": [
+        "**/dist",
+        "**/node_modules",
+        "**/coverage",
+        "**/tmp",
+        "**/.nx",
+        "**/vite.config.*.timestamp*",
+        "**/vitest.config.*.timestamp*",
+        "**/test-output",
+        "**/.swc",
+        "**/.claude"
+      ]
   },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],

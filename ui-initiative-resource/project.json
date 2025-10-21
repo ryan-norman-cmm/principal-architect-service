@@ -1,0 +1,81 @@
+{
+  "name": "ui-initiative-resource",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "ui-initiative-resource/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/ui-initiative-resource"
+      },
+      "configurations": {
+        "development": {
+          "mode": "development",
+          "sourcemap": true
+        },
+        "production": {
+          "mode": "production",
+          "sourcemap": true,
+          "minify": true,
+          "optimization": true
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "ui-initiative-resource:build",
+        "port": 4200
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "ui-initiative-resource:build:development",
+          "hmr": true
+        },
+        "production": {
+          "buildTarget": "ui-initiative-resource:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "ui-initiative-resource:build",
+        "port": 4300
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "ui-initiative-resource:build:development"
+        },
+        "production": {
+          "buildTarget": "ui-initiative-resource:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/vite:test",
+      "outputs": ["{workspaceRoot}/coverage/ui-initiative-resource"],
+      "options": {
+        "passWithNoTests": true,
+        "reportsDirectory": "../coverage/ui-initiative-resource"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "e2e": {
+      "executor": "@nx/playwright:playwright",
+      "options": {
+        "config": "ui-initiative-resource/playwright.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/dist/.playwright/ui-initiative-resource"]
+    }
+  }
+}
