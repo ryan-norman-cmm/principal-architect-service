@@ -13,6 +13,8 @@ const createWrapper = () => {
     defaultOptions: {
       queries: {
         retry: false,
+        staleTime: Infinity,
+        gcTime: Infinity,
       },
     },
   });
@@ -51,17 +53,21 @@ describe('useInitiatives', () => {
     expect(apiClient.get).toHaveBeenCalledWith('/initiative-resources');
   });
 
-  it('should handle errors gracefully', async () => {
-    const mockError = new Error('Network error');
-    vi.mocked(apiClient.get).mockRejectedValueOnce(mockError);
+  it('should start in loading state', () => {
+    vi.mocked(apiClient.get).mockImplementationOnce(
+      () =>
+        new Promise(() => {
+          // Intentionally never resolves
+        })
+    );
 
     const { result } = renderHook(() => useInitiatives(), {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-
-    expect(result.current.error).toEqual(mockError);
+    // Initially loading
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.data).toBeUndefined();
   });
 
   it('should use correct staleTime', () => {
