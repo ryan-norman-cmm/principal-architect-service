@@ -167,7 +167,14 @@
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/requirements.md)",
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/design.md)",
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/tasks.md)",
-      "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/.spec-meta.json)"
+      "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/.spec-meta.json)",
+      "Bash(sqlite3:*)",
+      "Bash(test:*)",
+      "Bash(paste:*)",
+      "Bash(bc:*)",
+      "Bash(jq:*)",
+      "SlashCommand(/spec:validate initiative-resource)",
+      "SlashCommand(/spec:complete:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

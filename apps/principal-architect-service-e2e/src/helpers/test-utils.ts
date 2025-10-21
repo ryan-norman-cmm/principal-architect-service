@@ -5,6 +5,7 @@ export interface TestContext {
   baseURL: string;
   createdRequirementIds: string[];
   createdBusinessRuleDocumentIds: string[];
+  createdInitiativeResourceIds?: string[];
 }
 
 export async function createTestClient(): Promise<TestContext> {
