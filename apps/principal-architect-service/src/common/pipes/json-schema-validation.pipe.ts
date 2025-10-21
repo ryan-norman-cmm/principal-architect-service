@@ -26,6 +26,14 @@ const SCHEMA_MAP: Record<string, string> = {
     process.cwd(),
     'libs/business-rule-documents-models/config/business-rule-documents.schema.json'
   ),
+  CreateInitiativeResourceDto: path.resolve(
+    process.cwd(),
+    'schemas/initiative-resources.schema.json'
+  ),
+  UpdateInitiativeResourceDto: path.resolve(
+    process.cwd(),
+    'schemas/initiative-resources.schema.json'
+  ),
   // Add more mappings as needed
 };
 

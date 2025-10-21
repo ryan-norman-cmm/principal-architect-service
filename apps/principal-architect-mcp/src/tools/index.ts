@@ -18,8 +18,12 @@ import {
   initiativeReleasesTools,
   handleInitiativeReleasesToolCall,
 } from './initiative-releases.tools.js';
+import {
+  initiativeResourcesTools,
+  handleInitiativeResourcesToolCall,
+} from './initiative-resources.tools.js';
 
-// Aggregate all tools from all domains (20 total: 4 per domain except initiative-releases with 4)
+// Aggregate all tools from all domains (24 total: 4 per domain)
 // Each domain has: create, list, get, update
 export const tools = [
   ...technicalRequirementsTools,
@@ -27,6 +31,7 @@ export const tools = [
   ...businessRuleDocumentsTools,
   ...technicalEstimatesTools,
   ...initiativeReleasesTools,
+  ...initiativeResourcesTools,
 ];
 
 interface ToolCallArgs {
@@ -83,6 +88,16 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'update_initiative_release'
   ) {
     return handleInitiativeReleasesToolCall(name, args);
+  }
+
+  // Initiative Resources tools
+  if (
+    name === 'create_initiative_resource' ||
+    name === 'list_initiative_resources' ||
+    name === 'get_initiative_resource' ||
+    name === 'update_initiative_resource'
+  ) {
+    return handleInitiativeResourcesToolCall(name, args);
   }
 
   // Unknown tool
