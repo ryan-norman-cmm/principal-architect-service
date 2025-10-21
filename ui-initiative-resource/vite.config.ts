@@ -6,19 +6,21 @@ import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
-const uiPort = parseInt(process.env.UI_PORT || '4209', 10);
+export default defineConfig(() => {
+  const uiPort = parseInt(process.env.UI_PORT || '4209', 10);
 
-export default defineConfig(() => ({
-  root: __dirname,
-  cacheDir: '../node_modules/.vite/ui-initiative-resource',
-  server: {
-    port: uiPort,
-    host: 'localhost',
-  },
-  preview: {
-    port: uiPort,
-    host: 'localhost',
-  },
+  return {
+    root: __dirname,
+    cacheDir: '../node_modules/.vite/ui-initiative-resource',
+    server: {
+      port: uiPort,
+      host: 'localhost',
+      strictPort: false,
+    },
+    preview: {
+      port: uiPort,
+      host: 'localhost',
+    },
   plugins: [
     react(),
     tailwindcss(),
@@ -55,4 +57,5 @@ export default defineConfig(() => ({
       provider: 'v8' as const,
     },
   },
-}));
+  };
+});
