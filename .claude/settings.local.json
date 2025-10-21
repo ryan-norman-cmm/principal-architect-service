@@ -168,7 +168,10 @@
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/design.md)",
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/tasks.md)",
       "Bash(test -f /Users/rnorman/Projects/principal-architect-service/specs/unified-mcp-server/.spec-meta.json)",
-      "Bash(sqlite3:*)"
+      "Bash(sqlite3:*)",
+      "Bash(test:*)",
+      "Bash(paste:*)",
+      "Bash(bc:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

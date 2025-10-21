@@ -1,7 +1,15 @@
 {
   "feature": "initiative-resource",
   "created": "2025-10-20T00:00:00.000Z",
-  "phase": "implementation",
-  "lastUpdated": "2025-10-20T22:15:00.000Z",
-  "branchName": "spec/initiative-resource"
+  "phase": "validation",
+  "lastUpdated": "2025-10-20T22:30:00.000Z",
+  "branchName": "spec/initiative-resource",
+  "validationScore": 73,
+  "validationDate": "2025-10-20T22:30:00.000Z",
+  "validationStatus": "fair",
+  "criticalIssues": [
+    "spec-implementation-mismatch",
+    "missing-e2e-tests",
+    "timeline-exceeds-mvp"
+  ]
 }
