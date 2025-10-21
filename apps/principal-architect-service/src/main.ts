@@ -16,6 +16,22 @@ async function bootstrap() {
       abortOnError: false, // Don't abort on DI errors, log them instead
     });
 
+    // Enable CORS for development and production
+    const allowedOrigins = [
+      'http://localhost:4209', // Local development UI
+      'http://localhost:4210', // UI fallback port
+      'http://localhost:4200', // Default Vite dev port
+      process.env.FRONTEND_URL, // Production frontend URL
+    ].filter(Boolean);
+
+    app.enableCors({
+      origin: allowedOrigins,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      credentials: true,
+      optionsSuccessStatus: 200,
+    });
+
     // Set global prefix
     const globalPrefix = 'api';
     app.setGlobalPrefix(globalPrefix);
