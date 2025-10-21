@@ -1,5 +1,8 @@
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { InitiativeResource } from '../initiative-resources/entities/initiative-resource.entity';
+import { ProductRequirement } from '../product-requirements/entities/product-requirement.entity';
+import { TechnicalRequirement } from '../technical-requirements/entities/technical-requirement.entity';
+import { BusinessRuleDocument } from '../business-rule-documents/entities/business-rule-document.entity';
 
 export const getDatabaseConfig = (): TypeOrmModuleOptions => {
   const isTest = process.env.NODE_ENV === 'test';
@@ -21,7 +24,12 @@ export const getDatabaseConfig = (): TypeOrmModuleOptions => {
   return {
     type: 'sqlite',
     database: dbPath,
-    entities: [InitiativeResource],
+    entities: [
+      InitiativeResource,
+      ProductRequirement,
+      TechnicalRequirement,
+      BusinessRuleDocument,
+    ],
     synchronize: true, // Auto-create tables (dev/test only)
     logging: process.env.NODE_ENV === 'development',
     dropSchema: isTest, // Clean test database on each run

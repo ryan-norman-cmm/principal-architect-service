@@ -9,35 +9,17 @@ describe('ProductRequirementsService', () => {
   let service: ProductRequirementsService;
   let storage: any;
 
-  const mockProductRequirement: ProductRequirementsDocument & { _id: string } =
-    {
-      _id: 'test-id',
-      project_metadata: {
-        project_name: 'Test Product',
-        document_version: '1.0',
-        created_date: '2024-01-01',
-        last_modified: '2024-01-01',
-        author: 'Test Owner',
-      },
-      feature_summary: {},
-      requirement_open_items: [],
-      problem_and_solution: {},
-      users_and_stakeholders: {},
-      workflows: [],
-      ui_requirements: {},
-      notifications: {},
-      access_permissions: {},
-      services_integrations: {},
-      requirements_priority: {},
-      open_questions_risks: {},
-      appendix: {},
-    };
-
-  const mockCreateDto: CreateProductRequirementsDto = {
+  const mockProductRequirement: ProductRequirementsDocument & {
+    _id: string;
+    initiativeId: string;
+  } = {
+    _id: 'test-id',
+    initiativeId: 'test-initiative-id',
     project_metadata: {
       project_name: 'Test Product',
       document_version: '1.0',
       created_date: '2024-01-01',
+      last_modified: '2024-01-01',
       author: 'Test Owner',
     },
     feature_summary: {},
@@ -54,6 +36,29 @@ describe('ProductRequirementsService', () => {
     appendix: {},
   };
 
+  const mockCreateDto: CreateProductRequirementsDto & { initiativeId: string } =
+    {
+      initiativeId: 'test-initiative-id',
+      project_metadata: {
+        project_name: 'Test Product',
+        document_version: '1.0',
+        created_date: '2024-01-01',
+        author: 'Test Owner',
+      },
+      feature_summary: {},
+      requirement_open_items: [],
+      problem_and_solution: {},
+      users_and_stakeholders: {},
+      workflows: [],
+      ui_requirements: {},
+      notifications: {},
+      access_permissions: {},
+      services_integrations: {},
+      requirements_priority: {},
+      open_questions_risks: {},
+      appendix: {},
+    };
+
   beforeEach(async () => {
     const mockStorage = {
       save: vi.fn(),
@@ -63,8 +68,22 @@ describe('ProductRequirementsService', () => {
       delete: vi.fn(),
     };
 
+    const mockInitiativeResourcesService = {
+      findOne: vi.fn().mockResolvedValue({ id: 'test-initiative-id' }),
+    };
+
+    const mockRepository = {
+      create: vi.fn(),
+      save: vi.fn(),
+      findOne: vi.fn(),
+    };
+
     storage = mockStorage;
-    service = new ProductRequirementsService(storage as any);
+    service = new ProductRequirementsService(
+      storage as any,
+      mockRepository as any,
+      mockInitiativeResourcesService as any
+    );
   });
 
   afterEach(() => {

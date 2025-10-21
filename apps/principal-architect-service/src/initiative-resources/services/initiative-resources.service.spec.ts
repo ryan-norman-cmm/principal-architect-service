@@ -4,6 +4,9 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { InitiativeResourcesService } from './initiative-resources.service';
 import { InitiativeResource } from '../entities/initiative-resource.entity';
+import { ProductRequirement } from '../../product-requirements/entities/product-requirement.entity';
+import { TechnicalRequirement } from '../../technical-requirements/entities/technical-requirement.entity';
+import { BusinessRuleDocument } from '../../business-rule-documents/entities/business-rule-document.entity';
 import type {
   CreateInitiativeResourceDto,
   UpdateInitiativeResourceDto,
@@ -42,6 +45,24 @@ describe('InitiativeResourcesService', () => {
             find: vi.fn(),
             findOne: vi.fn(),
             remove: vi.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(ProductRequirement),
+          useValue: {
+            find: vi.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(TechnicalRequirement),
+          useValue: {
+            find: vi.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(BusinessRuleDocument),
+          useValue: {
+            find: vi.fn(),
           },
         },
       ],

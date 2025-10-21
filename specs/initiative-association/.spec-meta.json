@@ -1,0 +1,8 @@
+{
+  "feature": "initiative-association",
+  "created": "2025-10-21T00:00:00.000Z",
+  "phase": "implementation",
+  "lastUpdated": "2025-10-21T18:00:00.000Z",
+  "branchName": "spec/initiative-association",
+  "notes": "Spec updated to reflect hybrid storage approach - enhancing existing modules rather than creating new ones"
+}

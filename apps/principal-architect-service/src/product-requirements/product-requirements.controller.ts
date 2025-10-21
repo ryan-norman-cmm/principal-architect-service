@@ -10,6 +10,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ProductRequirementsService } from './product-requirements.service';
+import { ProductRequirement } from './entities/product-requirement.entity';
 import {
   CreateProductRequirementsDto,
   UpdateProductRequirementsDto,
@@ -27,7 +28,11 @@ export class ProductRequirementsController {
   create(
     @Body() createProductRequirementsDto: CreateProductRequirementsDto
   ): Promise<ProductRequirementsDocument> {
-    return this.productRequirementsService.create(createProductRequirementsDto);
+    return this.productRequirementsService.create(
+      createProductRequirementsDto as CreateProductRequirementsDto & {
+        initiativeId: string;
+      }
+    );
   }
 
   @Get()
@@ -35,8 +40,15 @@ export class ProductRequirementsController {
     return this.productRequirementsService.findAll();
   }
 
+  @Get('initiative/:initiativeId')
+  findByInitiative(
+    @Param('initiativeId') initiativeId: string
+  ): Promise<ProductRequirement[]> {
+    return this.productRequirementsService.findByInitiativeId(initiativeId);
+  }
+
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<ProductRequirementsDocument> {
+  async findOne(@Param('id') id: string): Promise<ProductRequirementsDocument> {
     return this.productRequirementsService.findOne(id);
   }
 

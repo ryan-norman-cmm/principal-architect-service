@@ -6,12 +6,21 @@ import {
   CreateInitiativeResourceDto,
   UpdateInitiativeResourceDto,
 } from '../dto/create-initiative-resource.dto';
+import { ProductRequirement } from '../../product-requirements/entities/product-requirement.entity';
+import { TechnicalRequirement } from '../../technical-requirements/entities/technical-requirement.entity';
+import { BusinessRuleDocument } from '../../business-rule-documents/entities/business-rule-document.entity';
 
 @Injectable()
 export class InitiativeResourcesService {
   constructor(
     @InjectRepository(InitiativeResource)
-    private readonly repository: Repository<InitiativeResource>
+    private readonly repository: Repository<InitiativeResource>,
+    @InjectRepository(ProductRequirement)
+    private readonly productRequirementRepository: Repository<ProductRequirement>,
+    @InjectRepository(TechnicalRequirement)
+    private readonly technicalRequirementRepository: Repository<TechnicalRequirement>,
+    @InjectRepository(BusinessRuleDocument)
+    private readonly businessRuleDocumentRepository: Repository<BusinessRuleDocument>
   ) {}
 
   async create(dto: CreateInitiativeResourceDto): Promise<InitiativeResource> {
@@ -33,6 +42,37 @@ export class InitiativeResourcesService {
       );
     }
     return resource;
+  }
+
+  async getAllResourcesForInitiative(initiativeId: string): Promise<{
+    initiative: InitiativeResource;
+    productRequirements: ProductRequirement[];
+    technicalRequirements: TechnicalRequirement[];
+    businessRuleDocuments: BusinessRuleDocument[];
+  }> {
+    // Verify initiative exists
+    const initiative = await this.findOne(initiativeId);
+
+    // Fetch all associated resources in parallel
+    const [productRequirements, technicalRequirements, businessRuleDocuments] =
+      await Promise.all([
+        this.productRequirementRepository.find({
+          where: { initiativeId },
+        }),
+        this.technicalRequirementRepository.find({
+          where: { initiativeId },
+        }),
+        this.businessRuleDocumentRepository.find({
+          where: { initiativeId },
+        }),
+      ]);
+
+    return {
+      initiative,
+      productRequirements,
+      technicalRequirements,
+      businessRuleDocuments,
+    };
   }
 
   async update(
