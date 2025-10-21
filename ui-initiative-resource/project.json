@@ -30,7 +30,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "ui-initiative-resource:build",
-        "port": 4209
+        "port": 4209,
+        "host": "localhost"
       },
       "configurations": {
         "development": {
