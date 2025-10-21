@@ -39,6 +39,7 @@ npx nx build ui-initiative-resource --configuration=production
 ### Build Configuration
 
 The production build includes:
+
 - ✅ Code minification
 - ✅ Tree shaking
 - ✅ Asset optimization
@@ -61,18 +62,21 @@ npx nx preview ui-initiative-resource
 Create environment-specific `.env` files:
 
 **Development (.env.development)**
+
 ```env
 VITE_API_BASE_URL=http://localhost:3000
 VITE_ENV=development
 ```
 
 **Staging (.env.staging)**
+
 ```env
 VITE_API_BASE_URL=https://api-staging.example.com
 VITE_ENV=staging
 ```
 
 **Production (.env.production)**
+
 ```env
 VITE_API_BASE_URL=https://api.example.com
 VITE_ENV=production
@@ -184,12 +188,13 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8080:80"
+      - '8080:80'
     environment:
       - VITE_API_BASE_URL=https://api.example.com
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      test:
+        ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost/']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -213,13 +218,12 @@ vercel --prod
 ```
 
 **vercel.json**
+
 ```json
 {
   "buildCommand": "npx nx build ui-initiative-resource --configuration=production",
   "outputDirectory": "dist/ui-initiative-resource",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -235,6 +239,7 @@ vercel --prod
 #### Netlify
 
 **netlify.toml**
+
 ```toml
 [build]
   command = "npx nx build ui-initiative-resource --configuration=production"
@@ -322,34 +327,40 @@ jobs:
 Before deploying to production:
 
 ### Code Quality
+
 - [ ] All tests passing (`npm test`)
 - [ ] No linting errors (`npm run lint`)
 - [ ] TypeScript compilation successful (`npm run typecheck`)
 - [ ] E2E tests passing (`npm run test:e2e`)
 
 ### Performance
+
 - [ ] Bundle size optimized (< 500KB gzipped)
 - [ ] Load time < 2 seconds
 - [ ] Lighthouse score > 90
 
 ### Security
+
 - [ ] API endpoints use HTTPS
 - [ ] No sensitive data in source code
 - [ ] Security headers configured
 - [ ] Dependencies updated (`npm audit`)
 
 ### Configuration
+
 - [ ] Environment variables configured
 - [ ] API base URL set correctly
 - [ ] Error tracking configured (Sentry, etc.)
 - [ ] Analytics configured (GA, etc.)
 
 ### Accessibility
+
 - [ ] WCAG 2.1 AA compliance verified
 - [ ] Screen reader tested
 - [ ] Keyboard navigation working
 
 ### Documentation
+
 - [ ] README.md updated
 - [ ] DEPLOYMENT.md updated
 - [ ] API documentation reviewed
@@ -408,12 +419,14 @@ getTTFB(console.log);
 ### Build Failures
 
 **Issue**: Build fails with "out of memory"
+
 ```bash
 # Solution: Increase Node memory
 NODE_OPTIONS="--max-old-space-size=4096" npx nx build ui-initiative-resource --configuration=production
 ```
 
 **Issue**: Missing environment variables
+
 ```bash
 # Solution: Verify .env file exists
 cat .env.production
@@ -425,18 +438,21 @@ VITE_API_BASE_URL=https://api.example.com npx nx build ui-initiative-resource --
 ### Deployment Issues
 
 **Issue**: 404 on page refresh (SPA routing)
+
 ```
 Solution: Configure server to redirect all routes to index.html
 See nginx.conf or vercel.json examples above
 ```
 
 **Issue**: API CORS errors
+
 ```
 Solution: Ensure backend allows requests from deployed domain
 Configure CORS headers on backend
 ```
 
 **Issue**: Assets not loading
+
 ```
 Solution: Check base path in vite.config.ts
 Set correct public path for CDN/subdirectory deployments
@@ -445,6 +461,7 @@ Set correct public path for CDN/subdirectory deployments
 ### Performance Issues
 
 **Issue**: Slow initial load
+
 ```
 Solutions:
 1. Enable CDN for static assets
@@ -455,6 +472,7 @@ Solutions:
 ```
 
 **Issue**: API timeout
+
 ```
 Solutions:
 1. Increase Axios timeout in apiClient.ts
@@ -483,6 +501,7 @@ aws cloudfront create-invalidation --distribution-id ID --paths "/*"
 ## Support
 
 For deployment issues:
+
 - Check logs: `docker logs ui-initiative-resource`
 - Review monitoring dashboards
 - Contact DevOps team

@@ -5,13 +5,19 @@ test.describe('Search Functionality', () => {
     await page.goto('/');
 
     // Wait for page to load
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
   });
 
-  test('should filter initiatives when typing in search box', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+  test('should filter initiatives when typing in search box', async ({
+    page,
+  }) => {
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Count initial items
     const initialItems = page.getByRole('listitem');
@@ -23,7 +29,10 @@ test.describe('Search Functionality', () => {
     }
 
     // Get first initiative name
-    const firstName = await initialItems.first().locator('h3, [class*="title"]').textContent();
+    const firstName = await initialItems
+      .first()
+      .locator('h3, [class*="title"]')
+      .textContent();
 
     if (firstName) {
       // Search for first word of the name
@@ -42,8 +51,12 @@ test.describe('Search Functionality', () => {
     }
   });
 
-  test('should show empty state when no results match search', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+  test('should show empty state when no results match search', async ({
+    page,
+  }) => {
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Type nonsensical search term
     await searchInput.fill('xyznonexistent12345');
@@ -55,21 +68,31 @@ test.describe('Search Functionality', () => {
     await expect(page.getByText('No results found')).toBeVisible();
   });
 
-  test('should display clear button when search has value', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+  test('should display clear button when search has value', async ({
+    page,
+  }) => {
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Initially no clear button
-    await expect(page.getByRole('button', { name: 'Clear search' })).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Clear search' })
+    ).toBeHidden();
 
     // Type in search
     await searchInput.fill('test');
 
     // Clear button should appear
-    await expect(page.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Clear search' })
+    ).toBeVisible();
   });
 
   test('should clear search when clear button is clicked', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Type in search
     await searchInput.fill('test');
@@ -82,11 +105,15 @@ test.describe('Search Functionality', () => {
     await expect(searchInput).toHaveValue('');
 
     // Clear button should be hidden
-    await expect(page.getByRole('button', { name: 'Clear search' })).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Clear search' })
+    ).toBeHidden();
   });
 
   test('should update results count dynamically', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     const initialItems = page.getByRole('listitem');
     const initialCount = await initialItems.count();
@@ -97,7 +124,10 @@ test.describe('Search Functionality', () => {
     }
 
     // Get first initiative name
-    const firstName = await initialItems.first().locator('h3, [class*="title"]').textContent();
+    const firstName = await initialItems
+      .first()
+      .locator('h3, [class*="title"]')
+      .textContent();
 
     if (firstName) {
       // Search for first word
@@ -105,7 +135,9 @@ test.describe('Search Functionality', () => {
       await searchInput.fill(searchTerm);
 
       // Should show results count
-      const resultsText = await page.getByText(/\d+ result.*found/i).textContent();
+      const resultsText = await page
+        .getByText(/\d+ result.*found/i)
+        .textContent();
       expect(resultsText).toBeTruthy();
 
       // Clear search
@@ -117,7 +149,9 @@ test.describe('Search Functionality', () => {
   });
 
   test('should be case-insensitive', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     const initialItems = page.getByRole('listitem');
     const initialCount = await initialItems.count();
@@ -127,7 +161,10 @@ test.describe('Search Functionality', () => {
       test.skip();
     }
 
-    const firstName = await initialItems.first().locator('h3, [class*="title"]').textContent();
+    const firstName = await initialItems
+      .first()
+      .locator('h3, [class*="title"]')
+      .textContent();
 
     if (firstName) {
       const searchTerm = firstName.split(' ')[0];
@@ -146,7 +183,9 @@ test.describe('Search Functionality', () => {
   });
 
   test('should search in both name and description', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     const initialItems = page.getByRole('listitem');
     const initialCount = await initialItems.count();
@@ -162,7 +201,7 @@ test.describe('Search Functionality', () => {
 
     if (description && description !== 'No description available') {
       // Search for word from description
-      const descriptionWords = description.split(' ').filter((w) => w.length > 3);
+      const descriptionWords = description.split(' ').filter(w => w.length > 3);
 
       if (descriptionWords.length > 0) {
         await searchInput.fill(descriptionWords[0]);
@@ -175,7 +214,9 @@ test.describe('Search Functionality', () => {
   });
 
   test('should preserve search term on page interaction', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Enter search term
     await searchInput.fill('test search');
@@ -187,15 +228,22 @@ test.describe('Search Functionality', () => {
     await expect(searchInput).toHaveValue('test search');
   });
 
-  test('should show singular vs plural results text correctly', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+  test('should show singular vs plural results text correctly', async ({
+    page,
+  }) => {
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     const initialItems = page.getByRole('listitem');
     const initialCount = await initialItems.count();
 
     if (initialCount >= 2) {
       // Get first initiative name
-      const firstName = await initialItems.first().locator('h3, [class*="title"]').textContent();
+      const firstName = await initialItems
+        .first()
+        .locator('h3, [class*="title"]')
+        .textContent();
 
       if (firstName) {
         // Search for exact name to potentially get 1 result

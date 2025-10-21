@@ -13,14 +13,21 @@ import { useSearch } from '../hooks/useSearch';
  * Includes search, loading states, error handling, and data display
  */
 export const DashboardPage = () => {
-  const { data: initiatives = [], isLoading, isError, error, refetch } = useInitiatives();
-  const { searchTerm, setSearchTerm, filteredInitiatives, resultsCount } = useSearch(initiatives);
+  const {
+    data: initiatives = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useInitiatives();
+  const { searchTerm, setSearchTerm, filteredInitiatives, resultsCount } =
+    useSearch(initiatives);
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className='space-y-6'>
         {/* Search Bar */}
-        <div className="max-w-2xl">
+        <div className='max-w-2xl'>
           <SearchBar
             value={searchTerm}
             onChange={setSearchTerm}

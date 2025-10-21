@@ -45,11 +45,18 @@ describe('DashboardPage', () => {
   });
 
   it('should render loading state initially', () => {
-    vi.mocked(apiClient.get).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(apiClient.get).mockImplementation(
+      () =>
+        new Promise(() => {
+          // Intentionally empty - creates pending promise
+        })
+    );
 
     render(<DashboardPage />, { wrapper: createWrapper() });
 
-    expect(screen.getByRole('status', { name: 'Loading initiatives' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeInTheDocument();
   });
 
   it('should render initiatives after successful fetch', async () => {
@@ -70,7 +77,9 @@ describe('DashboardPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Error Loading Data')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Retry loading data' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Retry loading data' })
+      ).toBeInTheDocument();
     });
   });
 
@@ -87,7 +96,9 @@ describe('DashboardPage', () => {
       expect(screen.getByText('Error Loading Data')).toBeInTheDocument();
     });
 
-    const retryButton = screen.getByRole('button', { name: 'Retry loading data' });
+    const retryButton = screen.getByRole('button', {
+      name: 'Retry loading data',
+    });
     await user.click(retryButton);
 
     await waitFor(() => {
@@ -106,12 +117,16 @@ describe('DashboardPage', () => {
       expect(screen.getByText('Cloud Migration')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = screen.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
     await user.type(searchInput, 'Cloud');
 
     await waitFor(() => {
       expect(screen.getByText('Cloud Migration')).toBeInTheDocument();
-      expect(screen.queryByText('Security Enhancement')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Security Enhancement')
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -126,11 +141,15 @@ describe('DashboardPage', () => {
       expect(screen.getByText('Cloud Migration')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = screen.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
     await user.type(searchInput, 'nonexistent');
 
     await waitFor(() => {
-      expect(screen.getByText(/No initiatives found matching/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/No initiatives found matching/)
+      ).toBeInTheDocument();
     });
   });
 
@@ -140,7 +159,9 @@ describe('DashboardPage', () => {
     render(<DashboardPage />, { wrapper: createWrapper() });
 
     await waitFor(() => {
-      expect(screen.getByText('No initiative resources available')).toBeInTheDocument();
+      expect(
+        screen.getByText('No initiative resources available')
+      ).toBeInTheDocument();
     });
   });
 
@@ -163,11 +184,15 @@ describe('DashboardPage', () => {
       expect(screen.getByText('Cloud Migration')).toBeInTheDocument();
     });
 
-    const searchInput = screen.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = screen.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
     await user.type(searchInput, 'Cloud');
 
     await waitFor(() => {
-      expect(screen.queryByText('Security Enhancement')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('Security Enhancement')
+      ).not.toBeInTheDocument();
     });
 
     const clearButton = screen.getByRole('button', { name: 'Clear search' });

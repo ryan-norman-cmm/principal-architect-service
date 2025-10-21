@@ -1,4 +1,11 @@
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../ui/card';
 import { Button } from '../ui/button';
 import { ExternalLink } from 'lucide-react';
 import type { InitiativeResource } from '../../types/initiative';
@@ -15,7 +22,10 @@ interface InitiativeCardProps {
  * @param initiative - Initiative resource data to display
  */
 export const InitiativeCard = ({ initiative }: InitiativeCardProps) => {
-  const truncateDescription = (text: string | undefined, maxLength: number = 150): string => {
+  const truncateDescription = (
+    text: string | undefined,
+    maxLength = 150
+  ): string => {
     if (!text) return 'No description available';
     if (text.length <= maxLength) return text;
     return `${text.substring(0, maxLength)}...`;
@@ -35,56 +45,46 @@ export const InitiativeCard = ({ initiative }: InitiativeCardProps) => {
   };
 
   return (
-    <Card className="h-full flex flex-col hover:shadow-lg transition-shadow duration-200">
+    <Card className='h-full flex flex-col hover:shadow-lg transition-shadow duration-200'>
       <CardHeader>
-        <CardTitle className="text-lg font-semibold line-clamp-2">
+        <CardTitle className='text-lg font-semibold line-clamp-2'>
           {initiative.name}
         </CardTitle>
-        <CardDescription className="text-sm text-gray-500">
+        <CardDescription className='text-sm text-gray-500'>
           Updated: {formatDate(initiative.updatedAt)}
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex-grow">
-        <p className="text-sm text-gray-700 line-clamp-4">
+      <CardContent className='flex-grow'>
+        <p className='text-sm text-gray-700 line-clamp-4'>
           {truncateDescription(initiative.description)}
         </p>
       </CardContent>
 
-      <CardFooter className="flex gap-2 flex-wrap">
+      <CardFooter className='flex gap-2 flex-wrap'>
         {initiative.confluenceUrl && (
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="gap-2"
-          >
+          <Button variant='outline' size='sm' asChild className='gap-2'>
             <a
               href={initiative.confluenceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target='_blank'
+              rel='noopener noreferrer'
               aria-label={`Open Confluence page for ${initiative.name}`}
             >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <ExternalLink className='h-4 w-4' aria-hidden='true' />
               Confluence
             </a>
           </Button>
         )}
 
         {initiative.jiraUrl && (
-          <Button
-            variant="outline"
-            size="sm"
-            asChild
-            className="gap-2"
-          >
+          <Button variant='outline' size='sm' asChild className='gap-2'>
             <a
               href={initiative.jiraUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target='_blank'
+              rel='noopener noreferrer'
               aria-label={`Open Jira page for ${initiative.name}`}
             >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              <ExternalLink className='h-4 w-4' aria-hidden='true' />
               Jira
             </a>
           </Button>

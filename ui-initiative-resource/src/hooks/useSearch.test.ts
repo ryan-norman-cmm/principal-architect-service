@@ -44,7 +44,9 @@ describe('useSearch', () => {
     });
 
     expect(result.current.filteredInitiatives).toHaveLength(1);
-    expect(result.current.filteredInitiatives[0].name).toBe('Cloud Migration Initiative');
+    expect(result.current.filteredInitiatives[0].name).toBe(
+      'Cloud Migration Initiative'
+    );
     expect(result.current.resultsCount).toBe(1);
   });
 
@@ -56,7 +58,9 @@ describe('useSearch', () => {
     });
 
     expect(result.current.filteredInitiatives).toHaveLength(1);
-    expect(result.current.filteredInitiatives[0].name).toBe('Security Enhancement');
+    expect(result.current.filteredInitiatives[0].name).toBe(
+      'Security Enhancement'
+    );
   });
 
   it('should be case-insensitive', () => {
@@ -67,7 +71,9 @@ describe('useSearch', () => {
     });
 
     expect(result.current.filteredInitiatives).toHaveLength(1);
-    expect(result.current.filteredInitiatives[0].name).toBe('Mobile App Development');
+    expect(result.current.filteredInitiatives[0].name).toBe(
+      'Mobile App Development'
+    );
   });
 
   it('should handle partial matches', () => {
@@ -89,7 +95,9 @@ describe('useSearch', () => {
     });
 
     expect(result.current.filteredInitiatives).toHaveLength(1);
-    expect(result.current.filteredInitiatives[0].name).toBe('Cloud Migration Initiative');
+    expect(result.current.filteredInitiatives[0].name).toBe(
+      'Cloud Migration Initiative'
+    );
   });
 
   it('should return empty array when no matches found', () => {

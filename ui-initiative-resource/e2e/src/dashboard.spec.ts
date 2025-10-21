@@ -6,21 +6,29 @@ test.describe('Dashboard Page', () => {
   });
 
   test('should display page title', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Initiative Resources' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Initiative Resources' })
+    ).toBeVisible();
   });
 
   test('should display search bar', async ({ page }) => {
-    await expect(page.getByRole('textbox', { name: 'Search initiatives' })).toBeVisible();
+    await expect(
+      page.getByRole('textbox', { name: 'Search initiatives' })
+    ).toBeVisible();
   });
 
   test('should show loading state initially', async ({ page }) => {
     // Check for loading skeleton
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeVisible();
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeVisible();
   });
 
   test('should load and display initiative cards', async ({ page }) => {
     // Wait for loading to complete
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
 
@@ -38,13 +46,17 @@ test.describe('Dashboard Page', () => {
       await expect(firstCard).toBeVisible();
     } else {
       // If no data, should show empty state
-      await expect(page.getByText('No initiative resources available')).toBeVisible();
+      await expect(
+        page.getByText('No initiative resources available')
+      ).toBeVisible();
     }
   });
 
   test('should display initiative details correctly', async ({ page }) => {
     // Wait for loading to complete
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
 
@@ -64,23 +76,30 @@ test.describe('Dashboard Page', () => {
 
   test('should handle error state gracefully', async ({ page, context }) => {
     // Simulate network failure
-    await context.route('**/initiative-resources', (route) => {
+    await context.route('**/initiative-resources', route => {
       route.abort();
     });
 
     await page.goto('/');
 
     // Should display error message
-    await expect(page.getByText('Error Loading Data')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Error Loading Data')).toBeVisible({
+      timeout: 10000,
+    });
 
     // Should have retry button
-    await expect(page.getByRole('button', { name: 'Retry loading data' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Retry loading data' })
+    ).toBeVisible();
   });
 
-  test('should retry loading data when retry button is clicked', async ({ page, context }) => {
+  test('should retry loading data when retry button is clicked', async ({
+    page,
+    context,
+  }) => {
     let requestCount = 0;
 
-    await context.route('**/initiative-resources', (route) => {
+    await context.route('**/initiative-resources', route => {
       requestCount++;
       if (requestCount === 1) {
         route.abort();
@@ -92,21 +111,29 @@ test.describe('Dashboard Page', () => {
     await page.goto('/');
 
     // Wait for error state
-    await expect(page.getByText('Error Loading Data')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Error Loading Data')).toBeVisible({
+      timeout: 10000,
+    });
 
     // Click retry button
     await page.getByRole('button', { name: 'Retry loading data' }).click();
 
     // Should reload successfully
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
   });
 
   test('should have responsive layout', async ({ page }) => {
     // Wait for content to load
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
 
@@ -123,7 +150,9 @@ test.describe('Dashboard Page', () => {
     await page.waitForTimeout(500);
 
     // Page should remain functional at all sizes
-    await expect(page.getByRole('heading', { name: 'Initiative Resources' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Initiative Resources' })
+    ).toBeVisible();
   });
 
   test('should load within performance budget (<2s)', async ({ page }) => {
@@ -132,7 +161,9 @@ test.describe('Dashboard Page', () => {
     await page.goto('/');
 
     // Wait for initial render
-    await expect(page.getByRole('heading', { name: 'Initiative Resources' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Initiative Resources' })
+    ).toBeVisible();
 
     const loadTime = Date.now() - startTime;
 

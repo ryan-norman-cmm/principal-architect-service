@@ -12,15 +12,17 @@ interface InitiativeCardsGridProps {
  *
  * @param initiatives - Array of initiative resources to display
  */
-export const InitiativeCardsGrid = ({ initiatives }: InitiativeCardsGridProps) => {
+export const InitiativeCardsGrid = ({
+  initiatives,
+}: InitiativeCardsGridProps) => {
   return (
     <div
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      role="list"
-      aria-label="Initiative resources list"
+      className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+      role='list'
+      aria-label='Initiative resources list'
     >
-      {initiatives.map((initiative) => (
-        <div key={initiative.id} role="listitem">
+      {initiatives.map(initiative => (
+        <div key={initiative.id} role='listitem'>
           <InitiativeCard initiative={initiative} />
         </div>
       ))}

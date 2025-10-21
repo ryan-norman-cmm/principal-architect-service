@@ -79,7 +79,7 @@ describe('apiClient', () => {
 
       try {
         await apiClient.get('/test-unauthorized');
-      } catch (error) {
+      } catch {
         // Expected to throw
       }
 

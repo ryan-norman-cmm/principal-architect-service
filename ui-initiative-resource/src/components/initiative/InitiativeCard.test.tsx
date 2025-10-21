@@ -39,7 +39,10 @@ describe('InitiativeCard', () => {
   it('should render Confluence link when confluenceUrl is provided', () => {
     render(<InitiativeCard initiative={mockInitiative} />);
     const confluenceLink = screen.getByRole('link', { name: /Confluence/i });
-    expect(confluenceLink).toHaveAttribute('href', 'https://confluence.example.com/page1');
+    expect(confluenceLink).toHaveAttribute(
+      'href',
+      'https://confluence.example.com/page1'
+    );
     expect(confluenceLink).toHaveAttribute('target', '_blank');
     expect(confluenceLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
@@ -47,7 +50,10 @@ describe('InitiativeCard', () => {
   it('should render Jira link when jiraUrl is provided', () => {
     render(<InitiativeCard initiative={mockInitiative} />);
     const jiraLink = screen.getByRole('link', { name: /Jira/i });
-    expect(jiraLink).toHaveAttribute('href', 'https://jira.example.com/ticket1');
+    expect(jiraLink).toHaveAttribute(
+      'href',
+      'https://jira.example.com/ticket1'
+    );
     expect(jiraLink).toHaveAttribute('target', '_blank');
     expect(jiraLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
@@ -59,7 +65,9 @@ describe('InitiativeCard', () => {
     };
 
     render(<InitiativeCard initiative={initiativeWithoutConfluence} />);
-    expect(screen.queryByRole('link', { name: /Confluence/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Confluence/i })
+    ).not.toBeInTheDocument();
   });
 
   it('should format update date correctly', () => {
@@ -81,11 +89,15 @@ describe('InitiativeCard', () => {
     render(<InitiativeCard initiative={mockInitiative} />);
 
     expect(
-      screen.getByRole('link', { name: `Open Confluence page for ${mockInitiative.name}` })
+      screen.getByRole('link', {
+        name: `Open Confluence page for ${mockInitiative.name}`,
+      })
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('link', { name: `Open Jira page for ${mockInitiative.name}` })
+      screen.getByRole('link', {
+        name: `Open Jira page for ${mockInitiative.name}`,
+      })
     ).toBeInTheDocument();
   });
 });

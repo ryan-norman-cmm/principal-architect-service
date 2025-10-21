@@ -23,12 +23,10 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Routes>
-        <Route path="/" element={<DashboardPage />} />
+        <Route path='/' element={<DashboardPage />} />
       </Routes>
     </QueryClientProvider>
   );
 }
 
 export default App;
-
-

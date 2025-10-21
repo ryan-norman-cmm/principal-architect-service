@@ -7,6 +7,7 @@
 **Target Completion:** 2025-10-28
 
 ## MVP Constraints ✅
+
 - **Max Tables:** 0 (read-only dashboard - uses existing backend)
 - **Max Tasks:** 7 implementation tasks
 - **Timeline:** 5-7 days total
@@ -15,6 +16,7 @@
 ## MVP Implementation (5-7 Days)
 
 ### Task 1: NX React App Setup with Vite, Tailwind, and shadcn/ui
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 4-6 hours
 - **Dependencies:** None
@@ -51,6 +53,7 @@
   - [ ] `apps/ui-initiative-resource/README.md` - Setup and development instructions
 
 ### Task 2: Data Models, API Client, and React Query Integration
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 4-6 hours
 - **Dependencies:** Task 1
@@ -82,6 +85,7 @@
   - [ ] `apps/ui-initiative-resource/.env` - Local environment variables (gitignored)
 
 ### Task 3: Core UI Components (Layout, Cards, Grid)
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 6-8 hours
 - **Dependencies:** Task 2
@@ -95,7 +99,7 @@
   - [ ] AdminLayout component created with header and navigation
   - [ ] InitiativeCard component displays name, description, Confluence link
   - [ ] Description truncated to 150 characters per business rules
-  - [ ] External link has target="_blank" and rel="noopener noreferrer"
+  - [ ] External link has target="\_blank" and rel="noopener noreferrer"
   - [ ] InitiativeCardsGrid displays cards in responsive grid
   - [ ] Grid uses Tailwind: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
   - [ ] LoadingState component shows skeleton cards (6 placeholders)
@@ -115,6 +119,7 @@
   - [ ] `apps/ui-initiative-resource/src/components/feedback/ErrorDisplay.test.tsx`
 
 ### Task 4: Search Functionality and Filtering
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 4-5 hours
 - **Dependencies:** Task 3
@@ -144,6 +149,7 @@
   - [ ] `apps/ui-initiative-resource/src/pages/DashboardPage.test.tsx`
 
 ### Task 5: Loading and Error States Integration
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 3-4 hours
 - **Dependencies:** Task 4
@@ -166,6 +172,7 @@
   - [ ] `apps/ui-initiative-resource/src/App.test.tsx` - Update with integration tests
 
 ### Task 6: E2E Tests with Playwright
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 6-8 hours
 - **Dependencies:** Task 5
@@ -200,6 +207,7 @@
   - [ ] `apps/ui-initiative-resource-e2e/src/fixtures/mockData.ts` - Test data fixtures
 
 ### Task 7: Final Integration, Polish, and Deployment Preparation
+
 - **Status:** [ ] Not Started
 - **Estimated Time:** 3-4 hours
 - **Dependencies:** Task 6
@@ -226,6 +234,7 @@
   - [ ] `specs/ui-initiative-resource/IMPLEMENTATION_NOTES.md` - Implementation decisions
 
 ## Completion Checklist
+
 - [ ] All 7 tasks completed
 - [ ] All acceptance criteria met
 - [ ] Unit tests passing (80%+ coverage)
@@ -239,6 +248,7 @@
 - [ ] Ready for deployment
 
 ## Notes
+
 - This is the first React app in the monorepo - establishes patterns for future apps
 - Focus on TDD throughout: Red → Green → Refactor for every component/hook
 - Use MSW (Mock Service Worker) for API mocking in tests
@@ -247,6 +257,7 @@
 - Ensure path aliases work in both Vite (runtime) and TypeScript (compile-time)
 
 ## Risk Assessment
+
 - **High Risk:**
   - shadcn/ui CLI may not work in Nx monorepo (Mitigation: Manual component installation)
   - Path alias configuration can be tricky (Mitigation: Configure in both tsconfig and vite.config)
@@ -262,7 +273,9 @@
   - Run E2E tests on CI to catch integration issues early
 
 ## TDD Approach Summary
+
 Every task follows the Red-Green-Refactor cycle:
+
 1. **Red:** Write failing tests first (unit, integration, or E2E)
 2. **Green:** Write minimal code to make tests pass
 3. **Refactor:** Clean up code while keeping tests green

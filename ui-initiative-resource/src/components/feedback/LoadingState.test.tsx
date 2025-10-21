@@ -20,7 +20,9 @@ describe('LoadingState', () => {
 
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.getByLabelText('Loading initiatives')).toBeInTheDocument();
-    expect(screen.getByText('Loading initiative resources...')).toBeInTheDocument();
+    expect(
+      screen.getByText('Loading initiative resources...')
+    ).toBeInTheDocument();
   });
 
   it('should apply responsive grid classes', () => {

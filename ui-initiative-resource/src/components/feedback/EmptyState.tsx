@@ -24,21 +24,19 @@ export const EmptyState = ({ message, searchTerm }: EmptyStateProps) => {
 
   return (
     <div
-      className="flex flex-col items-center justify-center py-16 px-4"
-      role="status"
-      aria-live="polite"
+      className='flex flex-col items-center justify-center py-16 px-4'
+      role='status'
+      aria-live='polite'
     >
-      <div className="text-center max-w-md">
+      <div className='text-center max-w-md'>
         <FileQuestion
-          className="h-16 w-16 text-gray-400 mx-auto mb-4"
-          aria-hidden="true"
+          className='h-16 w-16 text-gray-400 mx-auto mb-4'
+          aria-hidden='true'
         />
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <h3 className='text-lg font-semibold text-gray-900 mb-2'>
           {message || defaultMessage}
         </h3>
-        <p className="text-sm text-gray-600">
-          {description}
-        </p>
+        <p className='text-sm text-gray-600'>{description}</p>
       </div>
     </div>
   );

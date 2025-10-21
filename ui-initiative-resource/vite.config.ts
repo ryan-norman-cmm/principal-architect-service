@@ -3,20 +3,26 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../node_modules/.vite/ui-initiative-resource',
-  server:{
+  server: {
     port: 4200,
     host: 'localhost',
   },
-  preview:{
+  preview: {
     port: 4200,
     host: 'localhost',
   },
-  plugins: [react(), nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],
+  plugins: [
+    react(),
+    tailwindcss(),
+    nxViteTsPaths(),
+    nxCopyAssetsPlugin(['*.md']),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -45,6 +51,6 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../coverage/ui-initiative-resource',
       provider: 'v8' as const,
-    }
+    },
   },
 }));

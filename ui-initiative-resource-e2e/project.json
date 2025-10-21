@@ -3,9 +3,7 @@
   "$schema": "../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "ui-initiative-resource-e2e/src",
-  "implicitDependencies": [
-    "ui-initiative-resource"
-  ],
+  "implicitDependencies": ["ui-initiative-resource"],
   "tags": [],
   "// targets": "to see all targets run: nx show project ui-initiative-resource-e2e --web",
   "targets": {}

@@ -5,7 +5,9 @@ test.describe('External Links', () => {
     await page.goto('/');
 
     // Wait for page to load
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
   });
@@ -69,7 +71,9 @@ test.describe('External Links', () => {
   });
 
   test('should have accessible labels for external links', async ({ page }) => {
-    const confluenceLinks = page.getByRole('link', { name: /Open Confluence page for/i });
+    const confluenceLinks = page.getByRole('link', {
+      name: /Open Confluence page for/i,
+    });
     const confluenceCount = await confluenceLinks.count();
 
     if (confluenceCount > 0) {
@@ -118,7 +122,9 @@ test.describe('External Links', () => {
     await newPage.close();
   });
 
-  test('should have security attributes on external links', async ({ page }) => {
+  test('should have security attributes on external links', async ({
+    page,
+  }) => {
     const externalLinks = page.locator('a[target="_blank"]');
     const count = await externalLinks.count();
 

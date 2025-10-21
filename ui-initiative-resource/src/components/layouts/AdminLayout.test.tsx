@@ -11,13 +11,15 @@ describe('AdminLayout', () => {
     );
 
     expect(screen.getByText('Initiative Resources')).toBeInTheDocument();
-    expect(screen.getByText('Manage and view all initiative resources')).toBeInTheDocument();
+    expect(
+      screen.getByText('Manage and view all initiative resources')
+    ).toBeInTheDocument();
   });
 
   it('should render children content', () => {
     render(
       <AdminLayout>
-        <div data-testid="test-content">Test Content</div>
+        <div data-testid='test-content'>Test Content</div>
       </AdminLayout>
     );
 

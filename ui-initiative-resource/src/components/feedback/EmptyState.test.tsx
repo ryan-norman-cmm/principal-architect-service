@@ -6,21 +6,31 @@ describe('EmptyState', () => {
   it('should render default message when no props are provided', () => {
     render(<EmptyState />);
 
-    expect(screen.getByText('No initiative resources available')).toBeInTheDocument();
-    expect(screen.getByText('There are currently no initiative resources to display.')).toBeInTheDocument();
+    expect(
+      screen.getByText('No initiative resources available')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'There are currently no initiative resources to display.'
+      )
+    ).toBeInTheDocument();
   });
 
   it('should render custom message when provided', () => {
-    render(<EmptyState message="Custom empty message" />);
+    render(<EmptyState message='Custom empty message' />);
 
     expect(screen.getByText('Custom empty message')).toBeInTheDocument();
   });
 
   it('should render search-specific message when searchTerm is provided', () => {
-    render(<EmptyState searchTerm="test query" />);
+    render(<EmptyState searchTerm='test query' />);
 
-    expect(screen.getByText('No initiatives found matching "test query"')).toBeInTheDocument();
-    expect(screen.getByText(/Try adjusting your search terms/)).toBeInTheDocument();
+    expect(
+      screen.getByText('No initiatives found matching "test query"')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Try adjusting your search terms/)
+    ).toBeInTheDocument();
   });
 
   it('should have proper ARIA attributes for accessibility', () => {

@@ -12,7 +12,9 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
     await page.goto('/');
 
     // Wait for page to load
-    await expect(page.getByRole('status', { name: 'Loading initiatives' })).toBeHidden({
+    await expect(
+      page.getByRole('status', { name: 'Loading initiatives' })
+    ).toBeHidden({
       timeout: 10000,
     });
   });
@@ -54,9 +56,13 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });
 
-  test('should have proper ARIA labels on interactive elements', async ({ page }) => {
+  test('should have proper ARIA labels on interactive elements', async ({
+    page,
+  }) => {
     // Search input should have label
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
     await expect(searchInput).toBeVisible();
 
     // Clear button should have label (if visible)
@@ -72,7 +78,9 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
   });
 
   test('should have keyboard navigation support', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Tab to search input
     await page.keyboard.press('Tab');
@@ -101,15 +109,17 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
       .include('body')
       .analyze();
 
-    const contrastViolations = accessibilityScanResults.violations.filter((violation) =>
-      violation.id.includes('color-contrast')
+    const contrastViolations = accessibilityScanResults.violations.filter(
+      violation => violation.id.includes('color-contrast')
     );
 
     expect(contrastViolations).toEqual([]);
   });
 
   test('should have proper focus indicators', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Focus the input
     await searchInput.focus();
@@ -159,15 +169,17 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
       .include('input')
       .analyze();
 
-    const labelViolations = accessibilityScanResults.violations.filter((violation) =>
-      violation.id.includes('label')
+    const labelViolations = accessibilityScanResults.violations.filter(
+      violation => violation.id.includes('label')
     );
 
     expect(labelViolations).toEqual([]);
   });
 
   test('should have live regions for dynamic content', async ({ page }) => {
-    const searchInput = page.getByRole('textbox', { name: 'Search initiatives' });
+    const searchInput = page.getByRole('textbox', {
+      name: 'Search initiatives',
+    });
 
     // Type in search
     await searchInput.fill('test');
@@ -181,7 +193,7 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
 
   test('should handle error states accessibly', async ({ page, context }) => {
     // Trigger error
-    await context.route('**/initiative-resources', (route) => {
+    await context.route('**/initiative-resources', route => {
       route.abort();
     });
 
@@ -240,8 +252,8 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
       .withTags(['wcag2a', 'wcag2aa'])
       .analyze();
 
-    const ariaViolations = accessibilityScanResults.violations.filter((violation) =>
-      violation.id.includes('aria')
+    const ariaViolations = accessibilityScanResults.violations.filter(
+      violation => violation.id.includes('aria')
     );
 
     expect(ariaViolations).toEqual([]);
@@ -262,8 +274,12 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
     await page.waitForTimeout(500);
 
     // Page should still be functional
-    await expect(page.getByRole('heading', { name: 'Initiative Resources' })).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Search initiatives' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Initiative Resources' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('textbox', { name: 'Search initiatives' })
+    ).toBeVisible();
 
     // Reset zoom
     await page.evaluate(() => {

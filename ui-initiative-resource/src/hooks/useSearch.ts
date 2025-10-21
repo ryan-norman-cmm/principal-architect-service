@@ -19,9 +19,11 @@ export const useSearch = (initiatives: InitiativeResource[]) => {
 
     const lowerSearchTerm = searchTerm.toLowerCase().trim();
 
-    return initiatives.filter((initiative) => {
+    return initiatives.filter(initiative => {
       const nameMatch = initiative.name.toLowerCase().includes(lowerSearchTerm);
-      const descriptionMatch = initiative.description?.toLowerCase().includes(lowerSearchTerm);
+      const descriptionMatch = initiative.description
+        ?.toLowerCase()
+        .includes(lowerSearchTerm);
 
       return nameMatch || descriptionMatch;
     });

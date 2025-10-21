@@ -91,11 +91,13 @@ graph TB
 **Location**: `/apps/ui-initiative-resource/`
 
 **NX Generator Command**:
+
 ```bash
 nx g @nx/react:app ui-initiative-resource --bundler=vite --routing=true --style=css --unitTestRunner=vitest --e2eTestRunner=playwright
 ```
 
 **Project Configuration** (`project.json`):
+
 ```json
 {
   "name": "ui-initiative-resource",
@@ -126,6 +128,7 @@ nx g @nx/react:app ui-initiative-resource --bundler=vite --routing=true --style=
 ```
 
 **Dependencies**:
+
 - `react` and `react-dom` (^18.2.0)
 - `react-router-dom` (^6.20.0)
 - `@tanstack/react-query` (^5.0.0)
@@ -141,18 +144,21 @@ nx g @nx/react:app ui-initiative-resource --bundler=vite --routing=true --style=
 **Location**: `/apps/ui-initiative-resource/src/pages/DashboardPage.tsx`
 
 **Responsibilities**:
+
 - Orchestrate dashboard layout with AdminLayout
 - Render SearchBar and InitiativeCardsGrid
 - Handle page-level state coordination
 - Provide context for search and filtering
 
 **Dependencies**:
+
 - `AdminLayout` for page structure
 - `SearchBar` for filtering
 - `InitiativeCardsGrid` for data display
 - `useSearch` hook for search state
 
 **Interface**:
+
 ```typescript
 export const DashboardPage: React.FC = () => {
   const { searchTerm, setSearchTerm, filteredData } = useSearch();
@@ -173,16 +179,19 @@ export const DashboardPage: React.FC = () => {
 **Location**: `/apps/ui-initiative-resource/src/components/layouts/AdminLayout.tsx`
 
 **Responsibilities**:
+
 - Provide consistent header and navigation structure
 - Responsive container with proper spacing
 - Semantic HTML structure for accessibility
 - Breadcrumb navigation support
 
 **Dependencies**:
+
 - shadcn/ui components (if header includes Button/DropdownMenu)
 - React Router for navigation links
 
 **Interface**:
+
 ```typescript
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -191,18 +200,16 @@ interface AdminLayoutProps {
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   children,
-  title = 'Initiative Resources'
+  title = 'Initiative Resources',
 }) => {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold">{title}</h1>
+    <div className='min-h-screen bg-background'>
+      <header className='border-b'>
+        <div className='container mx-auto px-4 py-4'>
+          <h1 className='text-2xl font-bold'>{title}</h1>
         </div>
       </header>
-      <main className="container mx-auto px-4 py-8">
-        {children}
-      </main>
+      <main className='container mx-auto px-4 py-8'>{children}</main>
     </div>
   );
 };
@@ -215,25 +222,28 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 **Location**: `/apps/ui-initiative-resource/src/components/initiative/InitiativeCardsGrid.tsx`
 
 **Responsibilities**:
+
 - Display initiative cards in responsive grid
 - Handle loading and error states
 - Implement pagination (12 cards per page per business rules)
 - Support virtualization for 50+ items (via `@tanstack/react-virtual`)
 
 **Dependencies**:
+
 - `useInitiatives` hook from React Query
 - `InitiativeCard` component
 - `LoadingState` and `ErrorDisplay` components
 - shadcn/ui Skeleton for loading
 
 **Interface**:
+
 ```typescript
 interface InitiativeCardsGridProps {
   initiatives: InitiativeResource[];
 }
 
 export const InitiativeCardsGrid: React.FC<InitiativeCardsGridProps> = ({
-  initiatives
+  initiatives,
 }) => {
   const { data, isLoading, error, refetch } = useInitiatives();
 
@@ -241,7 +251,7 @@ export const InitiativeCardsGrid: React.FC<InitiativeCardsGridProps> = ({
   if (error) return <ErrorDisplay error={error} onRetry={refetch} />;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
       {initiatives.map(initiative => (
         <InitiativeCard key={initiative.id} initiative={initiative} />
       ))}
@@ -255,30 +265,34 @@ export const InitiativeCardsGrid: React.FC<InitiativeCardsGridProps> = ({
 **Location**: `/apps/ui-initiative-resource/src/components/initiative/InitiativeCard.tsx`
 
 **Responsibilities**:
+
 - Display single initiative with name, description, and Confluence link
 - Truncate description to 150 characters per business rules
 - Style using shadcn/ui Card component
 - Provide accessible external link with security attributes
 
 **Dependencies**:
+
 - shadcn/ui Card, CardHeader, CardTitle, CardDescription, CardContent
 - React Router Link (if needed for internal navigation)
 
 **Interface**:
+
 ```typescript
 interface InitiativeCardProps {
   initiative: InitiativeResource;
 }
 
 export const InitiativeCard: React.FC<InitiativeCardProps> = ({
-  initiative
+  initiative,
 }) => {
-  const truncatedDescription = initiative.description?.length > 150
-    ? initiative.description.substring(0, 147) + '...'
-    : initiative.description;
+  const truncatedDescription =
+    initiative.description?.length > 150
+      ? initiative.description.substring(0, 147) + '...'
+      : initiative.description;
 
   return (
-    <Card className="h-full hover:shadow-lg transition-shadow">
+    <Card className='h-full hover:shadow-lg transition-shadow'>
       <CardHeader>
         <CardTitle>{initiative.name}</CardTitle>
         <CardDescription>{truncatedDescription}</CardDescription>
@@ -287,13 +301,13 @@ export const InitiativeCard: React.FC<InitiativeCardProps> = ({
         {initiative.confluenceUrl && (
           <a
             href={initiative.confluenceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline flex items-center gap-1"
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-primary underline flex items-center gap-1'
             aria-label={`View ${initiative.name} in Confluence`}
           >
             View in Confluence
-            <ExternalLinkIcon className="h-4 w-4" />
+            <ExternalLinkIcon className='h-4 w-4' />
           </a>
         )}
       </CardContent>
@@ -307,16 +321,19 @@ export const InitiativeCard: React.FC<InitiativeCardProps> = ({
 **Location**: `/apps/ui-initiative-resource/src/components/search/SearchBar.tsx`
 
 **Responsibilities**:
+
 - Provide text input for filtering
 - Real-time search with debouncing (100ms per NFRs)
 - Clear button when search has value
 - Accessible with proper ARIA labels
 
 **Dependencies**:
+
 - shadcn/ui Input component
 - React hooks for controlled input
 
 **Interface**:
+
 ```typescript
 interface SearchBarProps {
   value: string;
@@ -327,24 +344,24 @@ interface SearchBarProps {
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChange,
-  placeholder = 'Search initiatives...'
+  placeholder = 'Search initiatives...',
 }) => {
   return (
-    <div className="relative mb-6">
+    <div className='relative mb-6'>
       <Input
-        type="search"
+        type='search'
         placeholder={placeholder}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="max-w-md"
-        aria-label="Search initiatives"
+        onChange={e => onChange(e.target.value)}
+        className='max-w-md'
+        aria-label='Search initiatives'
       />
       {value && (
         <Button
-          variant="ghost"
-          size="sm"
+          variant='ghost'
+          size='sm'
           onClick={() => onChange('')}
-          className="absolute right-2 top-1/2 -translate-y-1/2"
+          className='absolute right-2 top-1/2 -translate-y-1/2'
         >
           Clear
         </Button>
@@ -359,24 +376,26 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 **Location**: `/apps/ui-initiative-resource/src/components/feedback/LoadingState.tsx`
 
 **Responsibilities**:
+
 - Display skeleton cards during data loading
 - Match grid layout of actual cards
 - Use shadcn/ui Skeleton component
 
 **Interface**:
+
 ```typescript
 export const LoadingState: React.FC = () => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
       {Array.from({ length: 6 }).map((_, i) => (
-        <Card key={i} className="h-full">
+        <Card key={i} className='h-full'>
           <CardHeader>
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-full mt-2" />
-            <Skeleton className="h-4 w-full mt-1" />
+            <Skeleton className='h-6 w-3/4' />
+            <Skeleton className='h-4 w-full mt-2' />
+            <Skeleton className='h-4 w-full mt-1' />
           </CardHeader>
           <CardContent>
-            <Skeleton className="h-4 w-32" />
+            <Skeleton className='h-4 w-32' />
           </CardContent>
         </Card>
       ))}
@@ -390,11 +409,13 @@ export const LoadingState: React.FC = () => {
 **Location**: `/apps/ui-initiative-resource/src/components/feedback/ErrorDisplay.tsx`
 
 **Responsibilities**:
+
 - Display user-friendly error messages
 - Provide retry button
 - Suggest actions for common errors
 
 **Interface**:
+
 ```typescript
 interface ErrorDisplayProps {
   error: Error;
@@ -403,14 +424,14 @@ interface ErrorDisplayProps {
 
 export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
   error,
-  onRetry
+  onRetry,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center py-12">
-      <AlertCircle className="h-12 w-12 text-destructive mb-4" />
-      <h2 className="text-xl font-semibold mb-2">Failed to load initiatives</h2>
-      <p className="text-muted-foreground mb-4">{error.message}</p>
-      <Button onClick={onRetry} variant="default">
+    <div className='flex flex-col items-center justify-center py-12'>
+      <AlertCircle className='h-12 w-12 text-destructive mb-4' />
+      <h2 className='text-xl font-semibold mb-2'>Failed to load initiatives</h2>
+      <p className='text-muted-foreground mb-4'>{error.message}</p>
+      <Button onClick={onRetry} variant='default'>
         Try Again
       </Button>
     </div>
@@ -425,16 +446,19 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
 **Location**: `/apps/ui-initiative-resource/src/hooks/useInitiatives.ts`
 
 **Responsibilities**:
+
 - Fetch initiative resources from API using React Query
 - Handle caching with 5-minute stale time per NFRs
 - Provide loading, error, and data states
 - Support retry logic with exponential backoff
 
 **Dependencies**:
+
 - `@tanstack/react-query`
 - `apiClient` for HTTP requests
 
 **Interface**:
+
 ```typescript
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../lib/apiClient';
@@ -460,7 +484,7 @@ export const useInitiatives = () => {
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: 3,
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 };
 ```
@@ -470,12 +494,14 @@ export const useInitiatives = () => {
 **Location**: `/apps/ui-initiative-resource/src/hooks/useSearch.ts`
 
 **Responsibilities**:
+
 - Manage search state
 - Filter initiatives based on search term
 - Case-insensitive matching on name and description
 - Debounce search for performance
 
 **Interface**:
+
 ```typescript
 import { useState, useMemo } from 'react';
 import { InitiativeResource } from './useInitiatives';
@@ -488,7 +514,7 @@ export const useSearch = (initiatives: InitiativeResource[]) => {
 
     const lowerSearch = searchTerm.toLowerCase();
     return initiatives.filter(
-      (initiative) =>
+      initiative =>
         initiative.name.toLowerCase().includes(lowerSearch) ||
         initiative.description?.toLowerCase().includes(lowerSearch)
     );
@@ -509,19 +535,23 @@ export const useSearch = (initiatives: InitiativeResource[]) => {
 **Location**: `/apps/ui-initiative-resource/src/lib/apiClient.ts`
 
 **Responsibilities**:
+
 - Configure Axios instance with base URL
 - Add authentication interceptor for JWT tokens
 - Handle common error responses
 - Transform request/response data
 
 **Dependencies**:
+
 - `axios` (already in monorepo)
 
 **Interface**:
+
 ```typescript
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -532,20 +562,20 @@ export const apiClient = axios.create({
 
 // Request interceptor for adding auth token
 apiClient.interceptors.request.use(
-  (config) => {
+  config => {
     const token = localStorage.getItem('jwt_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  error => Promise.reject(error)
 );
 
 // Response interceptor for error handling
 apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  response => response,
+  error => {
     if (error.response?.status === 401) {
       // Handle unauthorized - redirect to login
       window.location.href = '/login';
@@ -562,18 +592,18 @@ apiClient.interceptors.response.use(
 **Location**: `/apps/ui-initiative-resource/tailwind.config.js`
 
 **Responsibilities**:
+
 - Configure Tailwind with shadcn/ui theme
 - Define custom colors and spacing
 - Enable JIT mode for optimal bundle size
 
 **Configuration**:
+
 ```javascript
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class'],
-  content: [
-    './src/**/*.{ts,tsx}',
-  ],
+  content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -604,11 +634,13 @@ module.exports = {
 **Location**: `/apps/ui-initiative-resource/src/styles/globals.css`
 
 **Responsibilities**:
+
 - Import Tailwind directives
 - Define CSS custom properties for shadcn/ui
 - Set base styles for HTML elements
 
 **Content**:
+
 ```css
 @tailwind base;
 @tailwind components;
@@ -635,13 +667,13 @@ module.exports = {
 // Location: /apps/ui-initiative-resource/src/types/initiative.ts
 
 export interface InitiativeResource {
-  id: string;                  // UUID from backend
-  name: string;                // Required field
-  description?: string;        // Optional, truncated to 150 chars in UI
-  confluenceUrl?: string;      // Optional external link
-  jiraUrl?: string;            // Optional external link
-  createdAt: string;           // ISO 8601 timestamp
-  updatedAt: string;           // ISO 8601 timestamp
+  id: string; // UUID from backend
+  name: string; // Required field
+  description?: string; // Optional, truncated to 150 chars in UI
+  confluenceUrl?: string; // Optional external link
+  jiraUrl?: string; // Optional external link
+  createdAt: string; // ISO 8601 timestamp
+  updatedAt: string; // ISO 8601 timestamp
 }
 
 export interface InitiativeResourcesResponse {
@@ -672,9 +704,9 @@ interface ErrorResponse {
 
 ### Endpoint Configuration
 
-| Operation | Method | Endpoint                 | Response Type              | Used By           |
-|-----------|--------|--------------------------|----------------------------|-------------------|
-| List All  | GET    | `/initiative-resources`  | `InitiativeResource[]`     | `useInitiatives`  |
+| Operation | Method | Endpoint                | Response Type          | Used By          |
+| --------- | ------ | ----------------------- | ---------------------- | ---------------- |
+| List All  | GET    | `/initiative-resources` | `InitiativeResource[]` | `useInitiatives` |
 
 **Note**: Only read operation is needed for MVP dashboard. Create/Update/Delete operations are out of scope.
 
@@ -823,6 +855,7 @@ sequenceDiagram
 
 **Decision**: Use `@nx/react` with Vite bundler
 **Rationale**:
+
 - Consistent with existing NX monorepo patterns
 - Vite provides fast HMR and optimized builds
 - Already configured for libraries in monorepo (`@nx/vite` plugin in nx.json)
@@ -832,6 +865,7 @@ sequenceDiagram
 
 **Decision**: Use shadcn/ui instead of Material-UI or Ant Design
 **Rationale**:
+
 - Modern, accessible components built on Radix UI
 - Copy-paste approach gives full control over components
 - No runtime dependency - components are in your codebase
@@ -843,6 +877,7 @@ sequenceDiagram
 
 **Decision**: Use `@tanstack/react-query` instead of Redux or Context API
 **Rationale**:
+
 - Purpose-built for server state management
 - Built-in caching, invalidation, and refetching
 - Automatic retry with exponential backoff
@@ -854,6 +889,7 @@ sequenceDiagram
 
 **Decision**: Use Axios instead of native Fetch API
 **Rationale**:
+
 - Already in monorepo dependencies (`axios`: "^1.12.2")
 - Interceptor pattern simplifies auth token injection
 - Better error handling than fetch
@@ -864,6 +900,7 @@ sequenceDiagram
 
 **Decision**: Use Vitest instead of Jest
 **Rationale**:
+
 - Already used for backend testing in monorepo
 - Native Vite integration (faster than Jest with Vite)
 - Compatible API with Jest (easy migration if needed)
@@ -874,6 +911,7 @@ sequenceDiagram
 
 **Decision**: Use Playwright instead of Cypress
 **Rationale**:
+
 - Already configured in NX monorepo (`@nx/playwright` in package.json)
 - Better browser coverage (Chromium, Firefox, WebKit)
 - Native multi-tab support (needed for Confluence link testing)
@@ -884,12 +922,14 @@ sequenceDiagram
 
 **Decision**: Use Vite's `import.meta.env` instead of `process.env`
 **Rationale**:
+
 - Standard approach for Vite applications
 - Type-safe with `vite-env.d.ts`
 - Supports `.env.local` for local overrides
 - `VITE_` prefix prevents accidental exposure of secrets
 
 **Environment Variables**:
+
 ```bash
 # .env
 VITE_API_BASE_URL=http://localhost:3000
@@ -902,6 +942,7 @@ VITE_API_BASE_URL=https://api.production.com
 
 **Decision**: Use React Query + Local State instead of Redux/Zustand
 **Rationale**:
+
 - Dashboard is read-only with simple search filter
 - React Query handles server state
 - `useState` sufficient for search term (local UI state)
@@ -913,11 +954,13 @@ VITE_API_BASE_URL=https://api.production.com
 ### Unit Testing Approach
 
 **Test Stack**:
+
 - Vitest for test runner
 - React Testing Library for component testing
 - MSW (Mock Service Worker) for API mocking
 
 **Test Organization**:
+
 ```
 src/
 ├── components/
@@ -938,12 +981,14 @@ src/
 **Test Scenarios**:
 
 1. **Component Tests**
+
    - InitiativeCard renders name, description, and link
    - SearchBar controlled input updates on change
    - LoadingState displays skeleton cards
    - ErrorDisplay shows error message and retry button
 
 2. **Hook Tests**
+
    - useInitiatives fetches data successfully
    - useInitiatives handles errors with retry
    - useSearch filters case-insensitively
@@ -957,11 +1002,13 @@ src/
 ### E2E Testing Approach
 
 **Test Stack**:
+
 - Playwright for browser automation
 - Test fixtures for predictable data
 - Local test environment with mock backend
 
 **Test Environment Setup**:
+
 ```typescript
 // e2e/fixtures/mockApiServer.ts
 import { rest } from 'msw';
@@ -983,23 +1030,27 @@ export const server = setupServer(
 **Test Scenarios**:
 
 1. **Dashboard Loading Flow** (Story 1)
+
    - Navigate to /dashboard
    - Verify loading skeletons appear
    - Verify cards render with correct data
    - Test responsive layout at 320px, 768px, 1024px viewports
 
 2. **Card Display** (Story 2)
+
    - Verify card shows name prominently
    - Verify description is truncated at 150 characters
    - Verify Confluence link is visible
    - Verify link has `target="_blank"` and `rel="noopener noreferrer"`
 
 3. **External Navigation** (Story 3)
+
    - Click Confluence link
    - Verify new page context opens (Playwright can detect this)
    - Verify original page remains open
 
 4. **Loading States** (Story 4)
+
    - Mock slow API response (2s delay)
    - Verify skeleton cards appear
    - Mock API error
@@ -1015,6 +1066,7 @@ export const server = setupServer(
    - Verify all cards return
 
 **Test Data Requirements** (from requirements):
+
 - Valid initiative with all fields
 - Initiative with missing Confluence URL
 - Initiative with 500+ character description
@@ -1023,11 +1075,13 @@ export const server = setupServer(
 ### Accessibility Testing
 
 **Tools**:
+
 - axe-core via Playwright (`@axe-core/playwright`)
 - Manual keyboard navigation testing
 - Screen reader testing (VoiceOver on Mac, NVDA on Windows)
 
 **Accessibility Criteria**:
+
 - All interactive elements keyboard navigable
 - Proper ARIA labels on search bar and cards
 - Color contrast meets WCAG 2.1 AA (4.5:1 for text)
@@ -1035,6 +1089,7 @@ export const server = setupServer(
 - External link icons have `aria-label`
 
 **Automated Accessibility Tests**:
+
 ```typescript
 // e2e/accessibility.spec.ts
 import { test, expect } from '@playwright/test';
@@ -1126,11 +1181,13 @@ apps/ui-initiative-resource-e2e/          # NX E2E project
 ### Installation Steps
 
 1. **Initialize shadcn/ui in app**:
+
 ```bash
 npx shadcn-ui@latest init
 ```
 
 2. **Install required components**:
+
 ```bash
 npx shadcn-ui@latest add card
 npx shadcn-ui@latest add button
@@ -1139,6 +1196,7 @@ npx shadcn-ui@latest add skeleton
 ```
 
 3. **Configure `components.json`**:
+
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
@@ -1171,11 +1229,10 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,        // 5 minutes (NFR requirement)
-      refetchOnWindowFocus: false,      // Don't refetch on window focus
-      retry: 3,                          // Retry failed requests 3 times
-      retryDelay: (attemptIndex) =>
-        Math.min(1000 * 2 ** attemptIndex, 30000),  // Exponential backoff
+      staleTime: 5 * 60 * 1000, // 5 minutes (NFR requirement)
+      refetchOnWindowFocus: false, // Don't refetch on window focus
+      retry: 3, // Retry failed requests 3 times
+      retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
     },
   },
 });
@@ -1236,8 +1293,11 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
   // Virtual rendering for large lists
   return (
     <div ref={parentRef} style={{ height: '600px', overflow: 'auto' }}>
-      {virtualizer.getVirtualItems().map((virtualRow) => (
-        <InitiativeCard key={virtualRow.key} initiative={initiatives[virtualRow.index]} />
+      {virtualizer.getVirtualItems().map(virtualRow => (
+        <InitiativeCard
+          key={virtualRow.key}
+          initiative={initiatives[virtualRow.index]}
+        />
       ))}
     </div>
   );
@@ -1255,6 +1315,7 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
 - React Query DevTools only in development
 
 **Expected Bundle Sizes**:
+
 - Main bundle: ~150KB gzipped
 - Vendor bundle (React, React Query): ~50KB gzipped
 - Total initial load: ~200KB gzipped
@@ -1264,6 +1325,7 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
 ### 1. Authentication
 
 **Implementation**:
+
 - JWT token stored in `localStorage`
 - Token included in all API requests via interceptor
 - Redirect to login on 401 responses
@@ -1272,6 +1334,7 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
 ### 2. XSS Prevention
 
 **Mitigations**:
+
 - React automatically escapes content in JSX
 - Use `dangerouslySetInnerHTML` only for sanitized content
 - Validate and sanitize any user input (search term)
@@ -1279,6 +1342,7 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
 ### 3. CORS Configuration
 
 **Backend Configuration Required**:
+
 ```typescript
 // apps/principal-architect-service/src/main.ts
 app.enableCors({
@@ -1292,6 +1356,7 @@ app.enableCors({
 ### 4. External Link Security
 
 **Implementation**:
+
 - All external links use `rel="noopener noreferrer"`
 - Prevents reverse tabnapping attacks
 - Example in InitiativeCard component
@@ -1301,11 +1366,13 @@ app.enableCors({
 ### 1. Build Configuration
 
 **Production Build**:
+
 ```bash
 nx build ui-initiative-resource --configuration=production
 ```
 
 **Vite Build Options**:
+
 ```typescript
 // vite.config.ts
 export default defineConfig({
@@ -1328,6 +1395,7 @@ export default defineConfig({
 ### 2. Environment Variables
 
 **Production Environment**:
+
 ```bash
 VITE_API_BASE_URL=https://api.production.com
 ```
@@ -1335,12 +1403,14 @@ VITE_API_BASE_URL=https://api.production.com
 ### 3. Static Hosting
 
 **Recommended Platforms**:
+
 - Vercel (zero-config for Vite)
 - Netlify
 - AWS S3 + CloudFront
 - Nginx static server
 
 **SPA Routing Configuration** (for React Router):
+
 ```nginx
 # nginx.conf
 location / {
@@ -1378,87 +1448,87 @@ location / {
 
 ### Story 1: View Initiative Resources Dashboard
 
-| Requirement                        | Component            | Implementation                                      |
-|------------------------------------|----------------------|-----------------------------------------------------|
-| Grid layout of cards               | InitiativeCardsGrid  | Tailwind grid classes: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` |
-| Admin-like header and navigation   | AdminLayout          | Header with title, semantic HTML structure          |
-| Responsive across viewports        | Tailwind breakpoints | Mobile-first responsive grid                        |
+| Requirement                      | Component            | Implementation                                                     |
+| -------------------------------- | -------------------- | ------------------------------------------------------------------ |
+| Grid layout of cards             | InitiativeCardsGrid  | Tailwind grid classes: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` |
+| Admin-like header and navigation | AdminLayout          | Header with title, semantic HTML structure                         |
+| Responsive across viewports      | Tailwind breakpoints | Mobile-first responsive grid                                       |
 
 ### Story 2: View Initiative Resource Card Details
 
-| Requirement                        | Component        | Implementation                           |
-|------------------------------------|------------------|------------------------------------------|
-| Display name prominently           | InitiativeCard   | CardTitle with larger font size          |
-| Show description (truncated)       | InitiativeCard   | Truncate at 150 chars with ellipsis      |
-| Visible Confluence link            | InitiativeCard   | Link in CardContent with external icon   |
-| Consistent styling with shadcn/ui  | Card components  | shadcn/ui Card, CardHeader, CardContent  |
+| Requirement                       | Component       | Implementation                          |
+| --------------------------------- | --------------- | --------------------------------------- |
+| Display name prominently          | InitiativeCard  | CardTitle with larger font size         |
+| Show description (truncated)      | InitiativeCard  | Truncate at 150 chars with ellipsis     |
+| Visible Confluence link           | InitiativeCard  | Link in CardContent with external icon  |
+| Consistent styling with shadcn/ui | Card components | shadcn/ui Card, CardHeader, CardContent |
 
 ### Story 3: Navigate to Confluence Documentation
 
-| Requirement                  | Component      | Implementation                                    |
-|------------------------------|----------------|---------------------------------------------------|
-| Confluence link opens new tab | InitiativeCard | `target="_blank"`                                |
-| External link security        | InitiativeCard | `rel="noopener noreferrer"`                      |
-| Clearly identifiable link     | InitiativeCard | External link icon, underline, primary color     |
+| Requirement                   | Component      | Implementation                               |
+| ----------------------------- | -------------- | -------------------------------------------- |
+| Confluence link opens new tab | InitiativeCard | `target="_blank"`                            |
+| External link security        | InitiativeCard | `rel="noopener noreferrer"`                  |
+| Clearly identifiable link     | InitiativeCard | External link icon, underline, primary color |
 
 ### Story 4: Handle API Loading States
 
-| Requirement                    | Component     | Implementation                           |
-|--------------------------------|---------------|------------------------------------------|
-| Loading indicator              | LoadingState  | shadcn/ui Skeleton cards                 |
-| Error message on failure       | ErrorDisplay  | Error component with message             |
-| Retry option                   | ErrorDisplay  | Button that calls `refetch()`            |
+| Requirement              | Component    | Implementation                |
+| ------------------------ | ------------ | ----------------------------- |
+| Loading indicator        | LoadingState | shadcn/ui Skeleton cards      |
+| Error message on failure | ErrorDisplay | Error component with message  |
+| Retry option             | ErrorDisplay | Button that calls `refetch()` |
 
 ### Story 5: Search and Filter Initiatives
 
-| Requirement                        | Component      | Implementation                             |
-|------------------------------------|----------------|--------------------------------------------|
-| Real-time filtering                | useSearch hook | useMemo filters on searchTerm change       |
-| Case-insensitive search            | useSearch hook | toLowerCase() before matching              |
-| Clearing search shows all items    | SearchBar      | Clear button sets searchTerm to ''         |
+| Requirement                     | Component      | Implementation                       |
+| ------------------------------- | -------------- | ------------------------------------ |
+| Real-time filtering             | useSearch hook | useMemo filters on searchTerm change |
+| Case-insensitive search         | useSearch hook | toLowerCase() before matching        |
+| Clearing search shows all items | SearchBar      | Clear button sets searchTerm to ''   |
 
 ### Business Rules Implementation
 
-| Business Rule                      | Component           | Implementation                                      |
-|------------------------------------|---------------------|-----------------------------------------------------|
-| Fetch from backend API             | useInitiatives      | apiClient.get('/initiative-resources')              |
-| 12 cards per page with pagination  | InitiativeCardsGrid | Pagination logic (future enhancement for MVP)       |
-| Truncate description at 150 chars  | InitiativeCard      | substring(0, 147) + '...'                           |
-| External links open in new tabs    | InitiativeCard      | target="_blank", rel="noopener noreferrer"          |
-| 3-column grid on desktop           | Tailwind classes    | lg:grid-cols-3                                      |
-| 2-column grid on tablet            | Tailwind classes    | md:grid-cols-2                                      |
-| Single column on mobile            | Tailwind classes    | grid-cols-1                                         |
+| Business Rule                     | Component           | Implementation                                |
+| --------------------------------- | ------------------- | --------------------------------------------- |
+| Fetch from backend API            | useInitiatives      | apiClient.get('/initiative-resources')        |
+| 12 cards per page with pagination | InitiativeCardsGrid | Pagination logic (future enhancement for MVP) |
+| Truncate description at 150 chars | InitiativeCard      | substring(0, 147) + '...'                     |
+| External links open in new tabs   | InitiativeCard      | target="\_blank", rel="noopener noreferrer"   |
+| 3-column grid on desktop          | Tailwind classes    | lg:grid-cols-3                                |
+| 2-column grid on tablet           | Tailwind classes    | md:grid-cols-2                                |
+| Single column on mobile           | Tailwind classes    | grid-cols-1                                   |
 
 ### Non-Functional Requirements Implementation
 
-| NFR                                | Component          | Implementation                                      |
-|------------------------------------|--------------------|----------------------------------------------------|
-| Page load <2s on 3G                | Vite build config  | Code splitting, minification, tree-shaking         |
-| API cache for 5 minutes            | React Query config | staleTime: 5 * 60 * 1000                           |
-| Virtualization for 50+ items       | @tanstack/react-virtual | Conditional rendering based on count          |
-| Auth headers on API calls          | apiClient          | Request interceptor adds JWT token                 |
-| Sanitize user-generated content    | React              | Automatic escaping in JSX                          |
-| CORS configuration                 | Backend setup      | enableCors with allowed origins                    |
-| WCAG 2.1 AA compliance             | Components         | ARIA labels, keyboard navigation, color contrast   |
-| Keyboard navigable                 | shadcn/ui          | Built-in keyboard support                          |
-| ARIA labels and roles              | Components         | aria-label on links, semantic HTML                 |
-| Color contrast ratios              | Tailwind theme     | WCAG AA compliant color palette                    |
-| Support latest 2 browser versions  | Vite config        | target: 'es2015', browserslist config              |
+| NFR                               | Component               | Implementation                                   |
+| --------------------------------- | ----------------------- | ------------------------------------------------ |
+| Page load <2s on 3G               | Vite build config       | Code splitting, minification, tree-shaking       |
+| API cache for 5 minutes           | React Query config      | staleTime: 5 _ 60 _ 1000                         |
+| Virtualization for 50+ items      | @tanstack/react-virtual | Conditional rendering based on count             |
+| Auth headers on API calls         | apiClient               | Request interceptor adds JWT token               |
+| Sanitize user-generated content   | React                   | Automatic escaping in JSX                        |
+| CORS configuration                | Backend setup           | enableCors with allowed origins                  |
+| WCAG 2.1 AA compliance            | Components              | ARIA labels, keyboard navigation, color contrast |
+| Keyboard navigable                | shadcn/ui               | Built-in keyboard support                        |
+| ARIA labels and roles             | Components              | aria-label on links, semantic HTML               |
+| Color contrast ratios             | Tailwind theme          | WCAG AA compliant color palette                  |
+| Support latest 2 browser versions | Vite config             | target: 'es2015', browserslist config            |
 
 ### Test Coverage Traceability
 
-| Test Type         | Component                | File                                  | Coverage                            |
-|-------------------|--------------------------|---------------------------------------|-------------------------------------|
-| Unit tests        | InitiativeCard           | InitiativeCard.test.tsx               | Rendering, truncation, links        |
-| Unit tests        | SearchBar                | SearchBar.test.tsx                    | Input handling, clear button        |
-| Unit tests        | useInitiatives           | useInitiatives.test.ts                | API calls, caching, error handling  |
-| Unit tests        | useSearch                | useSearch.test.ts                     | Filtering logic                     |
-| Integration tests | DashboardPage            | DashboardPage.test.tsx                | Page composition                    |
-| E2E tests         | Dashboard loading        | e2e/dashboard.spec.ts                 | Full flow, responsive layout        |
-| E2E tests         | Search functionality     | e2e/search.spec.ts                    | Real-time filtering                 |
-| E2E tests         | External navigation      | e2e/dashboard.spec.ts                 | Confluence link behavior            |
-| E2E tests         | Loading and error states | e2e/dashboard.spec.ts                 | Skeletons, error display, retry     |
-| Accessibility     | WCAG compliance          | e2e/accessibility.spec.ts             | axe-core audit                      |
+| Test Type         | Component                | File                      | Coverage                           |
+| ----------------- | ------------------------ | ------------------------- | ---------------------------------- |
+| Unit tests        | InitiativeCard           | InitiativeCard.test.tsx   | Rendering, truncation, links       |
+| Unit tests        | SearchBar                | SearchBar.test.tsx        | Input handling, clear button       |
+| Unit tests        | useInitiatives           | useInitiatives.test.ts    | API calls, caching, error handling |
+| Unit tests        | useSearch                | useSearch.test.ts         | Filtering logic                    |
+| Integration tests | DashboardPage            | DashboardPage.test.tsx    | Page composition                   |
+| E2E tests         | Dashboard loading        | e2e/dashboard.spec.ts     | Full flow, responsive layout       |
+| E2E tests         | Search functionality     | e2e/search.spec.ts        | Real-time filtering                |
+| E2E tests         | External navigation      | e2e/dashboard.spec.ts     | Confluence link behavior           |
+| E2E tests         | Loading and error states | e2e/dashboard.spec.ts     | Skeletons, error display, retry    |
+| Accessibility     | WCAG compliance          | e2e/accessibility.spec.ts | axe-core audit                     |
 
 ### Component Dependency Map
 
@@ -1529,6 +1599,7 @@ design.md (This Document)
 **No Critical Gaps** - All requirements from requirements.md are addressed in the design.
 
 **MVP Limitations** (as per requirements):
+
 - No CRUD operations (read-only dashboard)
 - No advanced filtering beyond text search
 - No user preference persistence
@@ -1537,6 +1608,7 @@ design.md (This Document)
 - No pagination UI (will implement when >12 items exist)
 
 **Additional Implementation Beyond Requirements:**
+
 - TypeScript for type safety
 - React Query DevTools for development
 - MSW for API mocking in tests

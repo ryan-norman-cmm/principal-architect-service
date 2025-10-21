@@ -1,10 +1,7 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": [
-      "{projectRoot}/**/*",
-      "sharedGlobals"
-    ],
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": [
       "default",
       "!{projectRoot}/.eslintrc.json",
@@ -33,10 +30,7 @@
           "watchDepsName": "watch-deps"
         }
       },
-      "exclude": [
-        "apps/*",
-        "apps/technical-requirements-mcp-e2e/*"
-      ]
+      "exclude": ["apps/*", "apps/technical-requirements-mcp-e2e/*"]
     },
     {
       "plugin": "@nx/webpack/plugin",
@@ -78,10 +72,7 @@
     },
     {
       "plugin": "@nx/js/typescript",
-      "include": [
-        "apps/*",
-        "apps/technical-requirements-mcp-e2e/*"
-      ],
+      "include": ["apps/*", "apps/technical-requirements-mcp-e2e/*"],
       "options": {
         "typecheck": {
           "targetName": "typecheck"
@@ -97,34 +88,20 @@
   ],
   "targetDefaults": {
     "vitest": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ]
+      "dependsOn": ["^build"]
     },
     "@nx/esbuild:esbuild": {
       "cache": true,
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "production",
-        "^production"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     },
     "@nx/js:tsc": {
       "cache": true,
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "production",
-        "^production"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     }
   },
   "release": {

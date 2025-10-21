@@ -151,26 +151,34 @@ ui-initiative-resource/
 ## Key Components
 
 ### DashboardPage
+
 Main orchestrator component that combines:
+
 - Search functionality
 - Data fetching with React Query
 - Loading/error/empty states
 - Initiative cards grid
 
 ### useInitiatives Hook
+
 React Query hook for fetching initiatives:
+
 - 5-minute stale time
 - Automatic retries (3x)
 - Error handling
 
 ### useSearch Hook
+
 Client-side search/filter:
+
 - Searches name and description
 - Case-insensitive
 - Real-time results count
 
 ### InitiativeCard
+
 Displays single initiative with:
+
 - Name and description (truncated to 150 chars)
 - Update timestamp
 - External links (Confluence, Jira)
@@ -215,6 +223,7 @@ The application is WCAG 2.1 AA compliant:
 - ✅ Responsive and mobile-friendly
 
 Run accessibility tests:
+
 ```bash
 npx playwright test e2e/src/accessibility.spec.ts
 ```
@@ -224,12 +233,14 @@ npx playwright test e2e/src/accessibility.spec.ts
 Target: < 2 seconds initial load time
 
 Optimizations:
+
 - React Query caching (5 min stale, 10 min GC)
 - Code splitting with Vite
 - Lazy loading
 - Optimized bundle size
 
 Monitor performance:
+
 ```bash
 npx nx build ui-initiative-resource --configuration=production
 npx vite-bundle-visualizer

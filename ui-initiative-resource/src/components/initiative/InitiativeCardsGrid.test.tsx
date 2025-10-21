@@ -47,7 +47,9 @@ describe('InitiativeCardsGrid', () => {
   it('should have proper ARIA attributes', () => {
     render(<InitiativeCardsGrid initiatives={mockInitiatives} />);
 
-    const list = screen.getByRole('list', { name: 'Initiative resources list' });
+    const list = screen.getByRole('list', {
+      name: 'Initiative resources list',
+    });
     expect(list).toBeInTheDocument();
 
     const listItems = screen.getAllByRole('listitem');

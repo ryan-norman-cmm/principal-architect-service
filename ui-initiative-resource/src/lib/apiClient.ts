@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 /**
  * Axios instance configured for the principal-architect-service API
@@ -19,14 +20,14 @@ export const apiClient = axios.create({
  * Token is retrieved from localStorage and added to Authorization header
  */
 apiClient.interceptors.request.use(
-  (config) => {
+  config => {
     const token = localStorage.getItem('jwt_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => {
+  error => {
     return Promise.reject(error);
   }
 );
@@ -37,8 +38,8 @@ apiClient.interceptors.request.use(
  * - Other errors: Pass through for component-level handling
  */
 apiClient.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  response => response,
+  error => {
     if (error.response?.status === 401) {
       // Clear invalid token
       localStorage.removeItem('jwt_token');
