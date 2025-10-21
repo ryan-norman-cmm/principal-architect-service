@@ -10,8 +10,8 @@ describe('apiClient', () => {
   });
 
   it('should create axios instance with correct base URL', () => {
-    // Base URL should be resolved to port 3001 on current host
-    expect(apiClient.defaults.baseURL).toBe('http://localhost:3001');
+    // Base URL should be resolved to port 3001/api on current host
+    expect(apiClient.defaults.baseURL).toBe('http://localhost:3001/api');
   });
 
   it('should have correct default headers', () => {

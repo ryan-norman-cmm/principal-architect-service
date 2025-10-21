@@ -9,9 +9,10 @@ const getApiBaseUrl = (): string => {
     const url = new URL(window.location.href);
     // Always use port 3001 for the API, same host as UI
     url.port = '3001';
-    return url.origin;
+    // Include /api prefix for all requests
+    return `${url.origin}/api`;
   }
-  return 'http://localhost:3001';
+  return 'http://localhost:3001/api';
 };
 
 /**
