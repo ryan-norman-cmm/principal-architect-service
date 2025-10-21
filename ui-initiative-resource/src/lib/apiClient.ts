@@ -1,14 +1,25 @@
 import axios from 'axios';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
+/**
+ * Get API base URL at runtime to support dynamic configuration
+ * Resolves to API on port 3001 on the same host as the UI
+ */
+const getApiBaseUrl = (): string => {
+  if (typeof window !== 'undefined') {
+    const url = new URL(window.location.href);
+    // Always use port 3001 for the API, same host as UI
+    url.port = '3001';
+    return url.origin;
+  }
+  return 'http://localhost:3001';
+};
 
 /**
  * Axios instance configured for the principal-architect-service API
  * Includes automatic JWT token injection and error handling
  */
 export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },

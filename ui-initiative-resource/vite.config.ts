@@ -21,41 +21,41 @@ export default defineConfig(() => {
       port: uiPort,
       host: 'localhost',
     },
-  plugins: [
-    react(),
-    tailwindcss(),
-    nxViteTsPaths(),
-    nxCopyAssetsPlugin(['*.md']),
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
+    plugins: [
+      react(),
+      tailwindcss(),
+      nxViteTsPaths(),
+      nxCopyAssetsPlugin(['*.md']),
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
     },
-  },
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
-  build: {
-    outDir: '../dist/ui-initiative-resource',
-    emptyOutDir: true,
-    reportCompressedSize: true,
-    commonjsOptions: {
-      transformMixedEsModules: true,
+    // Uncomment this if you are using workers.
+    // worker: {
+    //  plugins: [ nxViteTsPaths() ],
+    // },
+    build: {
+      outDir: '../dist/ui-initiative-resource',
+      emptyOutDir: true,
+      reportCompressedSize: true,
+      commonjsOptions: {
+        transformMixedEsModules: true,
+      },
     },
-  },
-  test: {
-    name: 'ui-initiative-resource',
-    watch: false,
-    globals: true,
-    environment: 'jsdom',
-    include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    setupFiles: ['./src/test/setup.ts'],
-    reporters: ['default'],
-    coverage: {
-      reportsDirectory: '../coverage/ui-initiative-resource',
-      provider: 'v8' as const,
+    test: {
+      name: 'ui-initiative-resource',
+      watch: false,
+      globals: true,
+      environment: 'jsdom',
+      include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+      setupFiles: ['./src/test/setup.ts'],
+      reporters: ['default'],
+      coverage: {
+        reportsDirectory: '../coverage/ui-initiative-resource',
+        provider: 'v8' as const,
+      },
     },
-  },
   };
 });
