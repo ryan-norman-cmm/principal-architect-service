@@ -171,7 +171,10 @@
       "Bash(sqlite3:*)",
       "Bash(test:*)",
       "Bash(paste:*)",
-      "Bash(bc:*)"
+      "Bash(bc:*)",
+      "Bash(jq:*)",
+      "SlashCommand(/spec:validate initiative-resource)",
+      "SlashCommand(/spec:complete:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
