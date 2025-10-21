@@ -17,7 +17,7 @@ export const tools = [
   {
     name: 'create_product_requirements',
     description:
-      'Create comprehensive product requirements document for a new product or feature. Supports structured input for metadata, product definition, user stories, business requirements, user experience, technical considerations, stakeholders, and risks.',
+      'Create comprehensive product requirements document for a new product or feature. REQUIRED FIELDS: project_metadata, feature_summary, requirement_open_items, problem_and_solution, users_and_stakeholders, workflows, ui_requirements, notifications, access_permissions, services_integrations, requirements_priority, open_questions_risks, appendix.',
     inputSchema: productRequirementsSchema,
   },
   {

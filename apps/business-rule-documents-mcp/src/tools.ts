@@ -17,7 +17,7 @@ export const tools = [
   {
     name: 'create_business_rule_document',
     description:
-      'Create a business rule document that captures product initiatives, problem scope, and business requirements. Supports structured input for metadata, scope definition, business requirements, and additional context.',
+      'Create a business rule document that captures product initiatives, problem scope, and business requirements. REQUIRED FIELDS: document_metadata, overview, features, users, integrations.',
     inputSchema: businessRuleDocumentsSchema,
   },
   {

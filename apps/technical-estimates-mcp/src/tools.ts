@@ -17,7 +17,7 @@ export const tools = [
   {
     name: 'create_technical_estimate',
     description:
-      'Create comprehensive technical estimation document for a feature. Supports detailed breakdown across security, services, healthcare standards, workflows, events, UI, performance, testing, and platform capabilities with time estimates.',
+      'Create comprehensive technical estimation document for a feature. REQUIRED FIELDS: metadata, securityAuthentication, serviceDependencies, healthcareStandards, workflowOrchestration, eventsNotifications, uiTechnicalRequirements, performanceScale, testingQuality, platformCapabilities, summary, assumptions, criticalPath.',
     inputSchema: technicalEstimatesSchema,
   },
   {

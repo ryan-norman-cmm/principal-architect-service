@@ -27,6 +27,11 @@ export class BusinessRuleDocumentsController {
     return this.service.findAll();
   }
 
+  @Get('initiative/:initiativeId')
+  findByInitiativeId(@Param('initiativeId') initiativeId: string) {
+    return this.service.findByInitiativeId(initiativeId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

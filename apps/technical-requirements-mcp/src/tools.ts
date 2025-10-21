@@ -18,7 +18,7 @@ export const tools = [
   {
     name: 'create_feature_requirements',
     description:
-      'Create comprehensive technical requirements for a new feature or service. Supports both simple input (title, description) and comprehensive structured input matching the full technical requirements schema.',
+      'Create comprehensive technical requirements for a new feature or service. REQUIRED FIELDS: metadata (with feature, purpose, targetRelease, status, created, technicalLead, productManager), assumptions, problemSolutionContext, securityAuthentication, serviceDependencies, healthcareStandards, workflowOrchestration, eventsNotifications, uiTechnicalRequirements, performanceScale, testingQuality, risksMitigations, openQuestions.',
     inputSchema: technicalRequirementsSchema,
   },
   {

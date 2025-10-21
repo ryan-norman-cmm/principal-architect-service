@@ -174,7 +174,8 @@
       "Bash(bc:*)",
       "Bash(jq:*)",
       "SlashCommand(/spec:validate initiative-resource)",
-      "SlashCommand(/spec:complete:*)"
+      "SlashCommand(/spec:complete:*)",
+      "Bash(/dev/null)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

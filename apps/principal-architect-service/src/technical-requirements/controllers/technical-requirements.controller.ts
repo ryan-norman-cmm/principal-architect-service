@@ -32,6 +32,11 @@ export class TechnicalRequirementsController {
     return this.technicalRequirementsService.findAll();
   }
 
+  @Get('initiative/:initiativeId')
+  findByInitiativeId(@Param('initiativeId') initiativeId: string) {
+    return this.technicalRequirementsService.findByInitiativeId(initiativeId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.technicalRequirementsService.findOne(id);
