@@ -553,6 +553,39 @@ Add modules to AppModule imports in order:
 4. **Migration Success**: Rollback capability with TypeORM migrations
 5. **Test Coverage**: Jest coverage reports targeting 90%
 
+## MVP Scope Justification
+
+The initiative-association feature focuses on **3 resource types** (Product Requirements, Technical Requirements, Business Rules) rather than extending to all existing resource types. This scope is justified because:
+
+### Why 3 Tables is Essential (Not Over-Engineered)
+
+1. **Core Initiative Context**: These three resource types are the primary drivers of initiative planning and definition
+
+   - Product Requirements define WHAT needs to be built
+   - Technical Requirements define HOW it will be built
+   - Business Rules define the CONSTRAINTS on building it
+
+2. **High Frequency Queries**: Initiative-based retrieval is most frequently needed for these three types during planning and review phases
+
+3. **Validation Dependencies**: These resources require strict initiative validation to prevent orphaned specifications
+
+4. **MVP Completeness**: The three entities together enable a complete initiative overview for stakeholders
+
+### Intentional Deferral
+
+The following existing resource types are **NOT included in this MVP**:
+
+- **Technical Estimates**: Will be enhanced in Phase 2 to track initiative-specific estimates using the same pattern
+- **Epic Vertical Slices**: Deferred to Phase 2 (does not currently exist in codebase; new module will be created)
+- **Initiative Releases**: Deferred to future phase (different lifecycle than resource association)
+
+This focused approach ensures:
+
+- ✅ Delivers core value without over-building
+- ✅ Follows YAGNI principle (You Aren't Gonna Need It)
+- ✅ Reduces testing complexity while maintaining quality
+- ✅ Provides clear extension pattern for Phase 2 enhancements
+
 ## Summary
 
 This design provides a minimal, MVP-focused solution for associating resources with initiatives through:
