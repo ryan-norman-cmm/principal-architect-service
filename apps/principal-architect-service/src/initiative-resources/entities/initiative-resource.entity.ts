@@ -7,7 +7,7 @@ import {
   Index,
 } from 'typeorm';
 
-@Entity('initiative_resources')
+@Entity('product_initiatives')
 export class InitiativeResource {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
