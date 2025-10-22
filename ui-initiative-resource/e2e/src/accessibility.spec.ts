@@ -193,7 +193,7 @@ test.describe('Accessibility - WCAG 2.1 AA Compliance', () => {
 
   test('should handle error states accessibly', async ({ page, context }) => {
     // Trigger error
-    await context.route('**/initiative-resources', route => {
+    await context.route('**/product-initiatives', route => {
       route.abort();
     });
 

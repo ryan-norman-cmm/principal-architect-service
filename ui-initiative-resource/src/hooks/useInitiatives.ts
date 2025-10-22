@@ -13,7 +13,7 @@ export const useInitiatives = () => {
     queryKey: ['initiatives'],
     queryFn: async () => {
       const response = await apiClient.get<InitiativeResource[]>(
-        '/initiative-resources'
+        '/product-initiatives'
       );
       return response.data;
     },

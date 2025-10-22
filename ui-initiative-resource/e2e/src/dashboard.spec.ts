@@ -76,7 +76,7 @@ test.describe('Dashboard Page', () => {
 
   test('should handle error state gracefully', async ({ page, context }) => {
     // Simulate network failure
-    await context.route('**/initiative-resources', route => {
+    await context.route('**/product-initiatives', route => {
       route.abort();
     });
 
@@ -99,7 +99,7 @@ test.describe('Dashboard Page', () => {
   }) => {
     let requestCount = 0;
 
-    await context.route('**/initiative-resources', route => {
+    await context.route('**/product-initiatives', route => {
       requestCount++;
       if (requestCount === 1) {
         route.abort();

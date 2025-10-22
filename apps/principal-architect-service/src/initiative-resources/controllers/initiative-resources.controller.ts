@@ -21,7 +21,7 @@ import { TechnicalRequirement } from '../../technical-requirements/entities/tech
 import { BusinessRuleDocument } from '../../business-rule-documents/entities/business-rule-document.entity';
 import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
 
-@Controller('initiative-resources')
+@Controller('product-initiatives')
 export class InitiativeResourcesController {
   constructor(private readonly service: InitiativeResourcesService) {}
 

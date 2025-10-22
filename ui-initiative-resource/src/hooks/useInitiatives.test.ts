@@ -50,7 +50,7 @@ describe('useInitiatives', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.data).toEqual(mockInitiatives);
-    expect(apiClient.get).toHaveBeenCalledWith('/initiative-resources');
+    expect(apiClient.get).toHaveBeenCalledWith('/product-initiatives');
   });
 
   it('should start in loading state', () => {

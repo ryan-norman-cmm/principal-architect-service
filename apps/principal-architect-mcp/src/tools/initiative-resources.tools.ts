@@ -96,7 +96,7 @@ export async function handleInitiativeResourcesToolCall(
         }
 
         const createResponse = await apiClient.post(
-          '/initiative-resources',
+          '/product-initiatives',
           payload
         );
         logger.info('Initiative resource created successfully');
@@ -111,7 +111,7 @@ export async function handleInitiativeResourcesToolCall(
       }
 
       case 'list_initiative_resources': {
-        const listResponse = await apiClient.get('/initiative-resources');
+        const listResponse = await apiClient.get('/product-initiatives');
         logger.info(
           `Retrieved ${listResponse.data.length} initiative resources`
         );
@@ -131,7 +131,7 @@ export async function handleInitiativeResourcesToolCall(
           throw new Error('id is required and must be a string');
         }
 
-        const getResponse = await apiClient.get(`/initiative-resources/${id}`);
+        const getResponse = await apiClient.get(`/product-initiatives/${id}`);
         logger.info(`Retrieved initiative resource: ${id}`);
         return {
           content: [
@@ -168,7 +168,7 @@ export async function handleInitiativeResourcesToolCall(
         }
 
         const updateResponse = await apiClient.patch(
-          `/initiative-resources/${id}`,
+          `/product-initiatives/${id}`,
           payload
         );
         logger.info(`Updated initiative resource: ${id}`);

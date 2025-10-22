@@ -116,7 +116,7 @@ export const mockInitiatives: InitiativeResource[] = [
  */
 export const handlers = [
   // GET /initiative-resources - Success case
-  http.get('*/initiative-resources', () => {
+  http.get('*/product-initiatives', () => {
     return HttpResponse.json(mockInitiatives);
   }),
 ];
@@ -126,7 +126,7 @@ export const handlers = [
  */
 export const errorHandlers = [
   // Network error
-  http.get('*/initiative-resources', () => {
+  http.get('*/product-initiatives', () => {
     return HttpResponse.error();
   }),
 ];
@@ -135,7 +135,7 @@ export const errorHandlers = [
  * Slow response handlers for testing loading states
  */
 export const slowHandlers = [
-  http.get('*/initiative-resources', async () => {
+  http.get('*/product-initiatives', async () => {
     await new Promise(resolve => setTimeout(resolve, 2000));
     return HttpResponse.json(mockInitiatives);
   }),
@@ -145,7 +145,7 @@ export const slowHandlers = [
  * 401 Unauthorized handler for testing auth error
  */
 export const unauthorizedHandlers = [
-  http.get('*/initiative-resources', () => {
+  http.get('*/product-initiatives', () => {
     return new HttpResponse(null, { status: 401 });
   }),
 ];

@@ -79,7 +79,7 @@ describe('Initiative Resources E2E Tests', () => {
       const resourceData = createValidInitiativeResource();
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -100,7 +100,7 @@ describe('Initiative Resources E2E Tests', () => {
       const resourceData = createMinimalInitiativeResource();
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -129,9 +129,7 @@ describe('Initiative Resources E2E Tests', () => {
     });
 
     test('should list all initiative resources', async () => {
-      const response = await testContext.httpClient.get(
-        '/initiative-resources'
-      );
+      const response = await testContext.httpClient.get('/product-initiatives');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.data)).toBe(true);
@@ -145,9 +143,7 @@ describe('Initiative Resources E2E Tests', () => {
     });
 
     test('should verify list is sorted by updatedAt DESC', async () => {
-      const response = await testContext.httpClient.get(
-        '/initiative-resources'
-      );
+      const response = await testContext.httpClient.get('/product-initiatives');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.data)).toBe(true);
@@ -216,7 +212,7 @@ describe('Initiative Resources E2E Tests', () => {
       // Create a resource to delete
       const resourceData = createMinimalInitiativeResource();
       const createResponse = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -247,7 +243,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         incompleteData
       );
 
@@ -263,7 +259,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         invalidData
       );
 
@@ -278,7 +274,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         invalidData
       );
 
@@ -293,7 +289,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         invalidData
       );
 
@@ -308,7 +304,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         invalidData
       );
 
@@ -320,7 +316,7 @@ describe('Initiative Resources E2E Tests', () => {
       // Create a resource first
       const resourceData = createMinimalInitiativeResource();
       const createResponse = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
       const resourceId = createResponse.data.id;
@@ -387,7 +383,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -403,7 +399,7 @@ describe('Initiative Resources E2E Tests', () => {
       };
 
       const response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -416,7 +412,7 @@ describe('Initiative Resources E2E Tests', () => {
       // Create resource with URLs
       const resourceData = createValidInitiativeResource();
       const createResponse = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
       const resourceId = createResponse.data.id;
@@ -450,7 +446,7 @@ describe('Initiative Resources E2E Tests', () => {
 
       // Create all resources concurrently
       const createPromises = resources.map(resource =>
-        testContext.httpClient.post('/initiative-resources', resource)
+        testContext.httpClient.post('/product-initiatives', resource)
       );
 
       const responses = await Promise.all(createPromises);
@@ -469,7 +465,7 @@ describe('Initiative Resources E2E Tests', () => {
       resourceData.name = 'Sequential Operations Test Resource';
 
       const createResponse = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
 
@@ -530,7 +526,7 @@ describe('Initiative Resources E2E Tests', () => {
     test('should preserve createdAt timestamp after updates', async () => {
       const resourceData = createMinimalInitiativeResource();
       const createResponse = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         resourceData
       );
       const resourceId = createResponse.data.id;
@@ -554,11 +550,11 @@ describe('Initiative Resources E2E Tests', () => {
 
     test('should generate unique UUIDs for each resource', async () => {
       const resource1Response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         createMinimalInitiativeResource()
       );
       const resource2Response = await testContext.httpClient.post(
-        '/initiative-resources',
+        '/product-initiatives',
         createMinimalInitiativeResource()
       );
 
