@@ -64,6 +64,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
           args
         );
         return {
+          isError: false,
           content: [
             {
               type: 'text',
@@ -78,6 +79,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
           `${API_BASE_URL}/technical-requirements/${args.id}`
         );
         return {
+          isError: false,
           content: [
             {
               type: 'text',
@@ -93,6 +95,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
           args.updates
         );
         return {
+          isError: false,
           content: [
             {
               type: 'text',

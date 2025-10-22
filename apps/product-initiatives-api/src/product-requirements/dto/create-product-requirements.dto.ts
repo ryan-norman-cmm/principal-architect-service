@@ -5,6 +5,8 @@ import type { ProductRequirementsDocument } from '@product-initiatives-api/produ
 export class CreateProductRequirementsDto
   implements ProductRequirementsDocument
 {
+  initiativeId!: string;
+
   project_metadata!: {
     project_name: string;
     document_version: string;

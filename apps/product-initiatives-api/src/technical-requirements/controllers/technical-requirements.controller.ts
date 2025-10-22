@@ -9,10 +9,12 @@ import {
   HttpCode,
   HttpStatus,
   Query,
+  UsePipes,
 } from '@nestjs/common';
 import { TechnicalRequirementsService } from '../services/technical-requirements.service';
 import { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import { ConfluenceService } from '@product-initiatives-api/confluence-client';
+import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
 
 @Controller('technical-requirements')
 export class TechnicalRequirementsController {
@@ -23,6 +25,7 @@ export class TechnicalRequirementsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @UsePipes(new JsonSchemaValidationPipe())
   create(@Body() createDto: CreateTechnicalRequirementDto) {
     return this.technicalRequirementsService.create(createDto);
   }
@@ -43,6 +46,7 @@ export class TechnicalRequirementsController {
   }
 
   @Patch(':id')
+  @UsePipes(new JsonSchemaValidationPipe())
   update(
     @Param('id') id: string,
     @Body() updateDto: Partial<CreateTechnicalRequirementDto>

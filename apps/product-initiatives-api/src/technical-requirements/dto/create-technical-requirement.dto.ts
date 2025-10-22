@@ -5,6 +5,8 @@ import type { TechnicalRequirementsDocument } from '@product-initiatives-api/tec
 export class CreateTechnicalRequirementDto
   implements TechnicalRequirementsDocument
 {
+  initiativeId?: string;
+
   metadata!: {
     feature: string;
     purpose: string;

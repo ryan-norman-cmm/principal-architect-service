@@ -76,24 +76,116 @@ export function trackCreatedBusinessRuleDocument(
   context.createdBusinessRuleDocumentIds.push(id);
 }
 
-export const createValidTechnicalRequirement = () => {
+export const createValidTechnicalRequirement = (initiativeId?: string) => {
   const timestamp = Date.now();
   const randomNum = Math.floor(Math.random() * 1000);
 
-  return {
+  const req = {
     metadata: {
       feature: `e2e-testing-${timestamp}-${randomNum}`,
       purpose:
         'End-to-end testing for API validation and functionality verification',
-      status: 'Draft', // Valid enum: Draft, Review, Approved, Final
+      status: 'Draft' as const, // Valid enum: Draft, Review, Approved, Final
       created: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
     },
     basicInfo: {
       description: `A comprehensive test requirement for end-to-end testing validation of the technical requirements API - ${timestamp}`,
-      priority: 'High', // Valid enum: Low, Medium, High, Critical
+      priority: 'High' as const, // Valid enum: Low, Medium, High, Critical
       tags: ['test', 'e2e', 'api'],
     },
+    assumptions: [
+      'Test data is properly formatted',
+      'API endpoint is responding',
+      'Database is available',
+    ],
+    problemSolutionContext: {
+      businessProblem: 'E2E testing requires valid technical requirements data',
+      highLevelTechnicalApproach: 'REST API with JSON schema validation',
+      keyTechnicalChallenges: 'Maintaining test data integrity',
+      solutionArchitecture: 'Microservices with validation layer',
+    },
+    securityAuthentication: {
+      oauth2Scopes: [
+        {
+          scope: 'patient/Patient.read',
+          purpose: 'Read patient data for testing',
+          userRoles: ['Tester'],
+        },
+      ],
+      roleBasedAccessControls: [
+        {
+          userRole: 'Tester',
+          controlName: 'Test Data Access',
+          dataResource: 'Test',
+          accessLevel: 'Read' as const,
+          contextRestrictions: 'Testing only',
+          requiredScope: 'patient/Patient.read',
+        },
+      ],
+    },
+    serviceDependencies: {
+      internalServices: [
+        {
+          service: 'Test Service',
+          fhirEndpoint: 'GET /fhir/Patient',
+          purpose: 'Test FHIR endpoint',
+        },
+      ],
+      externalIntegrations: {
+        outgoingEndpoints: [],
+        incomingEndpoints: [],
+      },
+      graphqlRequirements: {
+        requiredQueries: [],
+        requiredMutations: [],
+      },
+    },
+    healthcareStandards: {
+      fhirResourceMapping: [
+        {
+          useCase: 'Test use case',
+          fhirResource: 'Patient',
+          profile: 'US Core Patient',
+        },
+      ],
+    },
+    workflowOrchestration: {
+      workflowDefinitions: [],
+      workflowDetails: [],
+      decisionTables: [],
+    },
+    eventsNotifications: {
+      entityLifecycleEvents: [],
+    },
+    uiTechnicalRequirements: {
+      screenSpecs: [],
+      componentSpecs: [],
+      notificationSpecs: [],
+    },
+    performanceScale: {
+      performanceTargets: [],
+      loadProjections: [],
+      dataRetention: [],
+      growthProjections: [],
+    },
+    testingQuality: {
+      testScenarios: [],
+      productionSmokeTests: [],
+      monitoringAlerting: [],
+    },
+    risksMitigations: {
+      technicalRisks: [],
+    },
+    openQuestions: {
+      architectureQuestions: [],
+    },
   };
+
+  if (initiativeId) {
+    (req as any).initiativeId = initiativeId;
+  }
+
+  return req;
 };
 
 export const createComplexTechnicalRequirement = () => {
