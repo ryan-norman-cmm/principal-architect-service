@@ -86,7 +86,7 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
     "principal-architect": {
       "command": "npx",
       "args": ["nx", "serve", "principal-architect-mcp"],
-      "cwd": "/path/to/principal-architect-service",
+      "cwd": "/path/to/product-initiatives-api",
       "env": {
         "API_URL": "http://localhost:3000/api"
       }

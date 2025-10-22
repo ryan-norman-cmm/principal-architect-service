@@ -94,7 +94,7 @@ graph TB
 
 #### NEW Entity: `ProductRequirement`
 
-- **Location**: `/apps/principal-architect-service/src/product-requirements/entities/product-requirement.entity.ts` (NEW FILE)
+- **Location**: `/apps/product-initiatives-api/src/product-requirements/entities/product-requirement.entity.ts` (NEW FILE)
 - **Purpose**: Store product requirement metadata and association to initiative
 - **Responsibilities**:
   - Map product requirements to parent initiatives via foreign key
@@ -104,7 +104,7 @@ graph TB
 
 #### MODIFIED Service: `ProductRequirementsService`
 
-- **Location**: `/apps/principal-architect-service/src/product-requirements/product-requirements.service.ts` (EXISTING FILE)
+- **Location**: `/apps/product-initiatives-api/src/product-requirements/product-requirements.service.ts` (EXISTING FILE)
 - **Current Dependencies**: `ProductRequirementsFileStorage`
 - **New Dependencies**: Add `Repository<ProductRequirement>`, `InitiativeResourcesService`
 - **New Responsibilities**:
@@ -115,7 +115,7 @@ graph TB
 
 #### EXISTING Controller: `ProductRequirementsController`
 
-- **Location**: `/apps/principal-architect-service/src/product-requirements/product-requirements.controller.ts` (EXISTING FILE)
+- **Location**: `/apps/product-initiatives-api/src/product-requirements/product-requirements.controller.ts` (EXISTING FILE)
 - **Existing Endpoints**: Keep all current endpoints
 - **NEW Endpoint to Add**:
   - GET `/product-requirements/initiative/:initiativeId` - Get requirements by initiative
@@ -124,7 +124,7 @@ graph TB
 
 #### Entity: `TechnicalRequirement`
 
-- **Location**: `/apps/principal-architect-service/src/technical-requirements/entities/technical-requirement.entity.ts`
+- **Location**: `/apps/product-initiatives-api/src/technical-requirements/entities/technical-requirement.entity.ts`
 - **Purpose**: Store technical requirement metadata and association to initiative
 - **Responsibilities**:
   - Map technical requirements to parent initiatives via foreign key
@@ -134,7 +134,7 @@ graph TB
 
 #### Service: `TechnicalRequirementsService`
 
-- **Location**: `/apps/principal-architect-service/src/technical-requirements/services/technical-requirements.service.ts`
+- **Location**: `/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements.service.ts`
 - **Purpose**: Business logic for technical requirements
 - **Dependencies**: `Repository<TechnicalRequirement>`, `InitiativeResourcesService`
 - **Responsibilities**:
@@ -147,7 +147,7 @@ graph TB
 
 #### Entity: `BusinessRule`
 
-- **Location**: `/apps/principal-architect-service/src/business-rules/entities/business-rule.entity.ts`
+- **Location**: `/apps/product-initiatives-api/src/business-rules/entities/business-rule.entity.ts`
 - **Purpose**: Store business rule metadata and association to initiative
 - **Responsibilities**:
   - Map business rules to parent initiatives via foreign key
@@ -157,7 +157,7 @@ graph TB
 
 #### Service: `BusinessRulesService`
 
-- **Location**: `/apps/principal-architect-service/src/business-rules/services/business-rules.service.ts`
+- **Location**: `/apps/product-initiatives-api/src/business-rules/services/business-rules.service.ts`
 - **Purpose**: Business logic for business rules
 - **Dependencies**: `Repository<BusinessRule>`, `InitiativeResourcesService`
 - **Responsibilities**:
@@ -170,7 +170,7 @@ graph TB
 
 #### Validation Pipe: Extended `JsonSchemaValidationPipe`
 
-- **Location**: Reuse `/apps/principal-architect-service/src/common/pipes/json-schema-validation.pipe.ts`
+- **Location**: Reuse `/apps/product-initiatives-api/src/common/pipes/json-schema-validation.pipe.ts`
 - **Purpose**: Validate DTOs with file path validation
 - **Responsibilities**:
   - Validate required fields
@@ -523,7 +523,7 @@ CREATE TABLE product_requirements (
 
 ### Phase 2: Entity Registration
 
-Update `/apps/principal-architect-service/src/config/database.config.ts`:
+Update `/apps/product-initiatives-api/src/config/database.config.ts`:
 
 ```typescript
 entities: [

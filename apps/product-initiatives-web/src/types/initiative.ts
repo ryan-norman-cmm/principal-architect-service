@@ -1,6 +1,6 @@
 /**
  * Initiative Resource data model
- * Represents an initiative fetched from the principal-architect-service API
+ * Represents an initiative fetched from the product-initiatives-api API
  */
 export interface InitiativeResource {
   id: string; // UUID from backend

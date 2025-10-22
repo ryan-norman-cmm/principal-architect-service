@@ -5,7 +5,7 @@
 This feature follows the established monorepo pattern for feature modules:
 
 1. **Model Library** (`libs/epic-vertical-slices-models`) - Shared TypeScript interfaces
-2. **API Module** (`apps/principal-architect-service/src/epic-vertical-slices`) - REST endpoints
+2. **API Module** (`apps/product-initiatives-api/src/epic-vertical-slices`) - REST endpoints
 3. **MCP Server** (`apps/epic-vertical-slices-mcp`) - Claude AI integration tools
 
 ## Component Design
@@ -242,12 +242,12 @@ Claude AI → MCP Tool (get_epic_breakdown)
 - MCP tool functionality
 - Schema validation edge cases
 
-**Test Pattern**: Follow `apps/principal-architect-service-e2e/src/mcp-complex-schema.e2e.test.ts`
+**Test Pattern**: Follow `apps/product-initiatives-api-e2e/src/mcp-complex-schema.e2e.test.ts`
 
 ## File Structure
 
 ```
-principal-architect-service/
+product-initiatives-api/
 ├── libs/
 │   └── epic-vertical-slices-models/
 │       ├── src/
@@ -257,7 +257,7 @@ principal-architect-service/
 │       ├── project.json
 │       └── tsconfig.json
 ├── apps/
-│   ├── principal-architect-service/
+│   ├── product-initiatives-api/
 │   │   └── src/
 │   │       └── epic-vertical-slices/
 │   │           ├── controllers/

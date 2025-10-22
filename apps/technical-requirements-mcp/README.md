@@ -28,7 +28,7 @@ A Model Context Protocol (MCP) server that provides tools for creating, managing
 
 ```bash
 # Clone or navigate to the project
-cd /path/to/principal-architect-service
+cd /path/to/product-initiatives-api
 
 # Install dependencies
 npm install
@@ -49,7 +49,7 @@ The MCP server requires the Principal Architect Service API to be running:
 docker compose up mongodb -d
 
 # Start the API service
-npx nx serve principal-architect-service
+npx nx serve product-initiatives-api
 ```
 
 The API will be available at `http://localhost:3000`
@@ -70,7 +70,7 @@ The API will be available at `http://localhost:3000`
     "technical-requirements": {
       "command": "node",
       "args": [
-        "/absolute/path/to/principal-architect-service/apps/technical-requirements-mcp/dist/main.js"
+        "/absolute/path/to/product-initiatives-api/apps/technical-requirements-mcp/dist/main.js"
       ],
       "env": {
         "API_URL": "http://localhost:3000"
@@ -80,7 +80,7 @@ The API will be available at `http://localhost:3000`
 }
 ```
 
-⚠️ **Important**: Replace `/absolute/path/to/principal-architect-service` with the actual absolute path to your project directory.
+⚠️ **Important**: Replace `/absolute/path/to/product-initiatives-api` with the actual absolute path to your project directory.
 
 ### Step 4: Restart Claude Desktop
 

@@ -1,0 +1,44 @@
+{
+  "name": "product-initiatives-api-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/product-initiatives-api-e2e/src",
+  "projectType": "application",
+  "tags": ["type:e2e"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/product-initiatives-api-e2e",
+        "command": "vitest run",
+        "env": {
+          "NODE_ENV": "test"
+        }
+      },
+      "configurations": {
+        "watch": {
+          "command": "vitest"
+        },
+        "coverage": {
+          "command": "vitest run --coverage"
+        }
+      },
+      "dependsOn": [
+        {
+          "target": "build",
+          "projects": ["product-initiatives-api"]
+        }
+      ]
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/product-initiatives-api-e2e",
+        "command": "vitest run",
+        "env": {
+          "NODE_ENV": "test"
+        }
+      }
+    }
+  },
+  "implicitDependencies": ["product-initiatives-api"]
+}

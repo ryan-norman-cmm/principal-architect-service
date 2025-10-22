@@ -39,7 +39,7 @@ DATABASE_TEST_URL=sqlite::memory:
 The `data/` directory stores the SQLite database files:
 
 ```
-principal-architect-service/
+product-initiatives-api/
 ├── data/
 │   ├── .gitignore              # Ignores *.db files
 │   └── initiative_resources_dev.db  # Created automatically by TypeORM
@@ -59,7 +59,7 @@ The database file and tables are created automatically by TypeORM on first run:
 
 ```bash
 # Start the application
-npx nx serve principal-architect-service
+npx nx serve product-initiatives-api
 
 # TypeORM will:
 # 1. Create data/initiative_resources_dev.db if it doesn't exist

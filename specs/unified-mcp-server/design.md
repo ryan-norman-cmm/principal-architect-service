@@ -206,7 +206,7 @@ Domain Tools Module (e.g., technical-estimates.tools.ts)
   ↓ (validate schema, prepare request)
 API Client (utils/api-client.ts)
   ↓ (HTTP POST)
-REST API (apps/principal-architect-service)
+REST API (apps/product-initiatives-api)
   ↓ (save to file storage)
 Response
   ↓ (format, log)

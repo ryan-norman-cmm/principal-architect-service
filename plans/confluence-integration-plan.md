@@ -12,7 +12,7 @@ npx nx g @nx/js:library confluence-integration \
   --bundler=tsc \
   --unitTestRunner=vitest \
   --linter=eslint \
-  --importPath=@principal-architect-service/confluence-integration
+  --importPath=@product-initiatives-api/confluence-integration
 ```
 
 ## Step 2: Install Dependencies

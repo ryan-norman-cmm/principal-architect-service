@@ -16,7 +16,7 @@ const getApiBaseUrl = (): string => {
 };
 
 /**
- * Axios instance configured for the principal-architect-service API
+ * Axios instance configured for the product-initiatives-api API
  * Includes automatic JWT token injection and error handling
  */
 export const apiClient = axios.create({

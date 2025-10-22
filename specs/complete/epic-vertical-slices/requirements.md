@@ -65,13 +65,13 @@
 
 ### AC-002: API Controller Implemented
 
-- ✅ Controller at `apps/principal-architect-service/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
+- ✅ Controller at `apps/product-initiatives-api/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
 - ✅ Endpoints: POST /, GET /, GET /:id, PATCH /:id, DELETE /:id
 - ✅ Controller follows same pattern as `technical-requirements.controller.ts`
 
 ### AC-003: Service Layer Implemented
 
-- ✅ Service at `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
+- ✅ Service at `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
 - ✅ Service handles validation using JSON schema
 - ✅ Service follows same pattern as `technical-requirements.service.ts`
 

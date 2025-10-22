@@ -210,7 +210,7 @@ For each domain (product-requirements, business-rule-documents, technical-estima
 
 ### Steps
 
-1. Start API server: `npx nx serve principal-architect-service`
+1. Start API server: `npx nx serve product-initiatives-api`
 2. Start MCP server: `npx nx serve principal-architect-mcp`
 3. Configure in Claude Desktop (or test via MCP inspector)
 4. Test each create tool with valid data

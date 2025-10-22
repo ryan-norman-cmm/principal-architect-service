@@ -10,7 +10,7 @@
 
 ### Current State Analysis
 
-The principal-architect-service currently provides functionality for:
+The product-initiatives-api currently provides functionality for:
 
 1. Technical Requirements management
 2. Business Rule Documents management
@@ -142,14 +142,14 @@ This feature follows the established monorepo pattern:
 
 ```
 libs/epic-vertical-slices-models/          # Shared TypeScript interfaces
-apps/principal-architect-service/src/
+apps/product-initiatives-api/src/
   epic-vertical-slices/                    # API module
     controllers/                           # REST endpoints
     services/                              # Business logic + storage
     dto/                                   # Request DTOs
     epic-vertical-slices.module.ts        # NestJS module
 apps/epic-vertical-slices-mcp/            # MCP server for Claude AI
-apps/principal-architect-service-e2e/     # E2E tests
+apps/product-initiatives-api-e2e/     # E2E tests
 ```
 
 ### Component Design
@@ -480,7 +480,7 @@ Claude AI → MCP Tool (get_epic_breakdown)
 
 **Task 1.2: Create API Module Structure**
 
-- Create directory structure under `apps/principal-architect-service/src/epic-vertical-slices/`
+- Create directory structure under `apps/product-initiatives-api/src/epic-vertical-slices/`
 - Create module file with NestJS configuration
 - Register module in app.module.ts
 
@@ -567,7 +567,7 @@ Claude AI → MCP Tool (get_epic_breakdown)
 
 **Task 6.1: Write E2E Tests**
 
-- Create `apps/principal-architect-service-e2e/src/epic-vertical-slices.e2e.test.ts`
+- Create `apps/product-initiatives-api-e2e/src/epic-vertical-slices.e2e.test.ts`
 - Follow pattern from `mcp-complex-schema.e2e.test.ts`
 - Write tests for API endpoints
 - Write tests for MCP tools
@@ -576,7 +576,7 @@ Claude AI → MCP Tool (get_epic_breakdown)
 
 **Task 6.2: Run and Validate**
 
-- Run E2E tests: `npx nx test principal-architect-service-e2e`
+- Run E2E tests: `npx nx test product-initiatives-api-e2e`
 - Fix any failing tests
 - Verify test coverage
 
@@ -673,21 +673,21 @@ Not applicable for this MVP - this is an internal planning tool
 
 **AC-2: API Controller Implemented**
 
-- ✅ Controller at `apps/principal-architect-service/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
+- ✅ Controller at `apps/product-initiatives-api/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
 - ✅ Endpoints: POST /, GET /, GET /:id, PATCH /:id, DELETE /:id
 - ✅ Controller follows same pattern as `technical-requirements.controller.ts`
 - ✅ Proper HTTP status codes for each operation
 
 **AC-3: Service Layer Implemented**
 
-- ✅ Service at `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
+- ✅ Service at `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
 - ✅ Service handles CRUD operations via storage service
 - ✅ Service follows same pattern as `technical-requirements.service.ts`
 - ✅ Proper error handling with NotFoundException
 
 **AC-4: Storage Layer Implemented**
 
-- ✅ Storage service at `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
+- ✅ Storage service at `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
 - ✅ File-based storage in `/tmp/epic-vertical-slices/`
 - ✅ All CRUD operations functional
 - ✅ Follows same pattern as `technical-requirements-storage.service.ts`
@@ -787,9 +787,9 @@ Explicitly excluded from this implementation:
 ### Pattern References
 
 - `libs/technical-requirements-models` - Model library pattern
-- `apps/principal-architect-service/src/technical-requirements` - API module pattern
+- `apps/product-initiatives-api/src/technical-requirements` - API module pattern
 - `apps/technical-requirements-mcp` - MCP server pattern
-- `apps/principal-architect-service-e2e/src/mcp-complex-schema.e2e.test.ts` - E2E test pattern
+- `apps/product-initiatives-api-e2e/src/mcp-complex-schema.e2e.test.ts` - E2E test pattern
 
 ## Implementation Tasks (Sequential)
 

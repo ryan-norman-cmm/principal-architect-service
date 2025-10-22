@@ -5,7 +5,7 @@ services:
     container_name: principal-architect-mongodb
     restart: unless-stopped
     environment:
-      MONGO_INITDB_DATABASE: principal-architect-service
+      MONGO_INITDB_DATABASE: product-initiatives-api
     ports:
       - '27017:27017'
     volumes:
@@ -26,7 +26,7 @@ services:
     container_name: principal-architect-mongodb-test
     restart: unless-stopped
     environment:
-      MONGO_INITDB_DATABASE: principal-architect-service-test
+      MONGO_INITDB_DATABASE: product-initiatives-api-test
     ports:
       - '27018:27017'
     volumes:
@@ -45,7 +45,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: apps/principal-architect-service/Dockerfile
+      dockerfile: apps/product-initiatives-api/Dockerfile
     container_name: principal-architect-api
     restart: unless-stopped
     environment:

@@ -10,7 +10,7 @@
 
 ### Current State Analysis
 
-The principal-architect-service currently provides functionality for:
+The product-initiatives-api currently provides functionality for:
 
 1. Epic Vertical Slices management
 2. Technical Requirements management
@@ -141,7 +141,7 @@ Following the established 3-tier architecture pattern:
                               ↓ HTTP (axios)
 ┌─────────────────────────────────────────────────────────────────┐
 │                         API Layer                                │
-│  apps/principal-architect-service/src/technical-estimates/       │
+│  apps/product-initiatives-api/src/technical-estimates/       │
 │  - technical-estimates.controller.ts (REST endpoints)            │
 │  - technical-estimates.service.ts (Business logic)               │
 │  - technical-estimates.module.ts (NestJS module)                 │
@@ -186,7 +186,7 @@ Key interfaces to define:
 - `Assumptions` (key assumptions, dependencies, open questions)
 - `CriticalPathItem` (critical path with priorities)
 
-**2. API Module (apps/principal-architect-service/src/technical-estimates)**
+**2. API Module (apps/product-initiatives-api/src/technical-estimates)**
 
 Following exact pattern from product-requirements:
 
@@ -267,7 +267,7 @@ Test cases:
 
 ### Phase 2: Storage Layer Tests
 
-**Test File**: `apps/principal-architect-service/src/technical-estimates/storage/technical-estimates-file.storage.spec.ts`
+**Test File**: `apps/product-initiatives-api/src/technical-estimates/storage/technical-estimates-file.storage.spec.ts`
 
 Test cases:
 
@@ -282,7 +282,7 @@ Test cases:
 
 ### Phase 3: Service Layer Tests
 
-**Test File**: `apps/principal-architect-service/src/technical-estimates/technical-estimates.service.spec.ts`
+**Test File**: `apps/product-initiatives-api/src/technical-estimates/technical-estimates.service.spec.ts`
 
 Test cases:
 
@@ -298,7 +298,7 @@ Test cases:
 
 ### Phase 4: Controller Tests
 
-**Test File**: `apps/principal-architect-service/src/technical-estimates/technical-estimates.controller.spec.ts`
+**Test File**: `apps/product-initiatives-api/src/technical-estimates/technical-estimates.controller.spec.ts`
 
 Test cases:
 
@@ -314,7 +314,7 @@ Test cases:
 
 ### Phase 5: Integration Tests
 
-**Test File**: `apps/principal-architect-service/src/technical-estimates/technical-estimates.integration.spec.ts`
+**Test File**: `apps/product-initiatives-api/src/technical-estimates/technical-estimates.integration.spec.ts`
 
 Test cases:
 
@@ -348,7 +348,7 @@ Test cases:
 
 ### AC-2: API Module
 
-- [ ] Module structure created in `apps/principal-architect-service/src/technical-estimates/`
+- [ ] Module structure created in `apps/product-initiatives-api/src/technical-estimates/`
 - [ ] DTOs implement model interfaces
 - [ ] Storage layer uses file system at `/tmp/technical-estimates/`
 - [ ] Service layer provides full CRUD
@@ -475,10 +475,10 @@ Test cases:
 ### Pattern References
 
 - **Models**: `libs/product-requirements-models/src/lib/product-requirements.interfaces.ts`
-- **DTOs**: `apps/principal-architect-service/src/product-requirements/dto/`
-- **Storage**: `apps/principal-architect-service/src/product-requirements/storage/product-requirements-file.storage.ts`
-- **Service**: `apps/principal-architect-service/src/product-requirements/product-requirements.service.ts`
-- **Controller**: `apps/principal-architect-service/src/product-requirements/product-requirements.controller.ts`
+- **DTOs**: `apps/product-initiatives-api/src/product-requirements/dto/`
+- **Storage**: `apps/product-initiatives-api/src/product-requirements/storage/product-requirements-file.storage.ts`
+- **Service**: `apps/product-initiatives-api/src/product-requirements/product-requirements.service.ts`
+- **Controller**: `apps/product-initiatives-api/src/product-requirements/product-requirements.controller.ts`
 - **MCP Main**: `apps/product-requirements-mcp/src/main.ts`
 - **MCP Tools**: `apps/product-requirements-mcp/src/tools.ts`
 

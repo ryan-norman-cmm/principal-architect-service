@@ -109,9 +109,9 @@ Configure TypeORM for NestJS with SQLite, implement database configuration modul
 
 ### Files to Create
 
-- [ ] Create: `apps/principal-architect-service/src/config/database.config.ts`
-- [ ] Create: `apps/principal-architect-service/src/config/database.config.spec.ts`
-- [ ] Update: `apps/principal-architect-service/src/app.module.ts` (add TypeORM.forRoot)
+- [ ] Create: `apps/product-initiatives-api/src/config/database.config.ts`
+- [ ] Create: `apps/product-initiatives-api/src/config/database.config.spec.ts`
+- [ ] Update: `apps/product-initiatives-api/src/app.module.ts` (add TypeORM.forRoot)
 - [ ] Update: `package.json` (add typeorm, @nestjs/typeorm, sqlite3 dependencies)
 
 ### TDD Approach
@@ -208,12 +208,12 @@ Create TypeORM entity for initiative resources with UUID primary key, auto-gener
 
 ### Files to Create
 
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/entities/initiative-resource.entity.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/entities/initiative-resource.entity.spec.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/dto/create-initiative-resource.dto.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/initiative-resources.module.ts`
-- [ ] Update: `apps/principal-architect-service/src/app.module.ts` (import InitiativeResourcesModule)
-- [ ] Update: `apps/principal-architect-service/src/config/database.config.ts` (add entity to entities array)
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/entities/initiative-resource.entity.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/entities/initiative-resource.entity.spec.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/dto/create-initiative-resource.dto.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/initiative-resources.module.ts`
+- [ ] Update: `apps/product-initiatives-api/src/app.module.ts` (import InitiativeResourcesModule)
+- [ ] Update: `apps/product-initiatives-api/src/config/database.config.ts` (add entity to entities array)
 
 ### TDD Approach
 
@@ -319,12 +319,12 @@ Implement NestJS controller with 5 REST endpoints (POST, GET list, GET by id, PA
 
 ### Files to Create
 
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.spec.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/services/initiative-resources.service.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/services/initiative-resources.service.spec.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.spec.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/services/initiative-resources.service.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/services/initiative-resources.service.spec.ts`
 - [ ] Create: `schemas/initiative-resources.schema.json`
-- [ ] Update: `apps/principal-architect-service/src/initiative-resources/initiative-resources.module.ts` (register controller and service)
+- [ ] Update: `apps/product-initiatives-api/src/initiative-resources/initiative-resources.module.ts` (register controller and service)
 
 ### TDD Approach
 
@@ -590,9 +590,9 @@ Write comprehensive E2E tests using real in-memory SQLite test database covering
 
 ### Files to Create
 
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/initiative-resources.e2e.spec.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/test-utils/test-helpers.ts`
-- [ ] Create: `apps/principal-architect-service/src/initiative-resources/test-utils/fixtures.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/initiative-resources.e2e.spec.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/test-utils/test-helpers.ts`
+- [ ] Create: `apps/product-initiatives-api/src/initiative-resources/test-utils/fixtures.ts`
 
 ### TDD Approach
 
@@ -765,7 +765,7 @@ Add comprehensive error messages, improve validation feedback, create API docume
 - [ ] Create: `docs/guides/sqlite-migration-guide.md` (for future migrations)
 - [ ] Update: `README.md` (add SQLite setup section)
 - [ ] Update: `apps/principal-architect-mcp/README.md` (add initiative resources tools)
-- [ ] Update: `apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.ts` (add Swagger decorators)
+- [ ] Update: `apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.ts` (add Swagger decorators)
 - [ ] Update: Error messages in service and validation pipe for clarity
 
 ### TDD Approach
@@ -790,7 +790,7 @@ ls docs/api/initiative-resources.md
 ls docs/guides/sqlite-migration-guide.md
 
 # Verify code has no TODO/FIXME
-grep -r "TODO\|FIXME" apps/principal-architect-service/src/initiative-resources/
+grep -r "TODO\|FIXME" apps/product-initiatives-api/src/initiative-resources/
 # Should return empty or only tracked items
 
 # Verify data directory structure

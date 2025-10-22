@@ -25,7 +25,7 @@ The technical-requirements-models library currently exists but does not follow N
 
 3. **Import/Export Issues**
 
-   - Library may not be properly importable by principal-architect-service
+   - Library may not be properly importable by product-initiatives-api
    - Missing proper barrel exports and library configuration
    - Potential dependency and build order issues
 
@@ -62,7 +62,7 @@ The technical-requirements-models library currently exists but does not follow N
 **FR-2: Preserve Existing Functionality**
 
 - All current src/ files must be preserved and functional
-- Existing imports in principal-architect-service must continue working
+- Existing imports in product-initiatives-api must continue working
 - Schema generators and DTO functionality must remain intact
 
 **FR-3: Safe Migration Process**
@@ -73,7 +73,7 @@ The technical-requirements-models library currently exists but does not follow N
 
 **FR-4: Proper Import Integration**
 
-- Library must be properly importable using @principal-architect-service/technical-requirements-models
+- Library must be properly importable using @product-initiatives-api/technical-requirements-models
 - Barrel exports must work correctly
 - Type definitions must be available to consuming applications
 
@@ -181,7 +181,7 @@ The solution implements a **Safe Migration** pattern where we backup existing fi
 
 **Phase 4: Integration Validation**
 
-1. Test imports in principal-architect-service
+1. Test imports in product-initiatives-api
 2. Verify build process works end-to-end
 3. Run tests to ensure functionality preserved
 4. Clean up backup once validation complete
@@ -224,7 +224,7 @@ The solution implements a **Safe Migration** pattern where we backup existing fi
 
 **Baseline Tests**
 
-- Document current import statements in principal-architect-service
+- Document current import statements in product-initiatives-api
 - Verify current build process works
 - Test current functionality to establish baseline
 
@@ -266,7 +266,7 @@ The solution implements a **Safe Migration** pattern where we backup existing fi
 
 **Import Validation Tests**
 
-- Test imports in principal-architect-service build
+- Test imports in product-initiatives-api build
 - Verify all existing import statements work
 - Test new import patterns if needed
 
@@ -300,7 +300,7 @@ The solution implements a **Safe Migration** pattern where we backup existing fi
 
 **AC-3: Import Compatibility**
 
-- [ ] principal-architect-service can import library successfully
+- [ ] product-initiatives-api can import library successfully
 - [ ] All existing import statements continue working
 - [ ] Type definitions available and correct
 
@@ -378,7 +378,7 @@ The solution implements a **Safe Migration** pattern where we backup existing fi
 
 **Milestones:**
 
-- [ ] Test imports in principal-architect-service
+- [ ] Test imports in product-initiatives-api
 - [ ] Verify build process works end-to-end
 - [ ] Run quality gates (lint, typecheck, build)
 - [ ] Clean up backup after successful validation

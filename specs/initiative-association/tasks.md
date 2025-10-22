@@ -32,10 +32,10 @@ Database Schema → Product Requirements Module → Technical Requirements Modul
   - [x] Database migrations are reversible (up/down)
   - [x] Foreign key constraints enforced at database level
 - Files to Create:
-  - [ ] `/apps/principal-architect-service/src/migrations/[timestamp]-create-product-requirements-table.ts`
-  - [ ] `/apps/principal-architect-service/src/migrations/[timestamp]-create-technical-requirements-table.ts`
-  - [ ] `/apps/principal-architect-service/src/migrations/[timestamp]-create-business-rules-table.ts`
-  - [ ] `/apps/principal-architect-service/src/migrations/migrations.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/migrations/[timestamp]-create-product-requirements-table.ts`
+  - [ ] `/apps/product-initiatives-api/src/migrations/[timestamp]-create-technical-requirements-table.ts`
+  - [ ] `/apps/product-initiatives-api/src/migrations/[timestamp]-create-business-rules-table.ts`
+  - [ ] `/apps/product-initiatives-api/src/migrations/migrations.spec.ts`
 
 ### Task 2: Product Requirements Module Enhancement
 
@@ -64,15 +64,15 @@ Database Schema → Product Requirements Module → Technical Requirements Modul
   - [ ] Hybrid storage works correctly (file storage + database entity created atomically)
   - [ ] Initiative validation prevents orphaned resources
 - Files to Create:
-  - [ ] `/apps/principal-architect-service/src/product-requirements/entities/product-requirement.entity.ts`
-  - [ ] `/apps/principal-architect-service/src/product-requirements/entities/product-requirement.entity.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/entities/product-requirement.entity.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/entities/product-requirement.entity.spec.ts`
 - Files to Modify:
-  - [ ] `/apps/principal-architect-service/src/product-requirements/product-requirements.service.ts`
-  - [ ] `/apps/principal-architect-service/src/product-requirements/product-requirements.service.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/product-requirements/product-requirements.controller.ts`
-  - [ ] `/apps/principal-architect-service/src/product-requirements/product-requirements.controller.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/product-requirements/dto/create-product-requirements.dto.ts`
-  - [ ] `/apps/principal-architect-service/src/product-requirements/product-requirements.module.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/product-requirements.service.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/product-requirements.service.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/product-requirements.controller.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/product-requirements.controller.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/dto/create-product-requirements.dto.ts`
+  - [ ] `/apps/product-initiatives-api/src/product-requirements/product-requirements.module.ts`
 
 ### Task 3: Technical Requirements Module Enhancement
 
@@ -101,15 +101,15 @@ Database Schema → Product Requirements Module → Technical Requirements Modul
   - [ ] Hybrid storage works correctly (file storage + database entity created atomically)
   - [ ] Initiative validation prevents orphaned resources
 - Files to Create:
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/entities/technical-requirement.entity.ts`
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/entities/technical-requirement.entity.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/entities/technical-requirement.entity.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/entities/technical-requirement.entity.spec.ts`
 - Files to Modify:
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/services/technical-requirements.service.ts`
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/services/technical-requirements.service.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/controllers/technical-requirements.controller.ts`
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/controllers/technical-requirements.controller.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/dto/create-technical-requirement.dto.ts`
-  - [ ] `/apps/principal-architect-service/src/technical-requirements/technical-requirements.module.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements.service.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements.service.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/controllers/technical-requirements.controller.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/controllers/technical-requirements.controller.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/dto/create-technical-requirement.dto.ts`
+  - [ ] `/apps/product-initiatives-api/src/technical-requirements/technical-requirements.module.ts`
 
 ### Task 4: Business Rule Documents Module Enhancement
 
@@ -138,15 +138,15 @@ Database Schema → Product Requirements Module → Technical Requirements Modul
   - [ ] Hybrid storage works correctly (file storage + database entity created atomically)
   - [ ] Initiative validation prevents orphaned resources
 - Files to Create:
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/entities/business-rule-document.entity.ts`
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/entities/business-rule-document.entity.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/entities/business-rule-document.entity.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/entities/business-rule-document.entity.spec.ts`
 - Files to Modify:
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/services/business-rule-documents.service.ts`
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/services/business-rule-documents.service.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/controllers/business-rule-documents.controller.ts`
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/controllers/business-rule-documents.controller.spec.ts` (if exists, or create)
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/dto/create-business-rule-document.dto.ts`
-  - [ ] `/apps/principal-architect-service/src/business-rule-documents/business-rule-documents.module.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/services/business-rule-documents.service.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/services/business-rule-documents.service.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/controllers/business-rule-documents.controller.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/controllers/business-rule-documents.controller.spec.ts` (if exists, or create)
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/dto/create-business-rule-document.dto.ts`
+  - [ ] `/apps/product-initiatives-api/src/business-rule-documents/business-rule-documents.module.ts`
 
 ### Task 5: Initiative Resources Integration Endpoint
 
@@ -171,12 +171,12 @@ Database Schema → Product Requirements Module → Technical Requirements Modul
   - [ ] Response includes all resource types with proper typing
   - [ ] Query performance < 200ms for initiative with 50 resources
 - Files to Modify:
-  - [ ] `/apps/principal-architect-service/src/initiative-resources/services/initiative-resources.service.ts`
-  - [ ] `/apps/principal-architect-service/src/initiative-resources/services/initiative-resources.service.spec.ts`
-  - [ ] `/apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.ts`
-  - [ ] `/apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/initiative-resources/services/initiative-resources.service.ts`
+  - [ ] `/apps/product-initiatives-api/src/initiative-resources/services/initiative-resources.service.spec.ts`
+  - [ ] `/apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.ts`
+  - [ ] `/apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.spec.ts`
 - Files to Create:
-  - [ ] `/apps/principal-architect-service/src/initiative-resources/dto/all-resources-response.dto.ts`
+  - [ ] `/apps/product-initiatives-api/src/initiative-resources/dto/all-resources-response.dto.ts`
 
 ### Task 6: E2E Tests with Real Services
 
@@ -238,7 +238,7 @@ All tasks follow strict Red-Green-Refactor cycle:
 After each module task (2-4), register in AppModule:
 
 ```typescript
-// apps/principal-architect-service/src/app.module.ts
+// apps/product-initiatives-api/src/app.module.ts
 imports: [
   // ... existing modules
   ProductRequirementsModule,
@@ -252,7 +252,7 @@ imports: [
 Update database config after Task 1:
 
 ```typescript
-// apps/principal-architect-service/src/config/database.config.ts
+// apps/product-initiatives-api/src/config/database.config.ts
 entities: [
   InitiativeResource,
   ProductRequirement,

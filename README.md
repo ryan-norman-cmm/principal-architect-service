@@ -23,7 +23,7 @@ This NX monorepo contains:
 ```bash
 # Clone and install dependencies
 git clone <repository-url>
-cd principal-architect-service
+cd product-initiatives-api
 npm install
 ```
 
@@ -38,7 +38,7 @@ docker run -d -p 27017:27017 --name mongodb-dev mongo:7.0
 
 ```bash
 # Build and start the API server
-npx nx serve principal-architect-service
+npx nx serve product-initiatives-api
 ```
 
 The API will be available at `http://localhost:3000`
@@ -118,7 +118,7 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
     "principal-architect": {
       "command": "npx",
       "args": ["nx", "serve", "principal-architect-mcp"],
-      "cwd": "/path/to/principal-architect-service",
+      "cwd": "/path/to/product-initiatives-api",
       "env": {
         "API_URL": "http://localhost:3000/api"
       }
@@ -178,7 +178,7 @@ Claude will use the MCP tools to create structured technical requirements includ
 npx nx run-many -t build
 
 # Build specific project
-npx nx build principal-architect-service
+npx nx build product-initiatives-api
 npx nx build technical-requirements-mcp
 ```
 
@@ -186,10 +186,10 @@ npx nx build technical-requirements-mcp
 
 ```bash
 # Run tests
-npx nx test principal-architect-service
+npx nx test product-initiatives-api
 
 # Run linting
-npx nx lint principal-architect-service
+npx nx lint product-initiatives-api
 ```
 
 ### Database Management
@@ -326,7 +326,7 @@ curl http://localhost:3000/api/health
     "database": {
       "status": "up",
       "state": "connected",
-      "database": "principal-architect-service"
+      "database": "product-initiatives-api"
     }
   }
 }
@@ -356,13 +356,13 @@ This workspace was generated using [Nx](https://nx.dev). For additional Nx comma
 
 ```sh
 # Run the dev server
-npx nx serve principal-architect-service
+npx nx serve product-initiatives-api
 
 # Create a production bundle
-npx nx build principal-architect-service
+npx nx build product-initiatives-api
 
 # See all available targets
-npx nx show project principal-architect-service
+npx nx show project product-initiatives-api
 ```
 
 ### Generate new projects

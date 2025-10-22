@@ -23,7 +23,7 @@ const safetyChecks = {
         message: '🔐 SECURITY: Potential credential exposure detected',
       },
       {
-        pattern: /nx serve.*principal-architect-service/,
+        pattern: /nx serve.*product-initiatives-api/,
         message: '🚀 NX Serve: Running server startup quality check',
         isWarning: true,
       },
@@ -39,7 +39,7 @@ const safetyChecks = {
       },
       {
         pattern:
-          /import.*@principal-architect-service\/technical-requirements-models/,
+          /import.*@product-initiatives-api\/technical-requirements-models/,
         message:
           '📦 Library Import: Using dynamic schema library - ensure proper configuration',
         isWarning: true,

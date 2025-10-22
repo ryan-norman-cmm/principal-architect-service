@@ -202,7 +202,7 @@ async create(createDto: CreateProductRequirementsDto & { initiativeId: string })
 
 ### E2E Test Coverage (15 test scenarios) ✓
 
-**File:** `apps/principal-architect-service-e2e/src/initiative-association.e2e.test.ts`
+**File:** `apps/product-initiatives-api-e2e/src/initiative-association.e2e.test.ts`
 
 **Test Categories:**
 
@@ -276,7 +276,7 @@ async create(createDto: CreateProductRequirementsDto & { initiativeId: string })
 
 ### 1. Add Performance Tests (Estimated: 2 hours)
 
-**File to Create:** `/apps/principal-architect-service-e2e/src/performance/initiative-association.perf.test.ts`
+**File to Create:** `/apps/product-initiatives-api-e2e/src/performance/initiative-association.perf.test.ts`
 
 ```typescript
 // Use Artillery or k6 to verify:
@@ -294,8 +294,8 @@ async create(createDto: CreateProductRequirementsDto & { initiativeId: string })
 
 **Files to Create:**
 
-- `/apps/principal-architect-service-e2e/src/technical-requirements-association.e2e.test.ts`
-- `/apps/principal-architect-service-e2e/src/business-rule-documents-association.e2e.test.ts`
+- `/apps/product-initiatives-api-e2e/src/technical-requirements-association.e2e.test.ts`
+- `/apps/product-initiatives-api-e2e/src/business-rule-documents-association.e2e.test.ts`
 
 **Scenarios to Add:**
 

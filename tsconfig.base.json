@@ -24,33 +24,33 @@
     "noImplicitReturns": true,
     "baseUrl": ".",
     "paths": {
-      "@principal-architect-service/apps": ["apps/src/index.ts"],
-      "@principal-architect-service/business-rule-documents-models": [
+      "@product-initiatives-api/apps": ["apps/src/index.ts"],
+      "@product-initiatives-api/business-rule-documents-models": [
         "libs/business-rule-documents-models/src/index.ts"
       ],
-      "@principal-architect-service/config": ["config/src/index.ts"],
-      "@principal-architect-service/confluence-client": [
+      "@product-initiatives-api/config": ["config/src/index.ts"],
+      "@product-initiatives-api/confluence-client": [
         "libs/confluence-client/src/index.ts"
       ],
-      "@principal-architect-service/product-requirements-models": [
+      "@product-initiatives-api/product-requirements-models": [
         "libs/product-requirements-models/src/index.ts"
       ],
-      "@principal-architect-service/reference-lib": [
+      "@product-initiatives-api/reference-lib": [
         "libs/reference-lib/src/index.ts"
       ],
-      "@principal-architect-service/technical-estimates-models": [
+      "@product-initiatives-api/technical-estimates-models": [
         "libs/technical-estimates-models/src/index.ts"
       ],
-      "@principal-architect-service/technical-requirements-client": [
+      "@product-initiatives-api/technical-requirements-client": [
         "libs/technical-requirements-client/src/index.ts"
       ],
-      "@principal-architect-service/technical-requirements-mcp-e2e": [
+      "@product-initiatives-api/technical-requirements-mcp-e2e": [
         "apps/technical-requirements-mcp-e2e/src/index.ts"
       ],
-      "@principal-architect-service/technical-requirements-models": [
+      "@product-initiatives-api/technical-requirements-models": [
         "libs/technical-requirements-models/src/index.ts"
       ],
-      "@principal-architect-service/test-lib": ["test-libs/src/index.ts"]
+      "@product-initiatives-api/test-lib": ["test-libs/src/index.ts"]
     }
   }
 }

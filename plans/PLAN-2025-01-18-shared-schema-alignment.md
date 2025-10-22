@@ -11,13 +11,13 @@
 
 The technical requirements system currently has schema duplication and inconsistencies across multiple components:
 
-1. **MongoDB Schema** (`apps/principal-architect-service/src/technical-requirements/schemas/technical-requirement.schema.ts`)
+1. **MongoDB Schema** (`apps/product-initiatives-api/src/technical-requirements/schemas/technical-requirement.schema.ts`)
 
    - Comprehensive Mongoose schema with all enum fields
    - Contains extensive nested subdocuments
    - Uses local enum file with inconsistent values
 
-2. **API DTOs** (`apps/principal-architect-service/src/technical-requirements/dto/create-technical-requirement.dto.ts`)
+2. **API DTOs** (`apps/product-initiatives-api/src/technical-requirements/dto/create-technical-requirement.dto.ts`)
 
    - Class-validator based DTOs
    - Mirrors MongoDB schema structure

@@ -12,16 +12,16 @@ A TypeScript client library for interacting with the Technical Requirements MCP 
 
 ## Installation
 
-This library is part of the principal-architect-service monorepo and is not published separately. Import it directly from the libs directory:
+This library is part of the product-initiatives-api monorepo and is not published separately. Import it directly from the libs directory:
 
 ```typescript
-import { TechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
+import { TechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
 ```
 
 ## Quick Start
 
 ```typescript
-import { createTechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
+import { createTechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
 
 // Create a client instance
 const client = createTechnicalRequirementsClient();
@@ -133,7 +133,7 @@ Executes an operation with automatic connection management.
 ### Basic Usage with Connection Management
 
 ```typescript
-import { createTechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
+import { createTechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
 
 const client = createTechnicalRequirementsClient();
 
@@ -158,7 +158,7 @@ try {
 ### Automatic Connection Management
 
 ```typescript
-import { createTechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
+import { createTechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
 
 const client = createTechnicalRequirementsClient();
 

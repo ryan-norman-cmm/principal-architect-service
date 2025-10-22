@@ -2,7 +2,7 @@
 
 ## Overview
 
-Create MCP (Model Context Protocol) tools for managing initiative releases through CRUD operations, following established patterns in the principal-architect-service codebase.
+Create MCP (Model Context Protocol) tools for managing initiative releases through CRUD operations, following established patterns in the product-initiatives-api codebase.
 
 ## User Stories
 
@@ -147,7 +147,7 @@ Create MCP (Model Context Protocol) tools for managing initiative releases throu
 
 ### Test Environment
 
-- Uses real principal-architect-service instance
+- Uses real product-initiatives-api instance
 - Test data isolated by unique IDs
 - Cleanup after test completion
 
@@ -161,7 +161,7 @@ Create MCP (Model Context Protocol) tools for managing initiative releases throu
 
 ### Technical Dependencies
 
-- principal-architect-service API (must be running)
+- product-initiatives-api API (must be running)
 - initiative-releases.schema.yml (for validation)
 - MCP SDK (@modelcontextprotocol/sdk)
 - axios (for HTTP requests)

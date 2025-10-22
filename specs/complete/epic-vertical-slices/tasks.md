@@ -35,7 +35,7 @@
 
 1. Create directory structure:
    ```
-   apps/principal-architect-service/src/epic-vertical-slices/
+   apps/product-initiatives-api/src/epic-vertical-slices/
    ├── controllers/
    ├── services/
    ├── dto/
@@ -52,7 +52,7 @@
 
 **Files Created**:
 
-- `apps/principal-architect-service/src/epic-vertical-slices/epic-vertical-slices.module.ts`
+- `apps/product-initiatives-api/src/epic-vertical-slices/epic-vertical-slices.module.ts`
 
 ---
 
@@ -81,7 +81,7 @@
 
 **Files Created**:
 
-- `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
+- `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
 
 ---
 
@@ -110,7 +110,7 @@
 
 **Files Created**:
 
-- `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
+- `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
 
 ---
 
@@ -140,8 +140,8 @@
 
 **Files Created**:
 
-- `apps/principal-architect-service/src/epic-vertical-slices/dto/create-epic-vertical-slices.dto.ts`
-- `apps/principal-architect-service/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
+- `apps/product-initiatives-api/src/epic-vertical-slices/dto/create-epic-vertical-slices.dto.ts`
+- `apps/product-initiatives-api/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
 
 ---
 
@@ -184,14 +184,14 @@
 
 **Steps**:
 
-1. Create test file: `apps/principal-architect-service-e2e/src/epic-vertical-slices.e2e.test.ts`
+1. Create test file: `apps/product-initiatives-api-e2e/src/epic-vertical-slices.e2e.test.ts`
 2. Follow pattern from `mcp-complex-schema.e2e.test.ts`
 3. Write tests for:
    - API endpoint CRUD operations
    - MCP tool functionality
    - Schema validation (valid and invalid inputs)
    - Error handling
-4. Run tests and fix any issues: `npx nx test principal-architect-service-e2e`
+4. Run tests and fix any issues: `npx nx test product-initiatives-api-e2e`
 
 **Acceptance Criteria**:
 
@@ -202,7 +202,7 @@
 
 **Files Created**:
 
-- `apps/principal-architect-service-e2e/src/epic-vertical-slices.e2e.test.ts`
+- `apps/product-initiatives-api-e2e/src/epic-vertical-slices.e2e.test.ts`
 
 ---
 

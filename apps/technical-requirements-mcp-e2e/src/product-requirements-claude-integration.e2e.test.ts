@@ -1,5 +1,5 @@
-import { TechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
-import { configService } from '@principal-architect-service/config';
+import { TechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
+import { configService } from '@product-initiatives-api/config';
 
 describe('Product Requirements MCP Claude AI Integration E2E Tests', () => {
   let client: TechnicalRequirementsClient;

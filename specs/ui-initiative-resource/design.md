@@ -2,7 +2,7 @@
 
 ## Overview
 
-Design for a React-based admin dashboard to display and search initiative resources from the principal-architect-service backend API. This is the first React application in the NX monorepo, establishing patterns for future frontend applications.
+Design for a React-based admin dashboard to display and search initiative resources from the product-initiatives-api backend API. This is the first React application in the NX monorepo, establishing patterns for future frontend applications.
 
 ## Architecture Approach
 
@@ -56,7 +56,7 @@ graph TB
     end
 
     subgraph "Backend Service"
-        API[principal-architect-service<br/>GET /initiative-resources]
+        API[product-initiatives-api<br/>GET /initiative-resources]
         DB[(SQLite Database)]
     end
 
@@ -1344,7 +1344,7 @@ export const InitiativeCardsGrid = ({ initiatives }) => {
 **Backend Configuration Required**:
 
 ```typescript
-// apps/principal-architect-service/src/main.ts
+// apps/product-initiatives-api/src/main.ts
 app.enableCors({
   origin: ['http://localhost:4200', 'https://app.production.com'],
   credentials: true,

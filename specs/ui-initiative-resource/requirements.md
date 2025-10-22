@@ -2,7 +2,7 @@
 
 ## Overview
 
-Create a React-based admin dashboard application within the NX monorepo to display initiative resources fetched from the principal-architect-service backend API.
+Create a React-based admin dashboard application within the NX monorepo to display initiative resources fetched from the product-initiatives-api backend API.
 
 ## User Stories
 
@@ -82,7 +82,7 @@ Create a React-based admin dashboard application within the NX monorepo to displ
 
 ## Business Rules
 
-1. **Data Source**: All initiative resource data must be fetched from the principal-architect-service backend API endpoint
+1. **Data Source**: All initiative resource data must be fetched from the product-initiatives-api backend API endpoint
 2. **Card Display**: Maximum of 12 cards should be displayed per page with pagination if more exist
 3. **Description Truncation**: Initiative descriptions longer than 150 characters should be truncated with ellipsis
 4. **External Links**: All Confluence links must open in new tabs with appropriate security attributes (rel="noopener noreferrer")
@@ -160,7 +160,7 @@ Create a React-based admin dashboard application within the NX monorepo to displ
 
 ### API Integration
 
-- **Endpoint**: GET /api/initiative-resources from principal-architect-service
+- **Endpoint**: GET /api/initiative-resources from product-initiatives-api
 - **Authentication**: Include JWT token in Authorization header
 - **Error Handling**: Implement retry logic with exponential backoff
 - **Response Format**: Expect JSON array of initiative resource objects
@@ -176,7 +176,7 @@ Create a React-based admin dashboard application within the NX monorepo to displ
 
 ### Internal Dependencies
 
-- principal-architect-service API must be running and accessible
+- product-initiatives-api API must be running and accessible
 - Authentication service for JWT token generation
 - MongoDB database with initiative-resources collection
 

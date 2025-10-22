@@ -12,8 +12,8 @@
  * before these tests run.
  */
 
-import { createTechnicalRequirementsClient } from '@principal-architect-service/technical-requirements-client';
-import { configService } from '@principal-architect-service/config';
+import { createTechnicalRequirementsClient } from '@product-initiatives-api/technical-requirements-client';
+import { configService } from '@product-initiatives-api/config';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createMinimalTechnicalRequirement } from './test-helpers.js';

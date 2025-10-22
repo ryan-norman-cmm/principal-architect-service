@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implementation of MCP tools for complete CRUD operations on initiative releases, following the unified MCP server architecture pattern established in principal-architect-service.
+Implementation of MCP tools for complete CRUD operations on initiative releases, following the unified MCP server architecture pattern established in product-initiatives-api.
 
 **Total Estimated Time**: 24-30 hours (4-5 days at 6h/day)
 
@@ -16,7 +16,7 @@ Implementation of MCP tools for complete CRUD operations on initiative releases,
 
 ### Description
 
-Convert the initiative-releases YAML schema to JSON format and implement the complete REST API endpoints in principal-architect-service with full CRUD operations.
+Convert the initiative-releases YAML schema to JSON format and implement the complete REST API endpoints in product-initiatives-api with full CRUD operations.
 
 ### Acceptance Criteria
 
@@ -53,14 +53,14 @@ Convert the initiative-releases YAML schema to JSON format and implement the com
 ### Files to Create/Modify
 
 - [ ] `/schemas/initiative-releases.schema.json` (new - converted from YAML)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.entity.ts` (new)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.dto.ts` (new)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.controller.ts` (new)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.controller.spec.ts` (new - integration tests)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.service.ts` (new)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.service.spec.ts` (new - unit tests)
-- [ ] `/apps/principal-architect-service/src/initiative-releases/initiative-releases.module.ts` (new)
-- [ ] `/apps/principal-architect-service/src/app.module.ts` (modify - add InitiativeReleasesModule)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.entity.ts` (new)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.dto.ts` (new)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.controller.ts` (new)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.controller.spec.ts` (new - integration tests)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.service.ts` (new)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.service.spec.ts` (new - unit tests)
+- [ ] `/apps/product-initiatives-api/src/initiative-releases/initiative-releases.module.ts` (new)
+- [ ] `/apps/product-initiatives-api/src/app.module.ts` (modify - add InitiativeReleasesModule)
 
 ### Validation Rules to Implement
 
@@ -703,7 +703,7 @@ Perform final validation, code review, and cleanup to ensure production readines
 
 - [ ] **Code Quality**:
   - Run linter with 0 errors (`nx lint principal-architect-mcp`)
-  - Run linter on backend (`nx lint principal-architect-service`)
+  - Run linter on backend (`nx lint product-initiatives-api`)
   - Run type check (`nx type-check`)
   - No console.log statements (use logger)
   - No commented-out code

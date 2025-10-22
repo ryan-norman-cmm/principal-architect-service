@@ -131,7 +131,7 @@
 
 **Status**: PASS
 
-- ✅ Controller exists at `apps/principal-architect-service/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
+- ✅ Controller exists at `apps/product-initiatives-api/src/epic-vertical-slices/controllers/epic-vertical-slices.controller.ts`
 - ✅ All 5 endpoints implemented:
   - `POST /epic-vertical-slices` (line 21-25)
   - `GET /epic-vertical-slices` (line 27-30)
@@ -144,8 +144,8 @@
 
 **Status**: PASS
 
-- ✅ Business service at `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
-- ✅ Storage service at `apps/principal-architect-service/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
+- ✅ Business service at `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices.service.ts`
+- ✅ Storage service at `apps/product-initiatives-api/src/epic-vertical-slices/services/epic-vertical-slices-storage.service.ts`
 - ✅ Type-safe validation through TypeScript interfaces
 - ✅ Error handling with `NotFoundException`
 - ✅ Pattern matches `technical-requirements.service.ts`
@@ -177,7 +177,7 @@
 - ✅ Schema structure validation in test data
 - ⚠️ Tests require API server running (expected for E2E tests)
 
-**Test File**: `apps/principal-architect-service-e2e/src/epic-vertical-slices.e2e.test.ts` (572 lines)
+**Test File**: `apps/product-initiatives-api-e2e/src/epic-vertical-slices.e2e.test.ts` (572 lines)
 
 **Test Coverage**:
 
@@ -201,7 +201,7 @@
 ```
 ✓ npx nx build epic-vertical-slices-models - SUCCESS
 ✓ npx nx build epic-vertical-slices-mcp - SUCCESS
-✓ npx nx build principal-architect-service - SUCCESS
+✓ npx nx build product-initiatives-api - SUCCESS
 ```
 
 No TypeScript errors detected.
@@ -212,7 +212,7 @@ No TypeScript errors detected.
 
 ```
 ✓ npx nx lint epic-vertical-slices-models - SUCCESS
-✓ npx nx lint principal-architect-service - SUCCESS
+✓ npx nx lint product-initiatives-api - SUCCESS
 ```
 
 All ESLint rules passing.
@@ -333,7 +333,7 @@ The epic-vertical-slices feature implementation fully satisfies all requirements
 
 **Recommended Next Steps**:
 
-1. Run E2E tests with API server: `npx nx serve principal-architect-service` + test execution
+1. Run E2E tests with API server: `npx nx serve product-initiatives-api` + test execution
 2. Manual smoke testing of API endpoints
 3. Manual validation of MCP tools via Claude AI
 4. Update spec status to "implemented" in `.spec-meta.json`

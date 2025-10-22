@@ -55,7 +55,7 @@ This e2e test suite validates the complete workflow from MCP client through MCP 
 
 ```bash
 # Required: MongoDB connection
-MONGODB_URI=mongodb://localhost:27017/principal-architect-service-e2e-test
+MONGODB_URI=mongodb://localhost:27017/product-initiatives-api-e2e-test
 
 # Optional: Claude API integration
 ANTHROPIC_API_KEY=your-claude-api-key-here

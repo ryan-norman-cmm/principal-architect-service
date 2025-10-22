@@ -2,7 +2,7 @@
 
 ## Overview
 
-Design for MCP (Model Context Protocol) tools to manage initiative releases through complete CRUD operations, following the established unified MCP server architecture in principal-architect-service.
+Design for MCP (Model Context Protocol) tools to manage initiative releases through complete CRUD operations, following the established unified MCP server architecture in product-initiatives-api.
 
 ## Architecture Approach
 
@@ -43,7 +43,7 @@ graph TB
     end
 
     subgraph "Backend Service"
-        PAS[principal-architect-service<br/>REST API]
+        PAS[product-initiatives-api<br/>REST API]
         DB[(PostgreSQL)]
     end
 
@@ -429,7 +429,7 @@ Following the established E2E testing standards:
 - Cucumber for BDD scenarios
 - Playwright for MCP client simulation
 - Docker Compose for service orchestration
-- Real principal-architect-service instance
+- Real product-initiatives-api instance
 
 **Test Environment**:
 
@@ -440,8 +440,8 @@ services:
     environment:
       POSTGRES_DB: test_db
 
-  principal-architect-service:
-    build: ./apps/principal-architect-service
+  product-initiatives-api:
+    build: ./apps/product-initiatives-api
     depends_on:
       - postgres
     environment:
@@ -450,7 +450,7 @@ services:
   mcp-server:
     build: ./apps/principal-architect-mcp
     environment:
-      API_BASE_URL: http://principal-architect-service:3001
+      API_BASE_URL: http://product-initiatives-api:3001
 ```
 
 **Test Scenarios**:

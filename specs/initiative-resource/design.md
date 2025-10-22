@@ -2,7 +2,7 @@
 
 ## Overview
 
-Design for REST API and MCP (Model Context Protocol) tools to manage initiative resources through complete CRUD operations, following the established patterns in principal-architect-service.
+Design for REST API and MCP (Model Context Protocol) tools to manage initiative resources through complete CRUD operations, following the established patterns in product-initiatives-api.
 
 ## Architecture Approach
 
@@ -78,7 +78,7 @@ graph TB
 
 #### 1.1 Initiative Resources Controller
 
-**Location**: `/apps/principal-architect-service/src/initiative-resources/controllers/initiative-resources.controller.ts`
+**Location**: `/apps/product-initiatives-api/src/initiative-resources/controllers/initiative-resources.controller.ts`
 
 **Responsibilities**:
 
@@ -109,7 +109,7 @@ class InitiativeResourcesController {
 
 #### 1.2 Initiative Resources Service
 
-**Location**: `/apps/principal-architect-service/src/initiative-resources/services/initiative-resources.service.ts`
+**Location**: `/apps/product-initiatives-api/src/initiative-resources/services/initiative-resources.service.ts`
 
 **Responsibilities**:
 
@@ -125,7 +125,7 @@ class InitiativeResourcesController {
 
 #### 1.3 Initiative Resource TypeORM Entity
 
-**Location**: `/apps/principal-architect-service/src/initiative-resources/entities/initiative-resource.entity.ts`
+**Location**: `/apps/product-initiatives-api/src/initiative-resources/entities/initiative-resource.entity.ts`
 
 **Responsibilities**:
 
@@ -158,7 +158,7 @@ export class InitiativeResource {
 
 #### 1.4 DTOs
 
-**Location**: `/apps/principal-architect-service/src/initiative-resources/dto/create-initiative-resource.dto.ts`
+**Location**: `/apps/product-initiatives-api/src/initiative-resources/dto/create-initiative-resource.dto.ts`
 
 **Interface**:
 
@@ -237,7 +237,7 @@ export interface StoredInitiativeResource extends CreateInitiativeResourceDto {
 
 #### 3.2 Validation Pipe
 
-**Location**: `/apps/principal-architect-service/src/common/pipes/json-schema-validation.pipe.ts` (existing)
+**Location**: `/apps/product-initiatives-api/src/common/pipes/json-schema-validation.pipe.ts` (existing)
 
 **Usage**: Applied via `@UsePipes(new JsonSchemaValidationPipe())` decorator on create and update endpoints.
 
@@ -532,7 +532,7 @@ DATABASE_TEST_URL=sqlite::memory:
 
 #### 3. TypeORM Configuration
 
-**File**: `apps/principal-architect-service/src/config/database.config.ts`
+**File**: `apps/product-initiatives-api/src/config/database.config.ts`
 
 ```typescript
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
@@ -576,7 +576,7 @@ export const getDatabaseConfig = (): TypeOrmModuleOptions => {
 
 #### 4. Module Integration
 
-**File**: `apps/principal-architect-service/src/initiative-resources/initiative-resources.module.ts`
+**File**: `apps/product-initiatives-api/src/initiative-resources/initiative-resources.module.ts`
 
 ```typescript
 import { Module } from '@nestjs/common';
@@ -594,7 +594,7 @@ import { InitiativeResourcesService } from './services/initiative-resources.serv
 export class InitiativeResourcesModule {}
 ```
 
-**File**: `apps/principal-architect-service/src/app.module.ts` (update)
+**File**: `apps/product-initiatives-api/src/app.module.ts` (update)
 
 ```typescript
 import { Module } from '@nestjs/common';
@@ -674,7 +674,7 @@ afterEach(async () => {
 **Directory Structure**:
 
 ```
-principal-architect-service/
+product-initiatives-api/
 ├── data/
 │   ├── initiative_resources_dev.db (created automatically)
 │   └── .gitignore (ignore *.db files)
@@ -895,7 +895,7 @@ initiative-resources/
 ## File Structure
 
 ```
-apps/principal-architect-service/src/
+apps/product-initiatives-api/src/
 ├── config/
 │   └── database.config.ts (new)
 ├── initiative-resources/

@@ -1,5 +1,5 @@
 {
-  "name": "@principal-architect-service/business-rule-documents-models",
+  "name": "@product-initiatives-api/business-rule-documents-models",
   "version": "0.0.1",
   "private": true,
   "type": "commonjs",
