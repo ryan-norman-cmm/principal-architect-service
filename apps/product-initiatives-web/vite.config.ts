@@ -15,7 +15,7 @@ export default defineConfig(() => {
     server: {
       port: uiPort,
       host: 'localhost',
-      strictPort: false,
+      strictPort: true,
     },
     preview: {
       port: uiPort,
