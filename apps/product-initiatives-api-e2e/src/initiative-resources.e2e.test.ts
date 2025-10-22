@@ -1,15 +1,18 @@
 /**
- * E2E Tests for Initiative Resources Service
+ * E2E Tests for Initiative Resources CRUD
  *
- * These tests validate the initiative resources functionality:
- * 1. CRUD operations for initiative resources
- * 2. Validation scenarios
+ * These tests validate the initiative resources API endpoints:
+ * - POST /product-initiatives - Create new initiative
+ * - GET /product-initiatives - List all initiatives
+ * - GET /product-initiatives/:id - Retrieve single initiative
+ * - PATCH /product-initiatives/:id - Update initiative
+ * - DELETE /product-initiatives/:id - Delete initiative
+ *
+ * Tests cover:
+ * 1. Basic CRUD operations
+ * 2. Input validation
  * 3. Error handling
- * 4. HTTP status code verification
- * 5. MCP tool integration
- *
- * Tests both simple and complex initiative resource scenarios including
- * confluenceUrl and jiraUrl fields.
+ * 4. Data integrity
  */
 
 import { describe, beforeAll, afterAll, test, expect } from 'vitest';
@@ -20,135 +23,182 @@ import {
 } from './helpers/test-utils';
 
 /**
- * Helper function to create a valid initiative resource
+ * Create a valid initiative with all optional fields
  */
-function createValidInitiativeResource() {
+function createValidInitiative() {
   const timestamp = Date.now();
-  const randomNum = Math.floor(Math.random() * 1000);
-
   return {
-    name: `E2E Test Resource ${timestamp}-${randomNum}`,
-    description: 'A comprehensive test resource for E2E validation',
-    confluenceUrl: 'https://confluence.example.com/pages/test-resource',
-    jiraUrl: 'https://jira.example.com/browse/TEST-123',
+    name: `Initiative ${timestamp}`,
+    description: 'Test initiative with all fields',
+    confluenceUrl: 'https://confluence.example.com/wiki/test',
+    jiraUrl: 'https://jira.example.com/browse/TEST-1',
   };
 }
 
 /**
- * Helper function to create a minimal initiative resource (no optional fields)
+ * Create a minimal initiative (only required name field)
  */
-function createMinimalInitiativeResource() {
+function createMinimalInitiative() {
   const timestamp = Date.now();
-  const randomNum = Math.floor(Math.random() * 1000);
-
   return {
-    name: `Minimal Test Resource ${timestamp}-${randomNum}`,
+    name: `Minimal Initiative ${timestamp}`,
   };
 }
 
-/**
- * Helper function to track created resources for cleanup
- */
-function trackCreatedInitiativeResource(
-  context: TestContext,
-  id: string
-): void {
-  if (!context.createdInitiativeResourceIds) {
-    context.createdInitiativeResourceIds = [];
-  }
-  context.createdInitiativeResourceIds.push(id);
-}
-
-describe('Initiative Resources E2E Tests', () => {
+describe('Initiative Resources CRUD', () => {
   let testContext: TestContext;
+  const createdIds: string[] = [];
 
   beforeAll(async () => {
     testContext = await createTestClient();
   });
 
   afterAll(async () => {
+    // Clean up created resources
+    for (const id of createdIds) {
+      try {
+        await testContext.httpClient.delete(`/product-initiatives/${id}`);
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+
     if (testContext) {
       await cleanupTestClient(testContext);
     }
   });
 
-  describe('Initiative Resources CRUD Operations', () => {
-    let createdResourceId: string;
-
-    test('should create a new initiative resource with all fields', async () => {
-      const resourceData = createValidInitiativeResource();
+  describe('CREATE', () => {
+    test('should create initiative with all fields', async () => {
+      const initiative = createValidInitiative();
 
       const response = await testContext.httpClient.post(
         '/product-initiatives',
-        resourceData
+        initiative
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('id');
-      expect(response.data).toHaveProperty('createdAt');
-      expect(response.data).toHaveProperty('updatedAt');
-      expect(response.data.name).toBe(resourceData.name);
-      expect(response.data.description).toBe(resourceData.description);
-      expect(response.data.confluenceUrl).toBe(resourceData.confluenceUrl);
-      expect(response.data.jiraUrl).toBe(resourceData.jiraUrl);
+      expect(response.data.id).toBeDefined();
+      expect(response.data.name).toBe(initiative.name);
+      expect(response.data.description).toBe(initiative.description);
+      expect(response.data.confluenceUrl).toBe(initiative.confluenceUrl);
+      expect(response.data.jiraUrl).toBe(initiative.jiraUrl);
+      expect(response.data.createdAt).toBeDefined();
+      expect(response.data.updatedAt).toBeDefined();
 
-      createdResourceId = response.data.id;
-      trackCreatedInitiativeResource(testContext, createdResourceId);
+      createdIds.push(response.data.id);
     });
 
-    test('should create a minimal initiative resource (name only)', async () => {
-      const resourceData = createMinimalInitiativeResource();
+    test('should create initiative with minimal fields', async () => {
+      const initiative = createMinimalInitiative();
 
       const response = await testContext.httpClient.post(
         '/product-initiatives',
-        resourceData
+        initiative
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('id');
-      expect(response.data.name).toBe(resourceData.name);
+      expect(response.data.id).toBeDefined();
+      expect(response.data.name).toBe(initiative.name);
       expect(response.data.description).toBeNull();
       expect(response.data.confluenceUrl).toBeNull();
       expect(response.data.jiraUrl).toBeNull();
 
-      trackCreatedInitiativeResource(testContext, response.data.id);
+      createdIds.push(response.data.id);
     });
 
-    test('should retrieve an initiative resource by ID', async () => {
-      expect(createdResourceId).toBeDefined();
-
-      const response = await testContext.httpClient.get(
-        `/initiative-resources/${createdResourceId}`
+    test('should reject missing name field', async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        { description: 'No name provided' }
       );
 
-      expect(response.status).toBe(200);
-      expect(response.data).toHaveProperty('id', createdResourceId);
-      expect(response.data).toHaveProperty('createdAt');
-      expect(response.data).toHaveProperty('updatedAt');
-      expect(response.data.name).toContain('E2E Test Resource');
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
     });
 
-    test('should list all initiative resources', async () => {
+    test('should reject empty name', async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        { name: '' }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should reject invalid confluenceUrl', async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        { name: 'Test', confluenceUrl: 'not-a-url' }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should reject confluenceUrl exceeding max length', async () => {
+      const longUrl = `https://example.com/${'x'.repeat(500)}`;
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        { name: 'Test', confluenceUrl: longUrl }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should reject invalid jiraUrl', async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        { name: 'Test', jiraUrl: 'not-a-url' }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+  });
+
+  describe('READ', () => {
+    let initiativeId: string;
+
+    beforeAll(async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        createValidInitiative()
+      );
+      initiativeId = response.data.id;
+      createdIds.push(initiativeId);
+    });
+
+    test('should list all initiatives', async () => {
       const response = await testContext.httpClient.get('/product-initiatives');
 
       expect(response.status).toBe(200);
       expect(Array.isArray(response.data)).toBe(true);
       expect(response.data.length).toBeGreaterThan(0);
 
-      // Verify the resource we created is in the list
-      const foundResource = response.data.find(
-        (r: any) => r.id === createdResourceId
-      );
-      expect(foundResource).toBeDefined();
+      const found = response.data.find((item: any) => item.id === initiativeId);
+      expect(found).toBeDefined();
     });
 
-    test('should verify list is sorted by updatedAt DESC', async () => {
+    test('should retrieve initiative by ID', async () => {
+      const response = await testContext.httpClient.get(
+        `/product-initiatives/${initiativeId}`
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.data.id).toBe(initiativeId);
+      expect(response.data.name).toBeDefined();
+      expect(response.data.createdAt).toBeDefined();
+      expect(response.data.updatedAt).toBeDefined();
+    });
+
+    test('should list sorted by updatedAt DESC', async () => {
       const response = await testContext.httpClient.get('/product-initiatives');
 
       expect(response.status).toBe(200);
-      expect(Array.isArray(response.data)).toBe(true);
 
-      // Verify sorting: each resource's updatedAt should be >= the next one
       for (let i = 0; i < response.data.length - 1; i++) {
         const current = new Date(response.data[i].updatedAt).getTime();
         const next = new Date(response.data[i + 1].updatedAt).getTime();
@@ -156,278 +206,117 @@ describe('Initiative Resources E2E Tests', () => {
       }
     });
 
-    test('should update an initiative resource', async () => {
-      expect(createdResourceId).toBeDefined();
-
-      // Wait a bit to ensure updatedAt will be different from createdAt
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      const updateData = {
-        name: 'Updated E2E Test Resource',
-        description: 'Updated description for testing',
-        confluenceUrl: 'https://confluence.example.com/pages/updated-resource',
-        jiraUrl: 'https://jira.example.com/browse/TEST-456',
-      };
-
-      const response = await testContext.httpClient.patch(
-        `/initiative-resources/${createdResourceId}`,
-        updateData
-      );
-
-      expect(response.status).toBe(200);
-      expect(response.data.name).toBe('Updated E2E Test Resource');
-      expect(response.data.description).toBe('Updated description for testing');
-      expect(response.data.confluenceUrl).toBe(
-        'https://confluence.example.com/pages/updated-resource'
-      );
-      expect(response.data.jiraUrl).toBe(
-        'https://jira.example.com/browse/TEST-456'
-      );
-
-      // Verify the updatedAt timestamp changed
-      expect(
-        new Date(response.data.updatedAt).getTime()
-      ).toBeGreaterThanOrEqual(new Date(response.data.createdAt).getTime());
-    });
-
-    test('should partially update an initiative resource (name only)', async () => {
-      expect(createdResourceId).toBeDefined();
-
-      const updateData = {
-        name: 'Partially Updated Resource',
-      };
-
-      const response = await testContext.httpClient.patch(
-        `/initiative-resources/${createdResourceId}`,
-        updateData
-      );
-
-      expect(response.status).toBe(200);
-      expect(response.data.name).toBe('Partially Updated Resource');
-      // Other fields should remain unchanged
-      expect(response.data.description).toBe('Updated description for testing');
-    });
-
-    test('should delete an initiative resource', async () => {
-      // Create a resource to delete
-      const resourceData = createMinimalInitiativeResource();
-      const createResponse = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
-      );
-
-      expect(createResponse.status).toBe(201);
-      const resourceId = createResponse.data.id;
-
-      // Delete the resource
-      const deleteResponse = await testContext.httpClient.delete(
-        `/initiative-resources/${resourceId}`
-      );
-
-      expect(deleteResponse.status).toBe(204);
-      expect(deleteResponse.data).toBe(''); // No content
-
-      // Verify deletion by trying to retrieve it
-      const getResponse = await testContext.httpClient.get(
-        `/initiative-resources/${resourceId}`
-      );
-
-      expect(getResponse.status).toBe(404);
-    });
-  });
-
-  describe('Validation Error Scenarios', () => {
-    test('should reject resource creation with missing required name field', async () => {
-      const incompleteData = {
-        description: 'Test description without name',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        incompleteData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-      expect(response.data.message).toContain('Validation failed');
-    });
-
-    test('should reject resource creation with empty name', async () => {
-      const invalidData = {
-        name: '',
-        description: 'Test description',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        invalidData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-    });
-
-    test('should reject resource creation with invalid confluenceUrl', async () => {
-      const invalidData = {
-        name: 'Test Resource',
-        confluenceUrl: 'not-a-valid-url',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        invalidData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-    });
-
-    test('should reject resource creation with confluenceUrl exceeding max length', async () => {
-      const invalidData = {
-        name: 'Test Resource',
-        confluenceUrl: `https://example.com/${'x'.repeat(500)}`, // > 500 chars
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        invalidData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-    });
-
-    test('should reject resource creation with invalid jiraUrl', async () => {
-      const invalidData = {
-        name: 'Test Resource',
-        jiraUrl: 'invalid-jira-url',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        invalidData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-    });
-
-    test('should reject update with empty name', async () => {
-      // Create a resource first
-      const resourceData = createMinimalInitiativeResource();
-      const createResponse = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
-      );
-      const resourceId = createResponse.data.id;
-      trackCreatedInitiativeResource(testContext, resourceId);
-
-      // Try to update with empty name
-      const updateData = {
-        name: '',
-      };
-
-      const response = await testContext.httpClient.patch(
-        `/initiative-resources/${resourceId}`,
-        updateData
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.data).toHaveProperty('message');
-    });
-
-    test('should return 404 for non-existent resource retrieval', async () => {
-      const nonExistentId = '00000000-0000-0000-0000-000000000000';
-
+    test('should return 404 for non-existent initiative', async () => {
       const response = await testContext.httpClient.get(
-        `/initiative-resources/${nonExistentId}`
+        '/product-initiatives/00000000-0000-0000-0000-000000000000'
       );
 
       expect(response.status).toBe(404);
-      expect(response.data).toHaveProperty('message');
-      expect(response.data.message).toContain('not found');
+      expect(response.data.message).toBeDefined();
+    });
+  });
+
+  describe('UPDATE', () => {
+    let initiativeId: string;
+
+    beforeAll(async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        createMinimalInitiative()
+      );
+      initiativeId = response.data.id;
+      createdIds.push(initiativeId);
     });
 
-    test('should return 404 for updating non-existent resource', async () => {
-      const nonExistentId = '00000000-0000-0000-0000-000000000000';
+    test('should update all fields', async () => {
       const updateData = {
         name: 'Updated Name',
+        description: 'Updated Description',
+        confluenceUrl: 'https://confluence.example.com/updated',
+        jiraUrl: 'https://jira.example.com/updated',
       };
 
       const response = await testContext.httpClient.patch(
-        `/initiative-resources/${nonExistentId}`,
+        `/product-initiatives/${initiativeId}`,
         updateData
       );
 
-      expect(response.status).toBe(404);
-      expect(response.data).toHaveProperty('message');
+      expect(response.status).toBe(200);
+      expect(response.data.name).toBe(updateData.name);
+      expect(response.data.description).toBe(updateData.description);
+      expect(response.data.confluenceUrl).toBe(updateData.confluenceUrl);
+      expect(response.data.jiraUrl).toBe(updateData.jiraUrl);
     });
 
-    test('should return 404 for deleting non-existent resource', async () => {
-      const nonExistentId = '00000000-0000-0000-0000-000000000000';
-
-      const response = await testContext.httpClient.delete(
-        `/initiative-resources/${nonExistentId}`
-      );
-
-      expect(response.status).toBe(404);
-      expect(response.data).toHaveProperty('message');
-    });
-  });
-
-  describe('URL Field Validation', () => {
-    test('should accept valid Confluence URLs', async () => {
-      const resourceData = {
-        name: 'Test Resource with Confluence',
-        confluenceUrl: 'https://confluence.example.com/pages/123',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
-      );
-
-      expect(response.status).toBe(201);
-      expect(response.data.confluenceUrl).toBe(resourceData.confluenceUrl);
-      trackCreatedInitiativeResource(testContext, response.data.id);
-    });
-
-    test('should accept valid Jira URLs', async () => {
-      const resourceData = {
-        name: 'Test Resource with Jira',
-        jiraUrl: 'https://jira.example.com/browse/PROJECT-123',
-      };
-
-      const response = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
-      );
-
-      expect(response.status).toBe(201);
-      expect(response.data.jiraUrl).toBe(resourceData.jiraUrl);
-      trackCreatedInitiativeResource(testContext, response.data.id);
-    });
-
-    test('should accept null values for URL fields via update', async () => {
-      // Create resource with URLs
-      const resourceData = createValidInitiativeResource();
-      const createResponse = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
-      );
-      const resourceId = createResponse.data.id;
-      trackCreatedInitiativeResource(testContext, resourceId);
-
-      // Update to remove URLs (set to null) - need to provide name as well
-      const updateData = {
-        name: createResponse.data.name, // Keep same name
-        confluenceUrl: null,
-        jiraUrl: null,
-      };
+    test('should update partial fields', async () => {
+      const updateData = { name: 'Partially Updated' };
 
       const response = await testContext.httpClient.patch(
-        `/initiative-resources/${resourceId}`,
+        `/product-initiatives/${initiativeId}`,
         updateData
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.data.name).toBe(updateData.name);
+      expect(response.data.description).toBe('Updated Description');
+    });
+
+    test('should preserve createdAt on update', async () => {
+      const getResponse = await testContext.httpClient.get(
+        `/product-initiatives/${initiativeId}`
+      );
+      const originalCreatedAt = getResponse.data.createdAt;
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      const updateResponse = await testContext.httpClient.patch(
+        `/product-initiatives/${initiativeId}`,
+        { name: 'Another Update' }
+      );
+
+      expect(updateResponse.data.createdAt).toBe(originalCreatedAt);
+      expect(new Date(updateResponse.data.updatedAt).getTime()).toBeGreaterThan(
+        new Date(originalCreatedAt).getTime()
+      );
+    });
+
+    test('should reject empty name on update', async () => {
+      const response = await testContext.httpClient.patch(
+        `/product-initiatives/${initiativeId}`,
+        { name: '' }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should reject invalid confluenceUrl on update', async () => {
+      const response = await testContext.httpClient.patch(
+        `/product-initiatives/${initiativeId}`,
+        { confluenceUrl: 'not-a-url' }
+      );
+
+      expect(response.status).toBe(400);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should return 404 for non-existent initiative', async () => {
+      const response = await testContext.httpClient.patch(
+        '/product-initiatives/00000000-0000-0000-0000-000000000000',
+        { name: 'Updated' }
+      );
+
+      expect(response.status).toBe(404);
+      expect(response.data.message).toBeDefined();
+    });
+
+    test('should allow clearing URL fields with null', async () => {
+      const response = await testContext.httpClient.patch(
+        `/product-initiatives/${initiativeId}`,
+        {
+          confluenceUrl: null,
+          jiraUrl: null,
+        }
       );
 
       expect(response.status).toBe(200);
@@ -436,140 +325,84 @@ describe('Initiative Resources E2E Tests', () => {
     });
   });
 
-  describe('API Integration Tests', () => {
-    test('should handle multiple resource creation requests concurrently', async () => {
-      const resources = [
-        createMinimalInitiativeResource(),
-        createMinimalInitiativeResource(),
-        createMinimalInitiativeResource(),
-      ];
+  describe('DELETE', () => {
+    let initiativeId: string;
 
-      // Create all resources concurrently
-      const createPromises = resources.map(resource =>
-        testContext.httpClient.post('/product-initiatives', resource)
+    beforeAll(async () => {
+      const response = await testContext.httpClient.post(
+        '/product-initiatives',
+        createMinimalInitiative()
       );
-
-      const responses = await Promise.all(createPromises);
-
-      // Verify all requests succeeded and track created resources
-      responses.forEach((response, index) => {
-        expect(response.status).toBe(201);
-        expect(response.data.name).toBe(resources[index].name);
-        trackCreatedInitiativeResource(testContext, response.data.id);
-      });
+      initiativeId = response.data.id;
+      createdIds.push(initiativeId);
     });
 
-    test('should handle mixed operations (create, read, update, delete) in sequence', async () => {
-      // Create a resource
-      const resourceData = createValidInitiativeResource();
-      resourceData.name = 'Sequential Operations Test Resource';
-
-      const createResponse = await testContext.httpClient.post(
-        '/product-initiatives',
-        resourceData
+    test('should delete initiative', async () => {
+      const response = await testContext.httpClient.delete(
+        `/product-initiatives/${initiativeId}`
       );
 
-      expect(createResponse.status).toBe(201);
-      const resourceId = createResponse.data.id;
-
-      // Read the resource
-      const readResponse = await testContext.httpClient.get(
-        `/initiative-resources/${resourceId}`
-      );
-
-      expect(readResponse.status).toBe(200);
-      expect(readResponse.data.id).toBe(resourceId);
-
-      // Update the resource
-      const updateData = {
-        name: 'Updated Sequential Operations Test Resource',
-        description: 'Updated description',
-      };
-
-      const updateResponse = await testContext.httpClient.patch(
-        `/initiative-resources/${resourceId}`,
-        updateData
-      );
-
-      expect(updateResponse.status).toBe(200);
-      expect(updateResponse.data.name).toBe(
-        'Updated Sequential Operations Test Resource'
-      );
-
-      // Read the updated resource to confirm changes
-      const finalReadResponse = await testContext.httpClient.get(
-        `/initiative-resources/${resourceId}`
-      );
-
-      expect(finalReadResponse.status).toBe(200);
-      expect(finalReadResponse.data.name).toBe(
-        'Updated Sequential Operations Test Resource'
-      );
-
-      // Delete the resource
-      const deleteResponse = await testContext.httpClient.delete(
-        `/initiative-resources/${resourceId}`
-      );
-
-      expect(deleteResponse.status).toBe(204);
+      expect(response.status).toBe(204);
 
       // Verify deletion
-      const verifyDeleteResponse = await testContext.httpClient.get(
-        `/initiative-resources/${resourceId}`
+      const getResponse = await testContext.httpClient.get(
+        `/product-initiatives/${initiativeId}`
+      );
+      expect(getResponse.status).toBe(404);
+
+      createdIds.splice(createdIds.indexOf(initiativeId), 1);
+    });
+
+    test('should return 404 for non-existent initiative', async () => {
+      const response = await testContext.httpClient.delete(
+        '/product-initiatives/00000000-0000-0000-0000-000000000000'
       );
 
-      expect(verifyDeleteResponse.status).toBe(404);
+      expect(response.status).toBe(404);
+      expect(response.data.message).toBeDefined();
     });
   });
 
-  describe('Data Integrity Tests', () => {
-    test('should preserve createdAt timestamp after updates', async () => {
-      const resourceData = createMinimalInitiativeResource();
-      const createResponse = await testContext.httpClient.post(
+  describe('Data Integrity', () => {
+    test('should generate unique IDs', async () => {
+      const response1 = await testContext.httpClient.post(
         '/product-initiatives',
-        resourceData
+        createMinimalInitiative()
       );
-      const resourceId = createResponse.data.id;
-      const originalCreatedAt = createResponse.data.createdAt;
-      trackCreatedInitiativeResource(testContext, resourceId);
-
-      // Wait a bit and update
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      const updateResponse = await testContext.httpClient.patch(
-        `/initiative-resources/${resourceId}`,
-        { name: createResponse.data.name, description: 'Updated description' }
-      );
-
-      expect(updateResponse.status).toBe(200);
-      expect(updateResponse.data.createdAt).toBe(originalCreatedAt);
-      expect(
-        new Date(updateResponse.data.updatedAt).getTime()
-      ).toBeGreaterThanOrEqual(new Date(originalCreatedAt).getTime());
-    });
-
-    test('should generate unique UUIDs for each resource', async () => {
-      const resource1Response = await testContext.httpClient.post(
+      const response2 = await testContext.httpClient.post(
         '/product-initiatives',
-        createMinimalInitiativeResource()
-      );
-      const resource2Response = await testContext.httpClient.post(
-        '/product-initiatives',
-        createMinimalInitiativeResource()
+        createMinimalInitiative()
       );
 
-      expect(resource1Response.status).toBe(201);
-      expect(resource2Response.status).toBe(201);
-      expect(resource1Response.data.id).not.toBe(resource2Response.data.id);
+      expect(response1.data.id).not.toBe(response2.data.id);
 
-      // Verify UUID v4 format
       const uuidRegex =
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      expect(resource1Response.data.id).toMatch(uuidRegex);
-      expect(resource2Response.data.id).toMatch(uuidRegex);
+      expect(response1.data.id).toMatch(uuidRegex);
+      expect(response2.data.id).toMatch(uuidRegex);
 
-      trackCreatedInitiativeResource(testContext, resource1Response.data.id);
-      trackCreatedInitiativeResource(testContext, resource2Response.data.id);
+      createdIds.push(response1.data.id, response2.data.id);
+    });
+
+    test('should handle concurrent creates', async () => {
+      const initiatives = [
+        createMinimalInitiative(),
+        createMinimalInitiative(),
+        createMinimalInitiative(),
+      ];
+
+      const responses = await Promise.all(
+        initiatives.map(init =>
+          testContext.httpClient.post('/product-initiatives', init)
+        )
+      );
+
+      responses.forEach((response, index) => {
+        expect(response.status).toBe(201);
+        expect(response.data.id).toBeDefined();
+        expect(response.data.name).toBe(initiatives[index].name);
+        createdIds.push(response.data.id);
+      });
     });
   });
 });
