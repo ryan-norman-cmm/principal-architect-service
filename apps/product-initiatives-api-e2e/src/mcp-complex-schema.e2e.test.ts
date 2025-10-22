@@ -48,12 +48,12 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.content[0].type).toBe('text');
 
       const responseData = JSON.parse(result.content[0].text);
-      expect(responseData).toHaveProperty('_id');
+      expect(responseData).toHaveProperty('id');
       expect(responseData.metadata.feature).toBe(
         simpleRequirement.metadata.feature
       );
 
-      trackCreatedRequirement(testContext, responseData._id);
+      trackCreatedRequirement(testContext, responseData.id);
     });
 
     test('should create complex requirements via MCP tool', async () => {
@@ -69,7 +69,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.content[0].type).toBe('text');
 
       const responseData = JSON.parse(result.content[0].text);
-      expect(responseData).toHaveProperty('_id');
+      expect(responseData).toHaveProperty('id');
       expect(responseData.metadata.feature).toBe(
         complexRequirement.metadata.feature
       );
@@ -82,7 +82,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(responseData.healthcareStandards).toBeDefined();
       expect(responseData.performanceScale).toBeDefined();
 
-      trackCreatedRequirement(testContext, responseData._id);
+      trackCreatedRequirement(testContext, responseData.id);
     });
 
     test('should handle validation errors via MCP tool', async () => {
@@ -149,7 +149,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.isError).toBeFalsy();
 
       const responseData = JSON.parse(result.content[0].text);
-      createdRequirementId = responseData._id;
+      createdRequirementId = responseData.id;
       trackCreatedRequirement(testContext, createdRequirementId);
     });
 
@@ -163,7 +163,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.content[0].type).toBe('text');
 
       const responseData = JSON.parse(result.content[0].text);
-      expect(responseData._id).toBe(createdRequirementId);
+      expect(responseData.id).toBe(createdRequirementId);
 
       // Verify all complex sections are present
       expect(responseData.assumptions).toBeInstanceOf(Array);
@@ -197,7 +197,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.isError).toBeFalsy();
 
       const responseData = JSON.parse(result.content[0].text);
-      createdRequirementId = responseData._id;
+      createdRequirementId = responseData.id;
       trackCreatedRequirement(testContext, createdRequirementId);
     });
 
@@ -242,7 +242,7 @@ describe('MCP Server Complex Schema E2E', () => {
       expect(result.content[0].type).toBe('text');
 
       const responseData = JSON.parse(result.content[0].text);
-      expect(responseData._id).toBe(createdRequirementId);
+      expect(responseData.id).toBe(createdRequirementId);
       expect(responseData.assumptions).toHaveLength(2);
       expect(responseData.metadata.targetRelease).toBe('v3.0.0');
       expect(responseData.metadata.technicalLead).toBe('Updated Test Engineer');
@@ -316,7 +316,7 @@ describe('MCP Server Complex Schema E2E', () => {
         1000
       );
 
-      trackCreatedRequirement(testContext, responseData._id);
+      trackCreatedRequirement(testContext, responseData.id);
     });
 
     test('should handle all valid enum values via MCP tool', async () => {
@@ -338,7 +338,7 @@ describe('MCP Server Complex Schema E2E', () => {
         expect(result.isError).toBeFalsy();
 
         const responseData = JSON.parse(result.content[0].text);
-        trackCreatedRequirement(testContext, responseData._id);
+        trackCreatedRequirement(testContext, responseData.id);
       };
 
       // Test all valid enum combinations

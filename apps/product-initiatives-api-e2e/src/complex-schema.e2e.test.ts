@@ -41,7 +41,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
       expect(response.data.metadata.feature).toBe(
         simpleRequirement.metadata.feature
       );
@@ -54,7 +54,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
       expect(response.data.securityAuthentication).toBeUndefined();
       expect(response.data.serviceDependencies).toBeUndefined();
 
-      trackCreatedRequirement(testContext, response.data._id);
+      trackCreatedRequirement(testContext, response.data.id);
     });
 
     test('should handle partial complex requirements', async () => {
@@ -81,7 +81,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
       expect(response.data.metadata.targetRelease).toBe('v1.5.0');
       expect(response.data.metadata.technicalLead).toBe('Test Engineer');
 
-      trackCreatedRequirement(testContext, response.data._id);
+      trackCreatedRequirement(testContext, response.data.id);
     });
   });
 
@@ -95,7 +95,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
 
       // Verify all complex sections are stored
       expect(response.data.assumptions).toHaveLength(3);
@@ -117,7 +117,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
         response.data.healthcareStandards.fhirResourceMapping
       ).toHaveLength(2);
 
-      trackCreatedRequirement(testContext, response.data._id);
+      trackCreatedRequirement(testContext, response.data.id);
     });
 
     test('should validate FHIR endpoint patterns', async () => {
@@ -276,7 +276,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
       );
 
       expect(response.status).toBe(201);
-      complexRequirementId = response.data._id;
+      complexRequirementId = response.data.id;
       trackCreatedRequirement(testContext, complexRequirementId);
     });
 
@@ -351,7 +351,7 @@ describe('Complex Technical Requirements Schema E2E', () => {
         '/technical-requirements',
         complexRequirement
       );
-      const createdId = createResponse.data._id;
+      const createdId = createResponse.data.id;
       trackCreatedRequirement(testContext, createdId);
 
       // Retrieve the requirement

@@ -44,7 +44,7 @@ describe('Business Rule Documents E2E Tests', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
       expect(response.data).toHaveProperty('createdAt');
       expect(response.data).toHaveProperty('updatedAt');
       expect(response.data.metadata.documentName).toBe(
@@ -62,7 +62,7 @@ describe('Business Rule Documents E2E Tests', () => {
         documentData.businessRequirements.functionalRequirements
       );
 
-      createdDocumentId = response.data._id;
+      createdDocumentId = response.data.id;
       trackCreatedBusinessRuleDocument(testContext, createdDocumentId);
     });
 
@@ -75,7 +75,7 @@ describe('Business Rule Documents E2E Tests', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
       expect(response.data.metadata.documentName).toBe(
         documentData.metadata.documentName
       );
@@ -89,7 +89,7 @@ describe('Business Rule Documents E2E Tests', () => {
         documentData.additionalContext.dependencies
       );
 
-      trackCreatedBusinessRuleDocument(testContext, response.data._id);
+      trackCreatedBusinessRuleDocument(testContext, response.data.id);
     });
 
     test('should retrieve a business rule document by ID', async () => {
@@ -100,7 +100,7 @@ describe('Business Rule Documents E2E Tests', () => {
       );
 
       expect(response.status).toBe(200);
-      expect(response.data).toHaveProperty('_id', createdDocumentId);
+      expect(response.data).toHaveProperty('id', createdDocumentId);
       expect(response.data).toHaveProperty('createdAt');
       expect(response.data).toHaveProperty('updatedAt');
       expect(response.data.metadata.documentName).toContain('E2E Test');
@@ -283,7 +283,7 @@ describe('Business Rule Documents E2E Tests', () => {
         expect(response.data.metadata.productInitiative).toBe(
           `Concurrent Initiative ${index + 1}`
         );
-        trackCreatedBusinessRuleDocument(testContext, response.data._id);
+        trackCreatedBusinessRuleDocument(testContext, response.data.id);
       });
     });
 
@@ -299,7 +299,7 @@ describe('Business Rule Documents E2E Tests', () => {
       );
 
       expect(createResponse.status).toBe(201);
-      const documentId = createResponse.data._id;
+      const documentId = createResponse.data.id;
       trackCreatedBusinessRuleDocument(testContext, documentId);
 
       // Read the document
@@ -308,7 +308,7 @@ describe('Business Rule Documents E2E Tests', () => {
       );
 
       expect(readResponse.status).toBe(200);
-      expect(readResponse.data._id).toBe(documentId);
+      expect(readResponse.data.id).toBe(documentId);
 
       // Update the document
       const updateData = {

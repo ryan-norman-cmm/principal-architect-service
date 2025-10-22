@@ -115,10 +115,10 @@ describe('Initiative Association E2E Tests', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
       expect(response.data.initiativeId).toBe(testInitiativeId);
 
-      createdProductRequirements.push(response.data._id);
+      createdProductRequirements.push(response.data.id);
     });
 
     test('should retrieve product requirement by initiative', async () => {
@@ -128,7 +128,7 @@ describe('Initiative Association E2E Tests', () => {
         '/product-requirements',
         data
       );
-      const fileId = createResponse.data._id;
+      const fileId = createResponse.data.id;
       createdProductRequirements.push(fileId);
 
       // Wait a moment for database consistency
@@ -193,10 +193,10 @@ describe('Initiative Association E2E Tests', () => {
 
       expect(response1.status).toBe(201);
       expect(response2.status).toBe(201);
-      expect(response1.data._id).not.toBe(response2.data._id);
+      expect(response1.data.id).not.toBe(response2.data.id);
 
-      createdProductRequirements.push(response1.data._id);
-      createdProductRequirements.push(response2.data._id);
+      createdProductRequirements.push(response1.data.id);
+      createdProductRequirements.push(response2.data.id);
 
       // Verify both are retrieved
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -223,7 +223,7 @@ describe('Initiative Association E2E Tests', () => {
         '/product-requirements',
         prodReq
       );
-      createdProductRequirements.push(prodReqResponse.data._id);
+      createdProductRequirements.push(prodReqResponse.data.id);
 
       // Wait for consistency
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -279,7 +279,7 @@ describe('Initiative Association E2E Tests', () => {
         '/product-requirements',
         firstInitData
       );
-      createdProductRequirements.push(firstResponse.data._id);
+      createdProductRequirements.push(firstResponse.data.id);
 
       // Create resources for second initiative
       const secondInitData = createValidProductRequirement(secondInitiativeId);
@@ -287,7 +287,7 @@ describe('Initiative Association E2E Tests', () => {
         '/product-requirements',
         secondInitData
       );
-      createdProductRequirements.push(secondResponse.data._id);
+      createdProductRequirements.push(secondResponse.data.id);
 
       // Wait for consistency
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -303,13 +303,13 @@ describe('Initiative Association E2E Tests', () => {
 
       // Second initiative should have the resource we created
       const foundInSecond = secondRetrieveResponse.data.find(
-        (item: any) => item.fileId === secondResponse.data._id
+        (item: any) => item.fileId === secondResponse.data.id
       );
       expect(foundInSecond).toBeDefined();
 
       // First initiative should not have resources from second initiative
       const shouldNotBeInFirst = firstInitResponse.data.find(
-        (item: any) => item.fileId === secondResponse.data._id
+        (item: any) => item.fileId === secondResponse.data.id
       );
       expect(shouldNotBeInFirst).toBeUndefined();
     });
@@ -335,7 +335,7 @@ describe('Initiative Association E2E Tests', () => {
             '/product-requirements',
             data
           );
-          createdProductRequirements.push(response.data._id);
+          createdProductRequirements.push(response.data.id);
           resourcesPerInitiative[initiativeId]++;
         }
       }
@@ -403,7 +403,7 @@ describe('Initiative Association E2E Tests', () => {
         data
       );
 
-      const fileId = createResponse.data._id;
+      const fileId = createResponse.data.id;
       expect(createResponse.data.initiativeId).toBe(testInitiativeId);
       createdProductRequirements.push(fileId);
 
@@ -428,12 +428,12 @@ describe('Initiative Association E2E Tests', () => {
         data
       );
 
-      createdProductRequirements.push(response.data._id);
+      createdProductRequirements.push(response.data.id);
 
       // Verify UUID format in response
       const uuidRegex =
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      expect(response.data._id).toMatch(uuidRegex);
+      expect(response.data.id).toMatch(uuidRegex);
       expect(response.data.initiativeId).toMatch(uuidRegex);
     });
   });

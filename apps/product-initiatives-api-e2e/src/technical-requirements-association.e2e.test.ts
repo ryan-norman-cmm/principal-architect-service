@@ -163,8 +163,8 @@ describe('Technical Requirements Initiative Association E2E Tests', () => {
         createValidTechnicalRequirement(init2)
       );
 
-      createdTechnicalRequirements.push(req1Response.data._id);
-      createdTechnicalRequirements.push(req2Response.data._id);
+      createdTechnicalRequirements.push(req1Response.data.id);
+      createdTechnicalRequirements.push(req2Response.data.id);
 
       await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -199,7 +199,7 @@ describe('Technical Requirements Initiative Association E2E Tests', () => {
         '/technical-requirements',
         createValidTechnicalRequirement(initId)
       );
-      createdTechnicalRequirements.push(techReqResponse.data._id);
+      createdTechnicalRequirements.push(techReqResponse.data.id);
 
       await new Promise(resolve => setTimeout(resolve, 100));
 

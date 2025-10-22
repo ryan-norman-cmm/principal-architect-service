@@ -167,8 +167,8 @@ describe('Business Rules Initiative Association E2E Tests', () => {
         createValidBusinessRuleDocument(init2)
       );
 
-      createdBusinessRules.push(rule1Response.data._id);
-      createdBusinessRules.push(rule2Response.data._id);
+      createdBusinessRules.push(rule1Response.data.id);
+      createdBusinessRules.push(rule2Response.data.id);
 
       await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -203,7 +203,7 @@ describe('Business Rules Initiative Association E2E Tests', () => {
         '/business-rule-documents',
         createValidBusinessRuleDocument(initId)
       );
-      createdBusinessRules.push(ruleResponse.data._id);
+      createdBusinessRules.push(ruleResponse.data.id);
 
       await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -231,7 +231,7 @@ describe('Business Rules Initiative Association E2E Tests', () => {
           '/business-rule-documents',
           createValidBusinessRuleDocument(initId)
         );
-        createdBusinessRules.push(response.data._id);
+        createdBusinessRules.push(response.data.id);
       }
 
       await new Promise(resolve => setTimeout(resolve, 100));

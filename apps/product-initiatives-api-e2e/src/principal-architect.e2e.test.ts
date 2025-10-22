@@ -69,7 +69,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       );
 
       expect(response.status).toBe(201);
-      expect(response.data).toHaveProperty('_id');
+      expect(response.data).toHaveProperty('id');
       expect(response.data.metadata.feature).toBe(
         requirementData.metadata.feature
       );
@@ -77,7 +77,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
         requirementData.basicInfo.description
       );
 
-      createdRequirementId = response.data._id;
+      createdRequirementId = response.data.id;
       trackCreatedRequirement(testContext, createdRequirementId);
     });
 
@@ -89,7 +89,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       );
 
       expect(response.status).toBe(200);
-      expect(response.data).toHaveProperty('_id', createdRequirementId);
+      expect(response.data).toHaveProperty('id', createdRequirementId);
       expect(response.data.metadata.feature).toContain('e2e-testing');
     });
 
@@ -149,7 +149,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
             index + 1
           } with sufficient length for schema validation`
         );
-        trackCreatedRequirement(testContext, response.data._id);
+        trackCreatedRequirement(testContext, response.data.id);
       });
     });
   });
