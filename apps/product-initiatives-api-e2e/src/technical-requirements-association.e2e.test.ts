@@ -30,7 +30,7 @@ async function createInitiative(
   httpClient: any,
   name: string
 ): Promise<string> {
-  const response = await httpClient.post('/initiative-resources', {
+  const response = await httpClient.post('/product-initiatives', {
     name,
     description: `Test initiative: ${name}`,
   });
