@@ -1,7 +1,7 @@
 {
-  "name": "ui-initiative-resource",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "ui-initiative-resource/src",
+  "name": "product-initiatives-web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/product-initiatives-web/src",
   "projectType": "application",
   "tags": [],
   "targets": {
@@ -10,7 +10,7 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "outputPath": "dist/ui-initiative-resource"
+        "outputPath": "dist/apps/product-initiatives-web"
       },
       "configurations": {
         "development": {
@@ -29,17 +29,17 @@
       "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "ui-initiative-resource:build",
+        "buildTarget": "product-initiatives-web:build",
         "port": 4209,
         "host": "localhost"
       },
       "configurations": {
         "development": {
-          "buildTarget": "ui-initiative-resource:build:development",
+          "buildTarget": "product-initiatives-web:build:development",
           "hmr": true
         },
         "production": {
-          "buildTarget": "ui-initiative-resource:build:production",
+          "buildTarget": "product-initiatives-web:build:production",
           "hmr": false
         }
       }
@@ -48,24 +48,24 @@
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "ui-initiative-resource:build",
+        "buildTarget": "product-initiatives-web:build",
         "port": 4300
       },
       "configurations": {
         "development": {
-          "buildTarget": "ui-initiative-resource:build:development"
+          "buildTarget": "product-initiatives-web:build:development"
         },
         "production": {
-          "buildTarget": "ui-initiative-resource:build:production"
+          "buildTarget": "product-initiatives-web:build:production"
         }
       }
     },
     "test": {
       "executor": "@nx/vite:test",
-      "outputs": ["{workspaceRoot}/coverage/ui-initiative-resource"],
+      "outputs": ["{workspaceRoot}/coverage/apps/product-initiatives-web"],
       "options": {
         "passWithNoTests": true,
-        "reportsDirectory": "../coverage/ui-initiative-resource"
+        "reportsDirectory": "../../coverage/apps/product-initiatives-web"
       }
     },
     "lint": {
@@ -74,9 +74,11 @@
     "e2e": {
       "executor": "@nx/playwright:playwright",
       "options": {
-        "config": "ui-initiative-resource/playwright.config.ts"
+        "config": "apps/product-initiatives-web/playwright.config.ts"
       },
-      "outputs": ["{workspaceRoot}/dist/.playwright/ui-initiative-resource"]
+      "outputs": [
+        "{workspaceRoot}/dist/.playwright/apps/product-initiatives-web"
+      ]
     }
   }
 }

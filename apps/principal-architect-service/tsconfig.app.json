@@ -26,5 +26,21 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx"
   ],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/technical-requirements-models/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/confluence-client"
+    },
+    {
+      "path": "../../libs/technical-estimates-models"
+    },
+    {
+      "path": "../../libs/product-requirements-models"
+    },
+    {
+      "path": "../../libs/business-rule-documents-models"
+    }
+  ]
 }
