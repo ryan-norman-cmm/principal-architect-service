@@ -1,66 +1,37 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  createCRUDTools,
+  type McpToolDefinition,
+} from '@principal-architect-service/mcp-tool-generator';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
+import * as path from 'path';
 
-// Load the JSON schema from the schemas directory
-const productRequirementsSchemaPath = path.resolve(
-  __dirname,
-  '../../../schemas/product-requirements.schema.json'
-);
-const productRequirementsSchema = JSON.parse(
-  fs.readFileSync(productRequirementsSchemaPath, 'utf8')
-);
+// Lazy initialization of tools to avoid top-level await
+let _toolsCache: McpToolDefinition[] | null = null;
 
-export const productRequirementsTools = [
-  {
-    name: 'create_product_requirements',
-    description:
-      'Create comprehensive product requirements document for a new product or feature. Supports structured input for metadata, product definition, user stories, business requirements, user experience, technical considerations, stakeholders, and risks.',
-    inputSchema: productRequirementsSchema,
-  },
-  {
-    name: 'list_product_requirements',
-    description: 'List all product requirements documents',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'get_product_requirements',
-    description: 'Get complete product requirements document by ID',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Product requirements ID' },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'update_product_requirements',
-    description:
-      'Update an existing product requirements document with partial changes. Accepts any subset of the product requirements schema fields. All fields are optional except id. Common updates: refining user stories, updating business requirements, adjusting technical considerations.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Product requirements UUID to update. Required field.',
-        },
-        updates: {
-          ...productRequirementsSchema,
-          required: [], // Make all fields optional for updates
-          description:
-            'Partial updates to apply. Can include any combination of product requirements fields.',
-        },
-      },
-      required: ['id'],
-    },
-  },
-];
+async function getTools(): Promise<McpToolDefinition[]> {
+  if (!_toolsCache) {
+    const result = await createCRUDTools({
+      resourceName: 'product_requirements',
+      schemaPath: path.resolve(
+        __dirname,
+        '../../../schemas/product-requirements.schema.json'
+      ),
+    });
+    _toolsCache = result.tools;
+  }
+  return _toolsCache;
+}
+
+// Export synchronous array for immediate use (will be initialized by server startup)
+export const productRequirementsTools: McpToolDefinition[] = [];
+
+// Initialize tools - must be called before server starts
+export async function initializeProductRequirementsTools(): Promise<void> {
+  productRequirementsTools.length = 0; // Clear array
+  productRequirementsTools.push(...(await getTools()));
+}
 
 interface ToolCallArgs {
   [key: string]: unknown;

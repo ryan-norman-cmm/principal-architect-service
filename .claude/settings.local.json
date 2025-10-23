@@ -175,7 +175,9 @@
       "Bash(jq:*)",
       "SlashCommand(/spec:validate initiative-resource)",
       "SlashCommand(/spec:complete:*)",
-      "Bash(/dev/null)"
+      "Bash(/dev/null)",
+      "Bash(source $CLAUDE_DIR:-$HOME/.claude/scripts/utils/git-utils.sh)",
+      "Bash(is_on_main_branch)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

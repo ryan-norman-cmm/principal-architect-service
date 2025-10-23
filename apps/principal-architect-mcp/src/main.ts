@@ -7,7 +7,7 @@ import {
   ListToolsRequestSchema,
   CallToolRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
-import { tools, handleToolCall } from './tools/index.js';
+import { tools, handleToolCall, initializeTools } from './tools/index.js';
 import { logger } from './utils/logger.js';
 import { API_BASE_URL } from './utils/api-client.js';
 
@@ -37,6 +37,11 @@ async function main() {
   const transport = new StdioServerTransport();
 
   logger.info('Starting Principal Architect Unified MCP Server...');
+  logger.info('Initializing tools...');
+
+  // Initialize all tools before connecting
+  await initializeTools();
+
   logger.info(`Registered ${tools.length} tools across 6 domains`);
   logger.info('API URL:', API_BASE_URL);
 

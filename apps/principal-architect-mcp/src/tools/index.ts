@@ -5,6 +5,7 @@ import {
 import {
   productRequirementsTools,
   handleProductRequirementsToolCall,
+  initializeProductRequirementsTools,
 } from './product-requirements.tools.js';
 import {
   businessRuleDocumentsTools,
@@ -22,6 +23,15 @@ import {
   initiativeResourcesTools,
   handleInitiativeResourcesToolCall,
 } from './initiative-resources.tools.js';
+
+// Initialize all tools before server starts
+export async function initializeTools(): Promise<void> {
+  await initializeProductRequirementsTools();
+  // Add other initializers as they're migrated:
+  // await initializeTechnicalRequirementsTools();
+  // await initializeBusinessRuleDocumentsTools();
+  // etc...
+}
 
 // Aggregate all tools from all domains (24 total: 4 per domain)
 // Each domain has: create, list, get, update

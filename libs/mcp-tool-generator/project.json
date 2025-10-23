@@ -1,0 +1,9 @@
+{
+  "name": "mcp-tool-generator",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/mcp-tool-generator/src",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project mcp-tool-generator --web",
+  "targets": {}
+}

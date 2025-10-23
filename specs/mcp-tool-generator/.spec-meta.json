@@ -1,0 +1,22 @@
+{
+  "name": "mcp-tool-generator",
+  "feature": "mcp-tool-generator",
+  "phase": "implementation",
+  "created": "2025-10-22T00:00:00Z",
+  "created_at": "2025-10-22T14:00:00Z",
+  "updated_at": "2025-10-23T07:59:00Z",
+  "lastUpdated": "2025-10-23T07:59:00Z",
+  "branchName": "spec/mcp-tool-generator",
+  "validation": {
+    "lastValidated": "2025-10-23T07:59:00Z",
+    "score": 78,
+    "status": "fair",
+    "readyForDeployment": false,
+    "blockers": [
+      "Migration incomplete (1/8 resources)",
+      "Timeline exceeds MVP (30h vs 24h)",
+      "Missing performance benchmarks",
+      "Missing migration validation tests"
+    ]
+  }
+}
