@@ -9,6 +9,7 @@ import { JsonSchemaValidator } from '../validators/json-schema.validator';
 import * as path from 'path';
 
 // Map DTO class names to their corresponding JSON schema files
+// Using process.cwd() is correct here because NX serve runs from project root
 const SCHEMA_MAP: Record<string, string> = {
   CreateInitiativeReleaseDto: path.resolve(
     process.cwd(),
