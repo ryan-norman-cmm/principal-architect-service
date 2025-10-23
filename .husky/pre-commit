@@ -17,9 +17,9 @@ npx nx affected -t lint --parallel=3
 echo "🏷️ Type checking all projects..."
 npx nx run-many -t type-check --parallel=3
 
-# Run unit tests
+# Run unit tests (excluding E2E test projects)
 echo "🧪 Running unit tests..."
-npx nx run-many -t test --parallel=3
+npx nx run-many -t test --parallel=3 --exclude='*-e2e'
 
 # Build core projects to ensure they compile
 echo "🔨 Building core projects..."
