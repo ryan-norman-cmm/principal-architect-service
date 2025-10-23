@@ -2,6 +2,10 @@
 
 This directory contains end-to-end tests for the Principal Architect Service that validate the complete functionality through HTTP requests against a running service instance.
 
+## Status
+
+**Known Issues**: E2E tests are currently excluded from pre-commit hooks because they require running services. See [Troubleshooting](#known-issues) section below for details.
+
 ## Prerequisites
 
 ### Running Service
@@ -80,6 +84,31 @@ Tests use randomly generated data to avoid conflicts:
 - Automatic cleanup after tests
 
 ## Troubleshooting
+
+### Known Issues
+
+**Pre-commit Hook Exclusion**: E2E tests are excluded from `.husky/pre-commit` hooks because:
+
+1. They require a running service instance (MongoDB + API server)
+2. NX project.json has `dependsOn: [build]` but not `serve`
+3. Running services during commit hooks is not practical
+
+**Workaround**: Run E2E tests manually before pushing:
+
+```bash
+# Terminal 1: Start MongoDB and service
+brew services start mongodb-community
+MONGODB_URI="mongodb://localhost:27017/product-initiatives-api-e2e-test" npx nx serve product-initiatives-api
+
+# Terminal 2: Run E2E tests
+npx nx e2e product-initiatives-api-e2e
+```
+
+**Future Fix**: Consider one of these approaches:
+
+1. Add service startup automation to E2E test setup
+2. Move E2E tests to separate CI/CD workflow
+3. Use testcontainers to manage service lifecycle
 
 ### MongoDB Connection Errors
 
