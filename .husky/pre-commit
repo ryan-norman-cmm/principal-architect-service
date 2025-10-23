@@ -28,14 +28,14 @@ npx nx run-many -t build --parallel=3
 
 # Test server startup to catch early issues (non-blocking for DB connection issues)
 echo "🚀 Testing server startup..."
-PORT=4753 timeout 10s npx nx serve principal-architect-service || {
+PORT=4753 timeout 10s npx nx serve product-initiatives-api || {
   echo "⚠️  Server startup test completed (may have failed due to DB connection)"
   echo "ℹ️  This is acceptable for commits when DB is not available"
 }
 
-# Test MCP server startup to catch runtime issues
-echo "🔌 Testing MCP server startup..."
-timeout 5s node apps/technical-requirements-mcp/dist/main.js || {
+# Test unified MCP server startup to catch runtime issues
+echo "🔌 Testing unified MCP server startup..."
+timeout 5s node dist/apps/principal-architect-mcp/main.js || {
   echo "❌ MCP server startup failed - this indicates a runtime error that must be fixed"
   exit 1
 }

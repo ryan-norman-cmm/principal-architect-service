@@ -105,7 +105,7 @@
       "Bash(npx vitest:*)",
       "Bash(npx nx typecheck:*)",
       "Bash(npm test)",
-      "Bash(timeout 5s npx nx serve technical-requirements-mcp)",
+      "Bash(timeout 5s npx nx serve principal-architect-mcp)",
       "Bash(timeout:*)",
       "Bash(make:*)",
       "Bash(docker-compose build:*)",
@@ -177,7 +177,11 @@
       "SlashCommand(/spec:complete:*)",
       "Bash(/dev/null)",
       "Bash(source $CLAUDE_DIR:-$HOME/.claude/scripts/utils/git-utils.sh)",
-      "Bash(is_on_main_branch)"
+      "Bash(is_on_main_branch)",
+      "Bash(PORT=4753 timeout 10s npx nx serve:*)",
+      "Bash({)",
+      "Bash(})",
+      "Bash(exit 1)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
