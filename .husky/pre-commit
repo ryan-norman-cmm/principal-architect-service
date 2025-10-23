@@ -1,5 +1,6 @@
 # Quality gates - ensure all checks pass before commit
 echo "🔍 Running comprehensive quality checks on affected projects..."
+# Note: E2E tests excluded as they require running services
 
 # Format all code using NX
 echo "🎨 Formatting all code..."
@@ -19,7 +20,7 @@ npx nx run-many -t type-check --parallel=3
 
 # Run unit tests (exclude E2E tests that require running services)
 echo "🧪 Running unit tests (excluding E2E tests)..."
-npx nx run-many -t test --parallel=3 --exclude=principal-architect-service-e2e,technical-requirements-mcp-e2e
+npx nx run-many -t test --parallel=3 --exclude=principal-architect-service-e2e,technical-requirements-mcp-e2e,product-initiatives-api-e2e
 
 # Build core projects to ensure they compile
 echo "🔨 Building core projects..."
