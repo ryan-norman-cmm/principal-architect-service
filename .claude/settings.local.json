@@ -105,7 +105,7 @@
       "Bash(npx vitest:*)",
       "Bash(npx nx typecheck:*)",
       "Bash(npm test)",
-      "Bash(timeout 5s npx nx serve principal-architect-mcp)",
+      "Bash(timeout 5s npx nx serve product-initiatives-mcp)",
       "Bash(timeout:*)",
       "Bash(make:*)",
       "Bash(docker-compose build:*)",
@@ -182,7 +182,8 @@
       "Bash({)",
       "Bash(})",
       "Bash(exit 1)",
-      "Bash(.husky/pre-commit)"
+      "Bash(.husky/pre-commit)",
+      "Bash(NX_DAEMON=false npx nx g:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

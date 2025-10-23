@@ -8,7 +8,7 @@ export const logger = winston.createLogger({
     winston.format.errors({ stack: true }),
     winston.format.json()
   ),
-  defaultMeta: { service: 'principal-architect-mcp' },
+  defaultMeta: { service: 'product-initiatives-mcp' },
   transports: [
     // Write to stderr only for MCP compatibility (MCP servers use stderr for logging)
     new winston.transports.Console({

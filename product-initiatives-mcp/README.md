@@ -1,4 +1,4 @@
-# Principal Architect Unified MCP Server
+# Product Initiatives Unified MCP Server
 
 A unified Model Context Protocol (MCP) server that consolidates all 5 domain-specific MCP servers into a single server for simplified configuration and management.
 
@@ -70,13 +70,13 @@ This unified MCP server provides **24 tools across 6 domains**:
 ### Prerequisites
 
 - Node.js 18+
-- Principal Architect Service API running at `http://localhost:3000/api`
+- Product Initiatives API running at `http://localhost:3000/api`
 - Claude Desktop (for MCP integration)
 
 ### 1. Build the Server
 
 ```bash
-npx nx build principal-architect-mcp
+npx nx build product-initiatives-mcp
 ```
 
 ### 2. Run the Server (Standalone)
@@ -86,7 +86,7 @@ npx nx build principal-architect-mcp
 export API_URL="http://localhost:3000/api"
 
 # Start the MCP server
-npx nx serve principal-architect-mcp
+npx nx serve product-initiatives-mcp
 ```
 
 ### 3. Configure in Claude Desktop
@@ -96,9 +96,9 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 ```json
 {
   "mcpServers": {
-    "principal-architect": {
+    "product-initiatives": {
       "command": "npx",
-      "args": ["nx", "serve", "principal-architect-mcp"],
+      "args": ["nx", "serve", "product-initiatives-mcp"],
       "cwd": "/path/to/product-initiatives-api",
       "env": {
         "API_URL": "http://localhost:3000/api"
@@ -115,7 +115,7 @@ After updating the configuration, restart Claude Desktop to load the new MCP ser
 ## Architecture
 
 ```
-principal-architect-mcp/
+product-initiatives-mcp/
 ├── src/
 │   ├── main.ts                          # MCP server entry point
 │   ├── utils/                           # Shared utilities
@@ -147,11 +147,11 @@ A debug configuration has been added to `.vscode/launch.json`:
 
 ```json
 {
-  "name": "Debug principal-architect-mcp with Nx",
+  "name": "Debug product-initiatives-mcp with Nx",
   "type": "node",
   "request": "launch",
   "runtimeExecutable": "npx",
-  "runtimeArgs": ["nx", "serve", "principal-architect-mcp"],
+  "runtimeArgs": ["nx", "serve", "product-initiatives-mcp"],
   "env": {
     "NODE_OPTIONS": "--inspect=9239"
   }
@@ -160,7 +160,7 @@ A debug configuration has been added to `.vscode/launch.json`:
 
 ### Environment Variables
 
-- `API_URL` - Base URL for the Principal Architect Service API (default: `http://localhost:3000/api`)
+- `API_URL` - Base URL for the Product Initiatives API (default: `http://localhost:3000/api`)
 - `LOG_LEVEL` - Logging level: error, warn, info, debug (default: `info`)
 
 ### Logging
@@ -168,7 +168,7 @@ A debug configuration has been added to `.vscode/launch.json`:
 All operations are logged to stderr (MCP requirement) using Winston:
 
 ```typescript
-logger.info('Starting Principal Architect Unified MCP Server...');
+logger.info('Starting Product Initiatives Unified MCP Server...');
 logger.info(`Registered ${tools.length} tools across 5 domains`);
 logger.error('Error in create_epic_vertical_slice:', error);
 ```
@@ -195,7 +195,7 @@ logger.error('Error in create_epic_vertical_slice:', error);
 
 ## Related Documentation
 
-- [Principal Architect Service API](../../README.md)
+- [Product Initiatives API](../../README.md)
 
 ## Support
 

@@ -147,7 +147,8 @@
   },
   "workspaces": [
     "apps/*",
-    "libs"
+    "libs",
+    "product-initiatives-mcp"
   ],
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

@@ -13,7 +13,7 @@ import { API_BASE_URL } from './utils/api-client.js';
 
 const server = new Server(
   {
-    name: 'principal-architect-mcp',
+    name: 'product-initiatives-mcp',
     version: '1.0.0',
   },
   {
@@ -36,7 +36,7 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
 async function main() {
   const transport = new StdioServerTransport();
 
-  logger.info('Starting Principal Architect Unified MCP Server...');
+  logger.info('Starting Product Initiatives Unified MCP Server...');
   logger.info('Initializing tools...');
 
   // Initialize all tools before connecting

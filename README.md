@@ -80,9 +80,9 @@ npx nx serve technical-requirements-mcp
 
 This monorepo includes a unified MCP (Model Context Protocol) server for Claude Desktop integration:
 
-### Principal Architect Unified MCP Server
+### Product Initiatives Unified MCP Server
 
-The **Principal Architect Unified MCP Server** consolidates all domain-specific functionality into a single server with 24 tools across 6 domains:
+The **Product Initiatives Unified MCP Server** consolidates all domain-specific functionality into a single server with 24 tools across 6 domains:
 
 - Initiative Resources (4 tools: create, list, get, update)
 - Initiative Releases (4 tools: create, list, get, update)
@@ -93,7 +93,7 @@ The **Principal Architect Unified MCP Server** consolidates all domain-specific 
 
 **Benefits**: Single configuration, no tool name collisions, shared infrastructure, easier maintenance.
 
-See [apps/principal-architect-mcp/README.md](apps/principal-architect-mcp/README.md) for complete documentation.
+See [product-initiatives-mcp/README.md](product-initiatives-mcp/README.md) for complete documentation.
 
 ## Claude Desktop Integration
 
@@ -104,9 +104,9 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 ```json
 {
   "mcpServers": {
-    "principal-architect": {
+    "product-initiatives": {
       "command": "npx",
-      "args": ["nx", "serve", "principal-architect-mcp"],
+      "args": ["nx", "serve", "product-initiatives-mcp"],
       "cwd": "/path/to/product-initiatives-api",
       "env": {
         "API_URL": "http://localhost:3000/api"
@@ -120,7 +120,7 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 
 Once configured, Claude Desktop will have access to 24 tools across 6 domains. Each domain provides 4 operations: create, list, get, and update.
 
-See [apps/principal-architect-mcp/README.md](apps/principal-architect-mcp/README.md) for the complete tool listing.
+See [product-initiatives-mcp/README.md](product-initiatives-mcp/README.md) for the complete tool listing.
 
 ### 3. Example Usage in Claude
 

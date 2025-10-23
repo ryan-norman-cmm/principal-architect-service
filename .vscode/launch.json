@@ -98,9 +98,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug principal-architect-mcp with Nx",
+      "name": "Debug product-initiatives-mcp with Nx",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "principal-architect-mcp"],
+      "runtimeArgs": ["nx", "serve", "product-initiatives-mcp"],
       "env": {
         "NODE_OPTIONS": "--inspect=9239"
       },
@@ -109,7 +109,7 @@
       "skipFiles": ["<node_internals>/**"],
       "sourceMaps": true,
       "outFiles": [
-        "${workspaceFolder}/apps/principal-architect-mcp/dist/**/*.(m|c|)js",
+        "${workspaceFolder}/product-initiatives-mcp/dist/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     }
