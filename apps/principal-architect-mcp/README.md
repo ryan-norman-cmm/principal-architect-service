@@ -4,53 +4,66 @@ A unified Model Context Protocol (MCP) server that consolidates all 5 domain-spe
 
 ## Overview
 
-This unified MCP server replaces 5 separate MCP servers with a single server that provides **15 tools across 5 domains**:
+This unified MCP server provides **24 tools across 6 domains**:
 
-1. **Epic Vertical Slices** (3 tools)
-2. **Technical Requirements** (3 tools)
-3. **Product Requirements** (3 tools)
-4. **Business Rule Documents** (3 tools)
-5. **Technical Estimates** (3 tools)
+1. **Initiative Resources** (4 tools: create, list, get, update)
+2. **Initiative Releases** (4 tools: create, list, get, update)
+3. **Technical Requirements** (4 tools: create, list, get, update)
+4. **Product Requirements** (4 tools: create, list, get, update)
+5. **Business Rule Documents** (4 tools: create, list, get, update)
+6. **Technical Estimates** (4 tools: create, list, get, update)
 
 ### Benefits
 
-- **Single Configuration**: Only one MCP server to configure in Claude Desktop (instead of 5)
+- **Single Configuration**: Only one MCP server to configure in Claude Desktop
 - **No Name Collisions**: Clear domain-prefixed tool names
 - **Shared Infrastructure**: Centralized logging, API client, and error handling
-- **Easy Maintenance**: Changes made in one place, not replicated across 5 servers
+- **Easy Maintenance**: Changes made in one place
 - **Better Organization**: Tools grouped by domain in separate modules
 
 ## Available Tools
 
-### Epic Vertical Slices Tools
+### Initiative Resources Tools
 
-- `create_epic_vertical_slice` - Create epic vertical slices breakdown
-- `list_epic_vertical_slices` - List all epic vertical slice breakdowns
-- `get_epic_vertical_slice` - Get epic breakdown by ID
+- `create_initiative_resources` - Create initiative resource
+- `list_initiative_resources` - List all initiative resources
+- `get_initiative_resources` - Get initiative resource by ID
+- `update_initiative_resources` - Update initiative resource
+
+### Initiative Releases Tools
+
+- `create_initiative_releases` - Create initiative release
+- `list_initiative_releases` - List all initiative releases
+- `get_initiative_releases` - Get initiative release by ID
+- `update_initiative_releases` - Update initiative release
 
 ### Technical Requirements Tools
 
-- `create_technical_requirements` - Create technical requirements document
-- `list_technical_requirements` - List all technical requirements
-- `get_technical_requirements` - Get technical requirements by ID
+- `create_feature_requirements` - Create technical requirements document
+- `list_feature_requirements` - List all technical requirements
+- `get_feature_requirements` - Get technical requirements by ID
+- `update_feature_requirements` - Update technical requirements
 
 ### Product Requirements Tools
 
 - `create_product_requirements` - Create product requirements document
 - `list_product_requirements` - List all product requirements
 - `get_product_requirements` - Get product requirements by ID
+- `update_product_requirements` - Update product requirements
 
 ### Business Rule Documents Tools
 
 - `create_business_rule_document` - Create business rule document
 - `list_business_rule_documents` - List all business rule documents
 - `get_business_rule_document` - Get business rule document by ID
+- `update_business_rule_document` - Update business rule document
 
 ### Technical Estimates Tools
 
-- `create_technical_estimate` - Create technical estimation document
+- `create_technical_estimates` - Create technical estimation document
 - `list_technical_estimates` - List all technical estimates
-- `get_technical_estimate` - Get technical estimate by ID
+- `get_technical_estimates` - Get technical estimate by ID
+- `update_technical_estimates` - Update technical estimates
 
 ## Quick Start
 
@@ -98,36 +111,6 @@ Add to your Claude Desktop configuration (`~/Library/Application Support/Claude/
 ### 4. Restart Claude Desktop
 
 After updating the configuration, restart Claude Desktop to load the new MCP server.
-
-## Migration from Separate Servers
-
-If you're currently using the 5 separate MCP servers, follow these steps:
-
-### Step 1: Add Unified Server Configuration
-
-Add the `principal-architect` server configuration to your Claude Desktop config (see above).
-
-### Step 2: Test All Tools
-
-Verify that all 15 tools work correctly with the unified server:
-
-- Test create operations for each domain
-- Test list operations for each domain
-- Test get operations for each domain
-
-### Step 3: Remove Old Server Configurations
-
-Once you've verified everything works, remove these old server configurations:
-
-- `epic-vertical-slices-mcp`
-- `technical-requirements-mcp`
-- `product-requirements-mcp`
-- `business-rule-documents-mcp`
-- `technical-estimates-mcp`
-
-### Step 4: Restart Claude Desktop
-
-Restart Claude Desktop to use only the unified server.
 
 ## Architecture
 
@@ -213,11 +196,6 @@ logger.error('Error in create_epic_vertical_slice:', error);
 ## Related Documentation
 
 - [Principal Architect Service API](../../README.md)
-- [Epic Vertical Slices MCP](../epic-vertical-slices-mcp/README.md) (deprecated)
-- [Technical Requirements MCP](../technical-requirements-mcp/README.md) (deprecated)
-- [Product Requirements MCP](../product-requirements-mcp/README.md) (deprecated)
-- [Business Rule Documents MCP](../business-rule-documents-mcp/README.md) (deprecated)
-- [Technical Estimates MCP](../technical-estimates-mcp/README.md) (deprecated)
 
 ## Support
 

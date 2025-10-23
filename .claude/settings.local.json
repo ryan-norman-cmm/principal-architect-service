@@ -181,7 +181,8 @@
       "Bash(PORT=4753 timeout 10s npx nx serve:*)",
       "Bash({)",
       "Bash(})",
-      "Bash(exit 1)"
+      "Bash(exit 1)",
+      "Bash(.husky/pre-commit)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

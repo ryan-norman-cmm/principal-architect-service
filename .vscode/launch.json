@@ -44,24 +44,6 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug technical-requirements-mcp with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "technical-requirements-mcp"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9231"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/technical-requirements-mcp/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
       "name": "Debug test-nest-app with Nx",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["nx", "serve", "test-nest-app"],
@@ -110,78 +92,6 @@
       "sourceMaps": true,
       "outFiles": [
         "${workspaceFolder}/apps/epic-vertical-slices-mcp/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Debug product-requirements-mcp with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "product-requirements-mcp"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9235"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/product-requirements-mcp/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Debug business-rule-documents-mcp with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "business-rule-documents-mcp"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9236"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/business-rule-documents-mcp/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Debug product-requirements-mcp with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "product-requirements-mcp"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9237"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/product-requirements-mcp/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
-      "name": "Debug technical-estimates-mcp with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "technical-estimates-mcp"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9238"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/technical-estimates-mcp/dist/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     },
