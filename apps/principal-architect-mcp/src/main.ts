@@ -25,7 +25,7 @@ const server = new Server(
 
 // Register tool handlers
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return { tools };
+  return { tools: tools.value };
 });
 
 server.setRequestHandler(CallToolRequestSchema, async request => {
@@ -42,7 +42,7 @@ async function main() {
   // Initialize all tools before connecting
   await initializeTools();
 
-  logger.info(`Registered ${tools.length} tools across 6 domains`);
+  logger.info(`Registered ${tools.value.length} tools across 6 domains`);
   logger.info('API URL:', API_BASE_URL);
 
   await server.connect(transport);

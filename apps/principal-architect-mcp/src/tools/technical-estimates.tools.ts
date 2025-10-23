@@ -1,66 +1,37 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  createCRUDTools,
+  type McpToolDefinition,
+} from '@principal-architect-service/mcp-tool-generator';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
+import * as path from 'path';
 
-// Load the JSON schema from the schemas directory
-const technicalEstimatesSchemaPath = path.resolve(
-  __dirname,
-  '../../../schemas/technical-estimates.schema.json'
-);
-const technicalEstimatesSchema = JSON.parse(
-  fs.readFileSync(technicalEstimatesSchemaPath, 'utf8')
-);
+// Lazy initialization of tools to avoid top-level await
+let _toolsCache: McpToolDefinition[] | null = null;
 
-export const technicalEstimatesTools = [
-  {
-    name: 'create_technical_estimate',
-    description:
-      'Create comprehensive technical estimation document for a feature. Supports detailed breakdown across security, services, healthcare standards, workflows, events, UI, performance, testing, and platform capabilities with time estimates.',
-    inputSchema: technicalEstimatesSchema,
-  },
-  {
-    name: 'list_technical_estimates',
-    description: 'List all technical estimation documents',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'get_technical_estimate',
-    description: 'Get complete technical estimation document by ID',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Technical estimate ID' },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'update_technical_estimate',
-    description:
-      'Update an existing technical estimation document with partial changes. Accepts any subset of the technical estimates schema fields. All fields are optional except id. Common updates: refining time estimates, updating breakdowns, adjusting complexity assessments.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Technical estimate UUID to update. Required field.',
-        },
-        updates: {
-          ...technicalEstimatesSchema,
-          required: [], // Make all fields optional for updates
-          description:
-            'Partial updates to apply. Can include any combination of technical estimates fields.',
-        },
-      },
-      required: ['id'],
-    },
-  },
-];
+async function getTools(): Promise<McpToolDefinition[]> {
+  if (!_toolsCache) {
+    const result = await createCRUDTools({
+      resourceName: 'technical_estimates',
+      schemaPath: path.resolve(
+        __dirname,
+        '../../../schemas/technical-estimates.schema.json'
+      ),
+    });
+    _toolsCache = result.tools;
+  }
+  return _toolsCache;
+}
+
+// Export synchronous array for immediate use (will be initialized by server startup)
+export const technicalEstimatesTools: McpToolDefinition[] = [];
+
+// Initialize tools - must be called before server starts
+export async function initializeTechnicalEstimatesTools(): Promise<void> {
+  technicalEstimatesTools.length = 0; // Clear array
+  technicalEstimatesTools.push(...(await getTools()));
+}
 
 interface ToolCallArgs {
   [key: string]: unknown;
@@ -74,7 +45,7 @@ export async function handleTechnicalEstimatesToolCall(
     logger.info(`Handling tool call: ${name}`);
 
     switch (name) {
-      case 'create_technical_estimate': {
+      case 'create_technical_estimates': {
         // Handle case where Claude Desktop wraps data in a "data" string field
         let payload = args;
         if ('data' in args && typeof args.data === 'string') {
@@ -116,7 +87,7 @@ export async function handleTechnicalEstimatesToolCall(
         };
       }
 
-      case 'get_technical_estimate': {
+      case 'get_technical_estimates': {
         const { id } = args as { id: string };
         if (!id) {
           throw new Error('id parameter is required');
@@ -133,7 +104,7 @@ export async function handleTechnicalEstimatesToolCall(
         };
       }
 
-      case 'update_technical_estimate': {
+      case 'update_technical_estimates': {
         const { id, updates } = args as { id: string; updates: unknown };
         if (!id) {
           throw new Error('id parameter is required');

@@ -1,66 +1,38 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  createCRUDTools,
+  type McpToolDefinition,
+} from '@principal-architect-service/mcp-tool-generator';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
+import * as path from 'path';
 
-// Load the JSON schema from the schemas directory
-const businessRuleDocumentsSchemaPath = path.resolve(
-  __dirname,
-  '../../../schemas/business-rules-document.schema.json'
-);
-const businessRuleDocumentsSchema = JSON.parse(
-  fs.readFileSync(businessRuleDocumentsSchemaPath, 'utf8')
-);
+// Lazy initialization of tools to avoid top-level await
+let _toolsCache: McpToolDefinition[] | null = null;
 
-export const businessRuleDocumentsTools = [
-  {
-    name: 'create_business_rule_document',
-    description:
-      'Create a business rule document that captures product initiatives, problem scope, and business requirements. Supports structured input for metadata, scope definition, business requirements, and additional context.',
-    inputSchema: businessRuleDocumentsSchema,
-  },
-  {
-    name: 'list_business_rule_documents',
-    description: 'List all business rule documents',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'get_business_rule_document',
-    description: 'Get complete business rule document by ID',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Business rule document ID' },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'update_business_rule_document',
-    description:
-      'Update an existing business rule document with partial changes. Accepts any subset of the business rule document schema fields. All fields are optional except id. Common updates: refining scope, updating business requirements, adding context.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Business rule document UUID to update. Required field.',
-        },
-        updates: {
-          ...businessRuleDocumentsSchema,
-          required: [], // Make all fields optional for updates
-          description:
-            'Partial updates to apply. Can include any combination of business rule document fields.',
-        },
-      },
-      required: ['id'],
-    },
-  },
-];
+async function getTools(): Promise<McpToolDefinition[]> {
+  if (!_toolsCache) {
+    const result = await createCRUDTools({
+      resourceName: 'business_rule_document',
+      resourceNamePlural: 'business_rule_documents',
+      schemaPath: path.resolve(
+        __dirname,
+        '../../../schemas/business-rules-document.schema.json'
+      ),
+    });
+    _toolsCache = result.tools;
+  }
+  return _toolsCache;
+}
+
+// Export synchronous array for immediate use (will be initialized by server startup)
+export const businessRuleDocumentsTools: McpToolDefinition[] = [];
+
+// Initialize tools - must be called before server starts
+export async function initializeBusinessRuleDocumentsTools(): Promise<void> {
+  businessRuleDocumentsTools.length = 0; // Clear array
+  businessRuleDocumentsTools.push(...(await getTools()));
+}
 
 interface ToolCallArgs {
   [key: string]: unknown;

@@ -1,66 +1,37 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  createCRUDTools,
+  type McpToolDefinition,
+} from '@principal-architect-service/mcp-tool-generator';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
+import * as path from 'path';
 
-// Load the JSON schema from the schemas directory
-const technicalRequirementsSchemaPath = path.resolve(
-  __dirname,
-  '../../../schemas/technical-requirements.schema.json'
-);
-const technicalRequirementsSchema = JSON.parse(
-  fs.readFileSync(technicalRequirementsSchemaPath, 'utf8')
-);
+// Lazy initialization of tools to avoid top-level await
+let _toolsCache: McpToolDefinition[] | null = null;
 
-export const technicalRequirementsTools = [
-  {
-    name: 'create_feature_requirements',
-    description:
-      'Create comprehensive technical requirements for a new feature or service. Supports both simple input (title, description) and comprehensive structured input matching the full technical requirements schema.',
-    inputSchema: technicalRequirementsSchema,
-  },
-  {
-    name: 'list_feature_requirements',
-    description: 'List all technical requirements documents',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'get_feature_requirements',
-    description: 'Get complete technical requirements document by ID',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Technical requirement ID' },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'update_feature_requirements',
-    description:
-      'Update an existing technical requirements document with partial changes. Accepts any subset of the technical requirements schema fields. All fields are optional except id. Common updates: refining requirements, updating validation criteria, adding new sections.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Technical requirement UUID to update. Required field.',
-        },
-        updates: {
-          ...technicalRequirementsSchema,
-          required: [], // Make all fields optional for updates
-          description:
-            'Partial updates to apply. Can include any combination of technical requirements fields.',
-        },
-      },
-      required: ['id'],
-    },
-  },
-];
+async function getTools(): Promise<McpToolDefinition[]> {
+  if (!_toolsCache) {
+    const result = await createCRUDTools({
+      resourceName: 'feature_requirements',
+      schemaPath: path.resolve(
+        __dirname,
+        '../../../schemas/technical-requirements.schema.json'
+      ),
+    });
+    _toolsCache = result.tools;
+  }
+  return _toolsCache;
+}
+
+// Export synchronous array for immediate use (will be initialized by server startup)
+export const technicalRequirementsTools: McpToolDefinition[] = [];
+
+// Initialize tools - must be called before server starts
+export async function initializeTechnicalRequirementsTools(): Promise<void> {
+  technicalRequirementsTools.length = 0; // Clear array
+  technicalRequirementsTools.push(...(await getTools()));
+}
 
 interface ToolCallArgs {
   [key: string]: unknown;

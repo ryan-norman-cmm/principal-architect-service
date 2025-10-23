@@ -1,75 +1,37 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  createCRUDTools,
+  type McpToolDefinition,
+} from '@principal-architect-service/mcp-tool-generator';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
+import * as path from 'path';
 
-// Load the JSON schema from the schemas directory
-const initiativeResourcesSchemaPath = path.resolve(
-  __dirname,
-  '../../../schemas/initiative-resources.schema.json'
-);
-const initiativeResourcesSchema = JSON.parse(
-  fs.readFileSync(initiativeResourcesSchemaPath, 'utf8')
-);
+// Lazy initialization of tools to avoid top-level await
+let _toolsCache: McpToolDefinition[] | null = null;
 
-export const initiativeResourcesTools = [
-  {
-    name: 'create_initiative_resource',
-    description:
-      'Create a new initiative resource with name and optional description, Confluence URL, and Jira URL. Name is required and must be non-empty. Returns the created resource with ID and timestamps.',
-    inputSchema: initiativeResourcesSchema,
-  },
-  {
-    name: 'list_initiative_resources',
-    description:
-      'Retrieve all initiative resources sorted by most recently updated first. No input parameters required. Use this to discover existing resources.',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'get_initiative_resource',
-    description:
-      'Retrieve a single initiative resource by UUID. Returns complete resource details including id, name, description, confluenceUrl, jiraUrl, createdAt, and updatedAt.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Initiative resource UUID from list or create response',
-        },
-      },
-      required: ['id'],
-    },
-  },
-  {
-    name: 'update_initiative_resource',
-    description:
-      'Update an existing initiative resource with partial changes. Can update name, description, confluenceUrl, and/or jiraUrl. All fields are optional except id.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'Initiative resource UUID to update',
-        },
-        updates: {
-          type: 'object',
-          properties: {
-            name: { type: 'string', minLength: 1 },
-            description: { type: 'string' },
-            confluenceUrl: { type: 'string', format: 'uri', maxLength: 500 },
-            jiraUrl: { type: 'string', format: 'uri', maxLength: 500 },
-          },
-          description: 'Partial updates to apply',
-        },
-      },
-      required: ['id'],
-    },
-  },
-];
+async function getTools(): Promise<McpToolDefinition[]> {
+  if (!_toolsCache) {
+    const result = await createCRUDTools({
+      resourceName: 'initiative_resources',
+      schemaPath: path.resolve(
+        __dirname,
+        '../../../schemas/initiative-resources.schema.json'
+      ),
+    });
+    _toolsCache = result.tools;
+  }
+  return _toolsCache;
+}
+
+// Export synchronous array for immediate use (will be initialized by server startup)
+export const initiativeResourcesTools: McpToolDefinition[] = [];
+
+// Initialize tools - must be called before server starts
+export async function initializeInitiativeResourcesTools(): Promise<void> {
+  initiativeResourcesTools.length = 0; // Clear array
+  initiativeResourcesTools.push(...(await getTools()));
+}
 
 interface ToolCallArgs {
   [key: string]: unknown;
@@ -83,7 +45,7 @@ export async function handleInitiativeResourcesToolCall(
     logger.info(`Handling tool call: ${name}`);
 
     switch (name) {
-      case 'create_initiative_resource': {
+      case 'create_initiative_resources': {
         // Handle case where Claude Desktop wraps data in a "data" string field
         let payload = args;
         if ('data' in args && typeof args.data === 'string') {
@@ -125,7 +87,7 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'get_initiative_resource': {
+      case 'get_initiative_resources': {
         const { id } = args;
         if (!id || typeof id !== 'string') {
           throw new Error('id is required and must be a string');
@@ -143,7 +105,7 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'update_initiative_resource': {
+      case 'update_initiative_resources': {
         const { id, updates } = args;
         if (!id || typeof id !== 'string') {
           throw new Error('id is required and must be a string');

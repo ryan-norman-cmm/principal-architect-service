@@ -1,6 +1,7 @@
 import {
   technicalRequirementsTools,
   handleTechnicalRequirementsToolCall,
+  initializeTechnicalRequirementsTools,
 } from './technical-requirements.tools.js';
 import {
   productRequirementsTools,
@@ -10,39 +11,49 @@ import {
 import {
   businessRuleDocumentsTools,
   handleBusinessRuleDocumentsToolCall,
+  initializeBusinessRuleDocumentsTools,
 } from './business-rule-documents.tools.js';
 import {
   technicalEstimatesTools,
   handleTechnicalEstimatesToolCall,
+  initializeTechnicalEstimatesTools,
 } from './technical-estimates.tools.js';
 import {
   initiativeReleasesTools,
   handleInitiativeReleasesToolCall,
+  initializeInitiativeReleasesTools,
 } from './initiative-releases.tools.js';
 import {
   initiativeResourcesTools,
   handleInitiativeResourcesToolCall,
+  initializeInitiativeResourcesTools,
 } from './initiative-resources.tools.js';
 
 // Initialize all tools before server starts
 export async function initializeTools(): Promise<void> {
   await initializeProductRequirementsTools();
-  // Add other initializers as they're migrated:
-  // await initializeTechnicalRequirementsTools();
-  // await initializeBusinessRuleDocumentsTools();
-  // etc...
+  await initializeTechnicalRequirementsTools();
+  await initializeBusinessRuleDocumentsTools();
+  await initializeTechnicalEstimatesTools();
+  await initializeInitiativeReleasesTools();
+  await initializeInitiativeResourcesTools();
 }
 
 // Aggregate all tools from all domains (24 total: 4 per domain)
 // Each domain has: create, list, get, update
-export const tools = [
-  ...technicalRequirementsTools,
-  ...productRequirementsTools,
-  ...businessRuleDocumentsTools,
-  ...technicalEstimatesTools,
-  ...initiativeReleasesTools,
-  ...initiativeResourcesTools,
-];
+// Using a getter function to access tools after initialization
+export const tools = {
+  get value() {
+    return [
+      ...technicalRequirementsTools,
+      ...productRequirementsTools,
+      ...businessRuleDocumentsTools,
+      ...technicalEstimatesTools,
+      ...initiativeReleasesTools,
+      ...initiativeResourcesTools,
+    ];
+  },
+};
 
 interface ToolCallArgs {
   [key: string]: unknown;
@@ -82,30 +93,30 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
 
   // Technical Estimates tools
   if (
-    name === 'create_technical_estimate' ||
+    name === 'create_technical_estimates' ||
     name === 'list_technical_estimates' ||
-    name === 'get_technical_estimate' ||
-    name === 'update_technical_estimate'
+    name === 'get_technical_estimates' ||
+    name === 'update_technical_estimates'
   ) {
     return handleTechnicalEstimatesToolCall(name, args);
   }
 
   // Initiative Releases tools
   if (
-    name === 'create_initiative_release' ||
+    name === 'create_initiative_releases' ||
     name === 'list_initiative_releases' ||
-    name === 'get_initiative_release' ||
-    name === 'update_initiative_release'
+    name === 'get_initiative_releases' ||
+    name === 'update_initiative_releases'
   ) {
     return handleInitiativeReleasesToolCall(name, args);
   }
 
   // Initiative Resources tools
   if (
-    name === 'create_initiative_resource' ||
+    name === 'create_initiative_resources' ||
     name === 'list_initiative_resources' ||
-    name === 'get_initiative_resource' ||
-    name === 'update_initiative_resource'
+    name === 'get_initiative_resources' ||
+    name === 'update_initiative_resources'
   ) {
     return handleInitiativeResourcesToolCall(name, args);
   }
