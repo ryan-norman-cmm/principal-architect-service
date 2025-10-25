@@ -29,11 +29,11 @@ const SCHEMA_MAP: Record<string, string> = {
   ),
   CreateInitiativeResourceDto: path.resolve(
     process.cwd(),
-    'schemas/initiative-resources.schema.json'
+    'libs/resource-schemas/src/lib/schemas/initiative-resources.schema.json'
   ),
   UpdateInitiativeResourceDto: path.resolve(
     process.cwd(),
-    'schemas/initiative-resources.schema.json'
+    'libs/resource-schemas/src/lib/schemas/initiative-resources.schema.json'
   ),
   // Add more mappings as needed
 };
