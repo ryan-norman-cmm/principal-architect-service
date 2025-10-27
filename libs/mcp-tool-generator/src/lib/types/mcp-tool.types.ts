@@ -12,20 +12,22 @@ export type CrudOperation = 'create' | 'list' | 'get' | 'update';
 
 /**
  * JSON Schema Draft 7 compatible input schema for MCP tools
+ * Allows both string literals and string types from JSON imports
  */
 export interface ToolInputSchema {
-  type: 'object' | 'string' | 'number' | 'boolean' | 'array' | 'null';
+  type: 'object' | 'string' | 'number' | 'boolean' | 'array' | 'null' | string;
   $schema?: string;
   title?: string;
   description?: string;
-  properties?: Record<string, ToolInputSchema>;
+  properties?: Record<string, ToolInputSchema | unknown>;
   required?: string[];
-  items?: ToolInputSchema;
+  items?: ToolInputSchema | unknown;
   minLength?: number;
   maxLength?: number;
   minimum?: number;
   maximum?: number;
   enum?: unknown[];
+  additionalProperties?: boolean | ToolInputSchema | unknown;
   [key: string]: unknown; // Allow additional JSON Schema properties
 }
 
@@ -70,7 +72,12 @@ export interface McpToolDefinition {
 export interface CrudToolsConfig {
   resourceName: string;
   resourceNamePlural?: string;
-  schemaPath: string;
+
+  /**
+   * Schema object imported from @principal-architect-service/resource-schemas
+   */
+  schema: ToolInputSchema;
+
   apiEndpoint?: string;
   operations?: CrudOperation[];
 }

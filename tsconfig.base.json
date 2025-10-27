@@ -27,6 +27,9 @@
       "@principal-architect-service/mcp-tool-generator": [
         "libs/mcp-tool-generator/src/index.ts"
       ],
+      "@principal-architect-service/resource-schemas": [
+        "libs/resource-schemas/src/index.ts"
+      ],
       "@product-initiatives-api/apps": ["apps/src/index.ts"],
       "@product-initiatives-api/business-rule-documents-models": [
         "libs/business-rule-documents-models/src/index.ts"

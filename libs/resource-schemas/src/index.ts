@@ -1,0 +1,9 @@
+/**
+ * Resource Schemas Library
+ *
+ * Provides JSON schema definitions for all product initiative resources.
+ * Schemas can be imported directly for use with validation, code generation,
+ * and MCP tool definitions.
+ */
+
+export * from './lib/resource-schemas';

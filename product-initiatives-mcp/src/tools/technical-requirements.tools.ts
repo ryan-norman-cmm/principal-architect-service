@@ -2,10 +2,10 @@ import {
   createCRUDTools,
   type McpToolDefinition,
 } from '@principal-architect-service/mcp-tool-generator';
+import { technicalRequirementsSchema } from '@principal-architect-service/resource-schemas';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
-import * as path from 'path';
 
 // Lazy initialization of tools to avoid top-level await
 let _toolsCache: McpToolDefinition[] | null = null;
@@ -13,11 +13,8 @@ let _toolsCache: McpToolDefinition[] | null = null;
 async function getTools(): Promise<McpToolDefinition[]> {
   if (!_toolsCache) {
     const result = await createCRUDTools({
-      resourceName: 'feature_requirements',
-      schemaPath: path.resolve(
-        __dirname,
-        '../../../schemas/technical-requirements.schema.json'
-      ),
+      resourceName: 'technical_requirements',
+      schema: technicalRequirementsSchema,
     });
     _toolsCache = result.tools;
   }
@@ -45,7 +42,7 @@ export async function handleTechnicalRequirementsToolCall(
     logger.info(`Handling tool call: ${name}`);
 
     switch (name) {
-      case 'create_feature_requirements': {
+      case 'create_technical_requirements': {
         // Handle case where Claude Desktop wraps data in a "data" string field
         let payload = args;
         if ('data' in args && typeof args.data === 'string') {
@@ -72,7 +69,7 @@ export async function handleTechnicalRequirementsToolCall(
         };
       }
 
-      case 'list_feature_requirements': {
+      case 'list_technical_requirements': {
         const listResponse = await apiClient.get('/technical-requirements');
         logger.info(
           `Listed ${listResponse.data.length || 0} technical requirements`
@@ -87,7 +84,7 @@ export async function handleTechnicalRequirementsToolCall(
         };
       }
 
-      case 'get_feature_requirements': {
+      case 'get_technical_requirements': {
         const { id } = args as { id: string };
         if (!id) {
           throw new Error('id parameter is required');
@@ -106,7 +103,7 @@ export async function handleTechnicalRequirementsToolCall(
         };
       }
 
-      case 'update_feature_requirements': {
+      case 'update_technical_requirements': {
         const { id, updates } = args as { id: string; updates: unknown };
         if (!id) {
           throw new Error('id parameter is required');

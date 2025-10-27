@@ -111,12 +111,12 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     return handleInitiativeReleasesToolCall(name, args);
   }
 
-  // Initiative Resources tools
+  // Product Initiative tools
   if (
-    name === 'create_initiative_resources' ||
-    name === 'list_initiative_resources' ||
-    name === 'get_initiative_resources' ||
-    name === 'update_initiative_resources'
+    name === 'create_product_initiative' ||
+    name === 'list_product_initiative' ||
+    name === 'get_product_initiative' ||
+    name === 'update_product_initiative'
   ) {
     return handleInitiativeResourcesToolCall(name, args);
   }

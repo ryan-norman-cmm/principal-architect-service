@@ -6,7 +6,6 @@
  * from JSON schemas.
  */
 
-import { SchemaRegistry } from '../schema-registry/schema-registry';
 import type {
   CrudToolsConfig,
   McpToolDefinition,
@@ -57,9 +56,16 @@ function generateCreateTool(
 ): McpToolDefinition {
   const formattedName = formatResourceName(resourceName);
 
+  // Extract required fields from schema for description
+  const requiredFields = schema.required || [];
+  const requiredFieldsStr =
+    requiredFields.length > 0
+      ? ` Required fields: ${requiredFields.join(', ')}.`
+      : '';
+
   return {
     name: `create_${resourceName}`,
-    description: `Create a new ${formattedName}`,
+    description: `Create a new ${formattedName} with the specified properties.${requiredFieldsStr} Returns the created ${formattedName} with generated ID and timestamps.`,
     inputSchema: schema,
   };
 }
@@ -121,19 +127,29 @@ function generateUpdateTool(
     required: [], // Make all fields optional for updates
   };
 
+  // Get list of available fields for the description
+  const availableFields = schema.properties
+    ? Object.keys(schema.properties)
+    : [];
+  const fieldsStr =
+    availableFields.length > 0
+      ? ` Available fields to update: ${availableFields.join(', ')}.`
+      : '';
+
   return {
     name: `update_${resourceName}`,
-    description: `Update an existing ${formattedName}`,
+    description: `Update an existing ${formattedName} by ID with partial changes. Only provide the fields you want to update; all fields are optional.${fieldsStr} Returns the updated ${formattedName}.`,
     inputSchema: {
       type: 'object',
       properties: {
         id: {
           type: 'string',
-          description: `${formattedName} ID to update`,
+          description: `The UUID of the ${formattedName} to update`,
         },
         updates: {
           ...updateSchema,
-          description: 'Partial updates to apply',
+          description:
+            'Object containing the fields to update. Only include fields you want to change.',
         },
       },
       required: ['id', 'updates'],
@@ -149,14 +165,15 @@ function generateUpdateTool(
  * resource name pluralization.
  *
  * @param config - Configuration for CRUD tool generation
- * @returns Promise resolving to generated tools and handlers
- * @throws {SchemaLoadError} If schema fails to load
+ * @returns Promise resolving to generated tools
  *
  * @example
  * ```typescript
+ * import { productRequirementsSchema } from '@principal-architect-service/resource-schemas';
+ *
  * const result = await createCRUDTools({
  *   resourceName: 'product_requirements',
- *   schemaPath: './schemas/product-requirements.schema.json'
+ *   schema: productRequirementsSchema
  * });
  *
  * console.log(result.tools); // 4 tool definitions
@@ -165,10 +182,12 @@ function generateUpdateTool(
  * @example
  * // With custom plural and filtered operations
  * ```typescript
+ * import { businessRuleDocumentsSchema } from '@principal-architect-service/resource-schemas';
+ *
  * const result = await createCRUDTools({
  *   resourceName: 'business_rule_document',
  *   resourceNamePlural: 'business_rule_documents',
- *   schemaPath: './schemas/business-rules.json',
+ *   schema: businessRuleDocumentsSchema,
  *   operations: ['create', 'list']
  * });
  *
@@ -178,11 +197,7 @@ function generateUpdateTool(
 export async function createCRUDTools(
   config: CrudToolsConfig
 ): Promise<CrudToolsResult> {
-  const { resourceName, resourceNamePlural, schemaPath, operations } = config;
-
-  // Load schema using SchemaRegistry
-  const registry = SchemaRegistry.getInstance();
-  const schema = await registry.loadSchema(schemaPath);
+  const { resourceName, resourceNamePlural, schema, operations } = config;
 
   // Define which operations to generate
   const operationsToGenerate: CrudOperation[] = operations || [

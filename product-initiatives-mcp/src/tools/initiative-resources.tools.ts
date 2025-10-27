@@ -2,10 +2,10 @@ import {
   createCRUDTools,
   type McpToolDefinition,
 } from '@principal-architect-service/mcp-tool-generator';
+import { initiativeResourcesSchema } from '@principal-architect-service/resource-schemas';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
-import * as path from 'path';
 
 // Lazy initialization of tools to avoid top-level await
 let _toolsCache: McpToolDefinition[] | null = null;
@@ -13,11 +13,9 @@ let _toolsCache: McpToolDefinition[] | null = null;
 async function getTools(): Promise<McpToolDefinition[]> {
   if (!_toolsCache) {
     const result = await createCRUDTools({
-      resourceName: 'initiative_resources',
-      schemaPath: path.resolve(
-        __dirname,
-        '../../../schemas/initiative-resources.schema.json'
-      ),
+      resourceName: 'product_initiative',
+      resourceNamePlural: 'product_initiatives',
+      schema: initiativeResourcesSchema,
     });
     _toolsCache = result.tools;
   }
@@ -45,7 +43,7 @@ export async function handleInitiativeResourcesToolCall(
     logger.info(`Handling tool call: ${name}`);
 
     switch (name) {
-      case 'create_initiative_resources': {
+      case 'create_product_initiative': {
         // Handle case where Claude Desktop wraps data in a "data" string field
         let payload = args;
         if ('data' in args && typeof args.data === 'string') {
@@ -61,7 +59,7 @@ export async function handleInitiativeResourcesToolCall(
           '/product-initiatives',
           payload
         );
-        logger.info('Initiative resource created successfully');
+        logger.info('Product initiative created successfully');
         return {
           content: [
             {
@@ -72,10 +70,10 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'list_initiative_resources': {
+      case 'list_product_initiative': {
         const listResponse = await apiClient.get('/product-initiatives');
         logger.info(
-          `Retrieved ${listResponse.data.length} initiative resources`
+          `Retrieved ${listResponse.data.length} product initiatives`
         );
         return {
           content: [
@@ -87,14 +85,14 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'get_initiative_resources': {
+      case 'get_product_initiative': {
         const { id } = args;
         if (!id || typeof id !== 'string') {
           throw new Error('id is required and must be a string');
         }
 
         const getResponse = await apiClient.get(`/product-initiatives/${id}`);
-        logger.info(`Retrieved initiative resource: ${id}`);
+        logger.info(`Retrieved product initiative: ${id}`);
         return {
           content: [
             {
@@ -105,7 +103,7 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'update_initiative_resources': {
+      case 'update_product_initiative': {
         const { id, updates } = args;
         if (!id || typeof id !== 'string') {
           throw new Error('id is required and must be a string');
@@ -133,7 +131,7 @@ export async function handleInitiativeResourcesToolCall(
           `/product-initiatives/${id}`,
           payload
         );
-        logger.info(`Updated initiative resource: ${id}`);
+        logger.info(`Updated product initiative: ${id}`);
         return {
           content: [
             {

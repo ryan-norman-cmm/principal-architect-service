@@ -1,10 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { createCRUDTools } from './crud-tool-factory';
-import { SchemaRegistry } from '../schema-registry/schema-registry';
 import type { ToolInputSchema } from '../types/mcp-tool.types';
-
-// Mock SchemaRegistry
-vi.mock('../schema-registry/schema-registry');
 
 describe('CrudToolFactory', () => {
   const mockSchema: ToolInputSchema = {
@@ -16,22 +12,11 @@ describe('CrudToolFactory', () => {
     required: ['name'],
   };
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-
-    // Mock SchemaRegistry.getInstance
-    const mockRegistry = {
-      loadSchema: vi.fn().mockResolvedValue(mockSchema),
-      getSchema: vi.fn().mockReturnValue(mockSchema),
-    };
-    vi.mocked(SchemaRegistry.getInstance).mockReturnValue(mockRegistry as any);
-  });
-
   describe('createCRUDTools', () => {
     it('should generate all 4 CRUD tool definitions', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/product-requirements.schema.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -43,22 +28,10 @@ describe('CrudToolFactory', () => {
       expect(result.tools[3].name).toBe('update_product_requirements');
     });
 
-    it('should load schema using SchemaRegistry', async () => {
-      const config = {
-        resourceName: 'product_requirements',
-        schemaPath: './schemas/product-requirements.schema.json',
-      };
-
-      const mockRegistry = SchemaRegistry.getInstance();
-      await createCRUDTools(config);
-
-      expect(mockRegistry.loadSchema).toHaveBeenCalledWith(config.schemaPath);
-    });
-
     it('should generate create tool with full schema', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -73,7 +46,7 @@ describe('CrudToolFactory', () => {
     it('should generate list tool with empty schema', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -88,7 +61,7 @@ describe('CrudToolFactory', () => {
     it('should generate get tool with id parameter', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -104,7 +77,7 @@ describe('CrudToolFactory', () => {
     it('should generate update tool with id and updates parameters', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -122,7 +95,7 @@ describe('CrudToolFactory', () => {
       const config = {
         resourceName: 'business_rule_document',
         resourceNamePlural: 'business_rule_documents',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -134,7 +107,7 @@ describe('CrudToolFactory', () => {
     it('should use automatic pluralization when not provided', async () => {
       const config = {
         resourceName: 'product_requirement',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -146,7 +119,7 @@ describe('CrudToolFactory', () => {
     it('should support filtering operations', async () => {
       const config = {
         resourceName: 'product_requirements',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
         operations: ['create', 'get'] as const,
       };
 
@@ -157,20 +130,6 @@ describe('CrudToolFactory', () => {
         'create_product_requirements',
         'get_product_requirements',
       ]);
-    });
-
-    it('should throw error if schema fails to load', async () => {
-      const mockRegistry = SchemaRegistry.getInstance();
-      vi.mocked(mockRegistry.loadSchema).mockRejectedValue(
-        new Error('Schema not found')
-      );
-
-      const config = {
-        resourceName: 'invalid',
-        schemaPath: './invalid.json',
-      };
-
-      await expect(createCRUDTools(config)).rejects.toThrow('Schema not found');
     });
 
     it('should handle schema with nested properties', async () => {
@@ -186,12 +145,9 @@ describe('CrudToolFactory', () => {
         },
       };
 
-      const mockRegistry = SchemaRegistry.getInstance();
-      vi.mocked(mockRegistry.loadSchema).mockResolvedValue(complexSchema);
-
       const config = {
         resourceName: 'complex_resource',
-        schemaPath: './schemas/complex.json',
+        schema: complexSchema,
       };
 
       const result = await createCRUDTools(config);
@@ -203,7 +159,7 @@ describe('CrudToolFactory', () => {
     it('should format resource names for human-readable descriptions', async () => {
       const config = {
         resourceName: 'technical_estimates',
-        schemaPath: './schemas/test.json',
+        schema: mockSchema,
       };
 
       const result = await createCRUDTools(config);

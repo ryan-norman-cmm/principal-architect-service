@@ -2,10 +2,10 @@ import {
   createCRUDTools,
   type McpToolDefinition,
 } from '@principal-architect-service/mcp-tool-generator';
+import { productRequirementsSchema } from '@principal-architect-service/resource-schemas';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
-import * as path from 'path';
 
 // Lazy initialization of tools to avoid top-level await
 let _toolsCache: McpToolDefinition[] | null = null;
@@ -14,10 +14,7 @@ async function getTools(): Promise<McpToolDefinition[]> {
   if (!_toolsCache) {
     const result = await createCRUDTools({
       resourceName: 'product_requirements',
-      schemaPath: path.resolve(
-        __dirname,
-        '../../../schemas/product-requirements.schema.json'
-      ),
+      schema: productRequirementsSchema,
     });
     _toolsCache = result.tools;
   }
