@@ -89,7 +89,7 @@ export const createValidTechnicalRequirement = (initiativeId?: string) => {
       created: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
     },
     basicInfo: {
-      description: `A comprehensive test requirement for end-to-end testing validation of the technical requirements API - ${timestamp}`,
+      description: `A comprehensive test requirement for end-to-end testing validation of the technical requirements API - ${timestamp}-${randomNum}`,
       priority: 'High' as const, // Valid enum: Low, Medium, High, Critical
       tags: ['test', 'e2e', 'api'],
     },
@@ -204,7 +204,7 @@ export const createComplexTechnicalRequirement = () => {
       productManager: 'Test PM',
     },
     basicInfo: {
-      description: `A comprehensive test requirement with complex schema validation including all enterprise features - ${timestamp}`,
+      description: `A comprehensive test requirement with complex schema validation including all enterprise features - ${timestamp}-${randomNum}`,
       priority: 'High',
       tags: ['test', 'e2e', 'complex', 'enterprise'],
     },
