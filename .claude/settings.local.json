@@ -186,7 +186,8 @@
       "Bash(NX_DAEMON=false npx nx g:*)",
       "Bash(nx graph:*)",
       "Bash(for schema in libs/resource-schemas/src/lib/schemas/*.json)",
-      "Bash(done)"
+      "Bash(done)",
+      "Bash(git remote show:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

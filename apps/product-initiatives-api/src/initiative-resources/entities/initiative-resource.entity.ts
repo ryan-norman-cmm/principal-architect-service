@@ -15,8 +15,8 @@ export class InitiativeResource {
   @Column({ type: 'varchar', length: 255 })
   name!: string;
 
-  @Column({ type: 'text', nullable: true })
-  description!: string | null;
+  @Column({ type: 'text', nullable: false })
+  description!: string;
 
   @Column({ type: 'varchar', length: 500, nullable: true })
   confluenceUrl!: string | null;

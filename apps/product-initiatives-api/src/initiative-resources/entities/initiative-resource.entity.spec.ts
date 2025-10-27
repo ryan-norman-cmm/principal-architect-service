@@ -43,17 +43,17 @@ describe('InitiativeResource Entity', () => {
       expect(resource.updatedAt).toBeInstanceOf(Date);
     });
 
-    it('should allow null values for optional fields', () => {
+    it('should allow null values for optional URL fields', () => {
       const resource = new InitiativeResource();
       resource.id = 'test-uuid';
       resource.name = 'Test Resource';
-      resource.description = null;
+      resource.description = 'A test description';
       resource.confluenceUrl = null;
       resource.jiraUrl = null;
       resource.createdAt = new Date();
       resource.updatedAt = new Date();
 
-      expect(resource.description).toBeNull();
+      expect(resource.description).toBe('A test description');
       expect(resource.confluenceUrl).toBeNull();
       expect(resource.jiraUrl).toBeNull();
     });
@@ -68,14 +68,14 @@ describe('InitiativeResource Entity', () => {
       expect(resource.name).toBe('Valid Name');
     });
 
-    it('should accept string or null for description', () => {
+    it('should accept string for description', () => {
       const resource1 = new InitiativeResource();
       resource1.description = 'Description text';
       expect(resource1.description).toBe('Description text');
 
       const resource2 = new InitiativeResource();
-      resource2.description = null;
-      expect(resource2.description).toBeNull();
+      resource2.description = 'Another description';
+      expect(resource2.description).toBe('Another description');
     });
 
     it('should accept string or null for confluenceUrl', () => {
@@ -225,9 +225,9 @@ describe('InitiativeResource Entity', () => {
   });
 
   describe('Entity Table Name', () => {
-    it('should use initiative_resources as table name', () => {
+    it('should use product_initiatives as table name', () => {
       // TypeORM decorator metadata verification
-      // The @Entity('initiative_resources') decorator defines the table name
+      // The @Entity('product_initiatives') decorator defines the table name
       // This is verified through the entity class definition
       expect(InitiativeResource).toBeDefined();
     });
@@ -301,18 +301,17 @@ describe('InitiativeResource Entity', () => {
       expect(resource.jiraUrl).toBeUndefined();
     });
 
-    it('should handle setting fields to null explicitly', () => {
+    it('should handle setting optional URL fields to null explicitly', () => {
       const resource = new InitiativeResource();
       resource.description = 'Initial description';
       resource.confluenceUrl = 'https://confluence.example.com';
       resource.jiraUrl = 'https://jira.example.com';
 
-      // Now set them to null
-      resource.description = null;
+      // Now set URL fields to null (description is required)
       resource.confluenceUrl = null;
       resource.jiraUrl = null;
 
-      expect(resource.description).toBeNull();
+      expect(resource.description).toBe('Initial description');
       expect(resource.confluenceUrl).toBeNull();
       expect(resource.jiraUrl).toBeNull();
     });

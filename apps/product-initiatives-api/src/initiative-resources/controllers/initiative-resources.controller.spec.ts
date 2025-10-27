@@ -50,12 +50,15 @@ describe('InitiativeResourcesController', () => {
       expect(service.create).toHaveBeenCalledWith(mockCreateDto);
     });
 
-    it('should create resource with minimal fields (name only)', async () => {
-      const minimalDto: CreateInitiativeResourceDto = { name: 'Minimal' };
+    it('should create resource with required fields', async () => {
+      const minimalDto: CreateInitiativeResourceDto = {
+        name: 'Minimal',
+        description: 'A minimal resource',
+      };
       const minimalResource: InitiativeResource = {
         id: 'uuid-456',
         name: 'Minimal',
-        description: null,
+        description: 'A minimal resource',
         confluenceUrl: null,
         jiraUrl: null,
         createdAt: new Date(),
