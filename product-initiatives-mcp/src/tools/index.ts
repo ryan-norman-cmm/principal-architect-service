@@ -114,7 +114,7 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
   // Product Initiative tools
   if (
     name === 'create_product_initiative' ||
-    name === 'list_product_initiative' ||
+    name === 'list_product_initiatives' ||
     name === 'get_product_initiative' ||
     name === 'update_product_initiative'
   ) {

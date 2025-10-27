@@ -183,7 +183,8 @@
       "Bash(})",
       "Bash(exit 1)",
       "Bash(.husky/pre-commit)",
-      "Bash(NX_DAEMON=false npx nx g:*)"
+      "Bash(NX_DAEMON=false npx nx g:*)",
+      "Bash(nx graph:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

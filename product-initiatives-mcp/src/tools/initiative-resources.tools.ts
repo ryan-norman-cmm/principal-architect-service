@@ -70,7 +70,7 @@ export async function handleInitiativeResourcesToolCall(
         };
       }
 
-      case 'list_product_initiative': {
+      case 'list_product_initiatives': {
         const listResponse = await apiClient.get('/product-initiatives');
         logger.info(
           `Retrieved ${listResponse.data.length} product initiatives`
