@@ -15,7 +15,7 @@ export class TechnologySelection {
   id!: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
     enum: TechnologyCategory,
   })
   @Index()
