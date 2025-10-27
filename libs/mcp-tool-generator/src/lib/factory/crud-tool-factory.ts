@@ -52,7 +52,8 @@ function pluralize(resourceName: string): string {
  */
 function generateCreateTool(
   resourceName: string,
-  schema: ToolInputSchema
+  schema: ToolInputSchema,
+  isMinimalSchema = false
 ): McpToolDefinition {
   const formattedName = formatResourceName(resourceName);
 
@@ -63,9 +64,14 @@ function generateCreateTool(
       ? ` Required fields: ${requiredFields.join(', ')}.`
       : '';
 
+  // Add guidance about using update for additional details if using minimal schema
+  const updateGuidance = isMinimalSchema
+    ? ` This creates a ${formattedName} with basic information only. Use the update tool to add detailed requirements, integrations, workflows, and other comprehensive information after creation.`
+    : '';
+
   return {
     name: `create_${resourceName}`,
-    description: `Create a new ${formattedName} with the specified properties.${requiredFieldsStr} Returns the created ${formattedName} with generated ID and timestamps.`,
+    description: `Create a new ${formattedName} with the specified properties.${requiredFieldsStr} Returns the created ${formattedName} with generated ID and timestamps.${updateGuidance}`,
     inputSchema: schema,
   };
 }
@@ -197,7 +203,8 @@ function generateUpdateTool(
 export async function createCRUDTools(
   config: CrudToolsConfig
 ): Promise<CrudToolsResult> {
-  const { resourceName, resourceNamePlural, schema, operations } = config;
+  const { resourceName, resourceNamePlural, schema, createSchema, operations } =
+    config;
 
   // Define which operations to generate
   const operationsToGenerate: CrudOperation[] = operations || [
@@ -212,9 +219,15 @@ export async function createCRUDTools(
 
   for (const operation of operationsToGenerate) {
     switch (operation) {
-      case 'create':
-        tools.push(generateCreateTool(resourceName, schema));
+      case 'create': {
+        // Use createSchema if provided, otherwise fall back to full schema
+        const schemaForCreate = createSchema || schema;
+        const isMinimal = !!createSchema;
+        tools.push(
+          generateCreateTool(resourceName, schemaForCreate, isMinimal)
+        );
         break;
+      }
       case 'list':
         tools.push(generateListTool(resourceName, resourceNamePlural));
         break;

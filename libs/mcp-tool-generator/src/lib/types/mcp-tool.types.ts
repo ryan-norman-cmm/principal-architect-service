@@ -75,8 +75,15 @@ export interface CrudToolsConfig {
 
   /**
    * Schema object imported from @principal-architect-service/resource-schemas
+   * This is used for update operations and as fallback for create if createSchema not provided
    */
   schema: ToolInputSchema;
+
+  /**
+   * Optional minimal schema for create operations
+   * When provided, create tool will use this minimal schema and encourage using update for details
+   */
+  createSchema?: ToolInputSchema;
 
   apiEndpoint?: string;
   operations?: CrudOperation[];

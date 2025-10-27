@@ -7,3 +7,4 @@
  */
 
 export * from './lib/resource-schemas';
+export * from './lib/minimal-create-schemas';

@@ -184,7 +184,9 @@
       "Bash(exit 1)",
       "Bash(.husky/pre-commit)",
       "Bash(NX_DAEMON=false npx nx g:*)",
-      "Bash(nx graph:*)"
+      "Bash(nx graph:*)",
+      "Bash(for schema in libs/resource-schemas/src/lib/schemas/*.json)",
+      "Bash(done)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
