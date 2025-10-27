@@ -34,10 +34,10 @@ export class TechnologySelection {
   @Column({ type: 'date' })
   decisionDate!: Date;
 
-  @Column({ type: 'jsonb', default: [] })
+  @Column({ type: 'simple-json', default: [] })
   alternatives!: Alternative[];
 
-  @Column({ type: 'jsonb', default: [] })
+  @Column({ type: 'simple-json', default: [] })
   references!: string[];
 
   @Column({ type: 'boolean', default: false })
