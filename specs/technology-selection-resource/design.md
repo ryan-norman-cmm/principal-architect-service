@@ -1,492 +1,687 @@
-# Technology Selection Resource - Technical Design
+# Technology Selection Resource Enhancement - Design Document
 
-## Executive Summary
+## Overview
 
-Design for a centralized MCP-enabled resource that stores and provides access to technology decisions. Following existing patterns in the monorepo, this implements a TypeORM entity with repository pattern, exposed through MCP tools for querying and management.
+This document outlines the design for enhancing the existing technology-selection resource with two new JSONB fields: `usageGuidelines` and `resources`. The enhancement follows the established pattern used by other resources in the codebase that utilize JSON schemas for validation and MCP tool generation.
 
-## Architecture Overview
+## Architecture
+
+### Component Architecture
 
 ```mermaid
 graph TB
-    subgraph "MCP Server Layer"
-        MCP[MCP Server]
-        TT[Technology Tools]
-        TH[Tool Handlers]
-    end
-
-    subgraph "API Layer"
-        TC[Technology Controller]
-        TS[Technology Service]
+    subgraph "Schema Layer"
+        A[technology-selections.schema.json<br/>Complete JSON Schema Definition]
+        B[technology-selection-schemas.ts<br/>TypeScript Schema Exports]
     end
 
     subgraph "Data Layer"
-        TR[Technology Repository]
-        TE[Technology Entity]
-        DB[(PostgreSQL)]
+        C[TechnologySelection Entity<br/>+ usageGuidelines: simple-json<br/>+ resources: simple-json]
+        D[Migration Script<br/>Add new columns]
     end
 
-    subgraph "Schema Layer"
-        RS[Resource Schema]
-        MS[Minimal Create Schema]
-        VS[Validation]
+    subgraph "Service Layer"
+        E[TechnologySelectionsService<br/>No changes needed]
     end
 
-    MCP --> TT
-    TT --> TH
-    TH --> TC
-    TC --> TS
-    TS --> TR
-    TR --> TE
-    TE --> DB
-    RS --> VS
-    MS --> VS
-    VS --> TS
+    subgraph "API Layer"
+        F[CreateTechnologySelectionDto<br/>+ usageGuidelines?<br/>+ resources?]
+        G[UpdateTechnologySelectionDto<br/>+ usageGuidelines?<br/>+ resources?]
+        H[TechnologySelectionsController<br/>No changes needed]
+    end
 
-    style MCP fill:#e1f5fe
-    style DB fill:#fff3e0
-    style RS fill:#f3e5f5
+    subgraph "MCP Tools Layer"
+        I[technology-selections.tools.ts<br/>Uses updated schema]
+        J[Schema Registry<br/>References JSON schema]
+    end
+
+    A --> B
+    B --> I
+    B --> J
+    C --> E
+    F --> H
+    G --> H
+    H --> E
+    E --> C
+    I --> J
 ```
 
-## Component Design
-
-### 1. Data Model - TechnologySelection Entity
-
-**Location:** `apps/product-initiatives-api/src/technology-selections/entities/technology-selection.entity.ts`
-
-**Purpose:** TypeORM entity representing technology decisions in the database
-
-**Schema:**
-
-```typescript
-@Entity('technology_selections')
-export class TechnologySelection {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
-
-  @Column({ type: 'varchar', length: 50 })
-  @Index()
-  category!: TechnologyCategory; // enum: database, framework, library, tool, service, protocol, language
-
-  @Column({ type: 'varchar', length: 255 })
-  @Index()
-  name!: string;
-
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  version!: string | null;
-
-  @Column({ type: 'text' }) // min 50 chars enforced in DTO
-  rationale!: string;
-
-  @Column({ type: 'jsonb', nullable: true })
-  alternatives!: Alternative[] | null; // Array of {name: string, reason: string}
-
-  @Column({ type: 'date' })
-  decisionDate!: Date;
-
-  @Column({ type: 'varchar', length: 255 })
-  decisionMaker!: string;
-
-  @Column({ type: 'jsonb', nullable: true })
-  references!: string[] | null; // Array of URLs
-
-  @Column({ type: 'boolean', default: false })
-  isDeprecated!: boolean;
-
-  @Column({ type: 'uuid', nullable: true })
-  replacementId!: string | null; // Reference to replacement technology
-
-  @CreateDateColumn()
-  createdAt!: Date;
-
-  @UpdateDateColumn()
-  @Index()
-  updatedAt!: Date;
-
-  // Full-text search index on searchable fields
-  @Index('idx_technology_search', { synchronize: false })
-  searchVector!: any; // tsvector for PostgreSQL full-text search
-}
-```
-
-### 2. Service Layer - TechnologySelectionsService
-
-**Location:** `apps/product-initiatives-api/src/technology-selections/services/technology-selections.service.ts`
-
-**Purpose:** Business logic for managing technology selections
-
-**Key Methods:**
-
-- `create(dto: CreateTechnologySelectionDto): Promise<TechnologySelection>`
-- `findAll(options?: QueryOptions): Promise<TechnologySelection[]>`
-- `findByCategory(category: TechnologyCategory): Promise<TechnologySelection[]>`
-- `search(keyword: string): Promise<SearchResult[]>`
-- `findOne(id: string): Promise<TechnologySelection>`
-- `update(id: string, dto: UpdateTechnologySelectionDto): Promise<TechnologySelection>`
-- `deprecate(id: string, replacementId: string): Promise<TechnologySelection>`
-
-**Dependencies:**
-
-- TypeORM Repository for database operations
-- Implements caching for frequently accessed selections
-- Uses PostgreSQL full-text search for keyword queries
-
-### 3. Controller Layer - TechnologySelectionsController
-
-**Location:** `apps/product-initiatives-api/src/technology-selections/controllers/technology-selections.controller.ts`
-
-**Purpose:** REST API endpoints for technology selections
-
-**Endpoints:**
-
-- `POST /api/technology-selections` - Create new selection
-- `GET /api/technology-selections` - List all selections
-- `GET /api/technology-selections/category/:category` - Filter by category
-- `GET /api/technology-selections/search` - Search by keyword
-- `GET /api/technology-selections/:id` - Get specific selection
-- `PUT /api/technology-selections/:id` - Update selection
-- `POST /api/technology-selections/:id/deprecate` - Mark as deprecated
-
-### 4. MCP Integration - Technology Tools
-
-**Location:** `product-initiatives-mcp/src/tools/technology-selections.tools.ts`
-
-**Purpose:** MCP tool definitions for technology selection operations
-
-**Tools:**
-
-```typescript
-export const technologySelectionsTools: McpToolDefinition[] = [
-  {
-    name: 'create_technology_selection',
-    description: 'Create a new technology selection entry',
-    inputSchema: minimalTechnologySelectionCreateSchema,
-  },
-  {
-    name: 'list_technology_selections',
-    description: 'List all technology selections, optionally filtered',
-    inputSchema: listTechnologySelectionsSchema,
-  },
-  {
-    name: 'search_technology_selections',
-    description: 'Search technology selections by keyword',
-    inputSchema: searchTechnologySelectionsSchema,
-  },
-  {
-    name: 'get_technology_selection',
-    description: 'Get details of a specific technology selection',
-    inputSchema: getTechnologySelectionSchema,
-  },
-  {
-    name: 'update_technology_selection',
-    description: 'Update an existing technology selection',
-    inputSchema: updateTechnologySelectionSchema,
-  },
-];
-```
-
-### 5. Schema Definitions
-
-**Location:** `libs/resource-schemas/src/lib/technology-selection-schemas.ts`
-
-**Minimal Create Schema:**
-
-```typescript
-export const minimalTechnologySelectionCreateSchema = {
-  type: 'object',
-  required: ['category', 'name', 'rationale', 'decisionDate', 'decisionMaker'],
-  properties: {
-    category: {
-      type: 'string',
-      enum: [
-        'database',
-        'framework',
-        'library',
-        'tool',
-        'service',
-        'protocol',
-        'language',
-      ],
-    },
-    name: {
-      type: 'string',
-      maxLength: 255,
-    },
-    version: {
-      type: 'string',
-      pattern: '^\\d+\\.\\d+(\\.\\d+)?(-.*)?$', // Semantic versioning
-    },
-    rationale: {
-      type: 'string',
-      minLength: 50,
-    },
-    decisionDate: {
-      type: 'string',
-      format: 'date',
-    },
-    decisionMaker: {
-      type: 'string',
-    },
-  },
-};
-```
-
-## Data Flow
+### Sequence Diagram - Creating Technology Selection with Guidelines
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant MCP as MCP Server
-    participant Tool as Technology Tool
-    participant API as REST API
-    participant Service as Technology Service
-    participant DB as PostgreSQL
+    participant MCP as MCP Tool
+    participant API as API Controller
+    participant Service as TechnologySelectionsService
+    participant DB as Database
 
-    User->>MCP: create_technology_selection
-    MCP->>Tool: Handle tool call
-    Tool->>API: POST /api/technology-selections
+    User->>MCP: create_technology_selection({<br/>name, version, category,<br/>usageGuidelines, resources})
+    MCP->>MCP: Validate against JSON schema
+    MCP->>API: POST /technology-selections
     API->>Service: create(dto)
-    Service->>DB: INSERT technology_selection
+    Service->>DB: INSERT with simple-json columns
     DB-->>Service: Created entity
-    Service-->>API: Technology selection
-    API-->>Tool: HTTP 201 response
-    Tool-->>MCP: Tool result
-    MCP-->>User: Created selection
-
-    User->>MCP: search_technology_selections("postgres")
-    MCP->>Tool: Handle search
-    Tool->>API: GET /api/technology-selections/search?q=postgres
-    API->>Service: search("postgres")
-    Service->>DB: Full-text search query
-    DB-->>Service: Matching results
-    Service-->>API: Formatted results
-    API-->>Tool: HTTP 200 response
-    Tool-->>MCP: Search results
-    MCP-->>User: Matching selections
+    Service-->>API: TechnologySelection
+    API-->>MCP: 201 Created
+    MCP-->>User: Technology selection created
 ```
 
-## Database Design
+### Data Flow Diagram
 
 ```mermaid
-erDiagram
-    TECHNOLOGY_SELECTIONS {
-        uuid id PK
-        varchar category
-        varchar name
-        varchar version
-        text rationale
-        jsonb alternatives
-        date decisionDate
-        varchar decisionMaker
-        jsonb references
-        boolean isDeprecated
-        uuid replacementId FK
-        timestamp createdAt
-        timestamp updatedAt
-    }
+graph LR
+    subgraph "Input"
+        A[User Input<br/>with Guidelines & Resources]
+    end
 
-    TECHNOLOGY_SELECTIONS ||--o| TECHNOLOGY_SELECTIONS : "replaces"
+    subgraph "Validation"
+        B[JSON Schema<br/>Validation]
+        C[DTO Validation]
+    end
+
+    subgraph "Processing"
+        D[TypeORM<br/>simple-json serialization]
+    end
+
+    subgraph "Storage"
+        E[(SQLite Database<br/>TEXT columns)]
+    end
+
+    subgraph "Output"
+        F[API Response<br/>with parsed JSON]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> D
+    D --> F
 ```
 
-**Indexes:**
+## Data Models
 
-- Primary key on `id`
-- Index on `category` for category filtering
-- Index on `name` for quick lookups
-- Index on `updatedAt` for sorting
-- Full-text search index on `name`, `rationale`, `alternatives` (PostgreSQL GIN index)
+### JSON Schema Definition
 
-## API Contracts
-
-### Create Technology Selection
-
-**Request:**
+Create new file: `libs/resource-schemas/src/lib/schemas/technology-selections.schema.json`
 
 ```json
-POST /api/technology-selections
 {
-  "category": "database",
-  "name": "PostgreSQL",
-  "version": "15.3",
-  "rationale": "Chosen for its robust feature set, excellent performance, and strong community support. Provides JSONB support for flexible data structures.",
-  "alternatives": [
-    {"name": "MySQL", "reason": "Less feature-rich for complex queries"},
-    {"name": "MongoDB", "reason": "NoSQL not suitable for relational data"}
-  ],
-  "decisionDate": "2024-10-27",
-  "decisionMaker": "Tech Architecture Team",
-  "references": [
-    "https://www.postgresql.org/docs/",
-    "https://confluence.internal/postgres-decision"
-  ]
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technology Selection Schema",
+  "type": "object",
+  "required": ["category", "name", "version", "rationale", "decisionDate"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the technology selection"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "language",
+        "framework",
+        "library",
+        "database",
+        "cloud-service",
+        "tool",
+        "platform",
+        "other"
+      ],
+      "description": "Category of technology"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Name of the technology"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 50,
+      "description": "Version of the technology"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 50,
+      "description": "Rationale for selecting this technology"
+    },
+    "decisionDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date when the decision was made"
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "rejectionReason"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of alternative technology"
+          },
+          "version": {
+            "type": "string",
+            "description": "Version of alternative"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Why this alternative was rejected"
+          }
+        }
+      },
+      "description": "Alternative technologies considered"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Reference URLs for documentation"
+    },
+    "usageGuidelines": {
+      "type": ["object", "null"],
+      "properties": {
+        "whenToUse": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Scenarios when this technology should be used"
+        },
+        "whenNotToUse": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Scenarios when this technology should be avoided"
+        },
+        "gettingStarted": {
+          "type": ["string", "null"],
+          "description": "Instructions for getting started with this technology"
+        },
+        "bestPractices": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Best practices for using this technology"
+        },
+        "commonPitfalls": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Common mistakes to avoid"
+        },
+        "exampleUseCases": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Example use cases or implementations"
+        }
+      },
+      "description": "Guidelines for using this technology"
+    },
+    "resources": {
+      "type": ["object", "null"],
+      "properties": {
+        "documentation": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Documentation URLs"
+        },
+        "training": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Training material URLs"
+        },
+        "onboarding": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Onboarding guide URLs"
+        },
+        "communityResources": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Community resource URLs"
+        }
+      },
+      "description": "External resources for this technology"
+    },
+    "isDeprecated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this technology selection is deprecated"
+    },
+    "replacementId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "ID of the replacement technology selection if deprecated"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation timestamp"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update timestamp"
+    }
+  }
 }
 ```
 
-**Response:**
+### Entity Updates
+
+Update: `apps/product-initiatives-api/src/technology-selections/entities/technology-selection.entity.ts`
+
+Add two new columns:
+
+```typescript
+@Column({ type: 'simple-json', nullable: true })
+usageGuidelines?: {
+  whenToUse?: string[];
+  whenNotToUse?: string[];
+  gettingStarted?: string;
+  bestPractices?: string[];
+  commonPitfalls?: string[];
+  exampleUseCases?: string[];
+} | null;
+
+@Column({ type: 'simple-json', nullable: true })
+resources?: {
+  documentation?: string[];
+  training?: string[];
+  onboarding?: string[];
+  communityResources?: string[];
+} | null;
+```
+
+### DTO Updates
+
+Update: `apps/product-initiatives-api/src/technology-selections/dto/create-technology-selection.dto.ts`
+
+Add optional fields:
+
+```typescript
+usageGuidelines?: {
+  whenToUse?: string[];
+  whenNotToUse?: string[];
+  gettingStarted?: string;
+  bestPractices?: string[];
+  commonPitfalls?: string[];
+  exampleUseCases?: string[];
+};
+
+resources?: {
+  documentation?: string[];
+  training?: string[];
+  onboarding?: string[];
+  communityResources?: string[];
+};
+```
+
+Update: `apps/product-initiatives-api/src/technology-selections/dto/update-technology-selection.dto.ts`
+
+Add the same optional fields as in the create DTO.
+
+### Schema Export Updates
+
+Update: `libs/resource-schemas/src/lib/technology-selection-schemas.ts`
+
+Import and export the full schema:
+
+```typescript
+import technologySelectionsSchema from './schemas/technology-selections.schema.json';
+
+// Export full schema for validation and MCP tools
+export { technologySelectionsSchema };
+
+// Update existing schemas to include new fields
+export const minimalTechnologySelectionCreateSchema = {
+  // ... existing schema ...
+  properties: {
+    // ... existing properties ...
+    usageGuidelines: technologySelectionsSchema.properties.usageGuidelines,
+    resources: technologySelectionsSchema.properties.resources,
+  },
+};
+
+export const technologySelectionUpdateSchema = {
+  // ... existing schema ...
+  properties: {
+    // ... existing properties ...
+    usageGuidelines: technologySelectionsSchema.properties.usageGuidelines,
+    resources: technologySelectionsSchema.properties.resources,
+  },
+};
+```
+
+## API Design
+
+### Endpoints
+
+No new endpoints required. Existing CRUD endpoints will automatically handle the new fields:
+
+- `POST /technology-selections` - Creates selection with optional guidelines and resources
+- `GET /technology-selections/:id` - Returns selection including guidelines and resources if present
+- `PATCH /technology-selections/:id` - Updates selection, can add/modify guidelines and resources
+- `GET /technology-selections` - Lists all selections with new fields included
+- `GET /technology-selections/search` - Search results include new fields
+
+### Request/Response Examples
+
+#### Create with Guidelines and Resources
+
+```json
+POST /technology-selections
+{
+  "category": "framework",
+  "name": "React",
+  "version": "18.2.0",
+  "rationale": "Industry standard for building modern web applications with strong ecosystem support",
+  "decisionDate": "2024-01-15",
+  "usageGuidelines": {
+    "whenToUse": [
+      "Building interactive SPAs",
+      "Component-based architecture needed",
+      "Need strong community support"
+    ],
+    "whenNotToUse": [
+      "Simple static websites",
+      "SEO-critical applications without SSR setup"
+    ],
+    "gettingStarted": "Use Create React App or Next.js for initial setup",
+    "bestPractices": [
+      "Use functional components with hooks",
+      "Implement proper state management",
+      "Follow React naming conventions"
+    ],
+    "commonPitfalls": [
+      "Overusing useEffect",
+      "Not memoizing expensive computations",
+      "Prop drilling instead of context"
+    ],
+    "exampleUseCases": [
+      "Dashboard applications",
+      "E-commerce frontends",
+      "Social media interfaces"
+    ]
+  },
+  "resources": {
+    "documentation": [
+      "https://react.dev/",
+      "https://legacy.reactjs.org/docs"
+    ],
+    "training": [
+      "https://react.dev/learn",
+      "https://egghead.io/courses/the-beginner-s-guide-to-react"
+    ],
+    "onboarding": [
+      "https://github.com/company/react-onboarding"
+    ],
+    "communityResources": [
+      "https://github.com/facebook/react",
+      "https://www.reddit.com/r/reactjs/"
+    ]
+  }
+}
+```
+
+#### Response
 
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
-  "category": "database",
-  "name": "PostgreSQL",
-  "version": "15.3",
-  "rationale": "Chosen for its robust feature set...",
-  "alternatives": [...],
-  "decisionDate": "2024-10-27",
-  "decisionMaker": "Tech Architecture Team",
-  "references": [...],
+  "category": "framework",
+  "name": "React",
+  "version": "18.2.0",
+  "rationale": "Industry standard for building modern web applications with strong ecosystem support",
+  "decisionDate": "2024-01-15",
+  "usageGuidelines": { ... },
+  "resources": { ... },
   "isDeprecated": false,
   "replacementId": null,
-  "createdAt": "2024-10-27T10:00:00Z",
-  "updatedAt": "2024-10-27T10:00:00Z"
+  "createdAt": "2024-01-15T10:00:00Z",
+  "updatedAt": "2024-01-15T10:00:00Z"
 }
 ```
 
-### Search Technology Selections
+## Migration Strategy
 
-**Request:**
+### Database Migration
 
-```
-GET /api/technology-selections/search?q=postgres&limit=10
-```
+Create migration file: `apps/product-initiatives-api/src/migrations/[timestamp]-AddUsageGuidelinesAndResources.ts`
 
-**Response:**
+```typescript
+import { MigrationInterface, QueryRunner, TableColumn } from 'typeorm';
 
-```json
-{
-  "results": [
-    {
-      "id": "550e8400-e29b-41d4-a716-446655440000",
-      "category": "database",
-      "name": "PostgreSQL",
-      "version": "15.3",
-      "snippet": "...PostgreSQL provides excellent performance...",
-      "relevance": 0.95,
-      "decisionDate": "2024-10-27"
-    }
-  ],
-  "total": 1
+export class AddUsageGuidelinesAndResources[timestamp] implements MigrationInterface {
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.addColumns('technology_selections', [
+      new TableColumn({
+        name: 'usageGuidelines',
+        type: 'text',
+        isNullable: true,
+      }),
+      new TableColumn({
+        name: 'resources',
+        type: 'text',
+        isNullable: true,
+      }),
+    ]);
+  }
+
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.dropColumn('technology_selections', 'usageGuidelines');
+    await queryRunner.dropColumn('technology_selections', 'resources');
+  }
 }
 ```
 
-### Error Responses
+### Backward Compatibility
 
-```json
-{
-  "statusCode": 400,
-  "message": "Validation failed",
-  "errors": [
-    {
-      "field": "rationale",
-      "message": "Rationale must be at least 50 characters"
-    }
-  ]
-}
-```
+- Both new fields are nullable/optional
+- Existing records without these fields will return `null` for them
+- All existing API operations continue to work unchanged
+- MCP tools handle null values gracefully
+- No breaking changes to existing consumers
 
 ## Technology Decisions
 
-1. **TypeORM with PostgreSQL**: Following existing pattern in the monorepo for entity management
-2. **JSONB for flexible fields**: Alternatives and references stored as JSONB for flexibility
-3. **PostgreSQL Full-Text Search**: Native FTS for high-performance keyword searching
-4. **MCP Tool Generator**: Reusing existing tool generation pattern for consistency
-5. **Minimal + Full Schema Pattern**: Start with minimal required fields, enhance with updates
+### 1. Use of simple-json Column Type
 
-## Testing Strategy
+**Decision:** Use TypeORM's `simple-json` column type for both new fields
+**Rationale:**
 
-### E2E Tests
+- Consistent with existing `alternatives` and `references` fields
+- SQLite compatibility (no native JSONB support)
+- Automatic serialization/deserialization
+- No additional dependencies required
 
-**Stack:** Cucumber + Playwright + Docker Compose
+### 2. JSON Schema Integration
 
-**Test Scenarios:**
+**Decision:** Create a complete JSON schema file following the pattern of other resources
+**Rationale:**
 
-```gherkin
-Feature: Technology Selection Management
+- Consistency with technical-requirements, product-requirements patterns
+- Single source of truth for validation
+- Enables MCP tool schema generation
+- Supports future OpenAPI documentation generation
 
-  Scenario: Create and query technology selection
-    Given the MCP server is running
-    When I create a technology selection for "PostgreSQL"
-    Then the selection should be stored successfully
-    And I should be able to query it by category "database"
-    And I should be able to search for it with keyword "postgres"
+### 3. Optional Fields Strategy
 
-  Scenario: Search performance with large dataset
-    Given 1000 technology selections exist
-    When I search for "javascript"
-    Then results should return in less than 200ms
-    And results should be ranked by relevance
+**Decision:** Make all sub-fields within usageGuidelines and resources optional
+**Rationale:**
+
+- Maximum flexibility for incremental documentation
+- Prevents validation errors for partial data
+- Allows teams to add guidance gradually
+- Maintains backward compatibility
+
+### 4. Array Storage for URLs
+
+**Decision:** Store all resource URLs as arrays rather than single strings
+**Rationale:**
+
+- Multiple documentation sources are common
+- Supports versioned documentation links
+- Allows primary and secondary resources
+- Future-proof for additional resources
+
+## Test Strategy
+
+### E2E Test Scenarios
+
+1. **Create with Complete Guidelines and Resources**
+
+   - Test creating a technology selection with all fields populated
+   - Verify all data is stored and retrieved correctly
+   - Confirm MCP tools return complete data
+
+2. **Update Existing Record**
+
+   - Test adding guidelines to an existing record
+   - Test partial updates (only resources, only some guideline fields)
+   - Verify other fields remain unchanged
+
+3. **Backward Compatibility**
+
+   - Test retrieving records without new fields
+   - Verify null values are handled gracefully
+   - Confirm existing API operations work unchanged
+
+4. **MCP Tool Integration**
+   - Test create_technology_selection with new fields
+   - Test list and get operations return new fields
+   - Test update operations with partial field updates
+
+### Test Data Fixtures
+
+```typescript
+// Record without new fields (backward compatibility)
+{
+  category: 'framework',
+  name: 'Express',
+  version: '4.18.0',
+  rationale: 'Lightweight and flexible Node.js framework',
+  decisionDate: '2023-06-01'
+}
+
+// Record with complete new fields
+{
+  category: 'database',
+  name: 'PostgreSQL',
+  version: '15.0',
+  rationale: 'Robust relational database with advanced features',
+  decisionDate: '2023-07-01',
+  usageGuidelines: {
+    whenToUse: ['Complex relational data', 'ACID compliance required'],
+    whenNotToUse: ['Simple key-value storage', 'Document-oriented data'],
+    gettingStarted: 'Install via Docker or package manager',
+    bestPractices: ['Use connection pooling', 'Regular backups'],
+    commonPitfalls: ['N+1 queries', 'Missing indexes'],
+    exampleUseCases: ['E-commerce platforms', 'Financial systems']
+  },
+  resources: {
+    documentation: ['https://www.postgresql.org/docs/'],
+    training: ['https://www.postgresql.org/docs/online-resources/'],
+    onboarding: ['https://wiki.postgresql.org/wiki/Main_Page'],
+    communityResources: ['https://www.postgresql.org/community/']
+  }
+}
 ```
 
-**Test Environment:**
+### Test Environment
 
-```yaml
-# docker-compose.test.yml
-services:
-  postgres:
-    image: postgres:15
-    environment:
-      POSTGRES_DB: test_db
-      POSTGRES_PASSWORD: test
+- Use existing SQLite test database
+- Run migrations before test suite
+- Use Docker Compose for E2E environment
+- Real API and MCP server instances (no mocks)
 
-  api:
-    build: .
-    environment:
-      DATABASE_URL: postgresql://postgres:test@postgres:5432/test_db
-    depends_on:
-      - postgres
+## Implementation Checklist
 
-  mcp-server:
-    build: ./product-initiatives-mcp
-    depends_on:
-      - api
-```
+### Phase 1: Schema and Data Model
 
-**Test Data Management:**
+- [ ] Create technology-selections.schema.json
+- [ ] Update technology-selection-schemas.ts exports
+- [ ] Update entity with new columns
+- [ ] Create database migration
+- [ ] Update DTOs
 
-- Database reset before each scenario
-- Fixtures in `test/fixtures/technology-selections.json`
-- Cleanup via TypeORM migrations rollback
+### Phase 2: Service and API
 
-## Implementation Priority
+- [ ] Verify service handles new fields (no changes needed)
+- [ ] Verify controller passes through new fields (no changes needed)
+- [ ] Test API endpoints with new fields
 
-1. **Phase 1 - Core Data Model**
+### Phase 3: MCP Integration
 
-   - TechnologySelection entity
-   - Basic CRUD service methods
-   - Database migrations
+- [ ] Update MCP tool schemas to reference full schema
+- [ ] Test MCP tools with new fields
+- [ ] Verify schema validation works
 
-2. **Phase 2 - API Layer**
+### Phase 4: Testing
 
-   - REST controller
-   - DTOs and validation
-   - Error handling
+- [ ] Write E2E tests for new functionality
+- [ ] Test backward compatibility
+- [ ] Run full regression suite
+- [ ] Document test results
 
-3. **Phase 3 - MCP Integration**
+## Risk Mitigation
 
-   - Tool definitions
-   - Schema creation
-   - Tool handlers
+### Risk 1: Data Migration Failure
 
-4. **Phase 4 - Search & Query**
+**Impact:** High
+**Probability:** Low
+**Mitigation:**
 
-   - Full-text search implementation
-   - Category filtering
-   - Performance optimization
+- Test migration on copy of production data
+- Include rollback procedure
+- Run during maintenance window
 
-5. **Phase 5 - Testing**
-   - E2E test scenarios
-   - Performance tests
-   - Test data fixtures
+### Risk 2: Breaking Existing Consumers
 
-## Performance Considerations
+**Impact:** Critical
+**Probability:** Low
+**Mitigation:**
 
-- **Caching**: Implement Redis caching for frequently accessed selections
-- **Pagination**: Default limit of 100 results, configurable
-- **Indexing**: Strategic indexes on category, name, and search fields
-- **Query Optimization**: Use PostgreSQL query planner analysis
+- All fields are optional
+- Extensive backward compatibility testing
+- Gradual rollout with monitoring
 
-## Security Considerations
+### Risk 3: Performance Impact
 
-- **Input Validation**: Schema validation at MCP and API layers
-- **SQL Injection**: TypeORM parameterized queries
-- **Access Control**: JWT-based authentication (existing pattern)
-- **Rate Limiting**: Implement rate limiting on search endpoints
+**Impact:** Medium
+**Probability:** Low
+**Mitigation:**
+
+- Simple-json columns are efficient
+- No additional queries required
+- Monitor response times post-deployment
+
+## Summary
+
+This enhancement adds two optional JSONB fields to the existing technology-selection entity, providing developers with comprehensive usage guidelines and resource links. The implementation follows established patterns in the codebase, maintains full backward compatibility, and integrates seamlessly with the existing MCP tools infrastructure.
+
+Key benefits:
+
+- Zero breaking changes
+- Follows existing codebase patterns
+- Minimal implementation complexity
+- Comprehensive developer guidance
+- Extensible for future enhancements

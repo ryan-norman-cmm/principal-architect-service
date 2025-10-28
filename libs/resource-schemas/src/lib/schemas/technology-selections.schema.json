@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technology Selection Schema",
+  "type": "object",
+  "required": ["category", "name", "rationale", "decisionDate"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the technology selection"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "database",
+        "framework",
+        "library",
+        "tool",
+        "service",
+        "protocol",
+        "language"
+      ],
+      "description": "Category of the technology"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Name of the technology"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 50,
+      "description": "Version of the technology"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 50,
+      "description": "Rationale for selecting this technology"
+    },
+    "decisionDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Date when the technology decision was made"
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "reason"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the alternative technology"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason why this alternative was not chosen"
+          }
+        }
+      },
+      "description": "Alternative technologies that were considered"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "URLs to documentation or decision records"
+    },
+    "isDeprecated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this technology is deprecated"
+    },
+    "replacementId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "ID of the replacement technology if deprecated"
+    },
+    "usageGuidelines": {
+      "type": "object",
+      "properties": {
+        "whenToUse": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scenarios where this technology is appropriate"
+        },
+        "whenNotToUse": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scenarios where this technology should be avoided"
+        },
+        "gettingStarted": {
+          "type": "string",
+          "description": "Quick start guide or setup instructions"
+        },
+        "bestPractices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Key best practices for using this technology"
+        },
+        "commonPitfalls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Common mistakes to avoid when using this technology"
+        },
+        "exampleUseCases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Real-world examples from the codebase or projects"
+        }
+      },
+      "description": "Guidance on when and how to use this technology"
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "documentation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs to official documentation"
+        },
+        "training": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs to training materials, courses, tutorials"
+        },
+        "onboarding": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs to onboarding guides and quickstarts"
+        },
+        "communityResources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs to community forums, Slack channels, etc."
+        }
+      },
+      "description": "Training and documentation resources for this technology"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the record was created"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the record was last updated"
+    }
+  }
+}
