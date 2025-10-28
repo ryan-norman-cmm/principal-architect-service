@@ -28,6 +28,11 @@ import {
   handleInitiativeResourcesToolCall,
   initializeInitiativeResourcesTools,
 } from './initiative-resources.tools.js';
+import {
+  technologySelectionsTools,
+  handleTechnologySelectionsToolCall,
+  initializeTechnologySelectionsTools,
+} from './technology-selections.tools.js';
 
 // Initialize all tools before server starts
 export async function initializeTools(): Promise<void> {
@@ -37,10 +42,10 @@ export async function initializeTools(): Promise<void> {
   await initializeTechnicalEstimatesTools();
   await initializeInitiativeReleasesTools();
   await initializeInitiativeResourcesTools();
+  await initializeTechnologySelectionsTools();
 }
 
-// Aggregate all tools from all domains (24 total: 4 per domain)
-// Each domain has: create, list, get, update
+// Aggregate all tools from all domains
 // Using a getter function to access tools after initialization
 export const tools = {
   get value() {
@@ -51,6 +56,7 @@ export const tools = {
       ...technicalEstimatesTools,
       ...initiativeReleasesTools,
       ...initiativeResourcesTools,
+      ...technologySelectionsTools,
     ];
   },
 };
@@ -119,6 +125,20 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'update_product_initiative'
   ) {
     return handleInitiativeResourcesToolCall(name, args);
+  }
+
+  // Technology Selection tools
+  if (
+    name === 'create_technology_selection' ||
+    name === 'list_technology_selections' ||
+    name === 'get_technology_selection' ||
+    name === 'update_technology_selection' ||
+    name === 'delete_technology_selection' ||
+    name === 'search_technology_selections' ||
+    name === 'filter_technology_selections_by_category' ||
+    name === 'deprecate_technology_selection'
+  ) {
+    return handleTechnologySelectionsToolCall(name, args);
   }
 
   // Unknown tool

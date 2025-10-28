@@ -187,7 +187,9 @@
       "Bash(nx graph:*)",
       "Bash(for schema in libs/resource-schemas/src/lib/schemas/*.json)",
       "Bash(done)",
-      "Bash(git remote show:*)"
+      "Bash(git remote show:*)",
+      "Bash(check_clean_working_directory:*)",
+      "Bash(create_spec_branch \"technology-selection-resource\")"
     ],
     "deny": [
       "Bash(rm -rf /*)",

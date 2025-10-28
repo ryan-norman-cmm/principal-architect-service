@@ -10,6 +10,7 @@ import { ProductRequirementsModule } from '../product-requirements/product-requi
 import { TechnicalEstimatesModule } from '../technical-estimates/technical-estimates.module';
 import { InitiativeReleasesModule } from '../initiative-releases/initiative-releases.module';
 import { InitiativeResourcesModule } from '../initiative-resources/initiative-resources.module';
+import { TechnologySelectionsModule } from '../technology-selections/technology-selections.module';
 import { HealthModule } from '../health/health.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { ValidationPipe } from '../common/pipes/validation.pipe';
@@ -28,6 +29,7 @@ import { getDatabaseConfig } from '../config/database.config';
     TechnicalEstimatesModule,
     InitiativeReleasesModule,
     InitiativeResourcesModule,
+    TechnologySelectionsModule,
     HealthModule,
   ],
   controllers: [AppController],
