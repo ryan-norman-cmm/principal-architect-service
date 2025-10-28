@@ -8,6 +8,8 @@ import {
 } from 'typeorm';
 import { TechnologyCategory } from '../enums/technology-category.enum';
 import { Alternative } from '../interfaces/alternative.interface';
+import { UsageGuidelines } from '../interfaces/usage-guidelines.interface';
+import { Resources } from '../interfaces/resources.interface';
 
 @Entity('technology_selections')
 export class TechnologySelection {
@@ -45,6 +47,12 @@ export class TechnologySelection {
 
   @Column({ type: 'uuid', nullable: true })
   replacementId!: string | null;
+
+  @Column({ type: 'simple-json', nullable: true })
+  usageGuidelines!: UsageGuidelines | null;
+
+  @Column({ type: 'simple-json', nullable: true })
+  resources!: Resources | null;
 
   @CreateDateColumn()
   createdAt!: Date;
