@@ -11,6 +11,7 @@ import { TechnicalEstimatesModule } from '../technical-estimates/technical-estim
 import { InitiativeReleasesModule } from '../initiative-releases/initiative-releases.module';
 import { InitiativeResourcesModule } from '../initiative-resources/initiative-resources.module';
 import { TechnologySelectionsModule } from '../technology-selections/technology-selections.module';
+import { ADRsModule } from '../architecture-decision-records/adrs.module';
 import { HealthModule } from '../health/health.module';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter';
 import { ValidationPipe } from '../common/pipes/validation.pipe';
@@ -30,6 +31,7 @@ import { getDatabaseConfig } from '../config/database.config';
     InitiativeReleasesModule,
     InitiativeResourcesModule,
     TechnologySelectionsModule,
+    ADRsModule,
     HealthModule,
   ],
   controllers: [AppController],

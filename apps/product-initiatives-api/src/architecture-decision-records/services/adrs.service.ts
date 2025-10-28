@@ -367,8 +367,8 @@ export class ADRsService {
     const end = Math.min(text.length, index + keyword.length + contextLength);
 
     let snippet = text.substring(start, end);
-    if (start > 0) snippet = '...' + snippet;
-    if (end < text.length) snippet = snippet + '...';
+    if (start > 0) snippet = `...${snippet}`;
+    if (end < text.length) snippet = `${snippet}...`;
 
     return snippet;
   }
