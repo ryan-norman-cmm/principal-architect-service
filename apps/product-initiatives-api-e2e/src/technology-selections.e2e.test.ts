@@ -452,6 +452,198 @@ describe('Technology Selections CRUD', () => {
     });
   });
 
+  describe('Usage Guidelines and Resources', () => {
+    test('should create technology selection with usage guidelines', async () => {
+      const timestamp = Date.now();
+      const selection = {
+        category: 'framework',
+        name: `Framework With Guidelines ${timestamp}`,
+        version: '3.0.0',
+        rationale:
+          'Selected for comprehensive feature set and excellent developer experience',
+        decisionDate: '2025-01-25',
+        usageGuidelines: {
+          whenToUse: [
+            'Building complex web applications',
+            'Need for component reusability',
+          ],
+          whenNotToUse: ['Simple static websites', 'Server-side only apps'],
+          gettingStarted: 'npm install framework && npx create-framework-app',
+          bestPractices: [
+            'Use TypeScript for type safety',
+            'Follow component composition patterns',
+          ],
+          commonPitfalls: [
+            'Overusing state management',
+            'Ignoring performance optimization',
+          ],
+          exampleUseCases: ['E-commerce platforms', 'Dashboard applications'],
+        },
+        alternatives: [],
+        references: [],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/technology-selections',
+        selection
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.usageGuidelines).toBeDefined();
+      expect(response.data.usageGuidelines.whenToUse).toEqual(
+        selection.usageGuidelines.whenToUse
+      );
+      expect(response.data.usageGuidelines.bestPractices).toEqual(
+        selection.usageGuidelines.bestPractices
+      );
+      createdSelectionIds.push(response.data.id);
+    });
+
+    test('should create technology selection with resources', async () => {
+      const timestamp = Date.now();
+      const selection = {
+        category: 'library',
+        name: `Library With Resources ${timestamp}`,
+        version: '2.1.0',
+        rationale:
+          'Utility library with excellent documentation and community support',
+        decisionDate: '2025-01-26',
+        resources: {
+          documentation: ['https://docs.example.com/v2'],
+          training: [
+            'https://training.example.com',
+            'https://udemy.com/example-course',
+          ],
+          onboarding: ['https://example.com/getting-started'],
+          communityResources: [
+            'https://discord.gg/example',
+            'https://stackoverflow.com/questions/tagged/example',
+          ],
+        },
+        alternatives: [],
+        references: [],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/technology-selections',
+        selection
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.resources).toBeDefined();
+      expect(response.data.resources.documentation).toEqual(
+        selection.resources.documentation
+      );
+      expect(response.data.resources.training).toEqual(
+        selection.resources.training
+      );
+      createdSelectionIds.push(response.data.id);
+    });
+
+    test('should create with both usage guidelines and resources', async () => {
+      const timestamp = Date.now();
+      const selection = {
+        category: 'database',
+        name: `Complete Database ${timestamp}`,
+        version: '15.0.0',
+        rationale:
+          'Enterprise database with comprehensive guidance and resources',
+        decisionDate: '2025-01-27',
+        usageGuidelines: {
+          whenToUse: ['Relational data with complex queries', 'ACID required'],
+          gettingStarted: 'docker run -p 5432:5432 postgres:15',
+          bestPractices: ['Use connection pooling', 'Regular backups'],
+        },
+        resources: {
+          documentation: ['https://postgresql.org/docs/15/'],
+          training: ['https://postgresqltutorial.com/'],
+        },
+        alternatives: [],
+        references: [],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/technology-selections',
+        selection
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.usageGuidelines).toBeDefined();
+      expect(response.data.resources).toBeDefined();
+      createdSelectionIds.push(response.data.id);
+    });
+
+    test('should update to add usage guidelines to existing selection', async () => {
+      // Create without guidelines
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/technology-selections',
+        {
+          category: 'tool',
+          name: `Tool Without Guidelines ${timestamp}`,
+          version: '1.0.0',
+          rationale: 'Tool created without initial usage guidelines',
+          decisionDate: '2025-01-28',
+          alternatives: [],
+          references: [],
+        }
+      );
+
+      expect(createResponse.status).toBe(201);
+      const { id } = createResponse.data;
+      createdSelectionIds.push(id);
+
+      // Update to add guidelines
+      const updateResponse = await testContext.httpClient.patch(
+        `/technology-selections/${id}`,
+        {
+          usageGuidelines: {
+            whenToUse: ['CI/CD pipelines', 'Automated testing'],
+            bestPractices: ['Cache dependencies', 'Use parallel jobs'],
+          },
+        }
+      );
+
+      expect(updateResponse.status).toBe(200);
+      expect(updateResponse.data.usageGuidelines).toBeDefined();
+      expect(updateResponse.data.usageGuidelines.whenToUse).toEqual([
+        'CI/CD pipelines',
+        'Automated testing',
+      ]);
+    });
+
+    test('should handle selections without new fields (backward compatibility)', async () => {
+      const timestamp = Date.now();
+      const selection = {
+        category: 'language',
+        name: `Legacy Language ${timestamp}`,
+        version: '8.0.0',
+        rationale:
+          'Programming language selection without usage guidelines or resources',
+        decisionDate: '2025-01-29',
+        alternatives: [],
+        references: [],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/technology-selections',
+        selection
+      );
+
+      expect(response.status).toBe(201);
+      // Fields should be null or undefined
+      expect(
+        response.data.usageGuidelines === null ||
+          response.data.usageGuidelines === undefined
+      ).toBe(true);
+      expect(
+        response.data.resources === null ||
+          response.data.resources === undefined
+      ).toBe(true);
+      createdSelectionIds.push(response.data.id);
+    });
+  });
+
   describe('Data Integrity', () => {
     test('should preserve all fields on create/retrieve cycle', async () => {
       const timestamp = Date.now();
