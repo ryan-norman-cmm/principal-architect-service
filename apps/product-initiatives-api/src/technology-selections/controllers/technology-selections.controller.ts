@@ -38,8 +38,19 @@ export class TechnologySelectionsController {
 
   @Get('search')
   async search(
-    @Query('keyword') keyword: string
-  ): Promise<TechnologySelection[]> {
+    @Query('keyword') keyword: string,
+    @Query('withRelevance') withRelevance?: string
+  ): Promise<
+    | TechnologySelection[]
+    | Array<{
+        selection: TechnologySelection;
+        relevanceScore: number;
+        snippet?: { field: string; text: string };
+      }>
+  > {
+    if (withRelevance === 'true') {
+      return this.service.searchWithRelevance(keyword);
+    }
     return this.service.search(keyword);
   }
 

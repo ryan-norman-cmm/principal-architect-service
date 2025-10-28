@@ -463,4 +463,118 @@ describe('TechnologySelectionsService', () => {
       expect(result.name).toBe('C++');
     });
   });
+
+  describe('searchWithRelevance', () => {
+    it('should return results with relevance scores for exact name match', async () => {
+      const selection = {
+        ...mockSelection,
+        name: 'PostgreSQL',
+        rationale: 'Excellent database system',
+      };
+      vi.spyOn(repository, 'find').mockResolvedValue([selection]);
+
+      const result = await service.searchWithRelevance('PostgreSQL');
+
+      expect(result).toHaveLength(1);
+      expect(result[0].relevanceScore).toBe(100); // Exact name match
+      expect(result[0].selection).toEqual(selection);
+      expect(result[0].snippet).toBeDefined();
+      expect(result[0].snippet?.field).toBe('name');
+    });
+
+    it('should return results with relevance scores for name starts with', async () => {
+      const selection = {
+        ...mockSelection,
+        name: 'PostgreSQL',
+      };
+      vi.spyOn(repository, 'find').mockResolvedValue([selection]);
+
+      const result = await service.searchWithRelevance('Post');
+
+      expect(result).toHaveLength(1);
+      expect(result[0].relevanceScore).toBeGreaterThan(50);
+      expect(result[0].snippet?.field).toBe('name');
+    });
+
+    it('should extract snippet from rationale when keyword found there', async () => {
+      const selection = {
+        ...mockSelection,
+        name: 'Database',
+      };
+      vi.spyOn(repository, 'find').mockResolvedValue([selection]);
+
+      const result = await service.searchWithRelevance('JSONB');
+
+      expect(result).toHaveLength(1);
+      expect(result[0].snippet?.field).toBe('rationale');
+      expect(result[0].snippet?.text).toContain('JSONB');
+    });
+
+    it('should sort results by relevance score', async () => {
+      const exactMatch = {
+        ...mockSelection,
+        id: '1',
+        name: 'TypeScript',
+        rationale: 'Great language',
+      };
+      const partialMatch = {
+        ...mockSelection,
+        id: '2',
+        name: 'Some other tech',
+        rationale: 'Uses TypeScript',
+      };
+      vi.spyOn(repository, 'find').mockResolvedValue([
+        partialMatch,
+        exactMatch,
+      ]);
+
+      const result = await service.searchWithRelevance('TypeScript');
+
+      expect(result).toHaveLength(2);
+      expect(result[0].selection.id).toBe('1'); // Exact match first
+      expect(result[0].relevanceScore).toBeGreaterThan(
+        result[1].relevanceScore
+      );
+    });
+
+    it('should filter out zero relevance results', async () => {
+      const matchingSelection = {
+        ...mockSelection,
+        name: 'PostgreSQL',
+      };
+      const nonMatchingSelection = {
+        ...mockSelection,
+        id: '2',
+        name: 'Redis',
+        rationale: 'Fast cache',
+      };
+      // Repository returns both because of SQL LIKE patterns
+      vi.spyOn(repository, 'find').mockResolvedValue([
+        matchingSelection,
+        nonMatchingSelection,
+      ]);
+
+      const result = await service.searchWithRelevance('PostgreSQL');
+
+      expect(result).toHaveLength(1);
+      expect(result[0].selection.name).toBe('PostgreSQL');
+    });
+
+    it('should give bonus scores for category and version matches', async () => {
+      const selection = {
+        ...mockSelection,
+        name: 'PostgreSQL',
+        category: TechnologyCategory.DATABASE,
+        version: '15.0',
+        rationale: 'Great database for enterprise applications',
+      };
+      vi.spyOn(repository, 'find').mockResolvedValue([selection]);
+
+      const result = await service.searchWithRelevance('database');
+
+      expect(result).toHaveLength(1);
+      // Category bonus (20) + rationale (30) = 50
+      expect(result[0].relevanceScore).toBeGreaterThanOrEqual(50);
+    });
+  });
 });
