@@ -9,3 +9,4 @@
 export * from './lib/resource-schemas';
 export * from './lib/minimal-create-schemas';
 export * from './lib/technology-selection-schemas';
+export * from './lib/adr-schemas';

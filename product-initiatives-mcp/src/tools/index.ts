@@ -33,6 +33,11 @@ import {
   handleTechnologySelectionsToolCall,
   initializeTechnologySelectionsTools,
 } from './technology-selections.tools.js';
+import {
+  adrsTools,
+  handleADRsToolCall,
+  initializeADRsTools,
+} from './adrs.tools.js';
 
 // Initialize all tools before server starts
 export async function initializeTools(): Promise<void> {
@@ -43,6 +48,7 @@ export async function initializeTools(): Promise<void> {
   await initializeInitiativeReleasesTools();
   await initializeInitiativeResourcesTools();
   await initializeTechnologySelectionsTools();
+  await initializeADRsTools();
 }
 
 // Aggregate all tools from all domains
@@ -57,6 +63,7 @@ export const tools = {
       ...initiativeReleasesTools,
       ...initiativeResourcesTools,
       ...technologySelectionsTools,
+      ...adrsTools,
     ];
   },
 };
@@ -139,6 +146,17 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'deprecate_technology_selection'
   ) {
     return handleTechnologySelectionsToolCall(name, args);
+  }
+
+  // Architecture Decision Record (ADR) tools
+  if (
+    name === 'create_adr' ||
+    name === 'list_adrs' ||
+    name === 'get_adr' ||
+    name === 'update_adr' ||
+    name === 'search_adrs'
+  ) {
+    return handleADRsToolCall(name, args);
   }
 
   // Unknown tool
