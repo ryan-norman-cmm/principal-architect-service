@@ -1,13 +1,17 @@
 {
   "feature": "technology-selection-resource",
   "created": "2025-10-28T08:42:00Z",
-  "phase": "validated",
-  "lastUpdated": "2025-10-28T16:30:00Z",
+  "phase": "completed",
+  "lastUpdated": "2025-10-28T19:15:00Z",
   "branchName": "spec/technology-selection-resource",
   "validation": {
     "date": "2025-10-28T16:30:00Z",
     "score": 94,
     "status": "ready-for-deployment",
     "reportPath": "./validation-report.md"
-  }
+  },
+  "completed_at": "2025-10-28T19:15:00Z",
+  "validation_score": 94,
+  "all_tests_passing": true,
+  "quality_checks_passing": true
 }
