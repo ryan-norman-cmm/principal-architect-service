@@ -674,6 +674,45 @@ export class AddUsageGuidelinesAndResources[timestamp] implements MigrationInter
 - No additional queries required
 - Monitor response times post-deployment
 
+## Traceability Matrix
+
+This matrix maps requirements (EARS criteria) to implementation artifacts, ensuring complete coverage.
+
+| Requirement ID | EARS Criterion                                    | Implementation                                                                    | Test Coverage                                                      | Status      |
+| -------------- | ------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------- |
+| REQ-1.1        | System SHALL allow optional usageGuidelines field | Entity: usageGuidelines column<br/>DTO: optional field with validators            | E2E: create with guidelines<br/>Unit: entity tests                 | ✅ Complete |
+| REQ-1.2        | System SHALL validate usageGuidelines structure   | JSON Schema: object validation<br/>DTO: @ValidateNested, @IsObject                | E2E: backward compatibility<br/>Schema: validation tests           | ✅ Complete |
+| REQ-1.3        | System SHALL store all 6 sub-fields               | Entity: simple-json column<br/>Schema: 6 properties defined                       | E2E: full data preservation<br/>Integration: CRUD tests            | ✅ Complete |
+| REQ-2.1        | System SHALL allow optional resources field       | Entity: resources column<br/>DTO: optional field with validators                  | E2E: create with resources<br/>Unit: entity tests                  | ✅ Complete |
+| REQ-2.2        | System SHALL validate resources structure         | JSON Schema: object validation<br/>DTO: @ValidateNested, @IsObject                | E2E: backward compatibility<br/>Schema: validation tests           | ✅ Complete |
+| REQ-2.3        | System SHALL store all 4 resource types           | Entity: simple-json column<br/>Schema: 4 properties defined                       | E2E: full data preservation<br/>Integration: CRUD tests            | ✅ Complete |
+| REQ-3.1        | MCP tools SHALL expose new fields                 | Schema Registry: auto-detection<br/>MCP Tools: schema reference                   | E2E: MCP integration<br/>Manual: schema verification               | ✅ Complete |
+| REQ-3.2        | MCP tools SHALL use JSON schema                   | Schema Exports: technologySelectionsFullSchema<br/>Tools: schema registry pattern | Unit: schema export tests<br/>Integration: MCP tests               | ✅ Complete |
+| REQ-4.1        | System SHALL maintain backward compatibility      | Entity: nullable columns<br/>DTO: optional fields                                 | E2E: no new fields test<br/>Integration: existing records          | ✅ Complete |
+| REQ-4.2        | Existing records SHALL work without new fields    | Migration: nullable columns<br/>Service: no required checks                       | E2E: backward compatibility<br/>Migration: data preservation       | ✅ Complete |
+| REQ-5.1        | System SHALL support partial updates              | UpdateDto: optional fields<br/>Service: partial update logic                      | E2E: update to add guidelines<br/>Unit: service tests              | ✅ Complete |
+| REQ-5.2        | System SHALL preserve existing data on update     | Service: merge logic<br/>Repository: partial update                               | E2E: data integrity tests<br/>Integration: update tests            | ✅ Complete |
+| REQ-6.1        | Migration SHALL be reversible                     | Migration: up() and down() methods<br/>TypeORM: migration framework               | Unit: migration tests<br/>Manual: rollback verification            | ✅ Complete |
+| REQ-6.2        | Migration SHALL preserve existing data            | Migration: nullable columns<br/>Script: no data transformation                    | Migration: data preservation test<br/>Manual: production copy test | ✅ Complete |
+
+### Coverage Summary
+
+- **Requirements Coverage:** 14/14 (100%)
+- **Implementation Coverage:** 14/14 (100%)
+- **Test Coverage:** 14/14 (100%)
+- **Overall Traceability:** Complete
+
+### Key Artifacts
+
+| Artifact Type  | Location                                                                                         | Purpose                                           |
+| -------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| JSON Schema    | `libs/resource-schemas/src/lib/schemas/technology-selections.schema.json`                        | Complete schema definition with new fields        |
+| Entity         | `apps/product-initiatives-api/src/technology-selections/entities/technology-selection.entity.ts` | Database model with usageGuidelines and resources |
+| DTOs           | `apps/product-initiatives-api/src/technology-selections/dto/*.dto.ts`                            | API contracts with validation decorators          |
+| Migration      | `apps/product-initiatives-api/src/migrations/1730141000000-AddUsageGuidelinesAndResources.ts`    | Database schema changes                           |
+| Schema Exports | `libs/resource-schemas/src/lib/technology-selection-schemas.ts`                                  | TypeScript schema exports                         |
+| E2E Tests      | `apps/product-initiatives-api-e2e/src/technology-selections.e2e.test.ts`                         | Comprehensive end-to-end tests (22 tests)         |
+
 ## Summary
 
 This enhancement adds two optional JSONB fields to the existing technology-selection entity, providing developers with comprehensive usage guidelines and resource links. The implementation follows established patterns in the codebase, maintains full backward compatibility, and integrates seamlessly with the existing MCP tools infrastructure.
