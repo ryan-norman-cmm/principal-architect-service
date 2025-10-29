@@ -9,8 +9,14 @@ import {
   type DateConfig,
   type HeadingLevel,
   type LinkConfig,
+  type PanelConfig,
+  type StatusConfig,
+  type TableRow,
   TextFormat,
 } from './types';
+import { PanelBuilder } from './elements/panel.builder';
+import { StatusBuilder } from './elements/status.builder';
+import { TableBuilder } from './elements/table.builder';
 
 /**
  * Builder class for generating Confluence wiki markup
@@ -175,6 +181,97 @@ export class WikiMarkupBuilder {
       this.content.push(`{date:format=${config.format}}\n`);
     } else {
       this.content.push('{date}\n');
+    }
+    return this;
+  }
+
+  /**
+   * Add a table using TableBuilder
+   *
+   * @param builder - Function that configures the table
+   * @returns This builder instance for chaining
+   */
+  table(builder: (tb: TableBuilder) => void): this {
+    const tableBuilder = new TableBuilder();
+    builder(tableBuilder);
+    this.content.push(tableBuilder.build());
+    return this;
+  }
+
+  /**
+   * Add a table from headers and rows directly
+   *
+   * @param headers - Table headers
+   * @param rows - Table rows
+   * @returns This builder instance for chaining
+   */
+  simpleTable(headers: string[], rows: TableRow[]): this {
+    const tableBuilder = new TableBuilder();
+    tableBuilder.headers(headers).rows(rows);
+    this.content.push(tableBuilder.build());
+    return this;
+  }
+
+  /**
+   * Add a panel using PanelBuilder
+   *
+   * @param config - Panel configuration
+   * @returns This builder instance for chaining
+   */
+  panel(config: PanelConfig): this {
+    const panelBuilder = new PanelBuilder();
+    panelBuilder.type(config.type).content(config.content);
+    if (config.title) {
+      panelBuilder.title(config.title);
+    }
+    this.content.push(panelBuilder.build());
+    return this;
+  }
+
+  /**
+   * Add a status label
+   *
+   * @param config - Status configuration
+   * @returns This builder instance for chaining
+   */
+  status(config: StatusConfig): this {
+    const statusBuilder = new StatusBuilder();
+    statusBuilder.color(config.color).title(config.title);
+    if (config.subtle !== undefined) {
+      statusBuilder.subtle(config.subtle);
+    }
+    this.content.push(statusBuilder.build());
+    return this;
+  }
+
+  /**
+   * Add an expand (collapsible) section
+   *
+   * @param title - Expand section title
+   * @param content - Content inside the expand section
+   * @returns This builder instance for chaining
+   */
+  expand(title: string, content: string): this {
+    const escapedTitle = this.escape(title);
+    const escapedContent = this.escape(content);
+    this.content.push(`{expand:title=${escapedTitle}}\n${escapedContent}\n{expand}\n`);
+    return this;
+  }
+
+  /**
+   * Add a decision macro
+   *
+   * @param title - Decision title (optional)
+   * @param content - Decision content
+   * @returns This builder instance for chaining
+   */
+  decision(content: string, title?: string): this {
+    const escapedContent = this.escape(content);
+    if (title) {
+      const escapedTitle = this.escape(title);
+      this.content.push(`{decision|title=${escapedTitle}}\n${escapedContent}\n{decision}\n`);
+    } else {
+      this.content.push(`{decision}\n${escapedContent}\n{decision}\n`);
     }
     return this;
   }
