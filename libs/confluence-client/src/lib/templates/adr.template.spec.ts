@@ -233,6 +233,31 @@ describe('ADRTemplate', () => {
       expect(result).not.toContain('<h2>Evaluation Criteria</h2>');
     });
 
+    it('should handle legacy evaluation criteria format (simple string values)', () => {
+      const contextWithLegacyCriteria: ADRTemplateContext = {
+        ...mockContext,
+        evaluationCriteria: {
+          timeToMarket: 'high_weight',
+          technicalRisk: 'medium_weight',
+          cost: 'low_weight',
+        },
+      };
+      const result = ADRTemplate.generate(contextWithLegacyCriteria);
+
+      // Check for evaluation criteria section
+      expect(result).toContain('<h2>Evaluation Criteria</h2>');
+
+      // Check for criteria names (human-readable format)
+      expect(result).toContain('<strong>Time To Market</strong>');
+      expect(result).toContain('<strong>Technical Risk</strong>');
+      expect(result).toContain('<strong>Cost</strong>');
+
+      // Check for weight values (legacy format shows as weight)
+      expect(result).toContain('<td>high_weight</td>');
+      expect(result).toContain('<td>medium_weight</td>');
+      expect(result).toContain('<td>low_weight</td>');
+    });
+
     it('should include all options with benefits and risks', () => {
       const result = ADRTemplate.generate(mockContext);
 

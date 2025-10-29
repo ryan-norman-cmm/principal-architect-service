@@ -190,7 +190,12 @@
       "Bash(git remote show:*)",
       "Bash(check_clean_working_directory:*)",
       "Bash(create_spec_branch \"technology-selection-resource\")",
-      "mcp__common-gotchas__create_gotcha"
+      "mcp__common-gotchas__create_gotcha",
+      "Bash(PORT=3001 npx nx serve:*)",
+      "Bash(E2E_TEST=true npx nx test:*)",
+      "Bash(PORT=3002 E2E_TEST=true npx nx serve:*)",
+      "Bash(E2E_TEST=true PORT=3002 npx nx test:*)",
+      "Bash(NX_DAEMON=false npx nx serve:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

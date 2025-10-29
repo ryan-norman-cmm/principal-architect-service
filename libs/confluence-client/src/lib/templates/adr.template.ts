@@ -253,7 +253,7 @@ ${option.keyRisks
     <tr>
       <td><strong>${criteriaLabel}</strong></td>`;
 
-          // Check if criteriaValue is an object with weight and options
+          // Check if criteriaValue is an object with weight and options (new format)
           if (
             typeof criteriaValue === 'object' &&
             criteriaValue !== null &&
@@ -270,8 +270,9 @@ ${option.keyRisks
 
             // Add columns for each option's assessment
             if (criteriaObj.options) {
+              const criteriaOptions = criteriaObj.options;
               options.forEach(option => {
-                const optionValue = criteriaObj.options?.[option.name] || '';
+                const optionValue = criteriaOptions[option.name] || '';
                 content += `
       <td>${optionValue}</td>`;
               });
@@ -282,8 +283,17 @@ ${option.keyRisks
       <td></td>`;
               });
             }
+          } else if (typeof criteriaValue === 'string') {
+            // Legacy format: simple string value (e.g., 'high_weight')
+            // Display as weight, with empty option cells
+            content += `
+      <td>${criteriaValue}</td>`;
+            options.forEach(() => {
+              content += `
+      <td></td>`;
+            });
           } else {
-            // Fallback: if criteriaValue is not in expected format, render it as-is
+            // Fallback: render empty cells
             content += `
       <td></td>`;
             options.forEach(() => {
