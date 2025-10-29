@@ -134,84 +134,80 @@ ${overview.contributors
 <p>${problemStatement.decisionRequired}</p>`;
 
     // Success Criteria
-    if (
-      problemStatement.successCriteria &&
-      (problemStatement.successCriteria.userMetrics ||
-        problemStatement.successCriteria.technicalMetrics ||
-        problemStatement.successCriteria.businessMetrics)
-    ) {
-      content += `
-<h3>Success Criteria</h3>`;
+    if (problemStatement.successCriteria) {
+      const successCriteria = problemStatement.successCriteria as Record<
+        string,
+        string | string[]
+      >;
+      const hasCriteria = Object.keys(successCriteria).length > 0;
 
-      if (problemStatement.successCriteria.userMetrics) {
+      if (hasCriteria) {
         content += `
-<h4>User Metrics</h4>
-<ul>
-${problemStatement.successCriteria.userMetrics
-  .map(metric => `  <li>${metric}</li>`)
-  .join('\n')}
-</ul>`;
-      }
+<h3>Success Criteria</h3>
+<table class="wrapped">
+  <colgroup>
+    <col style="width: 200px;" />
+    <col />
+  </colgroup>
+  <tbody>`;
 
-      if (problemStatement.successCriteria.technicalMetrics) {
-        content += `
-<h4>Technical Metrics</h4>
-<ul>
-${problemStatement.successCriteria.technicalMetrics
-  .map(metric => `  <li>${metric}</li>`)
-  .join('\n')}
-</ul>`;
-      }
+        Object.entries(successCriteria).forEach(([key, value]) => {
+          const label = key.charAt(0).toUpperCase() + key.slice(1);
+          const displayValue = Array.isArray(value)
+            ? value.map(item => `<li>${item}</li>`).join('')
+            : value;
 
-      if (problemStatement.successCriteria.businessMetrics) {
+          content += `
+    <tr>
+      <td><strong>${label}</strong></td>
+      <td>${
+        Array.isArray(value) ? `<ul>${displayValue}</ul>` : displayValue
+      }</td>
+    </tr>`;
+        });
+
         content += `
-<h4>Business Metrics</h4>
-<ul>
-${problemStatement.successCriteria.businessMetrics
-  .map(metric => `  <li>${metric}</li>`)
-  .join('\n')}
-</ul>`;
+  </tbody>
+</table>`;
       }
     }
 
     // Constraints
-    if (
-      problemStatement.constraints &&
-      (problemStatement.constraints.timeline ||
-        problemStatement.constraints.technical ||
-        problemStatement.constraints.policy)
-    ) {
-      content += `
-<h3>Constraints</h3>`;
+    if (problemStatement.constraints) {
+      const constraints = problemStatement.constraints as Record<
+        string,
+        string | string[]
+      >;
+      const hasConstraints = Object.keys(constraints).length > 0;
 
-      if (problemStatement.constraints.timeline) {
+      if (hasConstraints) {
         content += `
-<h4>Timeline</h4>
-<ul>
-${problemStatement.constraints.timeline
-  .map(item => `  <li>${item}</li>`)
-  .join('\n')}
-</ul>`;
-      }
+<h3>Constraints</h3>
+<table class="wrapped">
+  <colgroup>
+    <col style="width: 200px;" />
+    <col />
+  </colgroup>
+  <tbody>`;
 
-      if (problemStatement.constraints.technical) {
-        content += `
-<h4>Technical</h4>
-<ul>
-${problemStatement.constraints.technical
-  .map(item => `  <li>${item}</li>`)
-  .join('\n')}
-</ul>`;
-      }
+        Object.entries(constraints).forEach(([key, value]) => {
+          const label = key.charAt(0).toUpperCase() + key.slice(1);
+          const displayValue = Array.isArray(value)
+            ? value.map(item => `<li>${item}</li>`).join('')
+            : value;
 
-      if (problemStatement.constraints.policy) {
+          content += `
+    <tr>
+      <td><strong>${label}</strong></td>
+      <td>${
+        Array.isArray(value) ? `<ul>${displayValue}</ul>` : displayValue
+      }</td>
+    </tr>`;
+        });
+
         content += `
-<h4>Policy</h4>
-<ul>
-${problemStatement.constraints.policy
-  .map(item => `  <li>${item}</li>`)
-  .join('\n')}
-</ul>`;
+  </tbody>
+</table>`;
       }
     }
 
@@ -258,50 +254,64 @@ ${option.keyRisks
   <p><strong>${decisionOutcome.selectedOption}</strong></p>
 </div>
 
-<h3>Justification</h3>
-<ul>
-${decisionOutcome.justification
-  .map(reason => `  <li>${reason}</li>`)
-  .join('\n')}
-</ul>`;
+<h3>Justification</h3>`;
 
+      // Handle justification as either string or array
+      const { justification } = decisionOutcome;
+      if (typeof justification === 'string') {
+        content += `<p>${justification}</p>`;
+      } else if (Array.isArray(justification)) {
+        content += `
+<ul>
+${justification.map(reason => `  <li>${reason}</li>`).join('\n')}
+</ul>`;
+      }
+
+      // Handle stakeholders as either array or object
       if (decisionOutcome.stakeholders) {
         content += `
 <h3>Stakeholders</h3>`;
 
-        if (
-          decisionOutcome.stakeholders.decisionMakers &&
-          decisionOutcome.stakeholders.decisionMakers.length > 0
-        ) {
+        if (Array.isArray(decisionOutcome.stakeholders)) {
+          // Simple array of stakeholders
           content += `
+<ul>
+${decisionOutcome.stakeholders.map(s => `  <li>${s}</li>`).join('\n')}
+</ul>`;
+        } else {
+          // Object with decisionMakers, consulted, informed
+          const stakeholders = decisionOutcome.stakeholders as {
+            decisionMakers?: string[];
+            consulted?: string[];
+            informed?: string[];
+          };
+
+          if (
+            stakeholders.decisionMakers &&
+            stakeholders.decisionMakers.length > 0
+          ) {
+            content += `
 <h4>Decision Makers</h4>
 <ul>
-${decisionOutcome.stakeholders.decisionMakers
-  .map(dm => `  <li>${dm}</li>`)
-  .join('\n')}
+${stakeholders.decisionMakers.map(dm => `  <li>${dm}</li>`).join('\n')}
 </ul>`;
-        }
+          }
 
-        if (
-          decisionOutcome.stakeholders.consulted &&
-          decisionOutcome.stakeholders.consulted.length > 0
-        ) {
-          content += `
+          if (stakeholders.consulted && stakeholders.consulted.length > 0) {
+            content += `
 <h4>Consulted</h4>
 <ul>
-${decisionOutcome.stakeholders.consulted.map(c => `  <li>${c}</li>`).join('\n')}
+${stakeholders.consulted.map(c => `  <li>${c}</li>`).join('\n')}
 </ul>`;
-        }
+          }
 
-        if (
-          decisionOutcome.stakeholders.informed &&
-          decisionOutcome.stakeholders.informed.length > 0
-        ) {
-          content += `
+          if (stakeholders.informed && stakeholders.informed.length > 0) {
+            content += `
 <h4>Informed</h4>
 <ul>
-${decisionOutcome.stakeholders.informed.map(i => `  <li>${i}</li>`).join('\n')}
+${stakeholders.informed.map(i => `  <li>${i}</li>`).join('\n')}
 </ul>`;
+          }
         }
       }
     }

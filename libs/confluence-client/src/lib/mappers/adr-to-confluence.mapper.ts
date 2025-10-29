@@ -58,9 +58,11 @@ export class ADRToConfluenceMapper {
       implementationPlan: adr.implementationPlan,
       relatedInformation: adr.relatedInformation,
       tags: adr.tags,
-      decisionDate: adr.decisionDate,
+      decisionDate: adr.decisionDate
+        ? new Date(adr.decisionDate)
+        : adr.decisionDate,
       supersededBy: adr.supersededBy,
-      updatedAt: adr.updatedAt,
+      updatedAt: new Date(adr.updatedAt),
     };
   }
 
