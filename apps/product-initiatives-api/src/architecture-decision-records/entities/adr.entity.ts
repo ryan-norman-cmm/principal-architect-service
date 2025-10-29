@@ -8,13 +8,15 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { ADRStatus } from '../enums/adr-status.enum';
-import { ADROverview } from '../interfaces/adr-overview.interface';
-import { ADRProblemStatement } from '../interfaces/adr-problem-statement.interface';
-import { ADROption } from '../interfaces/adr-option.interface';
-import { ADRDecisionOutcome } from '../interfaces/adr-decision-outcome.interface';
-import { ADRARBReview } from '../interfaces/adr-arb-review.interface';
-import { ADRImplementationPlan } from '../interfaces/adr-implementation-plan.interface';
+import {
+  ADRStatus,
+  ADROverview,
+  ADRProblemStatement,
+  ADROption,
+  ADRDecisionOutcome,
+  ADRARBReview,
+  ADRImplementationPlan,
+} from '@product-initiatives-api/architecture-decision-records-models';
 import { InitiativeResource } from '../../initiative-resources/entities/initiative-resource.entity';
 
 @Entity('architecture_decision_records')
@@ -85,6 +87,9 @@ export class ArchitectureDecisionRecord {
   @ManyToOne(() => InitiativeResource, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'initiativeId' })
   initiative!: InitiativeResource | null;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  confluencePageUrl!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;

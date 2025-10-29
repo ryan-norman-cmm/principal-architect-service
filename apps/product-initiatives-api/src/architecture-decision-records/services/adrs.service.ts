@@ -9,7 +9,7 @@ import { ArchitectureDecisionRecord } from '../entities/adr.entity';
 import { CreateADRDto } from '../dto/create-adr.dto';
 import { UpdateADRDto } from '../dto/update-adr.dto';
 import { QueryADRsDto } from '../dto/query-adrs.dto';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 
 @Injectable()
 export class ADRsService {

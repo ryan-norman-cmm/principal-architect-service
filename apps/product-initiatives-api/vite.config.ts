@@ -12,6 +12,10 @@ export default defineConfig(() => ({
         __dirname,
         '../../libs/technical-requirements-models/src/index.ts'
       ),
+      '@product-initiatives-api/architecture-decision-records-models': resolve(
+        __dirname,
+        '../../libs/architecture-decision-records-models/src/index.ts'
+      ),
     },
   },
   // Uncomment this if you are using workers.

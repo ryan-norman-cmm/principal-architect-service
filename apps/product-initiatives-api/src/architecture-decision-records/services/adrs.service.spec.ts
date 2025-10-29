@@ -4,7 +4,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ADRsService } from './adrs.service';
 import { ArchitectureDecisionRecord } from '../entities/adr.entity';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 import type { CreateADRDto } from '../dto/create-adr.dto';
 import type { UpdateADRDto } from '../dto/update-adr.dto';
 

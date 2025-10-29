@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ADRsController } from './adrs.controller';
 import type { ADRsService } from '../services/adrs.service';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 import type { CreateADRDto } from '../dto/create-adr.dto';
 import type { UpdateADRDto } from '../dto/update-adr.dto';
 import type { ArchitectureDecisionRecord } from '../entities/adr.entity';
