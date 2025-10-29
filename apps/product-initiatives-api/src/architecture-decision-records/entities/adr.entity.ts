@@ -5,6 +5,8 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Index,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { ADRStatus } from '../enums/adr-status.enum';
 import { ADROverview } from '../interfaces/adr-overview.interface';
@@ -13,6 +15,7 @@ import { ADROption } from '../interfaces/adr-option.interface';
 import { ADRDecisionOutcome } from '../interfaces/adr-decision-outcome.interface';
 import { ADRARBReview } from '../interfaces/adr-arb-review.interface';
 import { ADRImplementationPlan } from '../interfaces/adr-implementation-plan.interface';
+import { InitiativeResource } from '../../initiative-resources/entities/initiative-resource.entity';
 
 @Entity('architecture_decision_records')
 export class ArchitectureDecisionRecord {
@@ -74,6 +77,14 @@ export class ArchitectureDecisionRecord {
 
   @Column({ type: 'simple-json' })
   tags!: string[];
+
+  @Column({ type: 'uuid', nullable: true })
+  @Index()
+  initiativeId!: string | null;
+
+  @ManyToOne(() => InitiativeResource, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'initiativeId' })
+  initiative!: InitiativeResource | null;
 
   @CreateDateColumn()
   createdAt!: Date;

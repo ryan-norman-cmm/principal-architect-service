@@ -3,17 +3,20 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Body,
   Param,
   Query,
   HttpCode,
   HttpStatus,
+  UsePipes,
 } from '@nestjs/common';
 import { ADRsService } from '../services/adrs.service';
 import { CreateADRDto } from '../dto/create-adr.dto';
 import { UpdateADRDto } from '../dto/update-adr.dto';
 import { QueryADRsDto } from '../dto/query-adrs.dto';
 import { ArchitectureDecisionRecord } from '../entities/adr.entity';
+import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
 
 @Controller('architecture-decision-records')
 export class ADRsController {
@@ -21,6 +24,7 @@ export class ADRsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @UsePipes(new JsonSchemaValidationPipe())
   async create(@Body() dto: CreateADRDto): Promise<ArchitectureDecisionRecord> {
     return this.service.create(dto);
   }
@@ -58,10 +62,17 @@ export class ADRsController {
   }
 
   @Patch(':id')
+  @UsePipes(new JsonSchemaValidationPipe())
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateADRDto
   ): Promise<ArchitectureDecisionRecord> {
     return this.service.update(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id') id: string): Promise<void> {
+    return this.service.remove(id);
   }
 }

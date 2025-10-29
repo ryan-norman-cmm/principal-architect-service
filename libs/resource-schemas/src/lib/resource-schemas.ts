@@ -11,6 +11,7 @@ import businessRuleDocumentSchema from './schemas/business-rules-document.schema
 import technicalEstimatesSchema from './schemas/technical-estimates.schema.json';
 import initiativeReleasesSchema from './schemas/initiative-releases.schema.json';
 import initiativeResourcesSchema from './schemas/initiative-resources.schema.json';
+import architectureDecisionRecordsSchema from './schemas/architecture-decision-records.schema.json';
 
 // Export individual schemas for direct import
 export { productRequirementsSchema };
@@ -19,6 +20,7 @@ export { businessRuleDocumentSchema };
 export { technicalEstimatesSchema };
 export { initiativeReleasesSchema };
 export { initiativeResourcesSchema };
+export { architectureDecisionRecordsSchema };
 
 // Export consolidated schemas object for convenience
 export const schemas = {
@@ -28,4 +30,5 @@ export const schemas = {
   technicalEstimates: technicalEstimatesSchema,
   initiativeReleases: initiativeReleasesSchema,
   initiativeResources: initiativeResourcesSchema,
+  architectureDecisionRecords: architectureDecisionRecordsSchema,
 } as const;

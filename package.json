@@ -18,6 +18,7 @@
     "build:affected": "nx affected -t build",
     "build:production": "nx run-many -t build --configuration=production",
     "serve": "nx serve",
+    "serve:api": "nx serve product-initiatives-api",
     "serve:prod": "nx serve --configuration=production",
     "clean": "nx reset && rm -rf dist test-output .nx",
     "clear:storage": "node scripts/clear-storage.js",

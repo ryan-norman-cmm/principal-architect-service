@@ -352,6 +352,20 @@ export class ADRsService {
     });
   }
 
+  async remove(id: string): Promise<void> {
+    const adr = await this.findOne(id);
+
+    // Validate that the ADR can be deleted
+    // For example, prevent deletion of approved ADRs unless superseded
+    if (adr.status === ADRStatus.APPROVED && !adr.supersededBy) {
+      throw new BadRequestException(
+        'Cannot delete an approved ADR unless it has been superseded. Update status first or mark as superseded.'
+      );
+    }
+
+    await this.repository.remove(adr);
+  }
+
   private extractSnippet(
     text: string,
     keyword: string,

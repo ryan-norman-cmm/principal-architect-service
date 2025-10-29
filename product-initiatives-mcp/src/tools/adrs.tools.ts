@@ -2,7 +2,10 @@ import {
   createCRUDTools,
   type McpToolDefinition,
 } from '@principal-architect-service/mcp-tool-generator';
-import { minimalADRCreateSchema } from '@principal-architect-service/resource-schemas';
+import {
+  architectureDecisionRecordsSchema,
+  minimalADRCreateSchema,
+} from '@principal-architect-service/resource-schemas';
 import { apiClient } from '../utils/api-client.js';
 import { logger } from '../utils/logger.js';
 import { handleToolError } from '../utils/error-handler.js';
@@ -13,9 +16,9 @@ let _toolsCache: McpToolDefinition[] | null = null;
 async function getTools(): Promise<McpToolDefinition[]> {
   if (!_toolsCache) {
     const result = await createCRUDTools({
-      resourceName: 'adr',
-      resourceNamePlural: 'architecture_decision_records',
-      schema: minimalADRCreateSchema,
+      resourceName: 'architecture_decision_records',
+      schema: architectureDecisionRecordsSchema,
+      createSchema: minimalADRCreateSchema,
     });
     _toolsCache = result.tools;
   }
@@ -148,6 +151,23 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(searchResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'delete_architecture_decision_records': {
+        const { id } = args;
+        if (typeof id !== 'string') {
+          throw new Error('id must be a string');
+        }
+        await apiClient.delete(`/architecture-decision-records/${id}`);
+        logger.info(`Deleted ADR: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Successfully deleted ADR with ID: ${id}`,
             },
           ],
         };
