@@ -189,7 +189,8 @@
       "Bash(done)",
       "Bash(git remote show:*)",
       "Bash(check_clean_working_directory:*)",
-      "Bash(create_spec_branch \"technology-selection-resource\")"
+      "Bash(create_spec_branch \"technology-selection-resource\")",
+      "mcp__common-gotchas__create_gotcha"
     ],
     "deny": [
       "Bash(rm -rf /*)",

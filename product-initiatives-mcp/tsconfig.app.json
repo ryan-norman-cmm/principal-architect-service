@@ -5,5 +5,13 @@
     "module": "commonjs",
     "types": ["node"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../libs/resource-schemas"
+    },
+    {
+      "path": "../libs/mcp-tool-generator"
+    }
+  ]
 }
