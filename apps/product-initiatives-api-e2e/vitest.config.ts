@@ -9,12 +9,19 @@ export default defineConfig({
     environment: 'node',
     testTimeout: 60000,
     hookTimeout: 60000,
-    setupFiles: [],
+    setupFiles: ['./src/helpers/test-setup.ts'],
     pool: 'forks',
     poolOptions: {
       forks: {
         singleFork: true,
       },
+    },
+    // Set E2E-specific environment variables
+    env: {
+      NODE_ENV: 'test',
+      E2E_TEST: 'true',
+      DATABASE_E2E_URL: 'sqlite:data/initiative_resources_e2e.db',
+      PORT: '3002',
     },
   },
 });

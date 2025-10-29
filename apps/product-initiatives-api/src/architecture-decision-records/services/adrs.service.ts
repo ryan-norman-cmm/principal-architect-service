@@ -249,9 +249,20 @@ export class ADRsService {
     const validTransitions = this.statusTransitions[currentStatus];
 
     if (!validTransitions.includes(newStatus)) {
+      const validTransitionsText =
+        validTransitions.length > 0
+          ? validTransitions.join(', ')
+          : 'none (terminal state)';
+
       throw new BadRequestException(
         `Invalid status transition: cannot move from "${currentStatus}" to "${newStatus}". ` +
-          `Valid transitions: ${validTransitions.join(', ')}`
+          `Valid transitions from "${currentStatus}": ${validTransitionsText}. ` +
+          `\n\nStatus transition rules:\n` +
+          `• DRAFT → UNDER_REVIEW or REJECTED\n` +
+          `• UNDER_REVIEW → DRAFT, APPROVED, or REJECTED\n` +
+          `• APPROVED → SUPERSEDED (terminal state, cannot revert to draft)\n` +
+          `• REJECTED → DRAFT\n` +
+          `• SUPERSEDED → none (terminal state)`
       );
     }
   }

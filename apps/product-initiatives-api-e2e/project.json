@@ -11,7 +11,10 @@
         "cwd": "apps/product-initiatives-api-e2e",
         "command": "vitest run",
         "env": {
-          "NODE_ENV": "test"
+          "NODE_ENV": "test",
+          "E2E_TEST": "true",
+          "DATABASE_E2E_URL": "sqlite:data/initiative_resources_e2e.db",
+          "PORT": "3002"
         }
       },
       "configurations": {
@@ -35,7 +38,10 @@
         "cwd": "apps/product-initiatives-api-e2e",
         "command": "vitest run",
         "env": {
-          "NODE_ENV": "test"
+          "NODE_ENV": "test",
+          "E2E_TEST": "true",
+          "DATABASE_E2E_URL": "sqlite:data/initiative_resources_e2e.db",
+          "PORT": "3002"
         }
       }
     }

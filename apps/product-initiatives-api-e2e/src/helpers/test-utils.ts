@@ -8,9 +8,33 @@ export interface TestContext {
   createdInitiativeResourceIds?: string[];
 }
 
+/**
+ * Clear all ADRs from the database for clean E2E test runs
+ */
+export async function clearADRs(context: TestContext): Promise<void> {
+  try {
+    // Get all ADRs
+    const response = await context.httpClient.get(
+      '/architecture-decision-records'
+    );
+    if (response.status === 200 && Array.isArray(response.data)) {
+      // Delete each ADR
+      for (const adr of response.data) {
+        await context.httpClient.delete(
+          `/architecture-decision-records/${adr.id}`
+        );
+      }
+      console.log(`Cleared ${response.data.length} ADRs from E2E database`);
+    }
+  } catch (error) {
+    console.warn('Failed to clear ADRs:', (error as Error).message);
+  }
+}
+
 export async function createTestClient(): Promise<TestContext> {
   // Connect to already running service
-  const port = process.env.PORT || 3001;
+  // E2E tests use port 3002 (dev uses 3001)
+  const port = process.env.PORT || 3002;
   const baseURL = `http://localhost:${port}/api`;
 
   // Create HTTP client for making requests

@@ -8,16 +8,24 @@ import { ArchitectureDecisionRecord } from '../architecture-decision-records/ent
 
 export const getDatabaseConfig = (): TypeOrmModuleOptions => {
   const isTest = process.env.NODE_ENV === 'test';
-  const databaseUrl = isTest
-    ? process.env.DATABASE_TEST_URL
-    : process.env.DATABASE_URL;
+  const isE2E = process.env.E2E_TEST === 'true';
+
+  let databaseUrl: string | undefined;
+  if (isE2E) {
+    databaseUrl = process.env.DATABASE_E2E_URL;
+  } else if (isTest) {
+    databaseUrl = process.env.DATABASE_TEST_URL;
+  } else {
+    databaseUrl = process.env.DATABASE_URL;
+  }
 
   if (!databaseUrl) {
-    throw new Error(
-      `Missing database configuration: ${
-        isTest ? 'DATABASE_TEST_URL' : 'DATABASE_URL'
-      }`
-    );
+    const envVar = isE2E
+      ? 'DATABASE_E2E_URL'
+      : isTest
+      ? 'DATABASE_TEST_URL'
+      : 'DATABASE_URL';
+    throw new Error(`Missing database configuration: ${envVar}`);
   }
 
   // Parse SQLite URL format: sqlite:path/to/db.db or sqlite::memory:
@@ -36,6 +44,6 @@ export const getDatabaseConfig = (): TypeOrmModuleOptions => {
     ],
     synchronize: true, // Auto-create tables (dev/test only)
     logging: process.env.NODE_ENV === 'development',
-    dropSchema: isTest, // Clean test database on each run
+    dropSchema: isTest && !isE2E, // Clean test database on each run (but not E2E)
   };
 };

@@ -10,47 +10,50 @@ This directory contains end-to-end tests for the Principal Architect Service tha
 
 ### Running Service
 
-The e2e tests require the product-initiatives-api to be running locally. Start the service:
+The e2e tests require the product-initiatives-api to be running locally with a separate E2E test database. Start the service:
 
 ```bash
-# Start MongoDB (required by the service)
-brew install mongodb-community
-brew services start mongodb-community
-
-# Start the service with test database
-MONGODB_URI="mongodb://localhost:27017/product-initiatives-api-e2e-test" npx nx serve product-initiatives-api
+# Start the service with E2E test database
+E2E_TEST=true npx nx serve product-initiatives-api
 ```
 
-The service will be available at `http://localhost:3000/api`.
+This will:
+
+- Use the E2E database (`data/initiative_resources_e2e.db`)
+- Keep test data separate from development database
+- Allow the database to be cleared between test runs
+
+The service will be available at `http://localhost:3001/api`.
 
 ### Environment Variables
 
-- `PORT`: Service port (default: 3000)
-- `MONGODB_URI`: Used by the service (not the tests directly)
+- `PORT`: Service port (default: 3001)
+- `E2E_TEST`: Set to `true` to use the E2E database configuration
+- `DATABASE_E2E_URL`: E2E database path (configured in `.env`)
 
 ## Running Tests
 
-**Important**: The service must be running before executing tests.
+**Important**: The service must be running with E2E database configuration before executing tests.
 
 ```bash
-# 1. Start the service (in one terminal)
-MONGODB_URI="mongodb://localhost:27017/product-initiatives-api-e2e-test" npx nx serve product-initiatives-api
+# 1. Start the service with E2E database (in one terminal)
+E2E_TEST=true npx nx serve product-initiatives-api
 
 # 2. Run tests (in another terminal)
-npx nx e2e product-initiatives-api-e2e
+npx nx test product-initiatives-api-e2e
 
-# Or run all e2e tests
-npm run test:e2e
+# Or run specific test file
+npx nx test product-initiatives-api-e2e -- architecture-decision-records.e2e
 ```
 
 ### Test Modes
 
 ```bash
 # Watch mode
-npx nx e2e product-initiatives-api-e2e --configuration=watch
+npx nx test product-initiatives-api-e2e --watch
 
-# Coverage
-npx nx e2e product-initiatives-api-e2e --configuration=coverage
+# Run with coverage
+npx nx test product-initiatives-api-e2e --coverage
 ```
 
 ## Test Structure
@@ -96,12 +99,11 @@ Tests use randomly generated data to avoid conflicts:
 **Workaround**: Run E2E tests manually before pushing:
 
 ```bash
-# Terminal 1: Start MongoDB and service
-brew services start mongodb-community
-MONGODB_URI="mongodb://localhost:27017/product-initiatives-api-e2e-test" npx nx serve product-initiatives-api
+# Terminal 1: Start service with E2E database
+E2E_TEST=true npx nx serve product-initiatives-api
 
 # Terminal 2: Run E2E tests
-npx nx e2e product-initiatives-api-e2e
+npx nx test product-initiatives-api-e2e
 ```
 
 **Future Fix**: Consider one of these approaches:
@@ -110,13 +112,16 @@ npx nx e2e product-initiatives-api-e2e
 2. Move E2E tests to separate CI/CD workflow
 3. Use testcontainers to manage service lifecycle
 
-### MongoDB Connection Errors
+### Database Issues
 
-If you see MongoDB connection errors:
+If you see database errors:
 
-1. Ensure MongoDB is running: `brew services start mongodb-community`
-2. Check the connection string in environment variables
-3. Verify MongoDB is listening on the correct port (default: 27017)
+1. Ensure the E2E database is properly configured in `.env`:
+   ```
+   DATABASE_E2E_URL=sqlite:data/initiative_resources_e2e.db
+   ```
+2. The E2E database file will be created automatically
+3. To reset the E2E database, delete `data/initiative_resources_e2e.db`
 
 ### Port Conflicts
 

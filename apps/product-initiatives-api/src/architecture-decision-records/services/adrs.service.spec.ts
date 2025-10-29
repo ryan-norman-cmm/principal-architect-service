@@ -358,6 +358,31 @@ describe('ADRsService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('should provide detailed error message for invalid APPROVED -> DRAFT transition', async () => {
+      repository.findOne.mockResolvedValue({
+        ...existingADR,
+        status: ADRStatus.APPROVED,
+      } as any);
+
+      try {
+        await service.update('uuid-123', { status: ADRStatus.DRAFT });
+        // Should not reach here
+        expect(true).toBe(false);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const errorMessage = (error as BadRequestException).message;
+        expect(errorMessage).toContain('Invalid status transition');
+        expect(errorMessage).toContain('approved');
+        expect(errorMessage).toContain('draft');
+        expect(errorMessage).toContain('Valid transitions from "approved"');
+        expect(errorMessage).toContain('superseded');
+        expect(errorMessage).toContain('Status transition rules');
+        expect(errorMessage).toContain(
+          'APPROVED → SUPERSEDED (terminal state, cannot revert to draft)'
+        );
+      }
+    });
+
     it('should throw error if updated title already exists', async () => {
       repository.findOne
         .mockResolvedValueOnce(existingADR as any)

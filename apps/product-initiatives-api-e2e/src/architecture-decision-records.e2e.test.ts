@@ -13,6 +13,7 @@ import { describe, beforeAll, afterAll, test, expect } from 'vitest';
 import {
   createTestClient,
   cleanupTestClient,
+  clearADRs,
   type TestContext,
 } from './helpers/test-utils';
 
@@ -22,6 +23,8 @@ describe('Architecture Decision Records E2E', () => {
 
   beforeAll(async () => {
     testContext = await createTestClient();
+    // Clear all existing ADRs to ensure clean test state
+    await clearADRs(testContext);
   });
 
   afterAll(async () => {
@@ -474,6 +477,145 @@ describe('Architecture Decision Records E2E', () => {
       expect(updateResponse.data.message).toContain(
         'Invalid status transition'
       );
+    });
+
+    test('should provide detailed error when trying to move APPROVED to DRAFT', async () => {
+      // Create an ADR and move it to approved status
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Approved to Draft Error ${timestamp}`,
+          status: 'draft',
+          overview: {
+            businessDrivers: ['Driver'],
+            strategicAlignment: ['Strategy'],
+            owner: '@owner',
+            priority: 'HIGH',
+            description: 'A'.repeat(50),
+          },
+          problemStatement: {
+            need: 'A'.repeat(30),
+            challenge: 'B'.repeat(30),
+            decisionRequired: 'C'.repeat(10),
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'A'.repeat(20),
+              keyBenefits: ['Benefit 1'],
+              keyRisks: ['Risk 1'],
+            },
+            {
+              name: 'Option B',
+              overview: 'B'.repeat(20),
+              keyBenefits: ['Benefit 2'],
+              keyRisks: ['Risk 2'],
+            },
+          ],
+        }
+      );
+
+      const createdId = createResponse.data.id;
+      createdADRIds.push(createdId);
+
+      // Move to under_review first
+      await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'under_review' }
+      );
+
+      // Then move to approved
+      await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'approved' }
+      );
+
+      // Try to move back to draft (should fail with detailed message)
+      const errorResponse = await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'draft' }
+      );
+
+      expect(errorResponse.status).toBe(400);
+      expect(errorResponse.data.message).toContain('Invalid status transition');
+      expect(errorResponse.data.message).toContain('approved');
+      expect(errorResponse.data.message).toContain('draft');
+      expect(errorResponse.data.message).toContain(
+        'Valid transitions from "approved"'
+      );
+      expect(errorResponse.data.message).toContain('superseded');
+      expect(errorResponse.data.message).toContain('Status transition rules');
+      expect(errorResponse.data.message).toContain(
+        'APPROVED → SUPERSEDED (terminal state, cannot revert to draft)'
+      );
+    });
+
+    test('should successfully transition from APPROVED to SUPERSEDED', async () => {
+      // Create an ADR and move it to approved status
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Approved to Superseded ${timestamp}`,
+          status: 'draft',
+          overview: {
+            businessDrivers: ['Driver'],
+            strategicAlignment: ['Strategy'],
+            owner: '@owner',
+            priority: 'MEDIUM',
+            description: 'A'.repeat(50),
+          },
+          problemStatement: {
+            need: 'A'.repeat(30),
+            challenge: 'B'.repeat(30),
+            decisionRequired: 'C'.repeat(10),
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'A'.repeat(20),
+              keyBenefits: ['Benefit 1'],
+              keyRisks: ['Risk 1'],
+            },
+            {
+              name: 'Option B',
+              overview: 'B'.repeat(20),
+              keyBenefits: ['Benefit 2'],
+              keyRisks: ['Risk 2'],
+            },
+          ],
+        }
+      );
+
+      const createdId = createResponse.data.id;
+      createdADRIds.push(createdId);
+
+      // Move to under_review
+      await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'under_review' }
+      );
+
+      // Move to approved
+      await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'approved' }
+      );
+
+      // Move to superseded (valid transition)
+      const updateResponse = await testContext.httpClient.patch(
+        `/architecture-decision-records/${createdId}`,
+        { status: 'superseded', supersededBy: 'ADR-2025-999' }
+      );
+
+      expect(updateResponse.status).toBe(200);
+      expect(updateResponse.data.status).toBe('superseded');
+      expect(updateResponse.data.supersededBy).toBe('ADR-2025-999');
     });
   });
 

@@ -32,6 +32,28 @@ export const adrsTools: McpToolDefinition[] = [];
 export async function initializeADRsTools(): Promise<void> {
   adrsTools.length = 0; // Clear array
   adrsTools.push(...(await getTools()));
+
+  // Add search tool
+  adrsTools.push({
+    name: 'search_architecture_decision_records',
+    description:
+      'Search ADRs by keyword in title, adrId, overview, problem statement, options, or decision outcome. Returns matching ADRs with optional relevance scores and snippets when withRelevance=true.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        keyword: {
+          type: 'string',
+          description: 'Keyword to search for in ADR content',
+        },
+        withRelevance: {
+          type: 'boolean',
+          description:
+            'Include relevance scores and snippets in results (default: false)',
+        },
+      },
+      required: ['keyword'],
+    },
+  });
 }
 
 interface ToolCallArgs {
