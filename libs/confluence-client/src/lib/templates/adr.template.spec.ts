@@ -162,32 +162,70 @@ describe('ADRTemplate', () => {
       expect(result).toContain('Should we migrate to microservices');
     });
 
-    it('should include evaluation criteria table when present', () => {
+    it('should include evaluation criteria comparison matrix when present', () => {
       const contextWithCriteria: ADRTemplateContext = {
         ...mockContext,
         evaluationCriteria: {
-          performance: 'Must handle 10k requests/sec',
-          scalability: ['Horizontal scaling', 'Auto-scaling support'],
+          performance: {
+            weight: 'High',
+            options: {
+              Microservices: 'Excellent - handles 10k req/s with auto-scaling',
+              'Modular Monolith': 'Good - handles 5k req/s',
+            },
+          },
+          scalability: {
+            weight: 'High',
+            options: {
+              Microservices: 'Excellent - independent horizontal scaling',
+              'Modular Monolith': 'Limited - vertical scaling only',
+            },
+          },
           cost: {
-            development: ['Initial investment: $100k'],
-            operational: ['Monthly: $5k'],
+            weight: 'Medium',
+            options: {
+              Microservices: 'High - $100k initial, $10k/month operational',
+              'Modular Monolith': 'Low - $50k initial, $5k/month operational',
+            },
           },
         },
       };
       const result = ADRTemplate.generate(contextWithCriteria);
 
+      // Check for evaluation criteria section
       expect(result).toContain('<h2>Evaluation Criteria</h2>');
+
+      // Check for table headers
       expect(result).toContain(
-        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Performance</strong></th>'
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Criteria</strong></th>'
       );
-      expect(result).toContain('Must handle 10k requests/sec');
       expect(result).toContain(
-        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Scalability</strong></th>'
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Weight</strong></th>'
       );
-      expect(result).toContain('Horizontal scaling');
       expect(result).toContain(
-        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Cost</strong></th>'
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Option 1: Microservices</strong></th>'
       );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Option 2: Modular Monolith</strong></th>'
+      );
+
+      // Check for criteria names (human-readable format)
+      expect(result).toContain('<strong>Performance</strong>');
+      expect(result).toContain('<strong>Scalability</strong>');
+      expect(result).toContain('<strong>Cost</strong>');
+
+      // Check for weight values
+      expect(result).toContain('<td>High</td>');
+      expect(result).toContain('<td>Medium</td>');
+
+      // Check for option-specific assessments
+      expect(result).toContain(
+        'Excellent - handles 10k req/s with auto-scaling'
+      );
+      expect(result).toContain('Good - handles 5k req/s');
+      expect(result).toContain('Excellent - independent horizontal scaling');
+      expect(result).toContain('Limited - vertical scaling only');
+      expect(result).toContain('High - $100k initial, $10k/month operational');
+      expect(result).toContain('Low - $50k initial, $5k/month operational');
     });
 
     it('should not include evaluation criteria section when null or empty', () => {

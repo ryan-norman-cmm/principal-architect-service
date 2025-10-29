@@ -181,46 +181,6 @@ export class ADRTemplate {
   </tbody>
 </table>`;
 
-    // Evaluation Criteria Section
-    if (evaluationCriteria && Object.keys(evaluationCriteria).length > 0) {
-      content += `
-<h2>Evaluation Criteria</h2>
-<table class="wrapped">
-  <colgroup>
-    <col style="width: 75px;" />
-    <col />
-  </colgroup>
-  <tbody>`;
-
-      Object.entries(evaluationCriteria).forEach(([key, value]) => {
-        const label = key.charAt(0).toUpperCase() + key.slice(1);
-        let displayValue = '';
-
-        if (Array.isArray(value)) {
-          displayValue = `<ul>${value
-            .map(item => `<li>${item}</li>`)
-            .join('')}</ul>`;
-        } else if (typeof value === 'object' && value !== null) {
-          // Handle nested objects
-          displayValue = formatCriteriaOrConstraints(
-            value as Record<string, string | string[]>
-          );
-        } else {
-          displayValue = String(value);
-        }
-
-        content += `
-    <tr>
-      <th class="highlight-grey" data-highlight-colour="grey"><strong>${label}</strong></th>
-      <td>${displayValue}</td>
-    </tr>`;
-      });
-
-      content += `
-  </tbody>
-</table>`;
-    }
-
     // Options Analysis Section
     content += `
 <h2>Options</h2>`;
@@ -256,6 +216,91 @@ ${option.keyRisks
   .join('\n')}
 `;
     });
+
+    // Evaluation Criteria Section (comparison matrix)
+    if (evaluationCriteria && Object.keys(evaluationCriteria).length > 0) {
+      content += `
+<h2>Evaluation Criteria</h2>
+<table class="wrapped">
+  <thead>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Criteria</strong></th>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Weight</strong></th>`;
+
+      // Add column headers for each option
+      options.forEach((option, index) => {
+        content += `
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Option ${
+        index + 1
+      }: ${option.name}</strong></th>`;
+      });
+
+      content += `
+    </tr>
+  </thead>
+  <tbody>`;
+
+      // Add rows for each criteria
+      Object.entries(evaluationCriteria).forEach(
+        ([criteriaKey, criteriaValue]) => {
+          // Convert camelCase to human-readable format
+          const criteriaLabel = criteriaKey
+            .replace(/([A-Z])/g, ' $1')
+            .replace(/^./, str => str.toUpperCase())
+            .trim();
+
+          content += `
+    <tr>
+      <td><strong>${criteriaLabel}</strong></td>`;
+
+          // Check if criteriaValue is an object with weight and options
+          if (
+            typeof criteriaValue === 'object' &&
+            criteriaValue !== null &&
+            'weight' in criteriaValue
+          ) {
+            const criteriaObj = criteriaValue as {
+              weight: string;
+              options?: Record<string, string>;
+            };
+
+            // Add weight column
+            content += `
+      <td>${criteriaObj.weight || ''}</td>`;
+
+            // Add columns for each option's assessment
+            if (criteriaObj.options) {
+              options.forEach(option => {
+                const optionValue = criteriaObj.options?.[option.name] || '';
+                content += `
+      <td>${optionValue}</td>`;
+              });
+            } else {
+              // No option-specific data, add empty cells
+              options.forEach(() => {
+                content += `
+      <td></td>`;
+              });
+            }
+          } else {
+            // Fallback: if criteriaValue is not in expected format, render it as-is
+            content += `
+      <td></td>`;
+            options.forEach(() => {
+              content += `
+      <td></td>`;
+            });
+          }
+
+          content += `
+    </tr>`;
+        }
+      );
+
+      content += `
+  </tbody>
+</table>`;
+    }
 
     // Decision Outcome Section
     if (decisionOutcome) {
