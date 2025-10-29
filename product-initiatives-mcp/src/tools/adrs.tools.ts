@@ -184,19 +184,31 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
       }
 
       case 'update_architecture_decision_records': {
-        const { id, ...updateData } = args;
+        const { id, updates } = args as { id: string; updates: unknown };
         if (typeof id !== 'string') {
           throw new Error('id must be a string');
         }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
 
         // Handle case where Claude Desktop wraps data in a "data" string field
-        let payload = updateData;
-        if ('data' in updateData && typeof updateData.data === 'string') {
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
           try {
-            payload = JSON.parse(updateData.data as string);
-            logger.info('Parsed stringified data from Claude Desktop');
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
           } catch {
-            logger.warn('Failed to parse data field, using args as-is');
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
           }
         }
 

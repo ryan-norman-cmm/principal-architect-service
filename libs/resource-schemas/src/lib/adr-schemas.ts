@@ -330,6 +330,12 @@ export const minimalADRCreateSchema = {
       items: { type: 'string' },
       description: 'Tags for categorization (optional)',
     },
+    confluencePageUrl: {
+      type: ['string', 'null'],
+      maxLength: 500,
+      description:
+        'URL of the Confluence page where this ADR is published (optional)',
+    },
   },
 };
 
