@@ -16,6 +16,7 @@ import {
   ADRDecisionOutcome,
   ADRARBReview,
   ADRImplementationPlan,
+  EvaluationCriteriaMap,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { InitiativeResource } from '../../initiative-resources/entities/initiative-resource.entity';
 
@@ -50,7 +51,7 @@ export class ArchitectureDecisionRecord {
   options!: ADROption[];
 
   @Column({ type: 'simple-json', nullable: true })
-  evaluationCriteria!: Record<string, unknown> | null;
+  evaluationCriteria!: EvaluationCriteriaMap | null;
 
   @Column({ type: 'simple-json', nullable: true })
   decisionOutcome!: ADRDecisionOutcome | null;

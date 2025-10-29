@@ -17,6 +17,7 @@ import {
   type ADRDecisionOutcome,
   type ADRImplementationPlan,
   type ADRARBReview,
+  type EvaluationCriteriaMap,
 } from '@product-initiatives-api/architecture-decision-records-models';
 
 export class CreateADRDto {
@@ -46,7 +47,7 @@ export class CreateADRDto {
 
   @IsOptional()
   @IsObject()
-  evaluationCriteria?: Record<string, unknown>;
+  evaluationCriteria?: EvaluationCriteriaMap;
 
   @IsOptional()
   @IsObject()
