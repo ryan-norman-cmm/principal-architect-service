@@ -7,6 +7,7 @@ import type {
   ADRARBReview,
   ADRImplementationPlan,
   ADRTemplateContext,
+  EvaluationCriteriaMap,
 } from '@product-initiatives-api/architecture-decision-records-models';
 
 // Define the ADR entity type for mapping
@@ -52,7 +53,8 @@ export class ADRToConfluenceMapper {
       overview: adr.overview,
       problemStatement: adr.problemStatement,
       options: adr.options,
-      evaluationCriteria: adr.evaluationCriteria,
+      evaluationCriteria:
+        adr.evaluationCriteria as EvaluationCriteriaMap | null,
       decisionOutcome: adr.decisionOutcome,
       arbReview: adr.arbReview,
       implementationPlan: adr.implementationPlan,

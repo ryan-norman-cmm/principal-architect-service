@@ -129,7 +129,7 @@ describe('ADRTemplate', () => {
       const result = ADRTemplate.generate(mockContext);
 
       expect(result).toContain('approved');
-      expect(result).toContain('background-color: #36b37e');
+      expect(result).toContain('background-color: Green');
     });
 
     it('should include overview details', () => {
@@ -169,22 +169,53 @@ describe('ADRTemplate', () => {
           performance: {
             weight: 'High',
             options: {
-              Microservices: 'Excellent - handles 10k req/s with auto-scaling',
-              'Modular Monolith': 'Good - handles 5k req/s',
+              Microservices: {
+                assessment: 'Excellent - handles 10k req/s with auto-scaling',
+                rating: 'good',
+              },
+              'Modular Monolith': {
+                assessment: 'Good - handles 5k req/s',
+                rating: 'okay',
+              },
             },
           },
           scalability: {
             weight: 'High',
             options: {
-              Microservices: 'Excellent - independent horizontal scaling',
-              'Modular Monolith': 'Limited - vertical scaling only',
+              Microservices: {
+                assessment: 'Excellent - independent horizontal scaling',
+                rating: 'good',
+              },
+              'Modular Monolith': {
+                assessment: 'Limited - vertical scaling only',
+                rating: 'bad',
+              },
             },
           },
           cost: {
             weight: 'Medium',
             options: {
-              Microservices: 'High - $100k initial, $10k/month operational',
-              'Modular Monolith': 'Low - $50k initial, $5k/month operational',
+              Microservices: {
+                assessment: 'High - $100k initial, $10k/month operational',
+                rating: 'bad',
+              },
+              'Modular Monolith': {
+                assessment: 'Low - $50k initial, $5k/month operational',
+                rating: 'good',
+              },
+            },
+          },
+          complexity: {
+            weight: 'Medium',
+            options: {
+              Microservices: {
+                assessment: 'Requires distributed systems expertise',
+                rating: 'evaluate',
+              },
+              'Modular Monolith': {
+                assessment: 'Simpler operational model',
+                rating: 'good',
+              },
             },
           },
         },
@@ -212,6 +243,7 @@ describe('ADRTemplate', () => {
       expect(result).toContain('<strong>Performance</strong>');
       expect(result).toContain('<strong>Scalability</strong>');
       expect(result).toContain('<strong>Cost</strong>');
+      expect(result).toContain('<strong>Complexity</strong>');
 
       // Check for weight values
       expect(result).toContain('<td>High</td>');
@@ -226,6 +258,14 @@ describe('ADRTemplate', () => {
       expect(result).toContain('Limited - vertical scaling only');
       expect(result).toContain('High - $100k initial, $10k/month operational');
       expect(result).toContain('Low - $50k initial, $5k/month operational');
+      expect(result).toContain('Requires distributed systems expertise');
+      expect(result).toContain('Simpler operational model');
+
+      // Check for rating emoji indicators
+      expect(result).toContain('🟢'); // good (green circle)
+      expect(result).toContain('🟡'); // okay (yellow circle)
+      expect(result).toContain('🔴'); // bad (red circle)
+      expect(result).toContain('⚠️'); // evaluate (warning sign)
     });
 
     it('should not include evaluation criteria section when null or empty', () => {

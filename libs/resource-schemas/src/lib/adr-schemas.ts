@@ -119,7 +119,90 @@ export const minimalADRCreateSchema = {
     },
     evaluationCriteria: {
       type: 'object',
-      description: 'Criteria used to evaluate options',
+      description:
+        'Criteria used to evaluate options. Supports both new format (with weight, description, and per-option assessments with ratings) and legacy format (simple string values)',
+      additionalProperties: {
+        oneOf: [
+          {
+            type: 'string',
+            description:
+              'Legacy format: simple string value (e.g., "high_weight")',
+          },
+          {
+            type: 'object',
+            description: 'New format: structured criteria with ratings',
+            required: ['weight', 'options'],
+            properties: {
+              weight: {
+                type: 'string',
+                enum: ['High', 'Medium', 'Low'],
+                description: 'Importance weight of this criteria',
+              },
+              description: {
+                type: 'string',
+                description: 'Optional description of the criteria',
+              },
+              options: {
+                type: 'object',
+                description: 'Assessment for each option',
+                additionalProperties: {
+                  type: 'object',
+                  required: ['assessment', 'rating'],
+                  properties: {
+                    assessment: {
+                      type: 'string',
+                      description: 'Detailed assessment text',
+                    },
+                    rating: {
+                      type: 'string',
+                      enum: ['good', 'okay', 'bad', 'evaluate'],
+                      description:
+                        'Rating indicating how well this option meets the criteria. Use "evaluate" when more investigation is needed',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      examples: [
+        {
+          // Legacy format example
+          timeToMarket: 'high_weight',
+          technicalRisk: 'medium_weight',
+        },
+        {
+          // New format example
+          performance: {
+            weight: 'High',
+            description: 'System performance and latency requirements',
+            options: {
+              Microservices: {
+                assessment: 'Excellent - handles 10k req/s with auto-scaling',
+                rating: 'good',
+              },
+              'Modular Monolith': {
+                assessment: 'Good - handles 5k req/s but limited scaling',
+                rating: 'okay',
+              },
+            },
+          },
+          cost: {
+            weight: 'Medium',
+            options: {
+              Microservices: {
+                assessment: 'High - $100k initial, $10k/month operational',
+                rating: 'bad',
+              },
+              'Modular Monolith': {
+                assessment: 'Low - $50k initial, $5k/month operational',
+                rating: 'good',
+              },
+            },
+          },
+        },
+      ],
     },
     decisionOutcome: {
       type: 'object',

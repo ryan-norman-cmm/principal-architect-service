@@ -46,6 +46,30 @@ export interface ADROption {
   keyRisks: string[];
 }
 
+// Evaluation Criteria Rating Enum
+export enum CriteriaRating {
+  GOOD = 'good',
+  OKAY = 'okay',
+  BAD = 'bad',
+  EVALUATE = 'evaluate',
+}
+
+// Option Assessment Interface
+export interface OptionAssessment {
+  assessment: string;
+  rating: CriteriaRating;
+}
+
+// Evaluation Criteria Interface (new format)
+export interface EvaluationCriteria {
+  weight: 'High' | 'Medium' | 'Low';
+  description?: string;
+  options: Record<string, OptionAssessment>;
+}
+
+// Evaluation Criteria Map Type (supports both new and legacy formats)
+export type EvaluationCriteriaMap = Record<string, EvaluationCriteria | string>;
+
 // ADR Decision Outcome Interface
 export interface ADRDecisionOutcome {
   selectedOption: string;
@@ -93,7 +117,7 @@ export interface ADRTemplateContext {
   overview: ADROverview;
   problemStatement: ADRProblemStatement;
   options: ADROption[];
-  evaluationCriteria: Record<string, unknown> | null;
+  evaluationCriteria: EvaluationCriteriaMap | null;
   decisionOutcome: ADRDecisionOutcome | null;
   arbReview: ADRARBReview | null;
   implementationPlan: ADRImplementationPlan | null;

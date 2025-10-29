@@ -72,6 +72,13 @@ export class ADRTemplate {
       <td><span style="background-color: ${this.getStatusColor(
         status
       )}; padding: 2px 6px; border-radius: 3px;">${status}</span></td>
+        <ac:structured-macro ac:name="status">
+          <ac:parameter ac:name="colour">${this.getStatusColor(
+            status
+          )}</ac:parameter>
+          <ac:parameter ac:name="title">On track</ac:parameter>
+          <ac:parameter ac:name="subtle">true</ac:parameter>
+        </ac:structured-macro>
     </tr>
     <tr>
       <th class="highlight-grey" data-highlight-colour="grey"><strong>Owner</strong></th>
@@ -261,7 +268,10 @@ ${option.keyRisks
           ) {
             const criteriaObj = criteriaValue as {
               weight: string;
-              options?: Record<string, string>;
+              options?: Record<
+                string,
+                { assessment: string; rating?: string } | string
+              >;
             };
 
             // Add weight column
@@ -272,9 +282,40 @@ ${option.keyRisks
             if (criteriaObj.options) {
               const criteriaOptions = criteriaObj.options;
               options.forEach(option => {
-                const optionValue = criteriaOptions[option.name] || '';
-                content += `
-      <td>${optionValue}</td>`;
+                const optionData = criteriaOptions[option.name];
+
+                if (optionData && typeof optionData === 'object') {
+                  // New format with assessment and rating
+                  const { assessment, rating } = optionData as {
+                    assessment: string;
+                    rating?: string;
+                  };
+
+                  // Add rating indicator with emoji icons
+                  let ratingIndicator = '';
+                  if (rating) {
+                    const ratingEmojis: Record<string, string> = {
+                      good: '🟢',
+                      okay: '🟡',
+                      bad: '🔴',
+                      evaluate: '⚠️',
+                    };
+                    const emoji = ratingEmojis[rating] || '⚪';
+
+                    ratingIndicator = `${emoji} `;
+                  }
+
+                  content += `
+      <td>${ratingIndicator}${assessment || ''}</td>`;
+                } else if (typeof optionData === 'string') {
+                  // Simple string format
+                  content += `
+      <td>${optionData}</td>`;
+                } else {
+                  // No data for this option
+                  content += `
+      <td></td>`;
+                }
               });
             } else {
               // No option-specific data, add empty cells
@@ -571,12 +612,12 @@ ${tags
 
   private static getStatusColor(status: string): string {
     const colorMap: Record<string, string> = {
-      draft: '#dfe1e6',
-      under_review: '#ff991f',
-      approved: '#36b37e',
-      rejected: '#de350b',
-      superseded: '#6554c0',
+      draft: 'Gray',
+      under_review: 'Orange',
+      approved: 'Green',
+      rejected: 'Red',
+      superseded: 'Purple',
     };
-    return colorMap[status] || '#dfe1e6';
+    return colorMap[status] || 'White';
   }
 }
