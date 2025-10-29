@@ -16,6 +16,10 @@ export default defineConfig(() => ({
         __dirname,
         '../../libs/architecture-decision-records-models/src/index.ts'
       ),
+      '@product-initiatives-api/confluence-client': resolve(
+        __dirname,
+        '../../libs/confluence-client/src/index.ts'
+      ),
     },
   },
   // Uncomment this if you are using workers.

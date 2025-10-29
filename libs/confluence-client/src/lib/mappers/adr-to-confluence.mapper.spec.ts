@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { ADRToConfluenceMapper } from './adr-to-confluence.mapper';
+import {
+  ADRToConfluenceMapper,
+  type ArchitectureDecisionRecord,
+} from './adr-to-confluence.mapper';
 import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
-import type { ArchitectureDecisionRecord } from './adr-to-confluence.mapper';
 
 describe('ADRToConfluenceMapper', () => {
   const mockADR: ArchitectureDecisionRecord = {

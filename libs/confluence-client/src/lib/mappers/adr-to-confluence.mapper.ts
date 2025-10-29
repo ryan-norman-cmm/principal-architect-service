@@ -83,10 +83,16 @@ export class ADRToConfluenceMapper {
     if (!adr.overview) {
       errors.push('Overview is required');
     } else {
-      if (!adr.overview.businessDrivers || adr.overview.businessDrivers.length === 0) {
+      if (
+        !adr.overview.businessDrivers ||
+        adr.overview.businessDrivers.length === 0
+      ) {
         errors.push('At least one business driver is required');
       }
-      if (!adr.overview.strategicAlignment || adr.overview.strategicAlignment.length === 0) {
+      if (
+        !adr.overview.strategicAlignment ||
+        adr.overview.strategicAlignment.length === 0
+      ) {
         errors.push('At least one strategic alignment is required');
       }
       if (!adr.overview.owner || adr.overview.owner.trim() === '') {
@@ -100,13 +106,22 @@ export class ADRToConfluenceMapper {
     if (!adr.problemStatement) {
       errors.push('Problem statement is required');
     } else {
-      if (!adr.problemStatement.need || adr.problemStatement.need.trim() === '') {
+      if (
+        !adr.problemStatement.need ||
+        adr.problemStatement.need.trim() === ''
+      ) {
         errors.push('Problem statement need is required');
       }
-      if (!adr.problemStatement.challenge || adr.problemStatement.challenge.trim() === '') {
+      if (
+        !adr.problemStatement.challenge ||
+        adr.problemStatement.challenge.trim() === ''
+      ) {
         errors.push('Problem statement challenge is required');
       }
-      if (!adr.problemStatement.decisionRequired || adr.problemStatement.decisionRequired.trim() === '') {
+      if (
+        !adr.problemStatement.decisionRequired ||
+        adr.problemStatement.decisionRequired.trim() === ''
+      ) {
         errors.push('Problem statement decision required is required');
       }
     }

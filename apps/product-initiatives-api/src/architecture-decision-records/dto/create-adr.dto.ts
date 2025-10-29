@@ -9,14 +9,14 @@ import {
   ArrayMinSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
-import type {
-  ADROverview,
-  ADRProblemStatement,
-  ADROption,
-  ADRDecisionOutcome,
-  ADRImplementationPlan,
-  ADRARBReview,
+import {
+  ADRStatus,
+  type ADROverview,
+  type ADRProblemStatement,
+  type ADROption,
+  type ADRDecisionOutcome,
+  type ADRImplementationPlan,
+  type ADRARBReview,
 } from '@product-initiatives-api/architecture-decision-records-models';
 
 export class CreateADRDto {

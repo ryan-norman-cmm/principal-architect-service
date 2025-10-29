@@ -75,4 +75,10 @@ export class ADRsController {
   async remove(@Param('id') id: string): Promise<void> {
     return this.service.remove(id);
   }
+
+  @Post(':id/publish-to-confluence')
+  @HttpCode(HttpStatus.OK)
+  async publishToConfluence(@Param('id') id: string) {
+    return this.service.publishToConfluence(id);
+  }
 }

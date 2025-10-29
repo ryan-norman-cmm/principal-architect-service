@@ -63,6 +63,7 @@ describe('ADRsController', () => {
       update: vi.fn(),
       search: vi.fn(),
       searchWithRelevance: vi.fn(),
+      publishToConfluence: vi.fn(),
     } as unknown as ADRsService;
 
     controller = new ADRsController(service);
@@ -180,6 +181,36 @@ describe('ADRsController', () => {
         '2025-01-01',
         '2025-12-31'
       );
+    });
+  });
+
+  describe('publishToConfluence', () => {
+    it('should publish ADR to Confluence successfully', async () => {
+      const mockResult = {
+        success: true,
+        pageUrl:
+          'https://company.atlassian.net/wiki/spaces/ARCH/pages/123456789',
+      };
+      (service.publishToConfluence as any).mockResolvedValue(mockResult);
+
+      const result = await controller.publishToConfluence('uuid-123');
+
+      expect(result).toEqual(mockResult);
+      expect(service.publishToConfluence).toHaveBeenCalledWith('uuid-123');
+    });
+
+    it('should return error when publishing fails', async () => {
+      const mockResult = {
+        success: false,
+        error: 'Confluence page URL is required',
+      };
+      (service.publishToConfluence as any).mockResolvedValue(mockResult);
+
+      const result = await controller.publishToConfluence('uuid-123');
+
+      expect(result).toEqual(mockResult);
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
     });
   });
 });

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { ADRTemplate } from './adr.template';
-import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
-import type { ADRTemplateContext } from '@product-initiatives-api/architecture-decision-records-models';
+import {
+  ADRStatus,
+  type ADRTemplateContext,
+} from '@product-initiatives-api/architecture-decision-records-models';
 
 describe('ADRTemplate', () => {
   const mockContext: ADRTemplateContext = {
@@ -13,7 +15,8 @@ describe('ADRTemplate', () => {
       strategicAlignment: ['Cloud-first strategy'],
       owner: '@jane.smith',
       priority: 'HIGH',
-      description: 'Decision on adopting microservices architecture for platform modernization',
+      description:
+        'Decision on adopting microservices architecture for platform modernization',
     },
     problemStatement: {
       need: 'Need to scale development teams independently',
@@ -43,7 +46,10 @@ describe('ADRTemplate', () => {
     evaluationCriteria: null,
     decisionOutcome: {
       selectedOption: 'Microservices',
-      justification: ['Aligns with cloud-first strategy', 'Enables team scaling'],
+      justification: [
+        'Aligns with cloud-first strategy',
+        'Enables team scaling',
+      ],
       stakeholders: {
         decisionMakers: ['@cto'],
         consulted: ['@tech-lead'],

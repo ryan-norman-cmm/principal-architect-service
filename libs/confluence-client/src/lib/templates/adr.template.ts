@@ -40,7 +40,9 @@ export class ADRTemplate {
     </tr>
     <tr>
       <td><strong>Status</strong></td>
-      <td><span style="background-color: ${this.getStatusColor(status)}; padding: 2px 6px; border-radius: 3px;">${status}</span></td>
+      <td><span style="background-color: ${this.getStatusColor(
+        status
+      )}; padding: 2px 6px; border-radius: 3px;">${status}</span></td>
     </tr>
     <tr>
       <td><strong>Owner</strong></td>
@@ -92,12 +94,14 @@ export class ADRTemplate {
 
 <h3>Business Drivers</h3>
 <ul>
-${overview.businessDrivers.map((driver) => `  <li>${driver}</li>`).join('\n')}
+${overview.businessDrivers.map(driver => `  <li>${driver}</li>`).join('\n')}
 </ul>
 
 <h3>Strategic Alignment</h3>
 <ul>
-${overview.strategicAlignment.map((alignment) => `  <li>${alignment}</li>`).join('\n')}
+${overview.strategicAlignment
+  .map(alignment => `  <li>${alignment}</li>`)
+  .join('\n')}
 </ul>`;
 
     if (overview.scope) {
@@ -110,7 +114,9 @@ ${overview.strategicAlignment.map((alignment) => `  <li>${alignment}</li>`).join
       content += `
 <h3>Contributors</h3>
 <ul>
-${overview.contributors.map((contributor) => `  <li>${contributor}</li>`).join('\n')}
+${overview.contributors
+  .map(contributor => `  <li>${contributor}</li>`)
+  .join('\n')}
 </ul>`;
     }
 
@@ -141,7 +147,9 @@ ${overview.contributors.map((contributor) => `  <li>${contributor}</li>`).join('
         content += `
 <h4>User Metrics</h4>
 <ul>
-${problemStatement.successCriteria.userMetrics.map((metric) => `  <li>${metric}</li>`).join('\n')}
+${problemStatement.successCriteria.userMetrics
+  .map(metric => `  <li>${metric}</li>`)
+  .join('\n')}
 </ul>`;
       }
 
@@ -149,7 +157,9 @@ ${problemStatement.successCriteria.userMetrics.map((metric) => `  <li>${metric}<
         content += `
 <h4>Technical Metrics</h4>
 <ul>
-${problemStatement.successCriteria.technicalMetrics.map((metric) => `  <li>${metric}</li>`).join('\n')}
+${problemStatement.successCriteria.technicalMetrics
+  .map(metric => `  <li>${metric}</li>`)
+  .join('\n')}
 </ul>`;
       }
 
@@ -157,7 +167,9 @@ ${problemStatement.successCriteria.technicalMetrics.map((metric) => `  <li>${met
         content += `
 <h4>Business Metrics</h4>
 <ul>
-${problemStatement.successCriteria.businessMetrics.map((metric) => `  <li>${metric}</li>`).join('\n')}
+${problemStatement.successCriteria.businessMetrics
+  .map(metric => `  <li>${metric}</li>`)
+  .join('\n')}
 </ul>`;
       }
     }
@@ -176,7 +188,9 @@ ${problemStatement.successCriteria.businessMetrics.map((metric) => `  <li>${metr
         content += `
 <h4>Timeline</h4>
 <ul>
-${problemStatement.constraints.timeline.map((item) => `  <li>${item}</li>`).join('\n')}
+${problemStatement.constraints.timeline
+  .map(item => `  <li>${item}</li>`)
+  .join('\n')}
 </ul>`;
       }
 
@@ -184,7 +198,9 @@ ${problemStatement.constraints.timeline.map((item) => `  <li>${item}</li>`).join
         content += `
 <h4>Technical</h4>
 <ul>
-${problemStatement.constraints.technical.map((item) => `  <li>${item}</li>`).join('\n')}
+${problemStatement.constraints.technical
+  .map(item => `  <li>${item}</li>`)
+  .join('\n')}
 </ul>`;
       }
 
@@ -192,7 +208,9 @@ ${problemStatement.constraints.technical.map((item) => `  <li>${item}</li>`).joi
         content += `
 <h4>Policy</h4>
 <ul>
-${problemStatement.constraints.policy.map((item) => `  <li>${item}</li>`).join('\n')}
+${problemStatement.constraints.policy
+  .map(item => `  <li>${item}</li>`)
+  .join('\n')}
 </ul>`;
       }
     }
@@ -217,12 +235,16 @@ ${problemStatement.constraints.policy.map((item) => `  <li>${item}</li>`).join('
       content += `
 <h4>Key Benefits</h4>
 <ul>
-${option.keyBenefits.map((benefit) => `  <li style="color: green;">✓ ${benefit}</li>`).join('\n')}
+${option.keyBenefits
+  .map(benefit => `  <li style="color: green;">✓ ${benefit}</li>`)
+  .join('\n')}
 </ul>
 
 <h4>Key Risks</h4>
 <ul>
-${option.keyRisks.map((risk) => `  <li style="color: red;">⚠ ${risk}</li>`).join('\n')}
+${option.keyRisks
+  .map(risk => `  <li style="color: red;">⚠ ${risk}</li>`)
+  .join('\n')}
 </ul>`;
     });
 
@@ -238,34 +260,47 @@ ${option.keyRisks.map((risk) => `  <li style="color: red;">⚠ ${risk}</li>`).jo
 
 <h3>Justification</h3>
 <ul>
-${decisionOutcome.justification.map((reason) => `  <li>${reason}</li>`).join('\n')}
+${decisionOutcome.justification
+  .map(reason => `  <li>${reason}</li>`)
+  .join('\n')}
 </ul>`;
 
       if (decisionOutcome.stakeholders) {
         content += `
 <h3>Stakeholders</h3>`;
 
-        if (decisionOutcome.stakeholders.decisionMakers && decisionOutcome.stakeholders.decisionMakers.length > 0) {
+        if (
+          decisionOutcome.stakeholders.decisionMakers &&
+          decisionOutcome.stakeholders.decisionMakers.length > 0
+        ) {
           content += `
 <h4>Decision Makers</h4>
 <ul>
-${decisionOutcome.stakeholders.decisionMakers.map((dm) => `  <li>${dm}</li>`).join('\n')}
+${decisionOutcome.stakeholders.decisionMakers
+  .map(dm => `  <li>${dm}</li>`)
+  .join('\n')}
 </ul>`;
         }
 
-        if (decisionOutcome.stakeholders.consulted && decisionOutcome.stakeholders.consulted.length > 0) {
+        if (
+          decisionOutcome.stakeholders.consulted &&
+          decisionOutcome.stakeholders.consulted.length > 0
+        ) {
           content += `
 <h4>Consulted</h4>
 <ul>
-${decisionOutcome.stakeholders.consulted.map((c) => `  <li>${c}</li>`).join('\n')}
+${decisionOutcome.stakeholders.consulted.map(c => `  <li>${c}</li>`).join('\n')}
 </ul>`;
         }
 
-        if (decisionOutcome.stakeholders.informed && decisionOutcome.stakeholders.informed.length > 0) {
+        if (
+          decisionOutcome.stakeholders.informed &&
+          decisionOutcome.stakeholders.informed.length > 0
+        ) {
           content += `
 <h4>Informed</h4>
 <ul>
-${decisionOutcome.stakeholders.informed.map((i) => `  <li>${i}</li>`).join('\n')}
+${decisionOutcome.stakeholders.informed.map(i => `  <li>${i}</li>`).join('\n')}
 </ul>`;
         }
       }
@@ -276,7 +311,10 @@ ${decisionOutcome.stakeholders.informed.map((i) => `  <li>${i}</li>`).join('\n')
       content += `
 <h2>Implementation Plan</h2>`;
 
-      if (implementationPlan.keyMilestones && implementationPlan.keyMilestones.length > 0) {
+      if (
+        implementationPlan.keyMilestones &&
+        implementationPlan.keyMilestones.length > 0
+      ) {
         content += `
 <h3>Key Milestones</h3>
 <table class="wrapped">
@@ -292,7 +330,7 @@ ${decisionOutcome.stakeholders.informed.map((i) => `  <li>${i}</li>`).join('\n')
   <tbody>
 ${implementationPlan.keyMilestones
   .map(
-    (milestone) => `
+    milestone => `
     <tr>
       <td>${milestone.milestone}</td>
       <td>${milestone.description}</td>
@@ -306,7 +344,10 @@ ${implementationPlan.keyMilestones
 </table>`;
       }
 
-      if (implementationPlan.responsibilities && implementationPlan.responsibilities.length > 0) {
+      if (
+        implementationPlan.responsibilities &&
+        implementationPlan.responsibilities.length > 0
+      ) {
         content += `
 <h3>Responsibilities</h3>
 <table class="wrapped">
@@ -321,7 +362,7 @@ ${implementationPlan.keyMilestones
   <tbody>
 ${implementationPlan.responsibilities
   .map(
-    (resp) => `
+    resp => `
     <tr>
       <td>${resp.team}</td>
       <td>${resp.responsibility}</td>
@@ -388,7 +429,10 @@ ${implementationPlan.responsibilities
       content += `
 <h2>Related Information</h2>`;
 
-      if (relatedInformation.dependencies && relatedInformation.dependencies.length > 0) {
+      if (
+        relatedInformation.dependencies &&
+        relatedInformation.dependencies.length > 0
+      ) {
         content += `
 <h3>Dependencies</h3>
 <table class="wrapped">
@@ -402,7 +446,7 @@ ${implementationPlan.responsibilities
   <tbody>
 ${relatedInformation.dependencies
   .map(
-    (dep) => `
+    dep => `
     <tr>
       <td>${dep.dependency}</td>
       <td>${dep.details}</td>
@@ -414,13 +458,16 @@ ${relatedInformation.dependencies
 </table>`;
       }
 
-      if (relatedInformation.references && relatedInformation.references.length > 0) {
+      if (
+        relatedInformation.references &&
+        relatedInformation.references.length > 0
+      ) {
         content += `
 <h3>References</h3>
 <ul>
 ${relatedInformation.references
   .map(
-    (ref) => `  <li><a href="${ref.link}">${ref.reference}</a> (${ref.type})</li>`
+    ref => `  <li><a href="${ref.link}">${ref.reference}</a> (${ref.type})</li>`
   )
   .join('\n')}
 </ul>`;
@@ -432,7 +479,12 @@ ${relatedInformation.references
       content += `
 <h2>Tags</h2>
 <p>
-${tags.map((tag) => `<span style="background-color: #dfe1e6; padding: 2px 6px; margin-right: 4px; border-radius: 3px;">${tag}</span>`).join(' ')}
+${tags
+  .map(
+    tag =>
+      `<span style="background-color: #dfe1e6; padding: 2px 6px; margin-right: 4px; border-radius: 3px;">${tag}</span>`
+  )
+  .join(' ')}
 </p>`;
     }
 
