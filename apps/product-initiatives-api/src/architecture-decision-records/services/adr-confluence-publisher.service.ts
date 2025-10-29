@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   ConfluenceService,
-  ADRTemplate,
-  ADRToConfluenceMapper,
+  ADRToWikiMarkupMapper,
 } from '@product-initiatives-api/confluence-client';
 import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
 
@@ -29,7 +28,11 @@ export interface ADREntity {
 
 @Injectable()
 export class ADRConfluencePublisherService {
-  constructor(private readonly confluenceService: ConfluenceService) {}
+  private readonly mapper: ADRToWikiMarkupMapper;
+
+  constructor(private readonly confluenceService: ConfluenceService) {
+    this.mapper = new ADRToWikiMarkupMapper();
+  }
 
   async publishToConfluence(adr: ADREntity): Promise<PublishADRResult> {
     try {
@@ -50,30 +53,19 @@ export class ADRConfluencePublisherService {
         };
       }
 
-      // Validate ADR before publishing
-      const validationErrors = ADRToConfluenceMapper.validateADR(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        adr as any
+      // Generate title and wiki markup content
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const adrContext = adr as any;
+      const title = this.mapper.generateTitle(adrContext);
+      const wikiMarkup = this.mapper.mapToWikiMarkup(adrContext);
+
+      // Publish to Confluence with wiki markup representation
+      await this.confluenceService.updatePage(
+        pageId,
+        wikiMarkup,
+        title,
+        'wiki'
       );
-      if (validationErrors.length > 0) {
-        return {
-          success: false,
-          error: `ADR validation failed: ${validationErrors.join(', ')}`,
-        };
-      }
-
-      // Map ADR to template context
-      const context = ADRToConfluenceMapper.mapToTemplateContext(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        adr as any
-      );
-
-      // Generate Confluence content
-      const title = ADRTemplate.generateTitle(context);
-      const content = ADRTemplate.generate(context);
-
-      // Publish to Confluence
-      await this.confluenceService.updatePage(pageId, content, title);
 
       return {
         success: true,

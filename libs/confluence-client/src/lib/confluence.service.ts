@@ -161,7 +161,12 @@ export class ConfluenceService {
     }
   }
 
-  async updatePage(pageId: string, content: string, title: string) {
+  async updatePage(
+    pageId: string,
+    content: string,
+    title: string,
+    representation?: 'storage' | 'wiki'
+  ) {
     try {
       // Get current version
       const existingPage = await this.client.getPageContent(pageId);
@@ -174,6 +179,7 @@ export class ConfluenceService {
         title,
         content,
         version: existingPage.version,
+        representation,
       });
     } catch (error: unknown) {
       throw new Error(

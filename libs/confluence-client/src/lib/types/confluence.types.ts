@@ -28,6 +28,7 @@ export interface ConfluencePageUpdateRequest {
   title: string;
   content: string;
   version: number;
+  representation?: 'storage' | 'wiki';
 }
 
 export interface PublishResult {

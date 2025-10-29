@@ -6,6 +6,7 @@
 
 import type { ADRTemplateContext } from '@product-initiatives-api/architecture-decision-records-models';
 import { WikiMarkupBuilder } from '../wiki-markup/wiki-markup.builder';
+import { StatusColor, type TableCell } from '../wiki-markup/types';
 
 export class ADRToWikiMarkupMapper {
   private builder: WikiMarkupBuilder;
@@ -98,19 +99,19 @@ export class ADRToWikiMarkupMapper {
    * Add status badge based on ADR status
    */
   private addStatusBadge(adr: ADRTemplateContext): void {
-    const statusMap: Record<string, { color: string; title: string }> = {
-      draft: { color: 'yellow', title: 'Draft' },
-      under_review: { color: 'blue', title: 'Under Review' },
-      approved: { color: 'green', title: 'Approved' },
-      rejected: { color: 'red', title: 'Rejected' },
-      superseded: { color: 'grey', title: 'Superseded' },
+    const statusMap: Record<string, { color: StatusColor; title: string }> = {
+      draft: { color: StatusColor.YELLOW, title: 'Draft' },
+      under_review: { color: StatusColor.BLUE, title: 'Under Review' },
+      approved: { color: StatusColor.GREEN, title: 'Approved' },
+      rejected: { color: StatusColor.RED, title: 'Rejected' },
+      superseded: { color: StatusColor.GREY, title: 'Superseded' },
     };
 
     const status = statusMap[adr.status];
     if (status) {
       this.builder.status({
         title: status.title,
-        color: status.color as 'yellow' | 'blue' | 'green' | 'red' | 'grey' | 'purple',
+        color: status.color,
       });
     }
   }
@@ -293,31 +294,38 @@ export class ADRToWikiMarkupMapper {
   private addOptionsSection(adr: ADRTemplateContext): void {
     this.builder.heading('Options Considered', 2);
 
-    adr.options.forEach((option: { name: string; overview?: string; keyBenefits?: string[]; keyRisks?: string[] }) => {
-      this.builder.heading(`${option.name}`, 3);
+    adr.options.forEach(
+      (option: {
+        name: string;
+        overview?: string;
+        keyBenefits?: string[];
+        keyRisks?: string[];
+      }) => {
+        this.builder.heading(`${option.name}`, 3);
 
-      if (option.overview) {
-        this.builder.paragraph(option.overview);
-      }
+        if (option.overview) {
+          this.builder.paragraph(option.overview);
+        }
 
-      if (option.keyBenefits && option.keyBenefits.length > 0) {
-        this.builder.text('*Key Benefits:*');
-        this.builder.paragraph('');
-        option.keyBenefits.forEach((benefit: string) => {
-          this.builder.text(`* ${benefit}`);
+        if (option.keyBenefits && option.keyBenefits.length > 0) {
+          this.builder.text('*Key Benefits:*');
           this.builder.paragraph('');
-        });
-      }
+          option.keyBenefits.forEach((benefit: string) => {
+            this.builder.text(`* ${benefit}`);
+            this.builder.paragraph('');
+          });
+        }
 
-      if (option.keyRisks && option.keyRisks.length > 0) {
-        this.builder.text('*Key Risks:*');
-        this.builder.paragraph('');
-        option.keyRisks.forEach((risk: string) => {
-          this.builder.text(`* ${risk}`);
+        if (option.keyRisks && option.keyRisks.length > 0) {
+          this.builder.text('*Key Risks:*');
           this.builder.paragraph('');
-        });
+          option.keyRisks.forEach((risk: string) => {
+            this.builder.text(`* ${risk}`);
+            this.builder.paragraph('');
+          });
+        }
       }
-    });
+    );
   }
 
   /**
@@ -335,8 +343,17 @@ export class ADRToWikiMarkupMapper {
       return;
     }
 
-    // Get option names from first criteria's options
+    // Get first non-string criteria to extract option names
     const firstCriteria = criteria[criteriaNames[0]];
+
+    // Skip if using legacy string format
+    if (typeof firstCriteria === 'string') {
+      this.builder.paragraph(
+        'Legacy evaluation criteria format (migration needed)'
+      );
+      return;
+    }
+
     const optionNames = Object.keys(firstCriteria.options);
 
     // Build table headers: Criteria | Option 1 | Option 2 | ...
@@ -347,15 +364,21 @@ export class ADRToWikiMarkupMapper {
       tb.headers(headers);
 
       // Add row for each criteria
-      criteriaNames.forEach(criteriaName => {
+      criteriaNames.forEach((criteriaName: string) => {
         const criteriaData = criteria[criteriaName];
-        const row: string[] = [criteriaName];
+
+        // Skip legacy string format
+        if (typeof criteriaData === 'string') {
+          return;
+        }
+
+        const row: TableCell[] = [{ content: criteriaName }];
 
         // Add rating emoji for each option
-        optionNames.forEach(optionName => {
+        optionNames.forEach((optionName: string) => {
           const assessment = criteriaData.options[optionName];
           const emoji = this.getRatingEmoji(assessment.rating);
-          row.push(emoji);
+          row.push({ content: emoji });
         });
 
         tb.row(row);
@@ -388,7 +411,7 @@ export class ADRToWikiMarkupMapper {
     this.builder.decision(
       `*Selected Option:* ${outcome.selectedOption}\n\n` +
         `*Justification:*\n${outcome.justification
-          .map(j => `* ${j}`)
+          .map((j: string) => `* ${j}`)
           .join('\n')}`
     );
 
@@ -445,62 +468,78 @@ export class ADRToWikiMarkupMapper {
     if (plan.keyMilestones && plan.keyMilestones.length > 0) {
       this.builder.heading('Key Milestones', 3);
 
-      plan.keyMilestones.forEach(milestone => {
-        this.builder.text(`*${milestone.milestone}*`);
-        this.builder.paragraph('');
+      plan.keyMilestones.forEach(
+        (milestone: {
+          milestone: string;
+          description?: string;
+          targetDate?: string;
+          owner?: string;
+          status?: string;
+        }) => {
+          this.builder.text(`*${milestone.milestone}*`);
+          this.builder.paragraph('');
 
-        if (milestone.description) {
-          this.builder.paragraph(milestone.description);
-        }
+          if (milestone.description) {
+            this.builder.paragraph(milestone.description);
+          }
 
-        if (milestone.targetDate) {
-          this.builder.text(
-            `Target Date: ${this.formatDate(new Date(milestone.targetDate))}`
-          );
+          if (milestone.targetDate) {
+            this.builder.text(
+              `Target Date: ${this.formatDate(new Date(milestone.targetDate))}`
+            );
+            this.builder.paragraph('');
+          }
+
+          if (milestone.owner) {
+            this.builder.text(`Owner: ${milestone.owner}`);
+            this.builder.paragraph('');
+          }
+
+          if (milestone.status) {
+            this.builder.text(`Status: ${milestone.status}`);
+            this.builder.paragraph('');
+          }
+
           this.builder.paragraph('');
         }
-
-        if (milestone.owner) {
-          this.builder.text(`Owner: ${milestone.owner}`);
-          this.builder.paragraph('');
-        }
-
-        if (milestone.status) {
-          this.builder.text(`Status: ${milestone.status}`);
-          this.builder.paragraph('');
-        }
-
-        this.builder.paragraph('');
-      });
+      );
     }
 
     if (plan.responsibilities && plan.responsibilities.length > 0) {
       this.builder.heading('Responsibilities', 3);
 
-      plan.responsibilities.forEach(resp => {
-        this.builder.text(`*${resp.team}*`);
-        this.builder.paragraph('');
+      plan.responsibilities.forEach(
+        (resp: {
+          team: string;
+          responsibility?: string;
+          primaryOwner?: string;
+          startDate?: string;
+          endDate?: string;
+        }) => {
+          this.builder.text(`*${resp.team}*`);
+          this.builder.paragraph('');
 
-        if (resp.responsibility) {
-          this.builder.paragraph(resp.responsibility);
-        }
+          if (resp.responsibility) {
+            this.builder.paragraph(resp.responsibility);
+          }
 
-        if (resp.primaryOwner) {
-          this.builder.text(`Primary Owner: ${resp.primaryOwner}`);
+          if (resp.primaryOwner) {
+            this.builder.text(`Primary Owner: ${resp.primaryOwner}`);
+            this.builder.paragraph('');
+          }
+
+          if (resp.startDate && resp.endDate) {
+            const start = new Date(resp.startDate);
+            const end = new Date(resp.endDate);
+            this.builder.text(
+              `Timeline: ${this.formatDate(start)} - ${this.formatDate(end)}`
+            );
+            this.builder.paragraph('');
+          }
+
           this.builder.paragraph('');
         }
-
-        if (resp.startDate && resp.endDate) {
-          const start = new Date(resp.startDate);
-          const end = new Date(resp.endDate);
-          this.builder.text(
-            `Timeline: ${this.formatDate(start)} - ${this.formatDate(end)}`
-          );
-          this.builder.paragraph('');
-        }
-
-        this.builder.paragraph('');
-      });
+      );
     }
   }
 
@@ -563,41 +602,45 @@ export class ADRToWikiMarkupMapper {
     if (info.dependencies && info.dependencies.length > 0) {
       this.builder.heading('Dependencies', 3);
 
-      info.dependencies.forEach(dep => {
-        this.builder.text(`*${dep.dependency}*`);
-        this.builder.paragraph('');
+      info.dependencies.forEach(
+        (dep: { dependency: string; details?: string; status?: string }) => {
+          this.builder.text(`*${dep.dependency}*`);
+          this.builder.paragraph('');
 
-        if (dep.details) {
-          this.builder.paragraph(dep.details);
-        }
+          if (dep.details) {
+            this.builder.paragraph(dep.details);
+          }
 
-        if (dep.status) {
-          this.builder.text(`Status: ${dep.status}`);
+          if (dep.status) {
+            this.builder.text(`Status: ${dep.status}`);
+            this.builder.paragraph('');
+          }
+
           this.builder.paragraph('');
         }
-
-        this.builder.paragraph('');
-      });
+      );
     }
 
     if (info.references && info.references.length > 0) {
       this.builder.heading('References', 3);
 
-      info.references.forEach(ref => {
-        if (ref.link) {
-          this.builder.link({ text: ref.reference, url: ref.link });
-          if (ref.type) {
-            this.builder.text(` (${ref.type})`);
+      info.references.forEach(
+        (ref: { reference: string; link?: string; type?: string }) => {
+          if (ref.link) {
+            this.builder.link({ text: ref.reference, url: ref.link });
+            if (ref.type) {
+              this.builder.text(` (${ref.type})`);
+            }
+            this.builder.paragraph('');
+          } else {
+            this.builder.text(`* ${ref.reference}`);
+            if (ref.type) {
+              this.builder.text(` (${ref.type})`);
+            }
+            this.builder.paragraph('');
           }
-          this.builder.paragraph('');
-        } else {
-          this.builder.text(`* ${ref.reference}`);
-          if (ref.type) {
-            this.builder.text(` (${ref.type})`);
-          }
-          this.builder.paragraph('');
         }
-      });
+      );
     }
   }
 

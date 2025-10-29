@@ -67,7 +67,8 @@ describe('ADRConfluencePublisherService', () => {
       expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
         '123456789',
         expect.stringContaining('Test ADR'),
-        expect.stringContaining('ADR-2025-001')
+        expect.stringContaining('ADR-2025-001'),
+        'wiki'
       );
     });
 
