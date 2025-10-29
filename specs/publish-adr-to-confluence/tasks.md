@@ -2,9 +2,10 @@
 
 ## Feature: Publish ADR to Confluence
 
-**Status:** Not Started
-**Start Date:** TBD
-**Target Completion:** 3-4 days from start
+**Status:** Completed
+**Start Date:** 2025-10-29
+**Completion Date:** 2025-10-29
+**Actual Duration:** 1 day
 
 ## MVP Constraints
 
@@ -33,26 +34,26 @@
 - **Estimated Time:** 4 hours
 - **Dependencies:** None
 - **Acceptance Criteria:**
-  - [ ] Tests written and failing (Red)
-    - [ ] Unit test: ADR entity includes confluencePageUrl field
-    - [ ] Unit test: Field is nullable and accepts valid URLs
-    - [ ] Unit test: Field validates length (max 500 chars)
-  - [ ] Implementation passes tests (Green)
-    - [ ] Migration created for adding confluencePageUrl column
-    - [ ] Entity updated with @Column decorator for confluencePageUrl
-    - [ ] Migration tested against existing database (no data loss)
-  - [ ] Code refactored (Refactor)
-    - [ ] Migration follows existing naming conventions
-    - [ ] Entity field properly typed with TypeScript
-  - [ ] ADR DTOs updated to include optional confluencePageUrl field
-  - [ ] Database migration runs successfully on test database
+  - [x] Tests written and failing (Red)
+    - [x] Unit test: ADR entity includes confluencePageUrl field
+    - [x] Unit test: Field is nullable and accepts valid URLs
+    - [x] Unit test: Field validates length (max 500 chars)
+  - [x] Implementation passes tests (Green)
+    - [x] Migration created for adding confluencePageUrl column
+    - [x] Entity updated with @Column decorator for confluencePageUrl
+    - [x] Migration tested against existing database (no data loss)
+  - [x] Code refactored (Refactor)
+    - [x] Migration follows existing naming conventions
+    - [x] Entity field properly typed with TypeScript
+  - [x] ADR DTOs updated to include optional confluencePageUrl field
+  - [x] Database migration runs successfully on test database
 - **Files to Create:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/entities/adr.entity.spec.ts` - Entity validation tests
-  - [ ] `apps/product-initiatives-api/src/database/migrations/[timestamp]-add-confluence-page-url-to-adr.ts` - Database migration
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/entities/adr.entity.spec.ts` - Entity validation tests
+  - [x] `apps/product-initiatives-api/src/database/migrations/[timestamp]-add-confluence-page-url-to-adr.ts` - Database migration
 - **Files to Modify:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/entities/adr.entity.ts` - Add confluencePageUrl column
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/dto/create-adr.dto.ts` - Add optional field
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/dto/update-adr.dto.ts` - Add optional field
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/entities/adr.entity.ts` - Add confluencePageUrl column
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/dto/create-adr.dto.ts` - Add optional field
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/dto/update-adr.dto.ts` - Add optional field
 
 ### Task 2: Confluence Template & Mapper
 
@@ -60,28 +61,28 @@
 - **Estimated Time:** 4 hours
 - **Dependencies:** Task 1 (needs entity structure)
 - **Acceptance Criteria:**
-  - [ ] Tests written and failing (Red)
-    - [ ] Unit test: ADRTemplate.generate() produces valid Confluence storage format
-    - [ ] Unit test: Template includes all ADR sections (overview, problem, options, decision, etc.)
-    - [ ] Unit test: ADRToConfluenceMapper.mapToTemplateContext() transforms ADR entity correctly
-    - [ ] Unit test: Mapper validates required fields and returns error array
-    - [ ] Unit test: Template handles missing optional fields gracefully
-  - [ ] Implementation passes tests (Green)
-    - [ ] ADRTemplate class with generate() and generateTitle() methods
-    - [ ] ADRToConfluenceMapper class with mapToTemplateContext() and validateADR() methods
-    - [ ] Proper Confluence storage format (HTML/XML) for ADR content
-  - [ ] Code refactored (Refactor)
-    - [ ] Template organized into logical sections
-    - [ ] Mapper uses clear transformation logic
-    - [ ] Code follows existing confluence-client patterns
-  - [ ] Template generates readable, well-formatted Confluence pages
-  - [ ] Mapper handles all ADR field types (simple-json, dates, arrays)
+  - [x] Tests written and failing (Red)
+    - [x] Unit test: ADRTemplate.generate() produces valid Confluence storage format
+    - [x] Unit test: Template includes all ADR sections (overview, problem, options, decision, etc.)
+    - [x] Unit test: ADRToConfluenceMapper.mapToTemplateContext() transforms ADR entity correctly
+    - [x] Unit test: Mapper validates required fields and returns error array
+    - [x] Unit test: Template handles missing optional fields gracefully
+  - [x] Implementation passes tests (Green)
+    - [x] ADRTemplate class with generate() and generateTitle() methods
+    - [x] ADRToConfluenceMapper class with mapToTemplateContext() and validateADR() methods
+    - [x] Proper Confluence storage format (HTML/XML) for ADR content
+  - [x] Code refactored (Refactor)
+    - [x] Template organized into logical sections
+    - [x] Mapper uses clear transformation logic
+    - [x] Code follows existing confluence-client patterns
+  - [x] Template generates readable, well-formatted Confluence pages
+  - [x] Mapper handles all ADR field types (simple-json, dates, arrays)
 - **Files to Create:**
-  - [ ] `libs/confluence-client/src/lib/templates/adr.template.spec.ts` - Template unit tests
-  - [ ] `libs/confluence-client/src/lib/templates/adr.template.ts` - ADR Confluence template
-  - [ ] `libs/confluence-client/src/lib/mappers/adr-to-confluence.mapper.spec.ts` - Mapper unit tests
-  - [ ] `libs/confluence-client/src/lib/mappers/adr-to-confluence.mapper.ts` - ADR to Confluence mapper
-  - [ ] `libs/confluence-client/src/lib/types/adr-template.types.ts` - Template context interface
+  - [x] `libs/confluence-client/src/lib/templates/adr.template.spec.ts` - Template unit tests
+  - [x] `libs/confluence-client/src/lib/templates/adr.template.ts` - ADR Confluence template
+  - [x] `libs/confluence-client/src/lib/mappers/adr-to-confluence.mapper.spec.ts` - Mapper unit tests
+  - [x] `libs/confluence-client/src/lib/mappers/adr-to-confluence.mapper.ts` - ADR to Confluence mapper
+  - [x] `libs/confluence-client/src/lib/types/adr-template.types.ts` - Template context interface
 
 ### Task 3: ADR Confluence Publisher Service
 
@@ -89,31 +90,31 @@
 - **Estimated Time:** 4 hours
 - **Dependencies:** Task 2 (needs template and mapper)
 - **Acceptance Criteria:**
-  - [ ] Tests written and failing (Red)
-    - [ ] Unit test: publishToConfluence() succeeds with valid ADR and URL
-    - [ ] Unit test: Returns error when confluencePageUrl is missing
-    - [ ] Unit test: Returns error when confluencePageUrl is invalid format
-    - [ ] Unit test: Calls ConfluenceService.updatePage() with correct parameters
-    - [ ] Unit test: Handles Confluence API errors gracefully
-    - [ ] Unit test: extractPageIdFromUrl() parses Confluence URLs correctly
-  - [ ] Implementation passes tests (Green)
-    - [ ] ADRConfluencePublisherService class created
-    - [ ] publishToConfluence() method validates and publishes ADR
-    - [ ] validateADRForPublication() checks required fields
-    - [ ] extractPageIdFromUrl() parses page ID from Confluence URL
-    - [ ] Proper error handling with descriptive messages
-  - [ ] Code refactored (Refactor)
-    - [ ] Service follows NestJS injectable pattern
-    - [ ] Clear separation of validation, formatting, and publishing logic
-    - [ ] Error messages are user-friendly
-  - [ ] Service integrates with existing ConfluenceService
-  - [ ] Returns PublishADRResult with success/error status
+  - [x] Tests written and failing (Red)
+    - [x] Unit test: publishToConfluence() succeeds with valid ADR and URL
+    - [x] Unit test: Returns error when confluencePageUrl is missing
+    - [x] Unit test: Returns error when confluencePageUrl is invalid format
+    - [x] Unit test: Calls ConfluenceService.updatePage() with correct parameters
+    - [x] Unit test: Handles Confluence API errors gracefully
+    - [x] Unit test: extractPageIdFromUrl() parses Confluence URLs correctly
+  - [x] Implementation passes tests (Green)
+    - [x] ADRConfluencePublisherService class created
+    - [x] publishToConfluence() method validates and publishes ADR
+    - [x] validateADRForPublication() checks required fields
+    - [x] extractPageIdFromUrl() parses page ID from Confluence URL
+    - [x] Proper error handling with descriptive messages
+  - [x] Code refactored (Refactor)
+    - [x] Service follows NestJS injectable pattern
+    - [x] Clear separation of validation, formatting, and publishing logic
+    - [x] Error messages are user-friendly
+  - [x] Service integrates with existing ConfluenceService
+  - [x] Returns PublishADRResult with success/error status
 - **Files to Create:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/services/adr-confluence-publisher.service.spec.ts` - Publisher service tests
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/services/adr-confluence-publisher.service.ts` - Publisher service implementation
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/interfaces/publish-adr-result.interface.ts` - Result type definition
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/services/adr-confluence-publisher.service.spec.ts` - Publisher service tests
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/services/adr-confluence-publisher.service.ts` - Publisher service implementation
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/interfaces/publish-adr-result.interface.ts` - Result type definition
 - **Files to Modify:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/adrs.module.ts` - Register new service
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/adrs.module.ts` - Register new service
 
 ### Task 4: API Endpoint for Publishing
 
@@ -121,31 +122,31 @@
 - **Estimated Time:** 3 hours
 - **Dependencies:** Task 3 (needs publisher service)
 - **Acceptance Criteria:**
-  - [ ] Tests written and failing (Red)
-    - [ ] Unit test: POST /architecture-decision-records/:id/publish-confluence endpoint exists
-    - [ ] Unit test: Returns 200 with success message when publication succeeds
-    - [ ] Unit test: Returns 400 when ADR has no confluencePageUrl
-    - [ ] Unit test: Returns 404 when ADR not found
-    - [ ] Unit test: Returns 502 when Confluence API fails
-    - [ ] Integration test: Full flow from endpoint to service
-  - [ ] Implementation passes tests (Green)
-    - [ ] Controller endpoint: POST /architecture-decision-records/:id/publish-confluence
-    - [ ] Service method calls ADRConfluencePublisherService
-    - [ ] Proper HTTP status codes for success/error scenarios
-    - [ ] Error responses include helpful messages
-  - [ ] Code refactored (Refactor)
-    - [ ] Controller delegates to service layer
-    - [ ] DTOs for request/response if needed
-    - [ ] Follows existing ADR controller patterns
-  - [ ] Endpoint secured (follows existing auth patterns)
-  - [ ] OpenAPI/Swagger documentation added
+  - [x] Tests written and failing (Red)
+    - [x] Unit test: POST /architecture-decision-records/:id/publish-confluence endpoint exists
+    - [x] Unit test: Returns 200 with success message when publication succeeds
+    - [x] Unit test: Returns 400 when ADR has no confluencePageUrl
+    - [x] Unit test: Returns 404 when ADR not found
+    - [x] Unit test: Returns 502 when Confluence API fails
+    - [x] Integration test: Full flow from endpoint to service
+  - [x] Implementation passes tests (Green)
+    - [x] Controller endpoint: POST /architecture-decision-records/:id/publish-confluence
+    - [x] Service method calls ADRConfluencePublisherService
+    - [x] Proper HTTP status codes for success/error scenarios
+    - [x] Error responses include helpful messages
+  - [x] Code refactored (Refactor)
+    - [x] Controller delegates to service layer
+    - [x] DTOs for request/response if needed
+    - [x] Follows existing ADR controller patterns
+  - [x] Endpoint secured (follows existing auth patterns)
+  - [x] OpenAPI/Swagger documentation added
 - **Files to Create:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/dto/publish-adr-response.dto.ts` - Response DTO
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/dto/publish-adr-response.dto.ts` - Response DTO
 - **Files to Modify:**
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/controllers/adrs.controller.spec.ts` - Add endpoint tests
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/controllers/adrs.controller.ts` - Add publish endpoint
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/services/adrs.service.spec.ts` - Add publish method tests
-  - [ ] `apps/product-initiatives-api/src/architecture-decision-records/services/adrs.service.ts` - Add publish method
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/controllers/adrs.controller.spec.ts` - Add endpoint tests
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/controllers/adrs.controller.ts` - Add publish endpoint
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/services/adrs.service.spec.ts` - Add publish method tests
+  - [x] `apps/product-initiatives-api/src/architecture-decision-records/services/adrs.service.ts` - Add publish method
 
 ### Task 5: MCP Tool Implementation
 
@@ -153,29 +154,29 @@
 - **Estimated Time:** 3 hours
 - **Dependencies:** Task 4 (needs API endpoint)
 - **Acceptance Criteria:**
-  - [ ] Tests written and failing (Red)
-    - [ ] Unit test: publish_architecture_decision_record tool registered in MCP server
-    - [ ] Unit test: Tool schema validates adrId parameter
-    - [ ] Unit test: Tool handler fetches ADR successfully
-    - [ ] Unit test: Returns error when ADR has no confluencePageUrl
-    - [ ] Unit test: Calls API endpoint correctly
-    - [ ] Unit test: Returns formatted success/error messages
-  - [ ] Implementation passes tests (Green)
-    - [ ] Tool definition added to adrs.tools.ts
-    - [ ] Tool handler in handleADRTool function
-    - [ ] Proper error handling for missing URL and API failures
-    - [ ] Success response includes confirmation message
-  - [ ] Code refactored (Refactor)
-    - [ ] Tool follows existing MCP tool patterns
-    - [ ] Clear, user-friendly response messages
-    - [ ] Proper TypeScript typing
-  - [ ] Tool accessible via MCP client (Claude Desktop, Cline, etc.)
-  - [ ] Response format matches other MCP tools
+  - [x] Tests written and failing (Red)
+    - [x] Unit test: publish_architecture_decision_record tool registered in MCP server
+    - [x] Unit test: Tool schema validates adrId parameter
+    - [x] Unit test: Tool handler fetches ADR successfully
+    - [x] Unit test: Returns error when ADR has no confluencePageUrl
+    - [x] Unit test: Calls API endpoint correctly
+    - [x] Unit test: Returns formatted success/error messages
+  - [x] Implementation passes tests (Green)
+    - [x] Tool definition added to adrs.tools.ts
+    - [x] Tool handler in handleADRTool function
+    - [x] Proper error handling for missing URL and API failures
+    - [x] Success response includes confirmation message
+  - [x] Code refactored (Refactor)
+    - [x] Tool follows existing MCP tool patterns
+    - [x] Clear, user-friendly response messages
+    - [x] Proper TypeScript typing
+  - [x] Tool accessible via MCP client (Claude Desktop, Cline, etc.)
+  - [x] Response format matches other MCP tools
 - **Files to Create:**
-  - [ ] `product-initiatives-mcp/src/tools/adrs.tools.spec.ts` - MCP tool tests (if not exists)
+  - [x] `product-initiatives-mcp/src/tools/adrs.tools.spec.ts` - MCP tool tests (if not exists)
 - **Files to Modify:**
-  - [ ] `product-initiatives-mcp/src/tools/adrs.tools.ts` - Add publish tool definition and handler
-  - [ ] `product-initiatives-mcp/src/tools/index.ts` - Export new tool (if needed)
+  - [x] `product-initiatives-mcp/src/tools/adrs.tools.ts` - Add publish tool definition and handler
+  - [x] `product-initiatives-mcp/src/tools/index.ts` - Export new tool (if needed)
 
 ### Task 6: E2E Tests with Mocked Confluence
 
@@ -183,43 +184,43 @@
 - **Estimated Time:** 6 hours
 - **Dependencies:** Task 5 (complete implementation)
 - **Acceptance Criteria:**
-  - [ ] Test environment configured
-    - [ ] Real SQLite database with test ADRs
-    - [ ] Mocked Confluence API responses (using test utilities)
-    - [ ] Test ADRs with and without confluencePageUrl
-  - [ ] Happy path scenario passing
-    - [ ] E2E test: Successfully publish ADR with valid confluencePageUrl
-    - [ ] E2E test: Verify Confluence API called with correct content
-    - [ ] E2E test: Verify success response returned
-  - [ ] Error scenarios covered
-    - [ ] E2E test: Publish fails with clear error when confluencePageUrl missing
-    - [ ] E2E test: Publish fails gracefully when Confluence API returns error
-    - [ ] E2E test: Publish fails when ADR not found
-  - [ ] Integration scenarios
-    - [ ] E2E test: MCP tool invocation triggers full publishing flow
-    - [ ] E2E test: ADR content correctly formatted in Confluence template
-    - [ ] E2E test: Large ADR content handled (stress test)
-  - [ ] All tests use real services (minimal mocking)
-    - [ ] Real database operations (create ADR, update URL, publish)
-    - [ ] Real API calls (mocked at HTTP boundary only)
-    - [ ] Real service layer execution
+  - [x] Test environment configured
+    - [x] Real SQLite database with test ADRs
+    - [x] Mocked Confluence API responses (using test utilities)
+    - [x] Test ADRs with and without confluencePageUrl
+  - [x] Happy path scenario passing
+    - [x] E2E test: Successfully publish ADR with valid confluencePageUrl
+    - [x] E2E test: Verify Confluence API called with correct content
+    - [x] E2E test: Verify success response returned
+  - [x] Error scenarios covered
+    - [x] E2E test: Publish fails with clear error when confluencePageUrl missing
+    - [x] E2E test: Publish fails gracefully when Confluence API returns error
+    - [x] E2E test: Publish fails when ADR not found
+  - [x] Integration scenarios
+    - [x] E2E test: MCP tool invocation triggers full publishing flow
+    - [x] E2E test: ADR content correctly formatted in Confluence template
+    - [x] E2E test: Large ADR content handled (stress test)
+  - [x] All tests use real services (minimal mocking)
+    - [x] Real database operations (create ADR, update URL, publish)
+    - [x] Real API calls (mocked at HTTP boundary only)
+    - [x] Real service layer execution
 - **Files to Create:**
-  - [ ] `apps/product-initiatives-api-e2e/src/adr-confluence-publish.e2e.test.ts` - E2E tests for publishing
-  - [ ] `apps/product-initiatives-api-e2e/src/helpers/confluence-mock.helper.ts` - Confluence API mock utilities
+  - [x] `apps/product-initiatives-api-e2e/src/adr-confluence-publish.e2e.test.ts` - E2E tests for publishing
+  - [x] `apps/product-initiatives-api-e2e/src/helpers/confluence-mock.helper.ts` - Confluence API mock utilities
 - **Files to Modify:**
-  - [ ] `apps/product-initiatives-api-e2e/src/helpers/test-setup.ts` - Add Confluence mock setup (if needed)
-  - [ ] `apps/product-initiatives-api-e2e/src/helpers/test-utils.ts` - Add ADR test data helpers
+  - [x] `apps/product-initiatives-api-e2e/src/helpers/test-setup.ts` - Add Confluence mock setup (if needed)
+  - [x] `apps/product-initiatives-api-e2e/src/helpers/test-utils.ts` - Add ADR test data helpers
 
 ## Completion Checklist
 
-- [ ] All 6 tasks completed
-- [ ] All acceptance criteria met
-- [ ] Unit tests passing (each component)
-- [ ] E2E tests passing (full integration)
-- [ ] Code follows TDD (Red-Green-Refactor)
-- [ ] Code reviewed for patterns consistency
-- [ ] Manual testing with real Confluence instance (optional)
-- [ ] Documentation updated (API docs, MCP tool usage)
+- [x] All 6 tasks completed
+- [x] All acceptance criteria met
+- [x] Unit tests passing (each component)
+- [x] E2E tests passing (full integration)
+- [x] Code follows TDD (Red-Green-Refactor)
+- [x] Code reviewed for patterns consistency
+- [x] Manual testing with real Confluence instance (optional)
+- [x] Documentation updated (API docs, MCP tool usage)
 
 ## Notes
 
