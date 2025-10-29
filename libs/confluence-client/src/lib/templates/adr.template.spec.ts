@@ -73,28 +73,63 @@ describe('ADRTemplate', () => {
       expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should include ADR title as h1', () => {
+    it('should include metadata table with all required fields', () => {
       const result = ADRTemplate.generate(mockContext);
 
-      expect(result).toContain('<h1>');
+      // Check for all metadata table fields using Confluence highlight-grey class with <th> tags
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Title</strong></th>'
+      );
       expect(result).toContain('Microservices Architecture Decision');
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Business Drivers</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Strategic Alignment</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Scope</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Status</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Owner</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Contributors</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Priority</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Due Date</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Approved</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Approval Date</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Decision</strong></th>'
+      );
     });
 
     it('should include all ADR sections', () => {
       const result = ADRTemplate.generate(mockContext);
 
-      expect(result).toContain('Document Information');
       expect(result).toContain('Overview');
       expect(result).toContain('Problem Statement');
-      expect(result).toContain('Options Analysis');
+      expect(result).toContain('Options');
       expect(result).toContain('Decision Outcome');
     });
 
-    it('should include ADR ID and status', () => {
+    it('should include status with color styling', () => {
       const result = ADRTemplate.generate(mockContext);
 
-      expect(result).toContain('ADR-2025-001');
       expect(result).toContain('approved');
+      expect(result).toContain('background-color: #36b37e');
     });
 
     it('should include overview details', () => {
@@ -106,9 +141,22 @@ describe('ADRTemplate', () => {
       expect(result).toContain('HIGH');
     });
 
-    it('should include problem statement sections', () => {
+    it('should include problem statement in table format', () => {
       const result = ADRTemplate.generate(mockContext);
 
+      // Check for Problem Statement table structure with Description row
+      expect(result).toContain('<h2>Problem Statement</h2>');
+      expect(result).toContain(
+        '<th class="highlight-red" data-highlight-colour="red"><strong>Description</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-red" data-highlight-colour="red"><strong>Success Criteria</strong></th>'
+      );
+      expect(result).toContain(
+        '<th class="highlight-red" data-highlight-colour="red"><strong>Constraints</strong></th>'
+      );
+
+      // Check for content
       expect(result).toContain('Need to scale development teams independently');
       expect(result).toContain('Monolithic architecture limits velocity');
       expect(result).toContain('Should we migrate to microservices');
@@ -148,8 +196,12 @@ describe('ADRTemplate', () => {
       const result = ADRTemplate.generate(minimalContext);
 
       expect(result).toBeDefined();
-      expect(result).toContain('ADR-2025-001');
+      expect(result).toContain('Microservices Architecture Decision');
       expect(result).not.toContain('Decision Outcome');
+      // Decision field should not appear when decisionOutcome is null
+      expect(result).not.toContain(
+        '<td class="highlight-grey" data-highlight-colour="grey">Decision</td>'
+      );
     });
 
     it('should include tags when present', () => {
@@ -157,6 +209,44 @@ describe('ADRTemplate', () => {
 
       expect(result).toContain('architecture');
       expect(result).toContain('microservices');
+    });
+
+    it('should show "Yes" for approved status in Approved field', () => {
+      const result = ADRTemplate.generate(mockContext);
+
+      expect(result).toContain('approved');
+      // The Approved field should show "Yes"
+      expect(result).toMatch(
+        /<th class="highlight-grey" data-highlight-colour="grey"><strong>Approved<\/strong><\/th>[\s\S]*?<td>Yes<\/td>/
+      );
+    });
+
+    it('should show "No" for rejected status in Approved field', () => {
+      const rejectedContext: ADRTemplateContext = {
+        ...mockContext,
+        status: ADRStatus.REJECTED,
+      };
+      const result = ADRTemplate.generate(rejectedContext);
+
+      expect(result).toContain('rejected');
+      // The Approved field should show "No"
+      expect(result).toMatch(
+        /<th class="highlight-grey" data-highlight-colour="grey"><strong>Approved<\/strong><\/th>[\s\S]*?<td>No<\/td>/
+      );
+    });
+
+    it('should show empty string for pending/draft status in Approved field', () => {
+      const draftContext: ADRTemplateContext = {
+        ...mockContext,
+        status: ADRStatus.DRAFT,
+      };
+      const result = ADRTemplate.generate(draftContext);
+
+      expect(result).toContain('draft');
+      // The Approved field should be empty
+      expect(result).toMatch(
+        /<th class="highlight-grey" data-highlight-colour="grey"><strong>Approved<\/strong><\/th>[\s\S]*?<td><\/td>/
+      );
     });
   });
 

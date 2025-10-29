@@ -7,7 +7,7 @@ export class ADRTemplate {
 
   static generate(context: ADRTemplateContext): string {
     const {
-      adrId,
+      // adrId,
       title,
       status,
       overview,
@@ -18,66 +18,90 @@ export class ADRTemplate {
       implementationPlan,
       relatedInformation,
       tags,
-      decisionDate,
-      supersededBy,
-      updatedAt,
+      // decisionDate,
+      // supersededBy,
+      // updatedAt,
     } = context;
 
-    let content = `<h1>${title}</h1>`;
+    let content = ``;
 
-    // Document Information Section
+    // Helper function to format arrays or return empty string
+    const formatArrayOrEmpty = (arr?: string[]): string => {
+      if (!arr || arr.length === 0) return '';
+      return arr.join(', ');
+    };
+
+    // Helper function to determine approval status
+    const getApprovalStatus = (status: string): string => {
+      if (status === 'approved') return 'Yes';
+      if (status === 'rejected') return 'No';
+      return ''; // Pending or other statuses
+    };
+
+    // Comprehensive Metadata Table at Top
     content += `
-<h2>Document Information</h2>
 <table class="wrapped">
   <colgroup>
-    <col style="width: 200px;" />
+    <col style="width: 75px;" />
     <col />
   </colgroup>
   <tbody>
     <tr>
-      <td><strong>ADR ID</strong></td>
-      <td>${adrId}</td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Title</strong></th>
+      <td>${title}</td>
     </tr>
     <tr>
-      <td><strong>Status</strong></td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Overview</strong></th>
+      <td>${overview.description}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Business Drivers</strong></th>
+      <td>${formatArrayOrEmpty(overview.businessDrivers)}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Strategic Alignment</strong></th>
+      <td>${formatArrayOrEmpty(overview.strategicAlignment)}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Scope</strong></th>
+      <td>${overview.scope || ''}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Status</strong></th>
       <td><span style="background-color: ${this.getStatusColor(
         status
       )}; padding: 2px 6px; border-radius: 3px;">${status}</span></td>
     </tr>
     <tr>
-      <td><strong>Owner</strong></td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Owner</strong></th>
       <td>${overview.owner}</td>
     </tr>
     <tr>
-      <td><strong>Priority</strong></td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Contributors</strong></th>
+      <td>${formatArrayOrEmpty(overview.contributors)}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Priority</strong></th>
       <td>${overview.priority}</td>
     </tr>
     <tr>
-      <td><strong>Last Updated</strong></td>
-      <td>${updatedAt.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })}</td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Due Date</strong></th>
+      <td>${overview.dueDate || ''}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Approved</strong></th>
+      <td>${getApprovalStatus(status)}</td>
+    </tr>
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Approval Date</strong></th>
+      <td>${overview.approvalDate || ''}</td>
     </tr>`;
 
-    if (decisionDate) {
+    if (decisionOutcome?.selectedOption) {
       content += `
     <tr>
-      <td><strong>Decision Date</strong></td>
-      <td>${decisionDate.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })}</td>
-    </tr>`;
-    }
-
-    if (supersededBy) {
-      content += `
-    <tr>
-      <td><strong>Superseded By</strong></td>
-      <td>${supersededBy}</td>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>Decision</strong></th>
+      <td>${decisionOutcome.selectedOption}</td>
     </tr>`;
     }
 
@@ -85,135 +109,80 @@ export class ADRTemplate {
   </tbody>
 </table>`;
 
-    // Overview Section
-    content += `
-<h2>Overview</h2>
-<div class="panel" style="background-color: #f4f5f7; padding: 10px; border-left: 3px solid #0052CC;">
-  <p>${overview.description}</p>
-</div>
+    // Helper function to format success criteria or constraints
+    const formatCriteriaOrConstraints = (
+      data: Record<string, string | string[]>
+    ): string => {
+      if (!data || Object.keys(data).length === 0) return '';
 
-<h3>Business Drivers</h3>
-<ul>
-${overview.businessDrivers.map(driver => `  <li>${driver}</li>`).join('\n')}
-</ul>
+      const items = Object.entries(data)
+        .map(([key, value]) => {
+          const label = key.charAt(0).toUpperCase() + key.slice(1);
+          if (Array.isArray(value)) {
+            return `<strong>${label}:</strong><ul>${value
+              .map(item => `<li>${item}</li>`)
+              .join('')}</ul>`;
+          }
+          return `<strong>${label}:</strong> ${value}`;
+        })
+        .join('<br/>');
 
-<h3>Strategic Alignment</h3>
-<ul>
-${overview.strategicAlignment
-  .map(alignment => `  <li>${alignment}</li>`)
-  .join('\n')}
-</ul>`;
-
-    if (overview.scope) {
-      content += `
-<h3>Scope</h3>
-<p>${overview.scope}</p>`;
-    }
-
-    if (overview.contributors && overview.contributors.length > 0) {
-      content += `
-<h3>Contributors</h3>
-<ul>
-${overview.contributors
-  .map(contributor => `  <li>${contributor}</li>`)
-  .join('\n')}
-</ul>`;
-    }
+      return items;
+    };
 
     // Problem Statement Section
     content += `
 <h2>Problem Statement</h2>
-
-<h3>Need</h3>
-<p>${problemStatement.need}</p>
-
-<h3>Challenge</h3>
-<p>${problemStatement.challenge}</p>
-
-<h3>Decision Required</h3>
-<p>${problemStatement.decisionRequired}</p>`;
-
-    // Success Criteria
-    if (problemStatement.successCriteria) {
-      const successCriteria = problemStatement.successCriteria as Record<
-        string,
-        string | string[]
-      >;
-      const hasCriteria = Object.keys(successCriteria).length > 0;
-
-      if (hasCriteria) {
-        content += `
-<h3>Success Criteria</h3>
 <table class="wrapped">
   <colgroup>
-    <col style="width: 200px;" />
+    <col style="width: 75px;" />
     <col />
   </colgroup>
-  <tbody>`;
-
-        Object.entries(successCriteria).forEach(([key, value]) => {
-          const label = key.charAt(0).toUpperCase() + key.slice(1);
-          const displayValue = Array.isArray(value)
-            ? value.map(item => `<li>${item}</li>`).join('')
-            : value;
-
-          content += `
+  <tbody>
     <tr>
-      <td><strong>${label}</strong></td>
-      <td>${
-        Array.isArray(value) ? `<ul>${displayValue}</ul>` : displayValue
-      }</td>
+      <th class="highlight-red" data-highlight-colour="red"><strong>Description</strong></th>
+      <td>
+        <strong>Need:</strong> ${problemStatement.need}<br/>
+<strong>Challenge:</strong> ${problemStatement.challenge}<br/>
+<strong>Decision:</strong> ${problemStatement.decisionRequired}<br/>
+      </td>
     </tr>`;
-        });
 
-        content += `
-  </tbody>
-</table>`;
-      }
+    // Success Criteria row
+    const successCriteria = problemStatement.successCriteria as Record<
+      string,
+      string | string[]
+    >;
+    const successCriteriaContent = formatCriteriaOrConstraints(successCriteria);
+    if (successCriteriaContent) {
+      content += `
+    <tr>
+      <th class="highlight-red" data-highlight-colour="red"><strong>Success Criteria</strong></th>
+      <td>${successCriteriaContent}</td>
+    </tr>`;
     }
 
-    // Constraints
-    if (problemStatement.constraints) {
-      const constraints = problemStatement.constraints as Record<
-        string,
-        string | string[]
-      >;
-      const hasConstraints = Object.keys(constraints).length > 0;
-
-      if (hasConstraints) {
-        content += `
-<h3>Constraints</h3>
-<table class="wrapped">
-  <colgroup>
-    <col style="width: 200px;" />
-    <col />
-  </colgroup>
-  <tbody>`;
-
-        Object.entries(constraints).forEach(([key, value]) => {
-          const label = key.charAt(0).toUpperCase() + key.slice(1);
-          const displayValue = Array.isArray(value)
-            ? value.map(item => `<li>${item}</li>`).join('')
-            : value;
-
-          content += `
+    // Constraints row
+    const constraints = problemStatement.constraints as Record<
+      string,
+      string | string[]
+    >;
+    const constraintsContent = formatCriteriaOrConstraints(constraints);
+    if (constraintsContent) {
+      content += `
     <tr>
-      <td><strong>${label}</strong></td>
-      <td>${
-        Array.isArray(value) ? `<ul>${displayValue}</ul>` : displayValue
-      }</td>
+      <th class="highlight-red" data-highlight-colour="red"><strong>Constraints</strong></th>
+      <td>${constraintsContent}</td>
     </tr>`;
-        });
+    }
 
-        content += `
+    content += `
   </tbody>
 </table>`;
-      }
-    }
 
     // Options Analysis Section
     content += `
-<h2>Options Analysis</h2>`;
+<h2>Options</h2>`;
 
     options.forEach((option, index) => {
       content += `
@@ -230,18 +199,21 @@ ${overview.contributors
 
       content += `
 <h4>Key Benefits</h4>
-<ul>
 ${option.keyBenefits
-  .map(benefit => `  <li style="color: green;">✓ ${benefit}</li>`)
+  .map(
+    benefit =>
+      `<strong><span style="color: #228B22;">✓</span></strong> ${benefit}</br>`
+  )
   .join('\n')}
-</ul>
 
 <h4>Key Risks</h4>
-<ul>
 ${option.keyRisks
-  .map(risk => `  <li style="color: red;">⚠ ${risk}</li>`)
+  .map(
+    risk =>
+      `<strong><span style="color: #DCDFE4;">⚠</span></strong> ${risk}</br>`
+  )
   .join('\n')}
-</ul>`;
+`;
     });
 
     // Decision Outcome Section

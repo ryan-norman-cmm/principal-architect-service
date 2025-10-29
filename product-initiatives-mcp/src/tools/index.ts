@@ -155,7 +155,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'get_architecture_decision_records' ||
     name === 'update_architecture_decision_records' ||
     name === 'search_architecture_decision_records' ||
-    name === 'delete_architecture_decision_records'
+    name === 'delete_architecture_decision_records' ||
+    name === 'publish_architecture_decision_record'
   ) {
     return handleADRsToolCall(name, args);
   }
