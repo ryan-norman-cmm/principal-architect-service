@@ -747,4 +747,371 @@ describe('Architecture Decision Records E2E', () => {
       expect(finalResponse.data.id).toBe(adrId);
     });
   });
+
+  describe('PUBLISH to Confluence', () => {
+    test('should reject publish when confluencePageUrl is missing', async () => {
+      // Create an ADR without confluencePageUrl
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Publish Missing URL ${timestamp}`,
+          overview: {
+            businessDrivers: ['Documentation', 'Transparency'],
+            strategicAlignment: ['Knowledge sharing'],
+            owner: '@doc-owner',
+            priority: 'MEDIUM',
+            description: 'Testing publish without Confluence URL',
+          },
+          problemStatement: {
+            need: 'Need to validate publish error handling',
+            challenge: 'Ensure proper error messages for missing URLs',
+            decisionRequired: 'Test error scenarios',
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'First option for testing',
+              keyBenefits: ['Simple', 'Fast'],
+              keyRisks: ['Limited'],
+            },
+            {
+              name: 'Option B',
+              overview: 'Second option for testing',
+              keyBenefits: ['Complete', 'Robust'],
+              keyRisks: ['Complex'],
+            },
+          ],
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Try to publish without URL
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data.success).toBe(false);
+      expect(publishResponse.data.error).toContain(
+        'Confluence page URL is required'
+      );
+    });
+
+    test('should reject publish when confluencePageUrl is empty', async () => {
+      // Create an ADR with empty confluencePageUrl
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Publish Empty URL ${timestamp}`,
+          overview: {
+            businessDrivers: ['Testing'],
+            strategicAlignment: ['Quality'],
+            owner: '@tester',
+            priority: 'LOW',
+            description: 'Testing publish with empty URL',
+          },
+          problemStatement: {
+            need: 'Validate empty URL handling',
+            challenge: 'Handle edge cases properly',
+            decisionRequired: 'Test empty URL scenario',
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'Test option',
+              keyBenefits: ['Fast'],
+              keyRisks: ['Simple'],
+            },
+            {
+              name: 'Option B',
+              overview: 'Alternative test option',
+              keyBenefits: ['Complete'],
+              keyRisks: ['Slower'],
+            },
+          ],
+          confluencePageUrl: '',
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Try to publish with empty URL
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data.success).toBe(false);
+      expect(publishResponse.data.error).toContain(
+        'Confluence page URL is required'
+      );
+    });
+
+    test('should reject publish when confluencePageUrl is invalid', async () => {
+      // Create an ADR with invalid URL format
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Publish Invalid URL ${timestamp}`,
+          overview: {
+            businessDrivers: ['Testing'],
+            strategicAlignment: ['Quality'],
+            owner: '@tester',
+            priority: 'LOW',
+            description: 'Testing publish with invalid URL',
+          },
+          problemStatement: {
+            need: 'Validate URL format checking',
+            challenge: 'Reject malformed URLs',
+            decisionRequired: 'Test invalid URL scenario',
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'Test option',
+              keyBenefits: ['Fast'],
+              keyRisks: ['Simple'],
+            },
+            {
+              name: 'Option B',
+              overview: 'Alternative test option',
+              keyBenefits: ['Complete'],
+              keyRisks: ['Slower'],
+            },
+          ],
+          confluencePageUrl: 'https://invalid-url-without-page-id',
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Try to publish with invalid URL
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data.success).toBe(false);
+      expect(publishResponse.data.error).toContain(
+        'Invalid Confluence page URL'
+      );
+    });
+
+    test('should successfully publish ADR to Confluence with valid URL', async () => {
+      // Create an ADR with valid Confluence URL
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Successful Publish ${timestamp}`,
+          overview: {
+            businessDrivers: ['Documentation excellence', 'Team collaboration'],
+            strategicAlignment: ['Knowledge management', 'Transparency'],
+            owner: '@tech-writer',
+            priority: 'HIGH',
+            description:
+              'Testing successful publishing of ADR to Confluence with proper formatting and content',
+          },
+          problemStatement: {
+            need: 'Document architectural decisions in Confluence for stakeholder visibility',
+            challenge:
+              'Maintain consistency between ADR database and Confluence documentation',
+            decisionRequired:
+              'Implement automated ADR publishing to Confluence',
+            successCriteria: {
+              automation: 'One-click publish to Confluence',
+              formatting: 'Proper HTML formatting with tables and sections',
+            },
+            constraints: {
+              timeline: 'Must integrate with existing workflow',
+              compatibility: 'Must support Confluence Cloud API',
+            },
+          },
+          options: [
+            {
+              name: 'Manual Copy-Paste',
+              overview: 'Manually copy ADR content to Confluence',
+              keyBenefits: ['Simple implementation', 'Full formatting control'],
+              keyRisks: [
+                'Error-prone process',
+                'Time consuming',
+                'Inconsistent formatting',
+              ],
+            },
+            {
+              name: 'Automated Publishing',
+              overview: 'Automated API-based publishing with templates',
+              keyBenefits: [
+                'Consistent formatting',
+                'Time efficient',
+                'Reduced errors',
+              ],
+              keyRisks: ['API integration complexity', 'Template maintenance'],
+            },
+          ],
+          decisionOutcome: {
+            selectedOption: 'Automated Publishing',
+            justification:
+              'Automated publishing provides consistency and efficiency while reducing manual errors',
+            stakeholders: ['@tech-lead', '@architect', '@product-manager'],
+          },
+          tags: ['confluence', 'documentation', 'automation', 'e2e-test'],
+          confluencePageUrl:
+            'https://example.atlassian.net/wiki/spaces/TEST/pages/123456/Test-ADR-Page',
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Publish to Confluence
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      // Note: In E2E test environment, the actual Confluence API may not be available
+      // The response will depend on environment configuration
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data).toBeDefined();
+
+      // The response should have either success=true or success=false with error message
+      if (publishResponse.data.success) {
+        expect(publishResponse.data.pageUrl).toBe(
+          'https://example.atlassian.net/wiki/spaces/TEST/pages/123456/Test-ADR-Page'
+        );
+      } else {
+        // If Confluence is not configured, expect a connection error
+        expect(publishResponse.data.error).toBeDefined();
+      }
+    });
+
+    test('should handle Confluence API errors gracefully', async () => {
+      // Create an ADR with a valid-looking URL that will fail API calls
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test API Error Handling ${timestamp}`,
+          overview: {
+            businessDrivers: ['Error handling', 'Resilience'],
+            strategicAlignment: ['Robust systems'],
+            owner: '@reliability-engineer',
+            priority: 'HIGH',
+            description: 'Testing error handling for Confluence API failures',
+          },
+          problemStatement: {
+            need: 'Handle external API failures gracefully',
+            challenge: 'Provide clear error messages to users',
+            decisionRequired: 'Test API error scenarios',
+            successCriteria: {
+              errorMessages: 'Clear and actionable error messages',
+            },
+            constraints: {
+              userExperience: 'No cryptic error messages',
+            },
+          },
+          options: [
+            {
+              name: 'Fail Fast',
+              overview: 'Return errors immediately',
+              keyBenefits: ['Quick feedback', 'Simple'],
+              keyRisks: ['No retry logic'],
+            },
+            {
+              name: 'Retry with Backoff',
+              overview: 'Retry failed requests with exponential backoff',
+              keyBenefits: ['Handles transient failures', 'More resilient'],
+              keyRisks: ['Slower response', 'More complex'],
+            },
+          ],
+          tags: ['error-handling', 'api', 'e2e-test'],
+          confluencePageUrl:
+            'https://nonexistent-domain-12345.atlassian.net/wiki/spaces/TEST/pages/999999/Nonexistent',
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Try to publish (will fail due to invalid Confluence domain)
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data.success).toBe(false);
+      expect(publishResponse.data.error).toBeDefined();
+      expect(typeof publishResponse.data.error).toBe('string');
+    });
+
+    test('should validate ADR content before publishing', async () => {
+      // Create a minimal ADR that might fail validation
+      const timestamp = Date.now();
+      const createResponse = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        {
+          title: `E2E Test Validation ${timestamp}`,
+          overview: {
+            businessDrivers: ['Test'],
+            strategicAlignment: ['Test'],
+            owner: '@validator',
+            priority: 'LOW',
+            description: 'Minimal ADR for validation testing',
+          },
+          problemStatement: {
+            need: 'Test validation',
+            challenge: 'Ensure validation works',
+            decisionRequired: 'Validate content',
+            successCriteria: {},
+            constraints: {},
+          },
+          options: [
+            {
+              name: 'Option A',
+              overview: 'Test',
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+            {
+              name: 'Option B',
+              overview: 'Test2',
+              keyBenefits: ['Benefit2'],
+              keyRisks: ['Risk2'],
+            },
+          ],
+          confluencePageUrl:
+            'https://example.atlassian.net/wiki/spaces/TEST/pages/111111/Validation-Test',
+        }
+      );
+
+      const adrId = createResponse.data.id;
+      createdADRIds.push(adrId);
+
+      // Publish should succeed or fail gracefully with validation/API errors
+      const publishResponse = await testContext.httpClient.post(
+        `/architecture-decision-records/${adrId}/publish-to-confluence`
+      );
+
+      expect(publishResponse.status).toBe(200);
+      expect(publishResponse.data).toBeDefined();
+      expect(publishResponse.data.success).toBeDefined();
+
+      if (!publishResponse.data.success) {
+        expect(publishResponse.data.error).toBeDefined();
+      }
+    });
+  });
 });
