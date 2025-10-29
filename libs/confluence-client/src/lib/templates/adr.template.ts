@@ -13,6 +13,7 @@ export class ADRTemplate {
       overview,
       problemStatement,
       options,
+      evaluationCriteria,
       decisionOutcome,
       arbReview,
       implementationPlan,
@@ -179,6 +180,46 @@ export class ADRTemplate {
     content += `
   </tbody>
 </table>`;
+
+    // Evaluation Criteria Section
+    if (evaluationCriteria && Object.keys(evaluationCriteria).length > 0) {
+      content += `
+<h2>Evaluation Criteria</h2>
+<table class="wrapped">
+  <colgroup>
+    <col style="width: 75px;" />
+    <col />
+  </colgroup>
+  <tbody>`;
+
+      Object.entries(evaluationCriteria).forEach(([key, value]) => {
+        const label = key.charAt(0).toUpperCase() + key.slice(1);
+        let displayValue = '';
+
+        if (Array.isArray(value)) {
+          displayValue = `<ul>${value
+            .map(item => `<li>${item}</li>`)
+            .join('')}</ul>`;
+        } else if (typeof value === 'object' && value !== null) {
+          // Handle nested objects
+          displayValue = formatCriteriaOrConstraints(
+            value as Record<string, string | string[]>
+          );
+        } else {
+          displayValue = String(value);
+        }
+
+        content += `
+    <tr>
+      <th class="highlight-grey" data-highlight-colour="grey"><strong>${label}</strong></th>
+      <td>${displayValue}</td>
+    </tr>`;
+      });
+
+      content += `
+  </tbody>
+</table>`;
+    }
 
     // Options Analysis Section
     content += `

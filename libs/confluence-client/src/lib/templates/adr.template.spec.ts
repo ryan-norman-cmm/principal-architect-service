@@ -162,6 +162,39 @@ describe('ADRTemplate', () => {
       expect(result).toContain('Should we migrate to microservices');
     });
 
+    it('should include evaluation criteria table when present', () => {
+      const contextWithCriteria: ADRTemplateContext = {
+        ...mockContext,
+        evaluationCriteria: {
+          performance: 'Must handle 10k requests/sec',
+          scalability: ['Horizontal scaling', 'Auto-scaling support'],
+          cost: {
+            development: ['Initial investment: $100k'],
+            operational: ['Monthly: $5k'],
+          },
+        },
+      };
+      const result = ADRTemplate.generate(contextWithCriteria);
+
+      expect(result).toContain('<h2>Evaluation Criteria</h2>');
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Performance</strong></th>'
+      );
+      expect(result).toContain('Must handle 10k requests/sec');
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Scalability</strong></th>'
+      );
+      expect(result).toContain('Horizontal scaling');
+      expect(result).toContain(
+        '<th class="highlight-grey" data-highlight-colour="grey"><strong>Cost</strong></th>'
+      );
+    });
+
+    it('should not include evaluation criteria section when null or empty', () => {
+      const result = ADRTemplate.generate(mockContext);
+      expect(result).not.toContain('<h2>Evaluation Criteria</h2>');
+    });
+
     it('should include all options with benefits and risks', () => {
       const result = ADRTemplate.generate(mockContext);
 
