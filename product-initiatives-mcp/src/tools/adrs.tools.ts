@@ -38,12 +38,43 @@ interface ToolCallArgs {
   [key: string]: unknown;
 }
 
+interface ADRSummary {
+  id: string;
+  adrId: string;
+  title: string;
+  status: string;
+}
+
+interface ADRSearchItem {
+  adr?: {
+    id: string;
+    adrId: string;
+    title: string;
+    status: string;
+  };
+  id?: string;
+  adrId?: string;
+  title?: string;
+  status?: string;
+  relevanceScore?: number;
+  snippet?: string;
+}
+
+interface ADRSearchResult {
+  id: string;
+  adrId: string;
+  title: string;
+  status: string;
+  relevanceScore?: number;
+  snippet?: string;
+}
+
 export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
   try {
     logger.info(`Handling ADR tool call: ${name}`);
 
     switch (name) {
-      case 'create_adr': {
+      case 'create_architecture_decision_records': {
         // Handle case where Claude Desktop wraps data in a "data" string field
         let payload = args;
         if ('data' in args && typeof args.data === 'string') {
@@ -70,22 +101,31 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
         };
       }
 
-      case 'list_adrs': {
+      case 'list_architecture_decision_records': {
         const listResponse = await apiClient.get(
           '/architecture-decision-records'
         );
         logger.info(`Retrieved ${listResponse.data.length} ADRs`);
+
+        // Return only ID and title for efficient listing
+        const summaryList = listResponse.data.map((adr: ADRSummary) => ({
+          id: adr.id,
+          adrId: adr.adrId,
+          title: adr.title,
+          status: adr.status,
+        }));
+
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(listResponse.data, null, 2),
+              text: JSON.stringify(summaryList, null, 2),
             },
           ],
         };
       }
 
-      case 'get_adr': {
+      case 'get_architecture_decision_records': {
         const { id } = args;
         if (typeof id !== 'string') {
           throw new Error('id must be a string');
@@ -104,7 +144,7 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
         };
       }
 
-      case 'update_adr': {
+      case 'update_architecture_decision_records': {
         const { id, ...updateData } = args;
         if (typeof id !== 'string') {
           throw new Error('id must be a string');
@@ -136,7 +176,7 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
         };
       }
 
-      case 'search_adrs': {
+      case 'search_architecture_decision_records': {
         const { keyword, withRelevance } = args;
         if (typeof keyword !== 'string') {
           throw new Error('keyword must be a string');
@@ -146,11 +186,35 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
         )}${withRelevance === true ? '&withRelevance=true' : ''}`;
         const searchResponse = await apiClient.get(searchUrl);
         logger.info(`Searched ADRs with keyword: ${keyword}`);
+
+        // Handle different response formats based on withRelevance parameter
+        const summaryList = searchResponse.data.map((item: ADRSearchItem) => {
+          // When withRelevance=true, API returns {adr, relevanceScore, snippet}
+          // When withRelevance=false, API returns the ADR object directly
+          const adr = item.adr || item;
+          const result: ADRSearchResult = {
+            id: adr.id as string,
+            adrId: adr.adrId as string,
+            title: adr.title as string,
+            status: adr.status as string,
+          };
+
+          // Include relevance score and snippet if available
+          if (item.relevanceScore !== undefined) {
+            result.relevanceScore = item.relevanceScore;
+          }
+          if (item.snippet) {
+            result.snippet = item.snippet;
+          }
+
+          return result;
+        });
+
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(searchResponse.data, null, 2),
+              text: JSON.stringify(summaryList, null, 2),
             },
           ],
         };

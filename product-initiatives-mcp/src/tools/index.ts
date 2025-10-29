@@ -150,11 +150,12 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
 
   // Architecture Decision Record (ADR) tools
   if (
-    name === 'create_adr' ||
-    name === 'list_adrs' ||
-    name === 'get_adr' ||
-    name === 'update_adr' ||
-    name === 'search_adrs'
+    name === 'create_architecture_decision_records' ||
+    name === 'list_architecture_decision_records' ||
+    name === 'get_architecture_decision_records' ||
+    name === 'update_architecture_decision_records' ||
+    name === 'search_architecture_decision_records' ||
+    name === 'delete_architecture_decision_records'
   ) {
     return handleADRsToolCall(name, args);
   }
