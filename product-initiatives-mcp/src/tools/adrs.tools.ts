@@ -54,6 +54,23 @@ export async function initializeADRsTools(): Promise<void> {
       required: ['keyword'],
     },
   });
+
+  // Add publish to Confluence tool
+  adrsTools.push({
+    name: 'publish_architecture_decision_record',
+    description:
+      'Publish an ADR to an existing Confluence page. The ADR must have a confluencePageUrl field set. This will overwrite the existing page content with the formatted ADR.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'The UUID of the ADR to publish',
+        },
+      },
+      required: ['id'],
+    },
+  });
 }
 
 interface ToolCallArgs {
@@ -254,6 +271,25 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: `Successfully deleted ADR with ID: ${id}`,
+            },
+          ],
+        };
+      }
+
+      case 'publish_architecture_decision_record': {
+        const { id } = args;
+        if (typeof id !== 'string') {
+          throw new Error('id must be a string');
+        }
+        const publishResponse = await apiClient.post(
+          `/architecture-decision-records/${id}/publish-to-confluence`
+        );
+        logger.info(`Published ADR to Confluence: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(publishResponse.data, null, 2),
             },
           ],
         };

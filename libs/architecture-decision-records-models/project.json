@@ -1,0 +1,19 @@
+{
+  "name": "architecture-decision-records-models",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/architecture-decision-records-models/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/architecture-decision-records-models",
+        "main": "libs/architecture-decision-records-models/src/index.ts",
+        "tsConfig": "libs/architecture-decision-records-models/tsconfig.lib.json",
+        "assets": ["libs/architecture-decision-records-models/*.md"]
+      }
+    }
+  }
+}

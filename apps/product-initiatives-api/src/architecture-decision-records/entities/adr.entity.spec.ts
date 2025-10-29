@@ -1,5 +1,5 @@
 import { ArchitectureDecisionRecord } from './adr.entity';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 
 describe('ArchitectureDecisionRecord Entity', () => {
   describe('Entity Structure', () => {
@@ -719,6 +719,51 @@ describe('ArchitectureDecisionRecord Entity', () => {
       const adr = new ArchitectureDecisionRecord();
 
       expect(adr).toBeInstanceOf(ArchitectureDecisionRecord);
+    });
+  });
+
+  describe('Confluence Integration', () => {
+    it('should include confluencePageUrl field', () => {
+      const adr = new ArchitectureDecisionRecord();
+      adr.confluencePageUrl =
+        'https://company.atlassian.net/wiki/spaces/ARCH/pages/123456789';
+
+      expect(adr.confluencePageUrl).toBeDefined();
+      expect(adr.confluencePageUrl).toBe(
+        'https://company.atlassian.net/wiki/spaces/ARCH/pages/123456789'
+      );
+    });
+
+    it('should allow null value for confluencePageUrl', () => {
+      const adr = new ArchitectureDecisionRecord();
+      adr.confluencePageUrl = null;
+
+      expect(adr.confluencePageUrl).toBeNull();
+    });
+
+    it('should accept valid Confluence URLs up to 500 characters', () => {
+      const adr = new ArchitectureDecisionRecord();
+      const longUrl = `https://company.atlassian.net/wiki/spaces/ARCH/pages/${'a'.repeat(
+        400
+      )}`;
+      adr.confluencePageUrl = longUrl;
+
+      expect(adr.confluencePageUrl).toBe(longUrl);
+      expect(adr.confluencePageUrl!.length).toBeLessThanOrEqual(500);
+    });
+
+    it('should accept different Confluence URL formats', () => {
+      const urls = [
+        'https://company.atlassian.net/wiki/spaces/ARCH/pages/123456789',
+        'https://company.atlassian.net/wiki/spaces/ARCH/pages/123456789/ADR-001',
+        'https://custom-domain.com/wiki/spaces/TECH/pages/987654321',
+      ];
+
+      urls.forEach(url => {
+        const adr = new ArchitectureDecisionRecord();
+        adr.confluencePageUrl = url;
+        expect(adr.confluencePageUrl).toBe(url);
+      });
     });
   });
 });

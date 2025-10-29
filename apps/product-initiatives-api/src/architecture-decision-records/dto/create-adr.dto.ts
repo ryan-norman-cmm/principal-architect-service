@@ -9,13 +9,15 @@ import {
   ArrayMinSize,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ADRStatus } from '../enums/adr-status.enum';
-import type { ADROverview } from '../interfaces/adr-overview.interface';
-import type { ADRProblemStatement } from '../interfaces/adr-problem-statement.interface';
-import type { ADROption } from '../interfaces/adr-option.interface';
-import type { ADRDecisionOutcome } from '../interfaces/adr-decision-outcome.interface';
-import type { ADRImplementationPlan } from '../interfaces/adr-implementation-plan.interface';
-import type { ADRARBReview } from '../interfaces/adr-arb-review.interface';
+import {
+  ADRStatus,
+  type ADROverview,
+  type ADRProblemStatement,
+  type ADROption,
+  type ADRDecisionOutcome,
+  type ADRImplementationPlan,
+  type ADRARBReview,
+} from '@product-initiatives-api/architecture-decision-records-models';
 
 export class CreateADRDto {
   @IsString()
@@ -86,4 +88,8 @@ export class CreateADRDto {
   @IsArray()
   @IsString({ each: true })
   tags?: string[];
+
+  @IsOptional()
+  @IsString()
+  confluencePageUrl?: string | null;
 }

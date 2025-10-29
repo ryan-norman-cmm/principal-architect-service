@@ -9,7 +9,9 @@ import { ArchitectureDecisionRecord } from '../entities/adr.entity';
 import { CreateADRDto } from '../dto/create-adr.dto';
 import { UpdateADRDto } from '../dto/update-adr.dto';
 import { QueryADRsDto } from '../dto/query-adrs.dto';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
+import { ADRConfluencePublisherService } from './adr-confluence-publisher.service';
+import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
 
 @Injectable()
 export class ADRsService {
@@ -28,7 +30,8 @@ export class ADRsService {
 
   constructor(
     @InjectRepository(ArchitectureDecisionRecord)
-    private readonly repository: Repository<ArchitectureDecisionRecord>
+    private readonly repository: Repository<ArchitectureDecisionRecord>,
+    private readonly confluencePublisher: ADRConfluencePublisherService
   ) {}
 
   async create(dto: CreateADRDto): Promise<ArchitectureDecisionRecord> {
@@ -396,5 +399,10 @@ export class ADRsService {
     if (end < text.length) snippet = `${snippet}...`;
 
     return snippet;
+  }
+
+  async publishToConfluence(id: string): Promise<PublishADRResult> {
+    const adr = await this.findOne(id);
+    return this.confluencePublisher.publishToConfluence(adr);
   }
 }

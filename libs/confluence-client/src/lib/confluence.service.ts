@@ -161,6 +161,29 @@ export class ConfluenceService {
     }
   }
 
+  async updatePage(pageId: string, content: string, title: string) {
+    try {
+      // Get current version
+      const existingPage = await this.client.getPageContent(pageId);
+      if (!existingPage) {
+        throw new Error('Page not found');
+      }
+
+      return await this.client.updatePage({
+        id: pageId,
+        title,
+        content,
+        version: existingPage.version,
+      });
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to update page: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
   getConfiguration() {
     if (!this.config.isConfigured()) {
       return null;

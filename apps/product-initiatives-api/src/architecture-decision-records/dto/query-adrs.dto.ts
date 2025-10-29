@@ -1,5 +1,5 @@
 import { IsOptional, IsEnum, IsString, IsArray } from 'class-validator';
-import { ADRStatus } from '../enums/adr-status.enum';
+import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 
 export class QueryADRsDto {
   @IsOptional()

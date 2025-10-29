@@ -1,0 +1,15 @@
+{
+  "name": "publish-adr-to-confluence",
+  "feature": "publish-adr-to-confluence",
+  "phase": "completed",
+  "created_at": "2025-10-29T09:51:00.000Z",
+  "updated_at": "2025-10-29T22:30:00Z",
+  "validated_at": "2025-10-29T21:00:00Z",
+  "completed_at": "2025-10-29T22:30:00Z",
+  "validation_score": 78,
+  "validation_status": "conditional",
+  "branchName": "spec/publish-adr-to-confluence",
+  "blockers": [],
+  "estimated_effort_remaining": "0 hours",
+  "notes": "E2E tests added to existing architecture-decision-records.e2e.test.ts file (lines 751-1123). No migration required per user confirmation - using TypeORM synchronize:true for dev database."
+}
