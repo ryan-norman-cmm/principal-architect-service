@@ -254,7 +254,9 @@ export class WikiMarkupBuilder {
   expand(title: string, content: string): this {
     const escapedTitle = this.escape(title);
     const escapedContent = this.escape(content);
-    this.content.push(`{expand:title=${escapedTitle}}\n${escapedContent}\n{expand}\n`);
+    this.content.push(
+      `{expand:title=${escapedTitle}}\n${escapedContent}\n{expand}\n`
+    );
     return this;
   }
 
@@ -269,7 +271,9 @@ export class WikiMarkupBuilder {
     const escapedContent = this.escape(content);
     if (title) {
       const escapedTitle = this.escape(title);
-      this.content.push(`{decision|title=${escapedTitle}}\n${escapedContent}\n{decision}\n`);
+      this.content.push(
+        `{decision|title=${escapedTitle}}\n${escapedContent}\n{decision}\n`
+      );
     } else {
       this.content.push(`{decision}\n${escapedContent}\n{decision}\n`);
     }

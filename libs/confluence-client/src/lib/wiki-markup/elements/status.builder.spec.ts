@@ -20,10 +20,7 @@ describe('StatusBuilder', () => {
     });
 
     it('should create green status label', () => {
-      const result = builder
-        .color(StatusColor.GREEN)
-        .title('Approved')
-        .build();
+      const result = builder.color(StatusColor.GREEN).title('Approved').build();
 
       expect(result).toBe('{status:colour=green|title=Approved}');
     });
@@ -35,28 +32,19 @@ describe('StatusBuilder', () => {
     });
 
     it('should create yellow status label', () => {
-      const result = builder
-        .color(StatusColor.YELLOW)
-        .title('Warning')
-        .build();
+      const result = builder.color(StatusColor.YELLOW).title('Warning').build();
 
       expect(result).toBe('{status:colour=yellow|title=Warning}');
     });
 
     it('should create purple status label', () => {
-      const result = builder
-        .color(StatusColor.PURPLE)
-        .title('Custom')
-        .build();
+      const result = builder.color(StatusColor.PURPLE).title('Custom').build();
 
       expect(result).toBe('{status:colour=purple|title=Custom}');
     });
 
     it('should create grey status label', () => {
-      const result = builder
-        .color(StatusColor.GREY)
-        .title('Inactive')
-        .build();
+      const result = builder.color(StatusColor.GREY).title('Inactive').build();
 
       expect(result).toBe('{status:colour=grey|title=Inactive}');
     });
@@ -84,10 +72,7 @@ describe('StatusBuilder', () => {
     });
 
     it('should not include subtle flag when not set', () => {
-      const result = builder
-        .color(StatusColor.RED)
-        .title('Error')
-        .build();
+      const result = builder.color(StatusColor.RED).title('Error').build();
 
       expect(result).not.toContain('subtle');
     });

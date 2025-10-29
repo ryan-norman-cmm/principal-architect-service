@@ -46,6 +46,6 @@ export class ValidationResult {
    * Get error messages as strings
    */
   getErrorMessages(): string[] {
-    return this.errors.map((e) => e.message);
+    return this.errors.map(e => e.message);
   }
 }

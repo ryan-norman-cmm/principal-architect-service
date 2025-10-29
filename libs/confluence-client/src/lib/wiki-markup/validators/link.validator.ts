@@ -29,7 +29,7 @@ export class LinkValidator implements WikiMarkupValidator {
       return result;
     }
 
-    links.forEach((link) => {
+    links.forEach(link => {
       this.validateLink(link, result);
     });
 

@@ -50,7 +50,7 @@ export class MacroValidator implements WikiMarkupValidator {
     }
 
     // Validate each macro
-    macros.forEach((macro) => {
+    macros.forEach(macro => {
       // Check if macro is known
       if (!this.KNOWN_MACROS.includes(macro.name)) {
         result.addError({
@@ -61,7 +61,7 @@ export class MacroValidator implements WikiMarkupValidator {
     });
 
     // Validate block macros (opening/closing pairs)
-    this.BLOCK_MACROS.forEach((macroName) => {
+    this.BLOCK_MACROS.forEach(macroName => {
       this.validateBlockMacro(macroName, content, result);
     });
 

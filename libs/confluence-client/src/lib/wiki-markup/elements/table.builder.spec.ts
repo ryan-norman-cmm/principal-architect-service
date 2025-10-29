@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TableBuilder } from './table.builder';
-import type { TableCell, TableRow } from '../types';
+import type { TableRow } from '../types';
 
 describe('TableBuilder', () => {
   let builder: TableBuilder;

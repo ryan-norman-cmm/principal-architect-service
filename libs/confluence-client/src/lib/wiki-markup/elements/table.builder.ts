@@ -38,7 +38,7 @@ export class TableBuilder {
    * @returns This builder instance for chaining
    */
   row(row: TableRow): this {
-    const processedRow = row.map((cell) => this.processCell(cell));
+    const processedRow = row.map(cell => this.processCell(cell));
     this.dataRows.push(processedRow);
     return this;
   }
@@ -50,7 +50,7 @@ export class TableBuilder {
    * @returns This builder instance for chaining
    */
   rows(rows: TableRow[]): this {
-    rows.forEach((row) => this.row(row));
+    rows.forEach(row => this.row(row));
     return this;
   }
 
@@ -64,16 +64,16 @@ export class TableBuilder {
 
     // Add header row
     if (this.headerRow.length > 0) {
-      const headerCells = this.headerRow.map((h) => this.escape(h));
+      const headerCells = this.headerRow.map(h => this.escape(h));
       lines.push(`||${headerCells.join('||')}||`);
     }
 
     // Add data rows
-    this.dataRows.forEach((row) => {
+    this.dataRows.forEach(row => {
       lines.push(`|${row.join('|')}|`);
     });
 
-    return lines.join('\n') + '\n';
+    return `${lines.join('\n')}\n`;
   }
 
   /**

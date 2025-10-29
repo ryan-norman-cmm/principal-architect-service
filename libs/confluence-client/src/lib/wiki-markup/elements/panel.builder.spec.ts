@@ -16,9 +16,7 @@ describe('PanelBuilder', () => {
         .content('This is important information')
         .build();
 
-      expect(result).toBe(
-        '{info}\nThis is important information\n{info}\n'
-      );
+      expect(result).toBe('{info}\nThis is important information\n{info}\n');
     });
 
     it('should create info panel with title', () => {
@@ -77,9 +75,7 @@ describe('PanelBuilder', () => {
         .content('Helpful suggestion')
         .build();
 
-      expect(result).toBe(
-        '{tip:title=Pro Tip}\nHelpful suggestion\n{tip}\n'
-      );
+      expect(result).toBe('{tip:title=Pro Tip}\nHelpful suggestion\n{tip}\n');
     });
   });
 
@@ -114,20 +110,14 @@ describe('PanelBuilder', () => {
   describe('Multi-line Content', () => {
     it('should handle multi-line content', () => {
       const content = 'Line 1\nLine 2\nLine 3';
-      const result = builder
-        .type(PanelType.INFO)
-        .content(content)
-        .build();
+      const result = builder.type(PanelType.INFO).content(content).build();
 
       expect(result).toBe('{info}\nLine 1\nLine 2\nLine 3\n{info}\n');
     });
 
     it('should preserve formatting in content', () => {
       const content = '* Item 1\n* Item 2\n* Item 3';
-      const result = builder
-        .type(PanelType.NOTE)
-        .content(content)
-        .build();
+      const result = builder.type(PanelType.NOTE).content(content).build();
 
       expect(result).toContain('* Item 1');
       expect(result).toContain('* Item 2');

@@ -11,7 +11,7 @@ export class TableValidator implements WikiMarkupValidator {
 
   validate(content: string): ValidationResult {
     const result = new ValidationResult();
-    const lines = content.split('\n').filter((line) => line.trim());
+    const lines = content.split('\n').filter(line => line.trim());
 
     if (lines.length === 0) {
       return result;
@@ -47,7 +47,7 @@ export class TableValidator implements WikiMarkupValidator {
       }
 
       // Validate each cell
-      cells.forEach((cell) => {
+      cells.forEach(cell => {
         this.validateCell(cell, result, index + 1);
       });
     });
@@ -56,7 +56,7 @@ export class TableValidator implements WikiMarkupValidator {
   }
 
   private extractCells(line: string, isHeader: boolean): string[] {
-    const separator = isHeader ? '||' : '|';
+    const _separator = isHeader ? '||' : '|';
     // Remove leading and trailing separators
     let cleanLine = line;
     if (isHeader) {
@@ -69,7 +69,11 @@ export class TableValidator implements WikiMarkupValidator {
     }
   }
 
-  private validateCell(cell: string, result: ValidationResult, line: number): void {
+  private validateCell(
+    cell: string,
+    result: ValidationResult,
+    line: number
+  ): void {
     // Check for bgcolor format
     const bgcolorMatch = cell.match(/\{bgcolor:([^}]+)\}/);
     if (bgcolorMatch) {

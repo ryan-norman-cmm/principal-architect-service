@@ -72,7 +72,7 @@ describe('HeadingValidator', () => {
         'h6. Level 6',
       ];
 
-      headings.forEach((heading) => {
+      headings.forEach(heading => {
         const result = validator.validate(heading);
         expect(result.isValid).toBe(true);
       });
@@ -178,7 +178,9 @@ describe('LinkValidator', () => {
     });
 
     it('should validate link with escaped characters', () => {
-      const result = validator.validate('[Link \\{text\\}|https://example.com]');
+      const result = validator.validate(
+        '[Link \\{text\\}|https://example.com]'
+      );
       expect(result.isValid).toBe(true);
     });
   });
@@ -272,7 +274,9 @@ describe('MacroValidator', () => {
     });
 
     it('should reject nested macros of same type', () => {
-      const result = validator.validate('{info}\n{info}\nContent\n{info}\n{info}');
+      const result = validator.validate(
+        '{info}\n{info}\nContent\n{info}\n{info}'
+      );
       expect(result.isValid).toBe(false);
       // Just check that it's invalid - the specific error doesn't matter
     });
