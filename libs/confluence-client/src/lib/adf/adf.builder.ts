@@ -19,9 +19,13 @@ import type {
   ADFTableCell,
   ADFTableHeader,
   ADFListItem,
+  ADFLayoutSection,
+  ADFLayoutColumn,
   InlineNode,
   BlockNode,
-  TextMark} from './types';
+  TextMark,
+  CodeBlockLanguage,
+} from './types';
 import {
   ADFParagraph,
   ADFHeading,
@@ -62,6 +66,11 @@ type RowBuilder = (builder: TableRowBuilder) => void;
  * Callback type for building list structure
  */
 type ListBuilder = (builder: ListStructureBuilder) => void;
+
+/**
+ * Callback type for building layout sections
+ */
+type LayoutSectionBuilder = (builder: LayoutSectionStructureBuilder) => void;
 
 /**
  * Options for table configuration
@@ -293,6 +302,39 @@ export class ListStructureBuilder {
 }
 
 /**
+ * Helper for building layout sections (multi-column layouts)
+ */
+export class LayoutSectionStructureBuilder {
+  private columns: ADFLayoutColumn[] = [];
+
+  /**
+   * Add a column with optional width percentage
+   * @param builder - Builder callback for column content
+   * @param width - Optional width percentage (e.g., 50 for 50%)
+   */
+  column(builder: BlockContentBuilder, width?: number): this {
+    const columnBuilder = new ADFBuilder();
+    builder(columnBuilder);
+
+    const column: ADFLayoutColumn = {
+      type: 'layoutColumn',
+      ...(width !== undefined && { attrs: { width } }),
+      content: columnBuilder.getContent(),
+    };
+
+    this.columns.push(column);
+    return this;
+  }
+
+  /**
+   * Get built columns
+   */
+  getColumns(): ADFLayoutColumn[] {
+    return this.columns;
+  }
+}
+
+/**
  * Main ADF Builder class
  */
 export class ADFBuilder {
@@ -346,9 +388,12 @@ export class ADFBuilder {
 
   /**
    * Add a code block with optional language
+   * @param languageOrCode - Either a CodeBlockLanguage + code, or just code
+   * @param code - The code content (if first param is language)
    */
-  codeBlock(languageOrCode: string, code?: string): this {
-    const language = code !== undefined ? languageOrCode : undefined;
+  codeBlock(languageOrCode: CodeBlockLanguage | string, code?: string): this {
+    const language: CodeBlockLanguage | undefined =
+      code !== undefined ? (languageOrCode as CodeBlockLanguage) : undefined;
     const codeContent = code !== undefined ? code : languageOrCode;
 
     const codeBlock: ADFCodeBlock = {
@@ -415,6 +460,28 @@ export class ADFBuilder {
       attrs: { title },
       content: expandBuilder.getContent(),
     });
+    return this;
+  }
+
+  /**
+   * Add a layout section with multiple columns
+   * @param builder - Builder callback for creating columns
+   * @example
+   * builder.layoutSection(s => {
+   *   s.column(c => c.paragraph('Left column'), 50);
+   *   s.column(c => c.paragraph('Right column'), 50);
+   * });
+   */
+  layoutSection(builder: LayoutSectionBuilder): this {
+    const sectionBuilder = new LayoutSectionStructureBuilder();
+    builder(sectionBuilder);
+
+    const section: ADFLayoutSection = {
+      type: 'layoutSection',
+      content: sectionBuilder.getColumns(),
+    };
+
+    this.content.push(section);
     return this;
   }
 

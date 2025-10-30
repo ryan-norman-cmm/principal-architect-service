@@ -111,11 +111,56 @@ export interface ADFHeading {
   content: InlineNode[];
 }
 
+/**
+ * Supported code block languages in Confluence
+ * https://confluence.atlassian.com/doc/code-block-macro-139390.html
+ */
+export type CodeBlockLanguage =
+  | 'actionscript3'
+  | 'bash'
+  | 'c'
+  | 'cpp'
+  | 'csharp'
+  | 'css'
+  | 'dart'
+  | 'diff'
+  | 'dockerfile'
+  | 'go'
+  | 'graphql'
+  | 'groovy'
+  | 'html'
+  | 'java'
+  | 'javascript'
+  | 'json'
+  | 'jsx'
+  | 'kotlin'
+  | 'less'
+  | 'lua'
+  | 'markdown'
+  | 'objectivec'
+  | 'perl'
+  | 'php'
+  | 'powershell'
+  | 'python'
+  | 'r'
+  | 'ruby'
+  | 'rust'
+  | 'sass'
+  | 'scala'
+  | 'shell'
+  | 'sql'
+  | 'swift'
+  | 'typescript'
+  | 'tsx'
+  | 'vbnet'
+  | 'xml'
+  | 'yaml';
+
 /** Code block with optional syntax highlighting */
 export interface ADFCodeBlock {
   type: 'codeBlock';
   attrs: {
-    language?: string;
+    language?: CodeBlockLanguage;
   };
   content: ADFText[];
 }
@@ -147,6 +192,21 @@ export interface ADFExpand {
     title: string;
   };
   content: BlockNode[];
+}
+
+/** Layout column within a section */
+export interface ADFLayoutColumn {
+  type: 'layoutColumn';
+  attrs?: {
+    width?: number; // Percentage width (0-100)
+  };
+  content: BlockNode[];
+}
+
+/** Layout section for multi-column layouts */
+export interface ADFLayoutSection {
+  type: 'layoutSection';
+  content: ADFLayoutColumn[];
 }
 
 // ============================================================================
@@ -226,6 +286,7 @@ export type BlockNode =
   | ADFBlockquote
   | ADFRule
   | ADFExpand
+  | ADFLayoutSection
   | ADFTable
   | ADFBulletList
   | ADFOrderedList;
@@ -256,6 +317,7 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
     'blockquote',
     'rule',
     'expand',
+    'layoutSection',
     'table',
     'bulletList',
     'orderedList',

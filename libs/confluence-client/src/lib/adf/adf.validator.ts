@@ -12,9 +12,7 @@
  * }
  */
 
-import type {
-  ADFDoc,
-  ADFNode} from './types';
+import type { ADFDoc, ADFNode } from './types';
 import {
   BlockNode,
   InlineNode,
@@ -186,6 +184,9 @@ export class ADFValidator {
         break;
       case 'expand':
         this.validateExpand(node, path);
+        break;
+      case 'layoutSection':
+        this.validateLayoutSection(node, path);
         break;
       case 'rule':
         // Rule has no content or attrs to validate
@@ -533,6 +534,76 @@ export class ADFValidator {
     } else {
       this.validateBlockContent(node.content, `${path}.content`);
     }
+  }
+
+  /**
+   * Validate layout section node (multi-column layout)
+   */
+  private validateLayoutSection(node: any, path: string): void {
+    if (!Array.isArray(node.content)) {
+      this.addError(
+        path,
+        'Layout section must have content array',
+        'array',
+        typeof node.content
+      );
+      return;
+    }
+
+    if (node.content.length === 0) {
+      this.addError(
+        path,
+        'Layout section must have at least one column',
+        'non-empty array',
+        'empty array'
+      );
+      return;
+    }
+
+    node.content.forEach((column: any, index: number) => {
+      const columnPath = `${path}.content[${index}]`;
+      this.validateLayoutColumn(column, columnPath);
+    });
+  }
+
+  /**
+   * Validate layout column node
+   */
+  private validateLayoutColumn(node: any, path: string): void {
+    if (node.type !== 'layoutColumn') {
+      this.addError(
+        path,
+        'Layout section content must be layoutColumn nodes',
+        'layoutColumn',
+        node.type
+      );
+      return;
+    }
+
+    // Validate width if present
+    if (node.attrs?.width !== undefined) {
+      const width = node.attrs.width;
+      if (typeof width !== 'number' || width < 0 || width > 100) {
+        this.addError(
+          `${path}.attrs.width`,
+          'Column width must be number between 0 and 100',
+          '0-100',
+          String(width)
+        );
+      }
+    }
+
+    if (!Array.isArray(node.content)) {
+      this.addError(
+        path,
+        'Layout column must have content array',
+        'array',
+        typeof node.content
+      );
+      return;
+    }
+
+    this.validateBlockContent(node.content, `${path}.content`);
   }
 
   /**

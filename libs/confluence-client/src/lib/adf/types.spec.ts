@@ -27,7 +27,8 @@ import type {
   LinkMark,
   TextColorMark,
   BlockNode,
-  InlineNode} from './types';
+  InlineNode,
+} from './types';
 import {
   ADFNode,
   ADFTableHeader,
