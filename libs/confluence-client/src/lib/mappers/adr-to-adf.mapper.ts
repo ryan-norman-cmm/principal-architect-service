@@ -50,11 +50,18 @@ export class ADRToADFMapper {
   mapToADF(adr: ADRTemplateContext): ADFDoc {
     const builder = new ADFBuilder();
 
-    // Table of contents
-    builder.tableOfContents();
+    // Two-column layout: Metadata table (75%) and TOC (25%)
+    builder.layoutSection(section => {
+      // Left column: Metadata table (75% width)
+      section.column(col => {
+        this.addMetadataTableToBuilder(adr, col);
+      }, 75);
 
-    // Comprehensive metadata table (matches Wiki Markup structure)
-    this.addMetadataTable(adr, builder);
+      // Right column: Table of contents (25% width)
+      section.column(col => {
+        col.tableOfContents();
+      }, 25);
+    });
 
     // Problem Statement section
     this.addProblemStatementSection(adr, builder);
@@ -106,7 +113,10 @@ export class ADRToADFMapper {
   /**
    * Add comprehensive metadata table at the top (matches Wiki Markup structure)
    */
-  private addMetadataTable(adr: ADRTemplateContext, builder: ADFBuilder): void {
+  private addMetadataTableToBuilder(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
+  ): void {
     const getApprovalStatus = (status: string): string => {
       if (status === 'approved') return 'Yes';
       if (status === 'rejected') return 'No';

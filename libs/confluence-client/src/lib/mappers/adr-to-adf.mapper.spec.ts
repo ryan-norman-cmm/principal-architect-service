@@ -65,11 +65,11 @@ describe('ADRToADFMapper', () => {
       expect(result.type).toBe('doc');
       expect(result.content.length).toBeGreaterThan(0);
 
-      // Should have table of contents as first element (bodiedExtension with toc macro)
-      expect(result.content[0].type).toBe('bodiedExtension');
+      // Should have layout section as first element (containing table and TOC)
+      expect(result.content[0].type).toBe('layoutSection');
 
-      // Should have metadata table
-      const table = result.content.find(node => node.type === 'table');
+      // Should have metadata table inside layout section
+      const table = findTableInContent(result.content);
       expect(table).toBeDefined();
     });
   });
@@ -184,8 +184,8 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
-      // Find metadata table (first table after TOC)
-      const table = result.content.find(node => node.type === 'table');
+      // Find metadata table (now inside layout section)
+      const table = findTableInContent(result.content);
       expect(table).toBeDefined();
 
       // Table should contain title in cells (ADR ID is for page title, not in metadata)
@@ -201,7 +201,7 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
-      const table = result.content.find(node => node.type === 'table');
+      const table = findTableInContent(result.content);
       expect(table).toBeDefined();
       expect((table as any).content.length).toBeGreaterThan(0);
     });
@@ -215,8 +215,8 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
-      // Overview is now part of the metadata table
-      const table = result.content.find(node => node.type === 'table');
+      // Overview is now part of the metadata table (inside layout section)
+      const table = findTableInContent(result.content);
       expect(table).toBeDefined();
 
       // Table should contain overview information
@@ -413,6 +413,25 @@ describe('ADRToADFMapper', () => {
     });
   });
 });
+
+// Helper function to find table in content (including nested in layout sections)
+function findTableInContent(content: any[]): any {
+  for (const node of content) {
+    if (node.type === 'table') {
+      return node;
+    }
+    // Check inside layout sections
+    if (node.type === 'layoutSection' && node.content) {
+      for (const column of node.content) {
+        if (column.type === 'layoutColumn' && column.content) {
+          const table = findTableInContent(column.content);
+          if (table) return table;
+        }
+      }
+    }
+  }
+  return undefined;
+}
 
 // Helper functions for creating test ADRs
 function createMinimalADR(): ADRTemplateContext {
