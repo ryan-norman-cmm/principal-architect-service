@@ -56,6 +56,7 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('Need to scale individual components');
       expect(result).toContain('Current monolithic architecture');
       expect(result).toContain('99.9% uptime');
+      expect(result).toContain('Compliance with SOC2 requirements');
     });
 
     it('should list all options', () => {
