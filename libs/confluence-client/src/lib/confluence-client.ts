@@ -130,10 +130,14 @@ export class ConfluenceClientWrapper {
     request: ConfluencePageUpdateRequest
   ): Promise<ConfluencePageResponse> {
     try {
-      // Ensure content is compatible with new editor
-      const cleanContent = this.sanitizeContentForNewEditor(request.content);
-
       const representation = request.representation || 'storage';
+
+      // Only sanitize HTML content, not JSON (atlas_doc_format)
+      const cleanContent =
+        representation === 'atlas_doc_format'
+          ? request.content
+          : this.sanitizeContentForNewEditor(request.content);
+
       const body = {
         type: 'page',
         title: request.title,

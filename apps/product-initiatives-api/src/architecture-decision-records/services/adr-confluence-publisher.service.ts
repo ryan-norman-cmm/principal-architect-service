@@ -8,10 +8,10 @@ import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
 
 /**
  * Supported Confluence content formats
- * - adf: Atlassian Document Format (JSON, recommended, default)
+ * - atlas_doc_format: Atlassian Document Format (JSON, recommended, default)
  * - wiki: Wiki Markup (legacy format, maintained for backward compatibility)
  */
-export type ConfluenceFormat = 'adf' | 'wiki';
+export type ConfluenceFormat = 'atlas_doc_format' | 'wiki';
 
 export interface ADREntity {
   id: string;
@@ -52,7 +52,7 @@ export class ADRConfluencePublisherService {
    */
   async publishToConfluence(
     adr: ADREntity,
-    format: ConfluenceFormat = 'adf'
+    format: ConfluenceFormat = 'atlas_doc_format'
   ): Promise<PublishADRResult> {
     try {
       // Validate confluencePageUrl
@@ -77,7 +77,7 @@ export class ADRConfluencePublisherService {
 
       // Generate content based on format
       let content: string;
-      let representation: 'storage' | 'wiki';
+      let representation: 'storage' | 'wiki' | 'atlas_doc_format';
       const title =
         format === 'wiki'
           ? this.wikiMapper.generateTitle(adrContext)
@@ -90,8 +90,9 @@ export class ADRConfluencePublisherService {
       } else {
         // Modern ADF format (default)
         const adfDoc = this.adfMapper.mapToADF(adrContext);
+        // For atlas_doc_format, the value must be a JSON-encoded string
         content = JSON.stringify(adfDoc);
-        representation = 'storage'; // ADF uses 'storage' representation
+        representation = 'atlas_doc_format';
       }
 
       // Publish to Confluence

@@ -68,7 +68,7 @@ describe('ADRConfluencePublisherService', () => {
         '123456789',
         expect.stringContaining('"type":"doc"'), // ADF JSON
         'ADR-2025-001: Test ADR',
-        'storage' // ADF uses storage representation
+        'atlas_doc_format' // ADF uses atlas_doc_format representation
       );
     });
 
@@ -86,14 +86,17 @@ describe('ADRConfluencePublisherService', () => {
     });
 
     it('should publish ADR with explicit ADF format parameter', async () => {
-      const result = await service.publishToConfluence(mockADR, 'adf');
+      const result = await service.publishToConfluence(
+        mockADR,
+        'atlas_doc_format'
+      );
 
       expect(result.success).toBe(true);
       expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
         '123456789',
         expect.stringContaining('"version":1'), // ADF version
         expect.any(String),
-        'storage'
+        'atlas_doc_format'
       );
     });
 

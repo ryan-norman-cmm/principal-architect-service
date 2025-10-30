@@ -165,7 +165,7 @@ export class ConfluenceService {
     pageId: string,
     content: string,
     title: string,
-    representation?: 'storage' | 'wiki'
+    representation?: 'storage' | 'wiki' | 'atlas_doc_format'
   ) {
     try {
       // Get current version

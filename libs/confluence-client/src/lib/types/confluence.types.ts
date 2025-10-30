@@ -28,7 +28,7 @@ export interface ConfluencePageUpdateRequest {
   title: string;
   content: string;
   version: number;
-  representation?: 'storage' | 'wiki';
+  representation?: 'storage' | 'wiki' | 'atlas_doc_format';
 }
 
 export interface PublishResult {
