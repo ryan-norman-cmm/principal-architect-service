@@ -363,16 +363,38 @@ export class TableStructureBuilder {
 /**
  * Helper for building table rows
  */
+/**
+ * Options for table cell styling
+ */
+interface CellOptions {
+  /** Background color (e.g., '#deebff') */
+  background?: string;
+  /** Column widths in pixels (e.g., [320, 640]) */
+  colwidth?: number[];
+}
+
 export class TableRowBuilder {
   private cells: (ADFTableHeader | ADFTableCell)[] = [];
 
   /**
    * Add header cell
+   * @param content - Header text content
+   * @param options - Optional styling: { background?: string, colwidth?: number[] }
+   * @example
+   * r.header('Title', { background: '#deebff', colwidth: [320] })
+   * r.header('Name', { background: '#e3fcef' })
+   * r.header('Status') // plain header with no styling
    */
-  header(content: string, background?: string): this {
+  header(content: string, options?: CellOptions): this {
+    const hasAttrs = options?.background || options?.colwidth;
     const cell: ADFTableHeader = {
       type: 'tableHeader',
-      ...(background && { attrs: { background } }),
+      ...(hasAttrs && {
+        attrs: {
+          ...(options?.background && { background: options.background }),
+          ...(options?.colwidth && { colwidth: options.colwidth }),
+        },
+      }),
       content: [
         {
           type: 'paragraph',
@@ -389,14 +411,14 @@ export class TableRowBuilder {
   /**
    * Add data cell with plain string content
    */
-  cell(content: string, background?: string): this;
+  cell(content: string, options?: CellOptions): this;
   /**
    * Add data cell with rich content using callback
    */
-  cell(callback: (p: ParagraphBuilder) => void, background?: string): this;
+  cell(callback: (p: ParagraphBuilder) => void, options?: CellOptions): this;
   cell(
     contentOrCallback: string | ((p: ParagraphBuilder) => void),
-    background?: string
+    options?: CellOptions
   ): this {
     let cellContent: ADFParagraph[];
 
@@ -415,9 +437,15 @@ export class TableRowBuilder {
       cellContent = [paragraphBuilder.build()];
     }
 
+    const hasAttrs = options?.background || options?.colwidth;
     const cell: ADFTableCell = {
       type: 'tableCell',
-      ...(background && { attrs: { background } }),
+      ...(hasAttrs && {
+        attrs: {
+          ...(options?.background && { background: options.background }),
+          ...(options?.colwidth && { colwidth: options.colwidth }),
+        },
+      }),
       content: cellContent,
     };
     this.cells.push(cell);

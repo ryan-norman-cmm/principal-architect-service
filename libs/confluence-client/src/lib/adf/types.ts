@@ -266,6 +266,7 @@ export interface ADFTableHeader {
     colspan?: number;
     rowspan?: number;
     background?: string;
+    colwidth?: number[]; // Array of column widths in pixels
   };
   content: BlockNode[];
 }
@@ -277,6 +278,7 @@ export interface ADFTableCell {
     colspan?: number;
     rowspan?: number;
     background?: string;
+    colwidth?: number[]; // Array of column widths in pixels
   };
   content: BlockNode[];
 }

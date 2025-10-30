@@ -270,7 +270,7 @@ describe('ADFBuilder', () => {
       const doc = new ADFBuilder()
         .table(t => {
           t.row(r => {
-            r.cell('Colored', '#deebff');
+            r.cell('Colored', { background: '#deebff' });
           });
         })
         .build();
@@ -278,6 +278,43 @@ describe('ADFBuilder', () => {
       const table = doc.content[0] as ADFTable;
       const cell = table.content[0].content[0];
       expect(cell.attrs?.background).toBe('#deebff');
+    });
+
+    it('should support column widths', () => {
+      const doc = new ADFBuilder()
+        .table(t => {
+          t.row(r => {
+            r.header('Name', { colwidth: [320] });
+            r.cell('Value', { colwidth: [640] });
+          });
+        })
+        .build();
+
+      const table = doc.content[0] as ADFTable;
+      const headerCell = table.content[0].content[0];
+      const dataCell = table.content[0].content[1];
+      expect(headerCell.attrs?.colwidth).toEqual([320]);
+      expect(dataCell.attrs?.colwidth).toEqual([640]);
+    });
+
+    it('should support both background color and column width', () => {
+      const doc = new ADFBuilder()
+        .table(t => {
+          t.row(r => {
+            r.header('Title', { background: '#deebff', colwidth: [320] });
+            r.cell('Content', { background: '#e3fcef', colwidth: [640] });
+          });
+        })
+        .build();
+
+      const table = doc.content[0] as ADFTable;
+      const headerCell = table.content[0].content[0];
+      const dataCell = table.content[0].content[1];
+
+      expect(headerCell.attrs?.background).toBe('#deebff');
+      expect(headerCell.attrs?.colwidth).toEqual([320]);
+      expect(dataCell.attrs?.background).toBe('#e3fcef');
+      expect(dataCell.attrs?.colwidth).toEqual([640]);
     });
 
     it('should enable numbered rows', () => {

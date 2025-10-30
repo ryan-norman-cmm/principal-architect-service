@@ -293,7 +293,7 @@ export class ADRToADFMapper {
         adr.problemStatement.decisionRequired
       ) {
         t.row(r => {
-          r.header('Description', '#FFCCCC');
+          r.header('Description', { background: '#FFCCCC' });
           r.cell(p => {
             let first = true;
             if (adr.problemStatement.need) {
@@ -328,7 +328,7 @@ export class ADRToADFMapper {
 
         if (hasMetrics) {
           t.row(r => {
-            r.header('Success Criteria', '#FFCCCC');
+            r.header('Success Criteria', { background: '#FFCCCC' });
             r.cell(p => {
               let first = true;
 
@@ -376,7 +376,7 @@ export class ADRToADFMapper {
 
         if (hasConstraints) {
           t.row(r => {
-            r.header('Constraints', '#FFCCCC');
+            r.header('Constraints', { background: '#FFCCCC' });
             r.cell(p => {
               let first = true;
 
@@ -490,9 +490,9 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Header row: Criteria | Option 1 | Option 2 | ...
       t.row(r => {
-        r.header('Criteria', '#deebff');
-        r.header('Weight', '#deebff');
-        optionNames.forEach(name => r.header(name, '#deebff'));
+        r.header('Criteria', { background: '#deebff' });
+        r.header('Weight', { background: '#deebff' });
+        optionNames.forEach(name => r.header(name, { background: '#deebff' }));
       });
 
       // Criteria rows
@@ -504,7 +504,7 @@ export class ADRToADFMapper {
 
         const ec = criteriaData as EvaluationCriteria;
         t.row(r => {
-          r.header(criteriaName, '#deebff');
+          r.header(criteriaName, { background: '#deebff' });
           r.cell(ec.weight);
           optionNames.forEach(optionName => {
             const assessment = ec.options[optionName];
@@ -541,7 +541,7 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Selected Option row
       t.row(r => {
-        r.header('Selected Option', '#e3fcef');
+        r.header('Selected Option', { background: '#e3fcef' });
         r.cell(outcome.selectedOption);
       });
 
@@ -556,13 +556,13 @@ export class ADRToADFMapper {
           .join('\n');
       }
       t.row(r => {
-        r.header('Justification', '#e3fcef');
+        r.header('Justification', { background: '#e3fcef' });
         r.cell(justificationText);
       });
 
       // Stakeholders row - always render
       t.row(r => {
-        r.header('Stakeholders', '#e3fcef');
+        r.header('Stakeholders', { background: '#e3fcef' });
         r.cell(p => {
           if (outcome.stakeholders) {
             let first = true;
