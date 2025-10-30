@@ -59,6 +59,9 @@ export class ADRToADFMapper {
 
       // Right column: Table of contents (25% width)
       section.column(col => {
+        col.panel('info', p => {
+          p.paragraph(b => b.bold('On This Page'));
+        });
         col.tableOfContents();
       }, 33.33);
     });
@@ -623,10 +626,11 @@ export class ADRToADFMapper {
     if (!plan) {
       // Placeholder when no plan is defined (matches Wiki Markup)
       builder.paragraph(p => {
-        p.color('Implementation plan to be defined', '#707070');
-        p.italic('_');
+        p.text('Implementation plan to be defined', [
+          { type: 'em' },
+          { type: 'textColor', attrs: { color: '#707070' } },
+        ]);
       });
-      builder.paragraph();
       return;
     }
 
@@ -656,6 +660,15 @@ export class ADRToADFMapper {
           });
         });
       });
+    } else {
+      // Placeholder when no plan is defined (matches Wiki Markup)
+      builder.paragraph(p => {
+        p.text('Implementation plan to be defined', [
+          { type: 'em' },
+          { type: 'textColor', attrs: { color: '#707070' } },
+        ]);
+      });
+      return;
     }
 
     if (
@@ -704,8 +717,10 @@ export class ADRToADFMapper {
     if (!review) {
       // Placeholder when no review is defined (matches Wiki Markup)
       builder.paragraph(p => {
-        p.color('ARB review pending', '#707070');
-        p.italic('_');
+        p.text('ARB review pending', [
+          { type: 'em' },
+          { type: 'textColor', attrs: { color: '#707070' } },
+        ]);
       });
       return;
     }
