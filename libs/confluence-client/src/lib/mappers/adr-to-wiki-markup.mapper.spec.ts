@@ -92,8 +92,9 @@ describe('ADRToWikiMarkupMapper', () => {
         completeADR as unknown as ADRTemplateContext
       );
 
-      expect(result).toContain('{decision');
-      expect(result).toContain('Option 1: Full Microservices');
+      expect(result).toContain(
+        '*Selected Option:* Option 1: Full Microservices'
+      );
       expect(result).toContain('Long-term scalability needs');
     });
 

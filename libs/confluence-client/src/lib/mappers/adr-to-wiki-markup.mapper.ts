@@ -307,7 +307,10 @@ export class ADRToWikiMarkupMapper {
           this.builder.paragraph(option.overview);
         }
 
-        if (Array.isArray(option.keyBenefits) && option.keyBenefits.length > 0) {
+        if (
+          Array.isArray(option.keyBenefits) &&
+          option.keyBenefits.length > 0
+        ) {
           this.builder.text('*Key Benefits:*');
           this.builder.paragraph('');
           option.keyBenefits.forEach((benefit: string) => {
@@ -411,14 +414,17 @@ export class ADRToWikiMarkupMapper {
     // Format justification - handle array, null, or undefined
     let decisionContent = `*Selected Option:* ${outcome.selectedOption}`;
 
-    if (Array.isArray(outcome.justification) && outcome.justification.length > 0) {
+    if (
+      Array.isArray(outcome.justification) &&
+      outcome.justification.length > 0
+    ) {
       const justificationText = outcome.justification
         .map((j: string) => `* ${j}`)
         .join('\n');
       decisionContent += `\n\n*Justification:*\n${justificationText}`;
     }
 
-    this.builder.decision(decisionContent);
+    this.builder.paragraph(decisionContent);
 
     if (outcome.stakeholders) {
       this.builder.heading('Stakeholders', 3);
@@ -510,7 +516,10 @@ export class ADRToWikiMarkupMapper {
       );
     }
 
-    if (Array.isArray(plan.responsibilities) && plan.responsibilities.length > 0) {
+    if (
+      Array.isArray(plan.responsibilities) &&
+      plan.responsibilities.length > 0
+    ) {
       this.builder.heading('Responsibilities', 3);
 
       plan.responsibilities.forEach(
