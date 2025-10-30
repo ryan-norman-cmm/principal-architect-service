@@ -120,7 +120,7 @@ export class ADRToADFMapper {
         r.cell(adr.title);
       });
 
-      // Overview
+      // Overview/Description
       if (adr.overview.description) {
         t.row(r => {
           r.header('Overview');
@@ -240,25 +240,32 @@ export class ADRToADFMapper {
 
     builder.table(t => {
       // Description row with Need, Challenge, Decision
-      const descriptionParts: string[] = [];
-      if (adr.problemStatement.need) {
-        descriptionParts.push(`**Need:** ${adr.problemStatement.need}`);
-      }
-      if (adr.problemStatement.challenge) {
-        descriptionParts.push(
-          `**Challenge:** ${adr.problemStatement.challenge}`
-        );
-      }
-      if (adr.problemStatement.decisionRequired) {
-        descriptionParts.push(
-          `**Decision:** ${adr.problemStatement.decisionRequired}`
-        );
-      }
-
-      if (descriptionParts.length > 0) {
+      if (
+        adr.problemStatement.need ||
+        adr.problemStatement.challenge ||
+        adr.problemStatement.decisionRequired
+      ) {
         t.row(r => {
           r.header('Description');
-          r.cell(descriptionParts.join('\n\n'));
+          r.cell(p => {
+            let first = true;
+            if (adr.problemStatement.need) {
+              if (!first) p.text('\n\n');
+              p.bold('Need:').text(` ${adr.problemStatement.need}`);
+              first = false;
+            }
+            if (adr.problemStatement.challenge) {
+              if (!first) p.text('\n\n');
+              p.bold('Challenge:').text(` ${adr.problemStatement.challenge}`);
+              first = false;
+            }
+            if (adr.problemStatement.decisionRequired) {
+              if (!first) p.text('\n\n');
+              p.bold('Decision:').text(
+                ` ${adr.problemStatement.decisionRequired}`
+              );
+            }
+          });
         });
       }
 
@@ -266,31 +273,46 @@ export class ADRToADFMapper {
       if (adr.problemStatement.successCriteria) {
         const { userMetrics, technicalMetrics, businessMetrics } =
           adr.problemStatement.successCriteria;
-        const criteriaParts: string[] = [];
 
-        if (Array.isArray(userMetrics) && userMetrics.length > 0) {
-          const metrics = userMetrics.map((m: string) => `• ${m}`).join('\n');
-          criteriaParts.push(`**User Metrics:**\n${metrics}`);
-        }
+        const hasMetrics =
+          (Array.isArray(userMetrics) && userMetrics.length > 0) ||
+          (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) ||
+          (Array.isArray(businessMetrics) && businessMetrics.length > 0);
 
-        if (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) {
-          const metrics = technicalMetrics
-            .map((m: string) => `• ${m}`)
-            .join('\n');
-          criteriaParts.push(`**Technical Metrics:**\n${metrics}`);
-        }
-
-        if (Array.isArray(businessMetrics) && businessMetrics.length > 0) {
-          const metrics = businessMetrics
-            .map((m: string) => `• ${m}`)
-            .join('\n');
-          criteriaParts.push(`**Business Metrics:**\n${metrics}`);
-        }
-
-        if (criteriaParts.length > 0) {
+        if (hasMetrics) {
           t.row(r => {
             r.header('Success Criteria');
-            r.cell(criteriaParts.join('\n\n'));
+            r.cell(p => {
+              let first = true;
+
+              if (Array.isArray(userMetrics) && userMetrics.length > 0) {
+                if (!first) p.text('\n\n');
+                p.bold('User Metrics:').text('\n');
+                p.text(userMetrics.map((m: string) => `• ${m}`).join('\n'));
+                first = false;
+              }
+
+              if (
+                Array.isArray(technicalMetrics) &&
+                technicalMetrics.length > 0
+              ) {
+                if (!first) p.text('\n\n');
+                p.bold('Technical Metrics:').text('\n');
+                p.text(
+                  technicalMetrics.map((m: string) => `• ${m}`).join('\n')
+                );
+                first = false;
+              }
+
+              if (
+                Array.isArray(businessMetrics) &&
+                businessMetrics.length > 0
+              ) {
+                if (!first) p.text('\n\n');
+                p.bold('Business Metrics:').text('\n');
+                p.text(businessMetrics.map((m: string) => `• ${m}`).join('\n'));
+              }
+            });
           });
         }
       }
@@ -299,27 +321,38 @@ export class ADRToADFMapper {
       if (adr.problemStatement.constraints) {
         const { timeline, technical, policy } =
           adr.problemStatement.constraints;
-        const constraintsParts: string[] = [];
 
-        if (Array.isArray(timeline) && timeline.length > 0) {
-          const items = timeline.map((c: string) => `• ${c}`).join('\n');
-          constraintsParts.push(`**Timeline:**\n${items}`);
-        }
+        const hasConstraints =
+          (Array.isArray(timeline) && timeline.length > 0) ||
+          (Array.isArray(technical) && technical.length > 0) ||
+          (Array.isArray(policy) && policy.length > 0);
 
-        if (Array.isArray(technical) && technical.length > 0) {
-          const items = technical.map((c: string) => `• ${c}`).join('\n');
-          constraintsParts.push(`**Technical:**\n${items}`);
-        }
-
-        if (Array.isArray(policy) && policy.length > 0) {
-          const items = policy.map((c: string) => `• ${c}`).join('\n');
-          constraintsParts.push(`**Policy:**\n${items}`);
-        }
-
-        if (constraintsParts.length > 0) {
+        if (hasConstraints) {
           t.row(r => {
             r.header('Constraints');
-            r.cell(constraintsParts.join('\n\n'));
+            r.cell(p => {
+              let first = true;
+
+              if (Array.isArray(timeline) && timeline.length > 0) {
+                if (!first) p.text('\n\n');
+                p.bold('Timeline:').text('\n');
+                p.text(timeline.map((c: string) => `• ${c}`).join('\n'));
+                first = false;
+              }
+
+              if (Array.isArray(technical) && technical.length > 0) {
+                if (!first) p.text('\n\n');
+                p.bold('Technical:').text('\n');
+                p.text(technical.map((c: string) => `• ${c}`).join('\n'));
+                first = false;
+              }
+
+              if (Array.isArray(policy) && policy.length > 0) {
+                if (!first) p.text('\n\n');
+                p.bold('Policy:').text('\n');
+                p.text(policy.map((c: string) => `• ${c}`).join('\n'));
+              }
+            });
           });
         }
       }
@@ -406,6 +439,7 @@ export class ADRToADFMapper {
       // Header row: Criteria | Option 1 | Option 2 | ...
       t.row(r => {
         r.header('Criteria');
+        r.header('Weight');
         optionNames.forEach(name => r.header(name));
       });
 
@@ -418,16 +452,15 @@ export class ADRToADFMapper {
 
         const ec = criteriaData as EvaluationCriteria;
         t.row(r => {
-          r.cell(`${criteriaName} (${ec.weight})`);
+          r.cell(`${criteriaName}`);
+          r.cell(ec.weight);
           optionNames.forEach(optionName => {
             const assessment = ec.options[optionName];
             if (assessment) {
-              const color = this.getRatingColor(assessment.rating);
               r.cell(
                 `${this.getRatingIndicator(assessment.rating)} ${
                   assessment.assessment
-                }`,
-                color
+                }`
               );
             } else {
               r.cell('N/A');
@@ -478,43 +511,54 @@ export class ADRToADFMapper {
       });
 
       // Stakeholders row - always render
-      const stakeholdersParts: string[] = [];
-
-      if (outcome.stakeholders) {
-        if (
-          Array.isArray(outcome.stakeholders.decisionMakers) &&
-          outcome.stakeholders.decisionMakers.length > 0
-        ) {
-          const items = outcome.stakeholders.decisionMakers
-            .map((dm: string) => `• ${dm}`)
-            .join('\n');
-          stakeholdersParts.push(`**Decision Makers:**\n${items}`);
-        }
-
-        if (
-          Array.isArray(outcome.stakeholders.consulted) &&
-          outcome.stakeholders.consulted.length > 0
-        ) {
-          const items = outcome.stakeholders.consulted
-            .map((c: string) => `• ${c}`)
-            .join('\n');
-          stakeholdersParts.push(`**Consulted:**\n${items}`);
-        }
-
-        if (
-          Array.isArray(outcome.stakeholders.informed) &&
-          outcome.stakeholders.informed.length > 0
-        ) {
-          const items = outcome.stakeholders.informed
-            .map((i: string) => `• ${i}`)
-            .join('\n');
-          stakeholdersParts.push(`**Informed:**\n${items}`);
-        }
-      }
-
       t.row(r => {
         r.header('Stakeholders');
-        r.cell(stakeholdersParts.join('\n\n'));
+        r.cell(p => {
+          if (outcome.stakeholders) {
+            let first = true;
+
+            if (
+              Array.isArray(outcome.stakeholders.decisionMakers) &&
+              outcome.stakeholders.decisionMakers.length > 0
+            ) {
+              if (!first) p.text('\n\n');
+              p.bold('Decision Makers:').text('\n');
+              p.text(
+                outcome.stakeholders.decisionMakers
+                  .map((dm: string) => `• ${dm}`)
+                  .join('\n')
+              );
+              first = false;
+            }
+
+            if (
+              Array.isArray(outcome.stakeholders.consulted) &&
+              outcome.stakeholders.consulted.length > 0
+            ) {
+              if (!first) p.text('\n\n');
+              p.bold('Consulted:').text('\n');
+              p.text(
+                outcome.stakeholders.consulted
+                  .map((c: string) => `• ${c}`)
+                  .join('\n')
+              );
+              first = false;
+            }
+
+            if (
+              Array.isArray(outcome.stakeholders.informed) &&
+              outcome.stakeholders.informed.length > 0
+            ) {
+              if (!first) p.text('\n\n');
+              p.bold('Informed:').text('\n');
+              p.text(
+                outcome.stakeholders.informed
+                  .map((i: string) => `• ${i}`)
+                  .join('\n')
+              );
+            }
+          }
+        });
       });
     });
 

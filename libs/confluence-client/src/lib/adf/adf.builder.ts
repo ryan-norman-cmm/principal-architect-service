@@ -25,6 +25,7 @@ import {
   type ADFTableOfContents,
   type ADFDate,
   type ADFMention,
+  type ADFParagraph,
   type InlineNode,
   type BlockNode,
   type TextMark,
@@ -208,6 +209,127 @@ export class InlineBuilder {
 }
 
 /**
+ * Helper for building paragraph content
+ * Wraps InlineBuilder to produce a complete paragraph node
+ */
+export class ParagraphBuilder {
+  private inlineBuilder: InlineBuilder;
+
+  constructor() {
+    this.inlineBuilder = new InlineBuilder();
+  }
+
+  /**
+   * Add plain text or text with marks
+   */
+  text(content: string, marks?: TextMark[]): this {
+    this.inlineBuilder.text(content, marks);
+    return this;
+  }
+
+  /**
+   * Add bold text
+   */
+  bold(content: string): this {
+    this.inlineBuilder.bold(content);
+    return this;
+  }
+
+  /**
+   * Add italic text
+   */
+  italic(content: string): this {
+    this.inlineBuilder.italic(content);
+    return this;
+  }
+
+  /**
+   * Add inline code
+   */
+  code(content: string): this {
+    this.inlineBuilder.code(content);
+    return this;
+  }
+
+  /**
+   * Add strikethrough text
+   */
+  strike(content: string): this {
+    this.inlineBuilder.strike(content);
+    return this;
+  }
+
+  /**
+   * Add underlined text
+   */
+  underline(content: string): this {
+    this.inlineBuilder.underline(content);
+    return this;
+  }
+
+  /**
+   * Add link
+   */
+  link(content: string, href: string): this {
+    this.inlineBuilder.link(content, href);
+    return this;
+  }
+
+  /**
+   * Add colored text
+   */
+  color(content: string, color: string): this {
+    this.inlineBuilder.color(content, color);
+    return this;
+  }
+
+  /**
+   * Add status label
+   */
+  status(
+    text: string,
+    color: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral'
+  ): this {
+    this.inlineBuilder.status(text, color);
+    return this;
+  }
+
+  /**
+   * Add hard line break
+   */
+  hardBreak(): this {
+    this.inlineBuilder.hardBreak();
+    return this;
+  }
+
+  /**
+   * Add a date node with ISO 8601 timestamp
+   */
+  date(date: Date | string): this {
+    this.inlineBuilder.date(date);
+    return this;
+  }
+
+  /**
+   * Add a user mention/tag
+   */
+  mention(userId: string, displayName?: string): this {
+    this.inlineBuilder.mention(userId, displayName);
+    return this;
+  }
+
+  /**
+   * Build the complete paragraph node
+   */
+  build(): ADFParagraph {
+    return {
+      type: 'paragraph',
+      content: this.inlineBuilder.getNodes(),
+    };
+  }
+}
+
+/**
  * Helper for building table structures
  */
 export class TableStructureBuilder {
@@ -256,18 +378,38 @@ export class TableRowBuilder {
   }
 
   /**
-   * Add data cell
+   * Add data cell with plain string content
    */
-  cell(content: string, background?: string): this {
+  cell(content: string, background?: string): this;
+  /**
+   * Add data cell with rich content using callback
+   */
+  cell(callback: (p: ParagraphBuilder) => void, background?: string): this;
+  cell(
+    contentOrCallback: string | ((p: ParagraphBuilder) => void),
+    background?: string
+  ): this {
+    let cellContent: ADFParagraph[];
+
+    if (typeof contentOrCallback === 'string') {
+      // Plain string content
+      cellContent = [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: contentOrCallback }],
+        },
+      ];
+    } else {
+      // Callback for rich content
+      const paragraphBuilder = new ParagraphBuilder();
+      contentOrCallback(paragraphBuilder);
+      cellContent = [paragraphBuilder.build()];
+    }
+
     const cell: ADFTableCell = {
       type: 'tableCell',
       ...(background && { attrs: { background } }),
-      content: [
-        {
-          type: 'paragraph',
-          content: [{ type: 'text', text: content }],
-        },
-      ],
+      content: cellContent,
     };
     this.cells.push(cell);
     return this;
