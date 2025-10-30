@@ -451,9 +451,9 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Header row: Criteria | Option 1 | Option 2 | ...
       t.row(r => {
-        r.header('Criteria');
-        r.header('Weight');
-        optionNames.forEach(name => r.header(name));
+        r.header('Criteria', '#deebff');
+        r.header('Weight', '#deebff');
+        optionNames.forEach(name => r.header(name, '#deebff'));
       });
 
       // Criteria rows
@@ -502,7 +502,7 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Selected Option row
       t.row(r => {
-        r.header('Selected Option');
+        r.header('Selected Option', '#e3fcef');
         r.cell(outcome.selectedOption);
       });
 
@@ -517,13 +517,13 @@ export class ADRToADFMapper {
           .join('\n');
       }
       t.row(r => {
-        r.header('Justification');
+        r.header('Justification', '#e3fcef');
         r.cell(justificationText);
       });
 
       // Stakeholders row - always render
       t.row(r => {
-        r.header('Stakeholders');
+        r.header('Stakeholders', '#e3fcef');
         r.cell(p => {
           if (outcome.stakeholders) {
             let first = true;
