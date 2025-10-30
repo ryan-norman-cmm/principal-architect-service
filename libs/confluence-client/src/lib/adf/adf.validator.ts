@@ -188,6 +188,9 @@ export class ADFValidator {
       case 'layoutSection':
         this.validateLayoutSection(node, path);
         break;
+      case 'tableOfContents':
+        this.validateTableOfContents(node, path);
+        break;
       case 'rule':
         // Rule has no content or attrs to validate
         break;
@@ -259,6 +262,12 @@ export class ADFValidator {
         break;
       case 'status':
         this.validateStatus(node, path);
+        break;
+      case 'date':
+        this.validateDate(node, path);
+        break;
+      case 'mention':
+        this.validateMention(node, path);
         break;
       case 'hardBreak':
         // Hard break has no properties to validate
@@ -367,6 +376,78 @@ export class ADFValidator {
       } else {
         this.statusLocalIds.add(node.attrs.localId);
       }
+    }
+  }
+
+  /**
+   * Validate date node
+   */
+  private validateDate(node: any, path: string): void {
+    if (!node.attrs) {
+      this.addError(
+        path,
+        'Date must have attrs property',
+        'object',
+        'undefined'
+      );
+      return;
+    }
+
+    if (node.attrs.timestamp === undefined) {
+      this.addError(
+        path,
+        'Date must have timestamp attribute',
+        'string',
+        'undefined'
+      );
+    } else if (typeof node.attrs.timestamp !== 'string') {
+      this.addError(
+        path,
+        'Date timestamp must be a string',
+        'string',
+        typeof node.attrs.timestamp
+      );
+    }
+  }
+
+  /**
+   * Validate mention node
+   */
+  private validateMention(node: any, path: string): void {
+    if (!node.attrs) {
+      this.addError(
+        path,
+        'Mention must have attrs property',
+        'object',
+        'undefined'
+      );
+      return;
+    }
+
+    if (node.attrs.id === undefined) {
+      this.addError(
+        path,
+        'Mention must have id attribute (user ID)',
+        'string',
+        'undefined'
+      );
+    } else if (typeof node.attrs.id !== 'string') {
+      this.addError(
+        path,
+        'Mention id must be a string',
+        'string',
+        typeof node.attrs.id
+      );
+    }
+
+    // text and accessLevel are optional
+    if (node.attrs.text !== undefined && typeof node.attrs.text !== 'string') {
+      this.addError(
+        path,
+        'Mention text must be a string if provided',
+        'string',
+        typeof node.attrs.text
+      );
     }
   }
 
@@ -604,6 +685,52 @@ export class ADFValidator {
     }
 
     this.validateBlockContent(node.content, `${path}.content`);
+  }
+
+  /**
+   * Validate table of contents node
+   */
+  private validateTableOfContents(node: any, path: string): void {
+    // attrs is optional for TOC
+    if (node.attrs) {
+      if (node.attrs.minLevel !== undefined) {
+        const minLevel = node.attrs.minLevel;
+        if (!isValidHeadingLevel(minLevel)) {
+          this.addError(
+            `${path}.attrs.minLevel`,
+            'Table of contents minLevel must be between 1 and 6',
+            '1-6',
+            String(minLevel)
+          );
+        }
+      }
+
+      if (node.attrs.maxLevel !== undefined) {
+        const maxLevel = node.attrs.maxLevel;
+        if (!isValidHeadingLevel(maxLevel)) {
+          this.addError(
+            `${path}.attrs.maxLevel`,
+            'Table of contents maxLevel must be between 1 and 6',
+            '1-6',
+            String(maxLevel)
+          );
+        }
+      }
+
+      // Validate minLevel <= maxLevel
+      if (
+        node.attrs.minLevel !== undefined &&
+        node.attrs.maxLevel !== undefined &&
+        node.attrs.minLevel > node.attrs.maxLevel
+      ) {
+        this.addError(
+          path,
+          'Table of contents minLevel must be less than or equal to maxLevel',
+          'minLevel <= maxLevel',
+          `minLevel=${node.attrs.minLevel}, maxLevel=${node.attrs.maxLevel}`
+        );
+      }
+    }
   }
 
   /**

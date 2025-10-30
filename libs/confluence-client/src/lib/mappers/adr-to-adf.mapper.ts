@@ -7,7 +7,8 @@
 
 import type {
   ADRTemplateContext,
-  EvaluationCriteria} from '@product-initiatives-api/architecture-decision-records-models';
+  EvaluationCriteria,
+} from '@product-initiatives-api/architecture-decision-records-models';
 import {
   ADRStatus,
   ADROption,

@@ -21,6 +21,9 @@ import type {
   ADFListItem,
   ADFLayoutSection,
   ADFLayoutColumn,
+  ADFTableOfContents,
+  ADFDate,
+  ADFMention,
   InlineNode,
   BlockNode,
   TextMark,
@@ -174,6 +177,40 @@ export class InlineBuilder {
     this.nodes.push({
       type: 'hardBreak',
     });
+    return this;
+  }
+
+  /**
+   * Add a date node with ISO 8601 timestamp
+   * @param date - Date object or ISO 8601 string
+   */
+  date(date: Date | string): this {
+    const timestamp =
+      typeof date === 'string' ? date : date.toISOString();
+    const dateNode: ADFDate = {
+      type: 'date',
+      attrs: {
+        timestamp,
+      },
+    };
+    this.nodes.push(dateNode);
+    return this;
+  }
+
+  /**
+   * Add a user mention/tag
+   * @param userId - Confluence user account ID
+   * @param displayName - Optional display name
+   */
+  mention(userId: string, displayName?: string): this {
+    const mentionNode: ADFMention = {
+      type: 'mention',
+      attrs: {
+        id: userId,
+        ...(displayName && { text: displayName }),
+      },
+    };
+    this.nodes.push(mentionNode);
     return this;
   }
 
@@ -528,6 +565,24 @@ export class ADFBuilder {
       type: 'orderedList',
       content: listBuilder.getItems(),
     });
+    return this;
+  }
+
+  /**
+   * Add a table of contents
+   * @param options - Optional configuration for TOC
+   */
+  tableOfContents(options?: {
+    minLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    maxLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    exclude?: boolean;
+    class?: string;
+  }): this {
+    const toc: ADFTableOfContents = {
+      type: 'tableOfContents',
+      ...(options && Object.keys(options).length > 0 && { attrs: options }),
+    };
+    this.content.push(toc);
     return this;
   }
 

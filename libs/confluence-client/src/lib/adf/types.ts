@@ -89,8 +89,31 @@ export interface ADFStatus {
   };
 }
 
+/** Date node with timestamp */
+export interface ADFDate {
+  type: 'date';
+  attrs: {
+    timestamp: string; // ISO 8601 format (e.g., "2024-01-15T00:00:00.000Z")
+  };
+}
+
+/** User mention/tag */
+export interface ADFMention {
+  type: 'mention';
+  attrs: {
+    id: string; // User account ID
+    text?: string; // Display name (optional)
+    accessLevel?: string; // Access level (optional)
+  };
+}
+
 /** Union of all inline node types */
-export type InlineNode = ADFText | ADFHardBreak | ADFStatus;
+export type InlineNode =
+  | ADFText
+  | ADFHardBreak
+  | ADFStatus
+  | ADFDate
+  | ADFMention;
 
 // ============================================================================
 // Block Nodes
@@ -209,6 +232,32 @@ export interface ADFLayoutSection {
   content: ADFLayoutColumn[];
 }
 
+/** Table of Contents macro */
+export interface ADFTableOfContents {
+  type: 'tableOfContents';
+  attrs?: {
+    /**
+     * Minimum heading level to include (1-6)
+     * @default 1
+     */
+    minLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    /**
+     * Maximum heading level to include (1-6)
+     * @default 6
+     */
+    maxLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    /**
+     * Whether to exclude headings
+     * @default false
+     */
+    exclude?: boolean;
+    /**
+     * Custom class for styling
+     */
+    class?: string;
+  };
+}
+
 // ============================================================================
 // Table Structures
 // ============================================================================
@@ -287,6 +336,7 @@ export type BlockNode =
   | ADFRule
   | ADFExpand
   | ADFLayoutSection
+  | ADFTableOfContents
   | ADFTable
   | ADFBulletList
   | ADFOrderedList;
@@ -318,6 +368,7 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
     'rule',
     'expand',
     'layoutSection',
+    'tableOfContents',
     'table',
     'bulletList',
     'orderedList',
@@ -329,7 +380,7 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
  * Check if a node is an inline node
  */
 export function isInlineNode(node: ADFNode): node is InlineNode {
-  const inlineTypes = ['text', 'hardBreak', 'status'];
+  const inlineTypes = ['text', 'hardBreak', 'status', 'date', 'mention'];
   return inlineTypes.includes(node.type);
 }
 
