@@ -79,9 +79,9 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('Scalability');
       expect(result).toContain('Development Speed');
       expect(result).toContain('Operational Complexity');
-      expect(result).toContain('✅'); // Good rating emoji
-      expect(result).toContain('⚠️'); // Okay rating emoji
-      expect(result).toContain('❌'); // Bad rating emoji
+      expect(result).toContain('🟢'); // Good rating emoji
+      expect(result).toContain('🟡'); // Okay rating emoji
+      expect(result).toContain('🔴'); // Bad rating emoji
     });
 
     it('should include decision outcome', () => {
@@ -157,6 +157,26 @@ describe('ADRToWikiMarkupMapper', () => {
 
       // Should not have decision section
       expect(result).not.toContain('{decision');
+    });
+
+    it('should show placeholder message when implementation plan is missing', () => {
+      const result = mapper.mapToWikiMarkup(
+        minimalADR as unknown as ADRTemplateContext
+      );
+
+      expect(result).toContain('h2. Implementation Plan');
+      expect(result).toContain(
+        '{color:#707070}_Implementation plan to be defined_{color}'
+      );
+    });
+
+    it('should show placeholder message when ARB review is missing', () => {
+      const result = mapper.mapToWikiMarkup(
+        minimalADR as unknown as ADRTemplateContext
+      );
+
+      expect(result).toContain('h2. ARB Review');
+      expect(result).toContain('{color:#707070}_ARB review pending_{color}');
     });
   });
 

@@ -44,15 +44,11 @@ export class ADRToWikiMarkupMapper {
       this.addDecisionSection(adr);
     }
 
-    // Implementation Plan section
-    if (adr.implementationPlan) {
-      this.addImplementationPlanSection(adr);
-    }
+    // Implementation Plan section (always render with placeholder if missing)
+    this.addImplementationPlanSection(adr);
 
-    // ARB Review section
-    if (adr.arbReview) {
-      this.addARBReviewSection(adr);
-    }
+    // ARB Review section (always render with placeholder if missing)
+    this.addARBReviewSection(adr);
 
     // Related Information section
     if (adr.relatedInformation) {
@@ -423,12 +419,12 @@ export class ADRToWikiMarkupMapper {
    */
   private getRatingEmoji(rating: string): string {
     const emojiMap: Record<string, string> = {
-      good: '✅',
-      okay: '⚠️',
-      bad: '❌',
-      evaluate: '❓',
+      good: '🟢',
+      okay: '🟡',
+      bad: '🔴',
+      evaluate: '⚠️',
     };
-    return emojiMap[rating] || '❓';
+    return emojiMap[rating] || '⚠️';
   }
 
   /**
@@ -513,7 +509,12 @@ export class ADRToWikiMarkupMapper {
     this.builder.heading('Implementation Plan', 2);
 
     const plan = adr.implementationPlan;
-    if (!plan) return;
+    if (!plan) {
+      this.builder.raw(
+        '{color:#707070}_Implementation plan to be defined_{color}\n\n'
+      );
+      return;
+    }
 
     if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
       this.builder.heading('Key Milestones', 3);
@@ -600,7 +601,10 @@ export class ADRToWikiMarkupMapper {
     this.builder.heading('ARB Review', 2);
 
     const review = adr.arbReview;
-    if (!review) return;
+    if (!review) {
+      this.builder.raw('{color:#707070}_ARB review pending_{color}\n\n');
+      return;
+    }
 
     if (review.receivedOn) {
       this.builder.text(

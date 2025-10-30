@@ -90,6 +90,17 @@ export class WikiMarkupBuilder {
   }
 
   /**
+   * Add raw wiki markup without escaping
+   *
+   * @param markup - Raw wiki markup content
+   * @returns This builder instance for chaining
+   */
+  raw(markup: string): this {
+    this.content.push(markup);
+    return this;
+  }
+
+  /**
    * Add a line break
    *
    * @returns This builder instance for chaining
