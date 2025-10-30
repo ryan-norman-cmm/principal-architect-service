@@ -391,8 +391,10 @@ export class ADRToADFMapper {
           if (option.keyBenefits && option.keyBenefits.length > 0) {
             col.panel('success', p => {
               p.paragraph(b => b.bold('Key Benefits'));
-              option.keyBenefits.forEach(benefit => {
-                p.paragraph(benefit);
+              p.bulletList(list => {
+                option.keyBenefits.forEach(benefit => {
+                  list.item(benefit);
+                });
               });
             });
           }
@@ -403,8 +405,10 @@ export class ADRToADFMapper {
           if (option.keyRisks && option.keyRisks.length > 0) {
             col.panel('error', p => {
               p.paragraph(b => b.bold('Key Risks'));
-              option.keyRisks.forEach(risk => {
-                p.paragraph(risk);
+              p.bulletList(list => {
+                option.keyRisks.forEach(risk => {
+                  list.item(risk);
+                });
               });
             });
           }
