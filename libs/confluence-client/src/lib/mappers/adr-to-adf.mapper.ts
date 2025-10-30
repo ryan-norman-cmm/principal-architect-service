@@ -129,14 +129,14 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Title
       t.row(r => {
-        r.header('Title');
+        r.header('Title', { colwidth: [75] });
         r.cell(adr.title);
       });
 
       // Overview/Description
       if (adr.overview.description) {
         t.row(r => {
-          r.header('Overview');
+          r.header('Overview', { colwidth: [75] });
           r.cell(adr.overview.description);
         });
       }
@@ -147,7 +147,7 @@ export class ADRToADFMapper {
         adr.overview.businessDrivers.length > 0
       ) {
         t.row(r => {
-          r.header('Business Drivers');
+          r.header('Business Drivers', { colwidth: [75] });
           r.cell(adr.overview.businessDrivers.join(', '));
         });
       }
@@ -158,7 +158,7 @@ export class ADRToADFMapper {
         adr.overview.strategicAlignment.length > 0
       ) {
         t.row(r => {
-          r.header('Strategic Alignment');
+          r.header('Strategic Alignment', { colwidth: [75] });
           r.cell(adr.overview.strategicAlignment.join(', '));
         });
       }
@@ -167,14 +167,14 @@ export class ADRToADFMapper {
       const extendedOverview = adr.overview as unknown as ExtendedOverview;
       if (extendedOverview.scope) {
         t.row(r => {
-          r.header('Scope');
+          r.header('Scope', { colwidth: [75] });
           r.cell(extendedOverview.scope || '');
         });
       }
 
       // Status
       t.row(r => {
-        r.header('Status');
+        r.header('Status', { colwidth: [75] });
         r.cell(p => {
           const statusText = this.formatStatus(adr.status);
           const statusColor = this.getStatusColor(adr.status);
@@ -193,7 +193,7 @@ export class ADRToADFMapper {
       // Owner
       if (adr.overview.owner) {
         t.row(r => {
-          r.header('Owner');
+          r.header('Owner', { colwidth: [75] });
           r.cell(adr.overview.owner);
         });
       }
@@ -204,7 +204,7 @@ export class ADRToADFMapper {
         extendedOverview.contributors.length > 0
       ) {
         t.row(r => {
-          r.header('Contributors');
+          r.header('Contributors', { colwidth: [75] });
           r.cell(extendedOverview.contributors?.join(', ') || '');
         });
       }
@@ -213,7 +213,7 @@ export class ADRToADFMapper {
       if (adr.overview.priority) {
         const { priority } = adr.overview;
         t.row(r => {
-          r.header('Priority');
+          r.header('Priority', { colwidth: [75] });
           r.cell(p => {
             const priorityColor = this.getPriorityColor(priority);
             const localId = `status-${Date.now()}-${Math.random()}`;
@@ -233,14 +233,14 @@ export class ADRToADFMapper {
       if (extendedOverview.dueDate) {
         const { dueDate } = extendedOverview;
         t.row(r => {
-          r.header('Due Date');
+          r.header('Due Date', { colwidth: [75] });
           r.cell(this.formatDate(new Date(dueDate)));
         });
       }
 
       // Approved
       t.row(r => {
-        r.header('Approved');
+        r.header('Approved', { colwidth: [75] });
         r.cell(p => {
           const approvalStatus = getApprovalStatus(adr.status);
           const approvalColor = this.getApprovalColor(approvalStatus);
@@ -260,7 +260,7 @@ export class ADRToADFMapper {
       if (extendedOverview.approvalDate) {
         const { approvalDate } = extendedOverview;
         t.row(r => {
-          r.header('Approval Date');
+          r.header('Approval Date', { colwidth: [75] });
           r.cell(this.formatDate(new Date(approvalDate)));
         });
       }
@@ -269,7 +269,7 @@ export class ADRToADFMapper {
       if (adr.decisionOutcome?.selectedOption) {
         const { selectedOption } = adr.decisionOutcome;
         t.row(r => {
-          r.header('Decision');
+          r.header('Decision', { colwidth: [75] });
           r.cell(selectedOption);
         });
       }
@@ -293,7 +293,7 @@ export class ADRToADFMapper {
         adr.problemStatement.decisionRequired
       ) {
         t.row(r => {
-          r.header('Description', { background: '#FFCCCC' });
+          r.header('Description', { background: '#FFCCCC', colwidth: [100] });
           r.cell(p => {
             let first = true;
             if (adr.problemStatement.need) {
@@ -328,7 +328,10 @@ export class ADRToADFMapper {
 
         if (hasMetrics) {
           t.row(r => {
-            r.header('Success Criteria', { background: '#FFCCCC' });
+            r.header('Success Criteria', {
+              background: '#FFCCCC',
+              colwidth: [100],
+            });
             r.cell(p => {
               let first = true;
 
@@ -376,7 +379,7 @@ export class ADRToADFMapper {
 
         if (hasConstraints) {
           t.row(r => {
-            r.header('Constraints', { background: '#FFCCCC' });
+            r.header('Constraints', { background: '#FFCCCC', colwidth: [100] });
             r.cell(p => {
               let first = true;
 
@@ -541,7 +544,7 @@ export class ADRToADFMapper {
     builder.table(t => {
       // Selected Option row
       t.row(r => {
-        r.header('Selected Option', { background: '#e3fcef' });
+        r.header('Selected Option', { background: '#e3fcef', colwidth: [100] });
         r.cell(outcome.selectedOption);
       });
 
@@ -556,13 +559,13 @@ export class ADRToADFMapper {
           .join('\n');
       }
       t.row(r => {
-        r.header('Justification', { background: '#e3fcef' });
+        r.header('Justification', { background: '#e3fcef', colwidth: [100] });
         r.cell(justificationText);
       });
 
       // Stakeholders row - always render
       t.row(r => {
-        r.header('Stakeholders', { background: '#e3fcef' });
+        r.header('Stakeholders', { background: '#e3fcef', colwidth: [100] });
         r.cell(p => {
           if (outcome.stakeholders) {
             let first = true;
