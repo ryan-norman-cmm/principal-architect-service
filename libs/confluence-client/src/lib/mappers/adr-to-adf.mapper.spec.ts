@@ -65,8 +65,8 @@ describe('ADRToADFMapper', () => {
       expect(result.type).toBe('doc');
       expect(result.content.length).toBeGreaterThan(0);
 
-      // Should have table of contents as first element
-      expect(result.content[0].type).toBe('tableOfContents');
+      // Should have table of contents as first element (bodiedExtension with toc macro)
+      expect(result.content[0].type).toBe('bodiedExtension');
 
       // Should have metadata table
       const table = result.content.find(node => node.type === 'table');

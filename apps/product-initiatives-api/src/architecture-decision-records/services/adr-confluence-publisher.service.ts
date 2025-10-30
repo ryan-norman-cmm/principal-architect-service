@@ -90,6 +90,7 @@ export class ADRConfluencePublisherService {
       } else {
         // Modern ADF format (default)
         const adfDoc = this.adfMapper.mapToADF(adrContext);
+
         // For atlas_doc_format, the value must be a JSON-encoded string
         content = JSON.stringify(adfDoc);
         representation = 'atlas_doc_format';

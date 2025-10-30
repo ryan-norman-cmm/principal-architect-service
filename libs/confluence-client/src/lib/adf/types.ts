@@ -232,30 +232,40 @@ export interface ADFLayoutSection {
   content: ADFLayoutColumn[];
 }
 
-/** Table of Contents macro */
+/**
+ * Table of Contents macro as a bodied extension node
+ * ADF requires macros to be represented as bodiedExtension nodes with proper extensionType and extensionKey
+ */
 export interface ADFTableOfContents {
-  type: 'tableOfContents';
-  attrs?: {
-    /**
-     * Minimum heading level to include (1-6)
-     * @default 1
-     */
-    minLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-    /**
-     * Maximum heading level to include (1-6)
-     * @default 6
-     */
-    maxLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-    /**
-     * Whether to exclude headings
-     * @default false
-     */
-    exclude?: boolean;
-    /**
-     * Custom class for styling
-     */
-    class?: string;
+  type: 'bodiedExtension';
+  attrs: {
+    extensionType: 'com.atlassian.confluence.macro.core';
+    extensionKey: 'toc';
+    parameters: {
+      macroParams: {
+        /**
+         * Minimum heading level to include (1-6)
+         * @default 1
+         */
+        minLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+        /**
+         * Maximum heading level to include (1-6)
+         * @default 6
+         */
+        maxLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+        /**
+         * Whether to exclude headings
+         * @default false
+         */
+        exclude?: boolean;
+        /**
+         * Custom class for styling
+         */
+        class?: string;
+      };
+    };
   };
+  content: BlockNode[];
 }
 
 // ============================================================================
@@ -368,7 +378,7 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
     'rule',
     'expand',
     'layoutSection',
-    'tableOfContents',
+    'bodiedExtension', // TOC and other macros use bodiedExtension
     'table',
     'bulletList',
     'orderedList',

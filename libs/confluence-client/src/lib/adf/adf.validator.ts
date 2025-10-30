@@ -191,8 +191,8 @@ export class ADFValidator {
       case 'layoutSection':
         this.validateLayoutSection(node, path);
         break;
-      case 'tableOfContents':
-        this.validateTableOfContents(node, path);
+      case 'bodiedExtension':
+        this.validateBodiedExtension(node, path);
         break;
       case 'rule':
         // Rule has no content or attrs to validate
@@ -691,16 +691,67 @@ export class ADFValidator {
   }
 
   /**
-   * Validate table of contents node
+   * Validate bodied extension node (used for TOC and other Confluence macros)
    */
-  private validateTableOfContents(node: any, path: string): void {
-    // attrs is optional for TOC
-    if (node.attrs) {
-      if (node.attrs.minLevel !== undefined) {
-        const { minLevel } = node.attrs;
+  private validateBodiedExtension(node: any, path: string): void {
+    // attrs is required for bodiedExtension
+    if (!node.attrs) {
+      this.addError(
+        `${path}.attrs`,
+        'Bodied extension must have attrs',
+        'object',
+        typeof node.attrs
+      );
+      return;
+    }
+
+    // Validate required attrs for bodied extension
+    if (!node.attrs.extensionType) {
+      this.addError(
+        `${path}.attrs.extensionType`,
+        'Bodied extension must have extensionType',
+        'string',
+        typeof node.attrs.extensionType
+      );
+    }
+
+    if (!node.attrs.extensionKey) {
+      this.addError(
+        `${path}.attrs.extensionKey`,
+        'Bodied extension must have extensionKey',
+        'string',
+        typeof node.attrs.extensionKey
+      );
+    }
+
+    // Validate content array (can be empty for macros like TOC)
+    if (!Array.isArray(node.content)) {
+      this.addError(
+        path,
+        'Bodied extension must have content array',
+        'array',
+        typeof node.content
+      );
+      return;
+    }
+
+    // Validate content if present
+    if (node.content.length > 0) {
+      this.validateBlockContent(node.content, `${path}.content`);
+    }
+
+    // Special validation for TOC macro
+    if (
+      node.attrs.extensionKey === 'toc' &&
+      node.attrs.parameters?.macroParams
+    ) {
+      const { macroParams } = node.attrs.parameters;
+
+      if (macroParams.minLevel !== undefined) {
+        const { minLevel } = macroParams;
         if (!isValidHeadingLevel(minLevel)) {
           this.addError(
-            `${path}.attrs.minLevel`,
+            `${path}.attrs.parameters.macroParams.minLevel`,
             'Table of contents minLevel must be between 1 and 6',
             '1-6',
             String(minLevel)
@@ -708,11 +759,11 @@ export class ADFValidator {
         }
       }
 
-      if (node.attrs.maxLevel !== undefined) {
-        const { maxLevel } = node.attrs;
+      if (macroParams.maxLevel !== undefined) {
+        const { maxLevel } = macroParams;
         if (!isValidHeadingLevel(maxLevel)) {
           this.addError(
-            `${path}.attrs.maxLevel`,
+            `${path}.attrs.parameters.macroParams.maxLevel`,
             'Table of contents maxLevel must be between 1 and 6',
             '1-6',
             String(maxLevel)
@@ -722,9 +773,9 @@ export class ADFValidator {
 
       // Validate minLevel <= maxLevel
       if (
-        node.attrs.minLevel !== undefined &&
-        node.attrs.maxLevel !== undefined &&
-        node.attrs.minLevel > node.attrs.maxLevel
+        macroParams.minLevel !== undefined &&
+        macroParams.maxLevel !== undefined &&
+        macroParams.minLevel > macroParams.maxLevel
       ) {
         this.addError(
           path,

@@ -554,7 +554,8 @@ export class ADFBuilder {
   }
 
   /**
-   * Add a table of contents
+   * Add a table of contents using the proper ADF extension node format
+   * Table of contents must be represented as an extension node with the toc macro
    * @param options - Optional configuration for TOC
    */
   tableOfContents(options?: {
@@ -563,11 +564,19 @@ export class ADFBuilder {
     exclude?: boolean;
     class?: string;
   }): this {
-    const toc: ADFTableOfContents = {
-      type: 'tableOfContents',
-      ...(options && Object.keys(options).length > 0 && { attrs: options }),
+    // ADF requires extensions to be represented as bodied extensions with the proper structure
+    const tocExtension: ADFTableOfContents = {
+      type: 'bodiedExtension',
+      attrs: {
+        extensionType: 'com.atlassian.confluence.macro.core',
+        extensionKey: 'toc',
+        parameters: {
+          macroParams: options || {},
+        },
+      },
+      content: [],
     };
-    this.content.push(toc);
+    this.content.push(tocExtension);
     return this;
   }
 
