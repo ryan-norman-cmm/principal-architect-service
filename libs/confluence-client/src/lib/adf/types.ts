@@ -220,8 +220,8 @@ export interface ADFExpand {
 /** Layout column within a section */
 export interface ADFLayoutColumn {
   type: 'layoutColumn';
-  attrs?: {
-    width?: number; // Percentage width (0-100)
+  attrs: {
+    width: number; // Percentage width (0-100), required
   };
   content: BlockNode[];
 }

@@ -474,17 +474,17 @@ export class LayoutSectionStructureBuilder {
   private columns: ADFLayoutColumn[] = [];
 
   /**
-   * Add a column with optional width percentage
+   * Add a column with width percentage
    * @param builder - Builder callback for column content
-   * @param width - Optional width percentage (e.g., 50 for 50%)
+   * @param width - Width percentage (0-100, required per ADF spec)
    */
-  column(builder: BlockContentBuilder, width?: number): this {
+  column(builder: BlockContentBuilder, width: number): this {
     const columnBuilder = new ADFBuilder();
     builder(columnBuilder);
 
     const column: ADFLayoutColumn = {
       type: 'layoutColumn',
-      ...(width !== undefined && { attrs: { width } }),
+      attrs: { width },
       content: columnBuilder.getContent(),
     };
 

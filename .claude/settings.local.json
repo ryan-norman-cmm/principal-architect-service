@@ -196,7 +196,8 @@
       "Bash(PORT=3002 E2E_TEST=true npx nx serve:*)",
       "Bash(E2E_TEST=true PORT=3002 npx nx test:*)",
       "Bash(NX_DAEMON=false npx nx serve:*)",
-      "mcp__common-gotchas__update_gotcha"
+      "mcp__common-gotchas__update_gotcha",
+      "Read(//tmp/**)"
     ],
     "deny": [
       "Bash(rm -rf /*)",
