@@ -408,12 +408,17 @@ export class ADRToWikiMarkupMapper {
     const outcome = adr.decisionOutcome;
     if (!outcome) return;
 
-    this.builder.decision(
-      `*Selected Option:* ${outcome.selectedOption}\n\n` +
-        `*Justification:*\n${outcome.justification
-          .map((j: string) => `* ${j}`)
-          .join('\n')}`
-    );
+    // Format justification - handle array, null, or undefined
+    let decisionContent = `*Selected Option:* ${outcome.selectedOption}`;
+
+    if (Array.isArray(outcome.justification) && outcome.justification.length > 0) {
+      const justificationText = outcome.justification
+        .map((j: string) => `* ${j}`)
+        .join('\n');
+      decisionContent += `\n\n*Justification:*\n${justificationText}`;
+    }
+
+    this.builder.decision(decisionContent);
 
     if (outcome.stakeholders) {
       this.builder.heading('Stakeholders', 3);

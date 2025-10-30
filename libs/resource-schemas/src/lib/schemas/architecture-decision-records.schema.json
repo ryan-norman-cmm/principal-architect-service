@@ -135,8 +135,11 @@
           "description": "The option that was selected"
         },
         "justification": {
-          "type": "string",
-          "description": "Justification for the selection"
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Justification for the selection (array of reasons)"
         },
         "stakeholders": {
           "type": "array",
