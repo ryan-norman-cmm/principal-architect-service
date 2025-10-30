@@ -165,7 +165,7 @@ export class ADRToWikiMarkupMapper {
     }
 
     if (
-      adr.overview.businessDrivers &&
+      Array.isArray(adr.overview.businessDrivers) &&
       adr.overview.businessDrivers.length > 0
     ) {
       this.builder.heading('Business Drivers', 3);
@@ -176,7 +176,7 @@ export class ADRToWikiMarkupMapper {
     }
 
     if (
-      adr.overview.strategicAlignment &&
+      Array.isArray(adr.overview.strategicAlignment) &&
       adr.overview.strategicAlignment.length > 0
     ) {
       this.builder.heading('Strategic Alignment', 3);
@@ -213,13 +213,13 @@ export class ADRToWikiMarkupMapper {
         adr.problemStatement.successCriteria;
 
       if (
-        (userMetrics && userMetrics.length > 0) ||
-        (technicalMetrics && technicalMetrics.length > 0) ||
-        (businessMetrics && businessMetrics.length > 0)
+        (Array.isArray(userMetrics) && userMetrics.length > 0) ||
+        (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) ||
+        (Array.isArray(businessMetrics) && businessMetrics.length > 0)
       ) {
         this.builder.heading('Success Criteria', 3);
 
-        if (userMetrics && userMetrics.length > 0) {
+        if (Array.isArray(userMetrics) && userMetrics.length > 0) {
           this.builder.text('*User Metrics:*');
           this.builder.paragraph('');
           userMetrics.forEach((metric: string) => {
@@ -228,7 +228,7 @@ export class ADRToWikiMarkupMapper {
           });
         }
 
-        if (technicalMetrics && technicalMetrics.length > 0) {
+        if (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) {
           this.builder.text('*Technical Metrics:*');
           this.builder.paragraph('');
           technicalMetrics.forEach((metric: string) => {
@@ -237,7 +237,7 @@ export class ADRToWikiMarkupMapper {
           });
         }
 
-        if (businessMetrics && businessMetrics.length > 0) {
+        if (Array.isArray(businessMetrics) && businessMetrics.length > 0) {
           this.builder.text('*Business Metrics:*');
           this.builder.paragraph('');
           businessMetrics.forEach((metric: string) => {
@@ -252,13 +252,13 @@ export class ADRToWikiMarkupMapper {
       const { timeline, technical, policy } = adr.problemStatement.constraints;
 
       if (
-        (timeline && timeline.length > 0) ||
-        (technical && technical.length > 0) ||
-        (policy && policy.length > 0)
+        (Array.isArray(timeline) && timeline.length > 0) ||
+        (Array.isArray(technical) && technical.length > 0) ||
+        (Array.isArray(policy) && policy.length > 0)
       ) {
         this.builder.heading('Constraints', 3);
 
-        if (timeline && timeline.length > 0) {
+        if (Array.isArray(timeline) && timeline.length > 0) {
           this.builder.text('*Timeline:*');
           this.builder.paragraph('');
           timeline.forEach((constraint: string) => {
@@ -267,7 +267,7 @@ export class ADRToWikiMarkupMapper {
           });
         }
 
-        if (technical && technical.length > 0) {
+        if (Array.isArray(technical) && technical.length > 0) {
           this.builder.text('*Technical:*');
           this.builder.paragraph('');
           technical.forEach((constraint: string) => {
@@ -276,7 +276,7 @@ export class ADRToWikiMarkupMapper {
           });
         }
 
-        if (policy && policy.length > 0) {
+        if (Array.isArray(policy) && policy.length > 0) {
           this.builder.text('*Policy:*');
           this.builder.paragraph('');
           policy.forEach((constraint: string) => {
@@ -307,7 +307,7 @@ export class ADRToWikiMarkupMapper {
           this.builder.paragraph(option.overview);
         }
 
-        if (option.keyBenefits && option.keyBenefits.length > 0) {
+        if (Array.isArray(option.keyBenefits) && option.keyBenefits.length > 0) {
           this.builder.text('*Key Benefits:*');
           this.builder.paragraph('');
           option.keyBenefits.forEach((benefit: string) => {
@@ -316,7 +316,7 @@ export class ADRToWikiMarkupMapper {
           });
         }
 
-        if (option.keyRisks && option.keyRisks.length > 0) {
+        if (Array.isArray(option.keyRisks) && option.keyRisks.length > 0) {
           this.builder.text('*Key Risks:*');
           this.builder.paragraph('');
           option.keyRisks.forEach((risk: string) => {
@@ -419,7 +419,7 @@ export class ADRToWikiMarkupMapper {
       this.builder.heading('Stakeholders', 3);
 
       if (
-        outcome.stakeholders.decisionMakers &&
+        Array.isArray(outcome.stakeholders.decisionMakers) &&
         outcome.stakeholders.decisionMakers.length > 0
       ) {
         this.builder.text('*Decision Makers:*');
@@ -431,7 +431,7 @@ export class ADRToWikiMarkupMapper {
       }
 
       if (
-        outcome.stakeholders.consulted &&
+        Array.isArray(outcome.stakeholders.consulted) &&
         outcome.stakeholders.consulted.length > 0
       ) {
         this.builder.text('*Consulted:*');
@@ -443,7 +443,7 @@ export class ADRToWikiMarkupMapper {
       }
 
       if (
-        outcome.stakeholders.informed &&
+        Array.isArray(outcome.stakeholders.informed) &&
         outcome.stakeholders.informed.length > 0
       ) {
         this.builder.text('*Informed:*');
@@ -465,7 +465,7 @@ export class ADRToWikiMarkupMapper {
     const plan = adr.implementationPlan;
     if (!plan) return;
 
-    if (plan.keyMilestones && plan.keyMilestones.length > 0) {
+    if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
       this.builder.heading('Key Milestones', 3);
 
       plan.keyMilestones.forEach(
@@ -505,7 +505,7 @@ export class ADRToWikiMarkupMapper {
       );
     }
 
-    if (plan.responsibilities && plan.responsibilities.length > 0) {
+    if (Array.isArray(plan.responsibilities) && plan.responsibilities.length > 0) {
       this.builder.heading('Responsibilities', 3);
 
       plan.responsibilities.forEach(
@@ -599,7 +599,7 @@ export class ADRToWikiMarkupMapper {
     const info = adr.relatedInformation;
     if (!info) return;
 
-    if (info.dependencies && info.dependencies.length > 0) {
+    if (Array.isArray(info.dependencies) && info.dependencies.length > 0) {
       this.builder.heading('Dependencies', 3);
 
       info.dependencies.forEach(
@@ -621,7 +621,7 @@ export class ADRToWikiMarkupMapper {
       );
     }
 
-    if (info.references && info.references.length > 0) {
+    if (Array.isArray(info.references) && info.references.length > 0) {
       this.builder.heading('References', 3);
 
       info.references.forEach(
