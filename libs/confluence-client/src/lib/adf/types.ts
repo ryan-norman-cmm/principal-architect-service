@@ -255,6 +255,31 @@ export interface ADFTableOfContents {
   };
 }
 
+/**
+ * Decision item within a decision list
+ * Represents a single decision with state and content
+ */
+export interface ADFDecisionItem {
+  type: 'decisionItem';
+  attrs: {
+    localId: string;
+    state: 'DECIDED' | 'IN_PROGRESS' | 'REJECTED';
+  };
+  content: InlineNode[];
+}
+
+/**
+ * Decision list containing one or more decision items
+ * Used to capture and display decisions in Confluence
+ */
+export interface ADFDecisionList {
+  type: 'decisionList';
+  attrs: {
+    localId: string;
+  };
+  content: ADFDecisionItem[];
+}
+
 // ============================================================================
 // Table Structures
 // ============================================================================
@@ -295,6 +320,7 @@ export interface ADFTable {
   attrs: {
     isNumberColumnEnabled: boolean;
     layout: 'default' | 'wide' | 'full-width';
+    width?: number; // Optional width in pixels
   };
   content: ADFTableRow[];
 }
@@ -336,6 +362,7 @@ export type BlockNode =
   | ADFExpand
   | ADFLayoutSection
   | ADFTableOfContents
+  | ADFDecisionList
   | ADFTable
   | ADFBulletList
   | ADFOrderedList;
@@ -368,6 +395,7 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
     'expand',
     'layoutSection',
     'extension', // TOC and other macros use extension
+    'decisionList', // Decision list for capturing decisions
     'table',
     'bulletList',
     'orderedList',

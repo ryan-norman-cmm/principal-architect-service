@@ -527,4 +527,78 @@ describe('ADFBuilder', () => {
       expect(para.content[0].text).toBe('Hello 世界 🚀 Здравствуй');
     });
   });
+
+  describe('Decision Component', () => {
+    it('should add decision list with decided item', () => {
+      const doc = new ADFBuilder()
+        .decision('Use microservices architecture')
+        .build();
+
+      expect(doc.content).toHaveLength(1);
+      expect(doc.content[0].type).toBe('decisionList');
+
+      const decisionList = doc.content[0] as any;
+      expect(decisionList.attrs.localId).toBeDefined();
+      expect(decisionList.content).toHaveLength(1);
+
+      const decisionItem = decisionList.content[0];
+      expect(decisionItem.type).toBe('decisionItem');
+      expect(decisionItem.attrs.state).toBe('DECIDED');
+      expect(decisionItem.attrs.localId).toBeDefined();
+      expect(decisionItem.content).toHaveLength(1);
+      expect(decisionItem.content[0].type).toBe('text');
+      expect(decisionItem.content[0].text).toBe(
+        'Use microservices architecture'
+      );
+      expect(decisionItem.content[0].marks).toEqual([{ type: 'strong' }]);
+    });
+
+    it('should support different decision states', () => {
+      const doc = new ADFBuilder()
+        .decision('In progress decision', 'IN_PROGRESS')
+        .decision('Rejected decision', 'REJECTED')
+        .build();
+
+      const list1 = doc.content[0] as any;
+      const list2 = doc.content[1] as any;
+
+      expect(list1.content[0].attrs.state).toBe('IN_PROGRESS');
+      expect(list2.content[0].attrs.state).toBe('REJECTED');
+    });
+
+    it('should add multiple decisions with unique IDs', () => {
+      const doc = new ADFBuilder()
+        .decision('First decision')
+        .decision('Second decision')
+        .build();
+
+      expect(doc.content).toHaveLength(2);
+
+      const list1 = doc.content[0] as any;
+      const list2 = doc.content[1] as any;
+
+      // Each list and item should have unique localIds
+      expect(list1.attrs.localId).not.toBe(list2.attrs.localId);
+      expect(list1.content[0].attrs.localId).not.toBe(
+        list2.content[0].attrs.localId
+      );
+
+      // Check decision text
+      expect(list1.content[0].content[0].text).toBe('First decision');
+      expect(list2.content[0].content[0].text).toBe('Second decision');
+    });
+
+    it('should integrate decision with other content', () => {
+      const doc = new ADFBuilder()
+        .heading(2, 'Decision')
+        .decision('Use GraphQL API')
+        .paragraph('This decision was made after careful consideration.')
+        .build();
+
+      expect(doc.content).toHaveLength(3);
+      expect(doc.content[0].type).toBe('heading');
+      expect(doc.content[1].type).toBe('decisionList');
+      expect(doc.content[2].type).toBe('paragraph');
+    });
+  });
 });

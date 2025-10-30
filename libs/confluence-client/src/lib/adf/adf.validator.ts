@@ -194,6 +194,9 @@ export class ADFValidator {
       case 'extension':
         this.validateExtension(node, path);
         break;
+      case 'decisionList':
+        this.validateDecisionList(node, path);
+        break;
       case 'rule':
         // Rule has no content or attrs to validate
         break;
@@ -874,6 +877,113 @@ export class ADFValidator {
   /**
    * Get validation result
    */
+  /**
+   * Validate decision list node
+   */
+  private validateDecisionList(node: any, path: string): void {
+    // attrs is required with localId
+    if (!node.attrs) {
+      this.addError(
+        `${path}.attrs`,
+        'DecisionList must have attrs',
+        'object',
+        typeof node.attrs
+      );
+      return;
+    }
+
+    if (!node.attrs.localId || typeof node.attrs.localId !== 'string') {
+      this.addError(
+        `${path}.attrs.localId`,
+        'DecisionList must have localId',
+        'string',
+        typeof node.attrs.localId
+      );
+    }
+
+    // content must be array of decisionItem nodes
+    if (!Array.isArray(node.content)) {
+      this.addError(
+        `${path}.content`,
+        'DecisionList must have content array',
+        'array',
+        typeof node.content
+      );
+      return;
+    }
+
+    node.content.forEach((item: any, index: number) => {
+      this.validateDecisionItem(item, `${path}.content[${index}]`);
+    });
+  }
+
+  /**
+   * Validate decision item node
+   */
+  private validateDecisionItem(node: any, path: string): void {
+    if (node.type !== 'decisionItem') {
+      this.addError(
+        path,
+        'DecisionList content must contain decisionItem nodes',
+        'decisionItem',
+        node.type
+      );
+      return;
+    }
+
+    // attrs is required with localId and state
+    if (!node.attrs) {
+      this.addError(
+        `${path}.attrs`,
+        'DecisionItem must have attrs',
+        'object',
+        typeof node.attrs
+      );
+      return;
+    }
+
+    if (!node.attrs.localId || typeof node.attrs.localId !== 'string') {
+      this.addError(
+        `${path}.attrs.localId`,
+        'DecisionItem must have localId',
+        'string',
+        typeof node.attrs.localId
+      );
+    }
+
+    if (!node.attrs.state) {
+      this.addError(
+        `${path}.attrs.state`,
+        'DecisionItem must have state',
+        'string',
+        typeof node.attrs.state
+      );
+    } else {
+      const validStates = ['DECIDED', 'IN_PROGRESS', 'REJECTED'];
+      if (!validStates.includes(node.attrs.state)) {
+        this.addError(
+          `${path}.attrs.state`,
+          'DecisionItem state must be DECIDED, IN_PROGRESS, or REJECTED',
+          'valid state',
+          node.attrs.state
+        );
+      }
+    }
+
+    // content must be array of inline nodes
+    if (!Array.isArray(node.content)) {
+      this.addError(
+        `${path}.content`,
+        'DecisionItem must have content array',
+        'array',
+        typeof node.content
+      );
+      return;
+    }
+
+    this.validateInlineContent(node.content, `${path}.content`);
+  }
+
   private getResult(): ValidationResult {
     return {
       valid: this.errors.length === 0,

@@ -23,6 +23,8 @@ import {
   type ADFLayoutSection,
   type ADFLayoutColumn,
   type ADFTableOfContents,
+  type ADFDecisionList,
+  type ADFDecisionItem,
   type ADFDate,
   type ADFMention,
   type ADFParagraph,
@@ -68,6 +70,7 @@ type LayoutSectionBuilder = (builder: LayoutSectionStructureBuilder) => void;
 interface TableOptions {
   numbered?: boolean;
   layout?: 'default' | 'wide' | 'full-width';
+  width?: number; // Width in pixels
 }
 
 /**
@@ -693,12 +696,23 @@ export class ADFBuilder {
     const tableBuilder = new TableStructureBuilder();
     builder(tableBuilder);
 
+    const attrs: {
+      isNumberColumnEnabled: boolean;
+      layout: 'default' | 'wide' | 'full-width';
+      width?: number;
+    } = {
+      isNumberColumnEnabled: options.numbered ?? false,
+      layout: options.layout ?? 'default',
+    };
+
+    // Add width if specified
+    if (options.width !== undefined) {
+      attrs.width = options.width;
+    }
+
     this.content.push({
       type: 'table',
-      attrs: {
-        isNumberColumnEnabled: options.numbered ?? false,
-        layout: options.layout ?? 'default',
-      },
+      attrs,
       content: tableBuilder.getRows(),
     });
     return this;
@@ -759,6 +773,47 @@ export class ADFBuilder {
       },
     };
     this.content.push(tocExtension);
+    return this;
+  }
+
+  /**
+   * Add a decision list with a single decided item
+   * Used to capture and display decisions in Confluence
+   * @param decisionText - The decision text/title
+   * @param state - The decision state (default: 'DECIDED')
+   */
+  decision(
+    decisionText: string,
+    state: 'DECIDED' | 'IN_PROGRESS' | 'REJECTED' = 'DECIDED'
+  ): this {
+    // Generate unique localIds for both list and item
+    const listLocalId = crypto.randomUUID();
+    const itemLocalId = crypto.randomUUID();
+
+    const decisionItem: ADFDecisionItem = {
+      type: 'decisionItem',
+      attrs: {
+        localId: itemLocalId,
+        state,
+      },
+      content: [
+        {
+          type: 'text',
+          text: decisionText,
+          marks: [{ type: 'strong' }], // Bold text as shown in example
+        },
+      ],
+    };
+
+    const decisionList: ADFDecisionList = {
+      type: 'decisionList',
+      attrs: {
+        localId: listLocalId,
+      },
+      content: [decisionItem],
+    };
+
+    this.content.push(decisionList);
     return this;
   }
 

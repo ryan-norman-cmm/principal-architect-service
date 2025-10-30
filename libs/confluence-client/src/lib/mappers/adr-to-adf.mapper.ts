@@ -11,9 +11,9 @@ import {
   type ADRTemplateContext,
   type EvaluationCriteria,
 } from '@product-initiatives-api/architecture-decision-records-models';
-import type { ADFDoc } from '../adf/types';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
+import type { ADFDoc } from '../adf/types';
 
 /**
  * Extended overview interface with optional fields
@@ -57,8 +57,14 @@ export class ADRToADFMapper {
         this.addMetadataTableToBuilder(adr, col);
       }, 66.66);
 
-      // Right column: Table of contents (25% width)
+      // Right column: Decision component and Table of contents (25% width)
       section.column(col => {
+        // Add decision component above TOC if decision has been made
+        if (adr.decisionOutcome?.selectedOption) {
+          col.paragraph(b => b.bold('Decision'));
+          col.decision(adr.decisionOutcome.selectedOption);
+        }
+
         col.panel('info', p => {
           p.paragraph(b => b.bold('On This Page'));
         });
@@ -77,21 +83,19 @@ export class ADRToADFMapper {
       this.addEvaluationCriteriaSection(adr, builder);
     }
 
-    // Decision section
-    if (adr.decisionOutcome) {
-      this.addDecisionSection(adr, builder);
-    }
+    // Decision section (always render, even if no decision outcome yet)
+    this.addDecisionSection(adr, builder);
 
     // Implementation Plan section (always render with placeholder if missing)
     this.addImplementationPlanSection(adr, builder);
-
-    // ARB Review section (always render with placeholder if missing)
-    this.addARBReviewSection(adr, builder);
 
     // Related Information section
     if (adr.relatedInformation) {
       this.addRelatedInformationSection(adr, builder);
     }
+
+    // ARB Review section (always render as table with light green background)
+    this.addARBReviewSection(adr, builder);
 
     // // Tags
     // if (adr.tags && adr.tags.length > 0) {
@@ -126,154 +130,161 @@ export class ADRToADFMapper {
       return 'Pending';
     };
 
-    builder.table(t => {
-      // Title
-      t.row(r => {
-        r.header('Title', { colwidth: [75] });
-        r.cell(adr.title);
-      });
-
-      // Overview/Description
-      if (adr.overview.description) {
+    builder.table(
+      t => {
+        // Title
         t.row(r => {
-          r.header('Overview', { colwidth: [75] });
-          r.cell(adr.overview.description);
+          r.header('Title', { colwidth: [50] });
+          r.cell(adr.title, { colwidth: [0] });
         });
-      }
 
-      // Business Drivers
-      if (
-        adr.overview.businessDrivers &&
-        adr.overview.businessDrivers.length > 0
-      ) {
-        t.row(r => {
-          r.header('Business Drivers', { colwidth: [75] });
-          r.cell(adr.overview.businessDrivers.join(', '));
-        });
-      }
-
-      // Strategic Alignment
-      if (
-        adr.overview.strategicAlignment &&
-        adr.overview.strategicAlignment.length > 0
-      ) {
-        t.row(r => {
-          r.header('Strategic Alignment', { colwidth: [75] });
-          r.cell(adr.overview.strategicAlignment.join(', '));
-        });
-      }
-
-      // Scope
-      const extendedOverview = adr.overview as unknown as ExtendedOverview;
-      if (extendedOverview.scope) {
-        t.row(r => {
-          r.header('Scope', { colwidth: [75] });
-          r.cell(extendedOverview.scope || '');
-        });
-      }
-
-      // Status
-      t.row(r => {
-        r.header('Status', { colwidth: [75] });
-        r.cell(p => {
-          const statusText = this.formatStatus(adr.status);
-          const statusColor = this.getStatusColor(adr.status);
-          const localId = `status-${Date.now()}-${Math.random()}`;
-          p.getNodes().push({
-            type: 'status',
-            attrs: {
-              text: statusText,
-              color: statusColor,
-              localId,
-            },
+        // Overview/Description
+        if (adr.overview.description) {
+          t.row(r => {
+            r.header('Overview', { colwidth: [50] });
+            r.cell(adr.overview.description, { colwidth: [0] });
           });
-        });
-      });
+        }
 
-      // Owner
-      if (adr.overview.owner) {
-        t.row(r => {
-          r.header('Owner', { colwidth: [75] });
-          r.cell(adr.overview.owner);
-        });
-      }
+        // Business Drivers
+        if (
+          adr.overview.businessDrivers &&
+          adr.overview.businessDrivers.length > 0
+        ) {
+          t.row(r => {
+            r.header('Business Drivers', { colwidth: [50] });
+            r.cell(adr.overview.businessDrivers.join(', '), { colwidth: [0] });
+          });
+        }
 
-      // Contributors
-      if (
-        extendedOverview.contributors &&
-        extendedOverview.contributors.length > 0
-      ) {
-        t.row(r => {
-          r.header('Contributors', { colwidth: [75] });
-          r.cell(extendedOverview.contributors?.join(', ') || '');
-        });
-      }
-
-      // Priority
-      if (adr.overview.priority) {
-        const { priority } = adr.overview;
-        t.row(r => {
-          r.header('Priority', { colwidth: [75] });
-          r.cell(p => {
-            const priorityColor = this.getPriorityColor(priority);
-            const localId = `status-${Date.now()}-${Math.random()}`;
-            p.getNodes().push({
-              type: 'status',
-              attrs: {
-                text: priority,
-                color: priorityColor,
-                localId,
-              },
+        // Strategic Alignment
+        if (
+          adr.overview.strategicAlignment &&
+          adr.overview.strategicAlignment.length > 0
+        ) {
+          t.row(r => {
+            r.header('Strategic Alignment', { colwidth: [50] });
+            r.cell(adr.overview.strategicAlignment.join(', '), {
+              colwidth: [0],
             });
           });
-        });
-      }
+        }
 
-      // Due Date
-      if (extendedOverview.dueDate) {
-        const { dueDate } = extendedOverview;
-        t.row(r => {
-          r.header('Due Date', { colwidth: [75] });
-          r.cell(this.formatDate(new Date(dueDate)));
-        });
-      }
-
-      // Approved
-      t.row(r => {
-        r.header('Approved', { colwidth: [75] });
-        r.cell(p => {
-          const approvalStatus = getApprovalStatus(adr.status);
-          const approvalColor = this.getApprovalColor(approvalStatus);
-          const localId = `status-${Date.now()}-${Math.random()}`;
-          p.getNodes().push({
-            type: 'status',
-            attrs: {
-              text: approvalStatus,
-              color: approvalColor,
-              localId,
-            },
+        // Scope
+        const extendedOverview = adr.overview as unknown as ExtendedOverview;
+        if (extendedOverview.scope) {
+          t.row(r => {
+            r.header('Scope', { colwidth: [50] });
+            r.cell(extendedOverview.scope || '', { colwidth: [0] });
           });
-        });
-      });
+        }
 
-      // Approval Date
-      if (extendedOverview.approvalDate) {
-        const { approvalDate } = extendedOverview;
+        // Status
         t.row(r => {
-          r.header('Approval Date', { colwidth: [75] });
-          r.cell(this.formatDate(new Date(approvalDate)));
+          r.header('Status', { colwidth: [50] });
+          r.cell(
+            p => {
+              const statusText = this.formatStatus(adr.status);
+              const statusColor = this.getStatusColor(adr.status);
+              const localId = `status-${Date.now()}-${Math.random()}`;
+              p.getNodes().push({
+                type: 'status',
+                attrs: {
+                  text: statusText,
+                  color: statusColor,
+                  localId,
+                },
+              });
+            },
+            { colwidth: [0] }
+          );
         });
-      }
 
-      // Decision
-      if (adr.decisionOutcome?.selectedOption) {
-        const { selectedOption } = adr.decisionOutcome;
+        // Owner
+        if (adr.overview.owner) {
+          t.row(r => {
+            r.header('Owner', { colwidth: [50] });
+            r.cell(adr.overview.owner, { colwidth: [0] });
+          });
+        }
+
+        // Contributors
+        if (
+          extendedOverview.contributors &&
+          extendedOverview.contributors.length > 0
+        ) {
+          t.row(r => {
+            r.header('Contributors', { colwidth: [50] });
+            r.cell(extendedOverview.contributors?.join(', ') || '', {
+              colwidth: [0],
+            });
+          });
+        }
+
+        // Priority
+        if (adr.overview.priority) {
+          const { priority } = adr.overview;
+          t.row(r => {
+            r.header('Priority', { colwidth: [50] });
+            r.cell(
+              p => {
+                const priorityColor = this.getPriorityColor(priority);
+                const localId = `status-${Date.now()}-${Math.random()}`;
+                p.getNodes().push({
+                  type: 'status',
+                  attrs: {
+                    text: priority,
+                    color: priorityColor,
+                    localId,
+                  },
+                });
+              },
+              { colwidth: [0] }
+            );
+          });
+        }
+
+        // Due Date
+        if (extendedOverview.dueDate) {
+          const { dueDate } = extendedOverview;
+          t.row(r => {
+            r.header('Due Date', { colwidth: [50] });
+            r.cell(this.formatDate(new Date(dueDate)), { colwidth: [0] });
+          });
+        }
+
+        // Approved
         t.row(r => {
-          r.header('Decision', { colwidth: [75] });
-          r.cell(selectedOption);
+          r.header('Approved', { colwidth: [50] });
+          r.cell(
+            p => {
+              const approvalStatus = getApprovalStatus(adr.status);
+              const approvalColor = this.getApprovalColor(approvalStatus);
+              const localId = `status-${Date.now()}-${Math.random()}`;
+              p.getNodes().push({
+                type: 'status',
+                attrs: {
+                  text: approvalStatus,
+                  color: approvalColor,
+                  localId,
+                },
+              });
+            },
+            { colwidth: [0] }
+          );
         });
-      }
-    });
+
+        // Approval Date
+        if (extendedOverview.approvalDate) {
+          const { approvalDate } = extendedOverview;
+          t.row(r => {
+            r.header('Approval Date', { colwidth: [50] });
+            r.cell(this.formatDate(new Date(approvalDate)), { colwidth: [0] });
+          });
+        }
+      },
+      { width: 760 }
+    );
   }
 
   /**
@@ -293,26 +304,29 @@ export class ADRToADFMapper {
         adr.problemStatement.decisionRequired
       ) {
         t.row(r => {
-          r.header('Description', { background: '#FFCCCC', colwidth: [100] });
-          r.cell(p => {
-            let first = true;
-            if (adr.problemStatement.need) {
-              if (!first) p.text('\n\n');
-              p.bold('Need:').text(` ${adr.problemStatement.need}`);
-              first = false;
-            }
-            if (adr.problemStatement.challenge) {
-              if (!first) p.text('\n\n');
-              p.bold('Challenge:').text(` ${adr.problemStatement.challenge}`);
-              first = false;
-            }
-            if (adr.problemStatement.decisionRequired) {
-              if (!first) p.text('\n\n');
-              p.bold('Decision:').text(
-                ` ${adr.problemStatement.decisionRequired}`
-              );
-            }
-          });
+          r.header('Description', { background: '#ffebe6', colwidth: [50] });
+          r.cell(
+            p => {
+              let first = true;
+              if (adr.problemStatement.need) {
+                if (!first) p.text('\n\n');
+                p.bold('Need:').text(` ${adr.problemStatement.need}`);
+                first = false;
+              }
+              if (adr.problemStatement.challenge) {
+                if (!first) p.text('\n\n');
+                p.bold('Challenge:').text(` ${adr.problemStatement.challenge}`);
+                first = false;
+              }
+              if (adr.problemStatement.decisionRequired) {
+                if (!first) p.text('\n\n');
+                p.bold('Decision:').text(
+                  ` ${adr.problemStatement.decisionRequired}`
+                );
+              }
+            },
+            { colwidth: [0] }
+          );
         });
       }
 
@@ -329,40 +343,45 @@ export class ADRToADFMapper {
         if (hasMetrics) {
           t.row(r => {
             r.header('Success Criteria', {
-              background: '#FFCCCC',
-              colwidth: [100],
+              background: '#ffebe6',
+              colwidth: [50],
             });
-            r.cell(p => {
-              let first = true;
+            r.cell(
+              p => {
+                let first = true;
 
-              if (Array.isArray(userMetrics) && userMetrics.length > 0) {
-                if (!first) p.text('\n\n');
-                p.bold('User Metrics:').text('\n');
-                p.text(userMetrics.map((m: string) => `• ${m}`).join('\n'));
-                first = false;
-              }
+                if (Array.isArray(userMetrics) && userMetrics.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('User Metrics:').text('\n');
+                  p.text(userMetrics.map((m: string) => `• ${m}`).join('\n'));
+                  first = false;
+                }
 
-              if (
-                Array.isArray(technicalMetrics) &&
-                technicalMetrics.length > 0
-              ) {
-                if (!first) p.text('\n\n');
-                p.bold('Technical Metrics:').text('\n');
-                p.text(
-                  technicalMetrics.map((m: string) => `• ${m}`).join('\n')
-                );
-                first = false;
-              }
+                if (
+                  Array.isArray(technicalMetrics) &&
+                  technicalMetrics.length > 0
+                ) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Technical Metrics:').text('\n');
+                  p.text(
+                    technicalMetrics.map((m: string) => `• ${m}`).join('\n')
+                  );
+                  first = false;
+                }
 
-              if (
-                Array.isArray(businessMetrics) &&
-                businessMetrics.length > 0
-              ) {
-                if (!first) p.text('\n\n');
-                p.bold('Business Metrics:').text('\n');
-                p.text(businessMetrics.map((m: string) => `• ${m}`).join('\n'));
-              }
-            });
+                if (
+                  Array.isArray(businessMetrics) &&
+                  businessMetrics.length > 0
+                ) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Business Metrics:').text('\n');
+                  p.text(
+                    businessMetrics.map((m: string) => `• ${m}`).join('\n')
+                  );
+                }
+              },
+              { colwidth: [0] }
+            );
           });
         }
       }
@@ -379,30 +398,33 @@ export class ADRToADFMapper {
 
         if (hasConstraints) {
           t.row(r => {
-            r.header('Constraints', { background: '#FFCCCC', colwidth: [100] });
-            r.cell(p => {
-              let first = true;
+            r.header('Constraints', { background: '#ffebe6', colwidth: [50] });
+            r.cell(
+              p => {
+                let first = true;
 
-              if (Array.isArray(timeline) && timeline.length > 0) {
-                if (!first) p.text('\n\n');
-                p.bold('Timeline:').text('\n');
-                p.text(timeline.map((c: string) => `• ${c}`).join('\n'));
-                first = false;
-              }
+                if (Array.isArray(timeline) && timeline.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Timeline:').text('\n');
+                  p.text(timeline.map((c: string) => `• ${c}`).join('\n'));
+                  first = false;
+                }
 
-              if (Array.isArray(technical) && technical.length > 0) {
-                if (!first) p.text('\n\n');
-                p.bold('Technical:').text('\n');
-                p.text(technical.map((c: string) => `• ${c}`).join('\n'));
-                first = false;
-              }
+                if (Array.isArray(technical) && technical.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Technical:').text('\n');
+                  p.text(technical.map((c: string) => `• ${c}`).join('\n'));
+                  first = false;
+                }
 
-              if (Array.isArray(policy) && policy.length > 0) {
-                if (!first) p.text('\n\n');
-                p.bold('Policy:').text('\n');
-                p.text(policy.map((c: string) => `• ${c}`).join('\n'));
-              }
-            });
+                if (Array.isArray(policy) && policy.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Policy:').text('\n');
+                  p.text(policy.map((c: string) => `• ${c}`).join('\n'));
+                }
+              },
+              { colwidth: [0] }
+            );
           });
         }
       }
@@ -535,22 +557,20 @@ export class ADRToADFMapper {
   ): void {
     builder.heading(2, 'Decision');
 
-    if (!adr.decisionOutcome) {
-      return;
-    }
-
+    // Always render the decision table, even if no decision outcome yet
     const outcome = adr.decisionOutcome;
 
     builder.table(t => {
       // Selected Option row
       t.row(r => {
-        r.header('Selected Option', { background: '#e3fcef', colwidth: [100] });
-        r.cell(outcome.selectedOption);
+        r.header('Selected Option', { background: '#e3fcef', colwidth: [50] });
+        r.cell(outcome?.selectedOption || '', { colwidth: [0] });
       });
 
       // Justification row - always render
       let justificationText = '';
       if (
+        outcome?.justification &&
         Array.isArray(outcome.justification) &&
         outcome.justification.length > 0
       ) {
@@ -559,59 +579,62 @@ export class ADRToADFMapper {
           .join('\n');
       }
       t.row(r => {
-        r.header('Justification', { background: '#e3fcef', colwidth: [100] });
-        r.cell(justificationText);
+        r.header('Justification', { background: '#e3fcef', colwidth: [50] });
+        r.cell(justificationText, { colwidth: [0] });
       });
 
       // Stakeholders row - always render
       t.row(r => {
-        r.header('Stakeholders', { background: '#e3fcef', colwidth: [100] });
-        r.cell(p => {
-          if (outcome.stakeholders) {
-            let first = true;
+        r.header('Stakeholders', { background: '#e3fcef', colwidth: [50] });
+        r.cell(
+          p => {
+            if (outcome?.stakeholders) {
+              let first = true;
 
-            if (
-              Array.isArray(outcome.stakeholders.decisionMakers) &&
-              outcome.stakeholders.decisionMakers.length > 0
-            ) {
-              if (!first) p.text('\n\n');
-              p.bold('Decision Makers:').text('\n');
-              p.text(
-                outcome.stakeholders.decisionMakers
-                  .map((dm: string) => `• ${dm}`)
-                  .join('\n')
-              );
-              first = false;
-            }
+              if (
+                Array.isArray(outcome.stakeholders.decisionMakers) &&
+                outcome.stakeholders.decisionMakers.length > 0
+              ) {
+                if (!first) p.text('\n\n');
+                p.bold('Decision Makers:').text('\n');
+                p.text(
+                  outcome.stakeholders.decisionMakers
+                    .map((dm: string) => `• ${dm}`)
+                    .join('\n')
+                );
+                first = false;
+              }
 
-            if (
-              Array.isArray(outcome.stakeholders.consulted) &&
-              outcome.stakeholders.consulted.length > 0
-            ) {
-              if (!first) p.text('\n\n');
-              p.bold('Consulted:').text('\n');
-              p.text(
-                outcome.stakeholders.consulted
-                  .map((c: string) => `• ${c}`)
-                  .join('\n')
-              );
-              first = false;
-            }
+              if (
+                Array.isArray(outcome.stakeholders.consulted) &&
+                outcome.stakeholders.consulted.length > 0
+              ) {
+                if (!first) p.text('\n\n');
+                p.bold('Consulted:').text('\n');
+                p.text(
+                  outcome.stakeholders.consulted
+                    .map((c: string) => `• ${c}`)
+                    .join('\n')
+                );
+                first = false;
+              }
 
-            if (
-              Array.isArray(outcome.stakeholders.informed) &&
-              outcome.stakeholders.informed.length > 0
-            ) {
-              if (!first) p.text('\n\n');
-              p.bold('Informed:').text('\n');
-              p.text(
-                outcome.stakeholders.informed
-                  .map((i: string) => `• ${i}`)
-                  .join('\n')
-              );
+              if (
+                Array.isArray(outcome.stakeholders.informed) &&
+                outcome.stakeholders.informed.length > 0
+              ) {
+                if (!first) p.text('\n\n');
+                p.bold('Informed:').text('\n');
+                p.text(
+                  outcome.stakeholders.informed
+                    .map((i: string) => `• ${i}`)
+                    .join('\n')
+                );
+              }
             }
-          }
-        });
+          },
+          { colwidth: [0] }
+        );
       });
     });
   }
@@ -717,52 +740,69 @@ export class ADRToADFMapper {
     builder.heading(2, 'ARB Review');
 
     const review = adr.arbReview;
-    if (!review) {
-      // Placeholder when no review is defined (matches Wiki Markup)
-      builder.paragraph(p => {
-        p.text('ARB review pending', [
-          { type: 'em' },
-          { type: 'textColor', attrs: { color: '#707070' } },
-        ]);
-      });
-      return;
-    }
-
     const extendedReview = review as unknown as ExtendedARBReview;
 
-    if (extendedReview.receivedOn) {
-      const { receivedOn } = extendedReview;
-      builder.paragraph(p => {
-        p.bold('Received On: ');
-        p.text(this.formatDate(new Date(receivedOn)));
+    // Always render table with light green background (#e3fcef)
+    builder.table(t => {
+      // Received On row
+      t.row(r => {
+        r.header('Received On', { background: '#e3fcef', colwidth: [50] });
+        r.cell(
+          extendedReview?.receivedOn
+            ? this.formatDate(new Date(extendedReview.receivedOn))
+            : '',
+          { background: '#e3fcef', colwidth: [0] }
+        );
       });
-    }
 
-    if (extendedReview.initialScreeningCompleted) {
-      const initialScreening = extendedReview.initialScreeningCompleted;
-      builder.paragraph(p => {
-        p.bold('Initial Screening Completed: ');
-        p.text(this.formatDate(new Date(initialScreening)));
+      // Initial Screening Completed row
+      t.row(r => {
+        r.header('Initial Screening Completed', {
+          background: '#e3fcef',
+          colwidth: [50],
+        });
+        r.cell(
+          extendedReview?.initialScreeningCompleted
+            ? this.formatDate(
+                new Date(extendedReview.initialScreeningCompleted)
+              )
+            : '',
+          { background: '#e3fcef', colwidth: [0] }
+        );
       });
-    }
 
-    if (extendedReview.scheduledForReview) {
-      const { scheduledForReview } = extendedReview;
-      builder.paragraph(p => {
-        p.bold('Scheduled For Review: ');
-        p.text(this.formatDate(new Date(scheduledForReview)));
+      // Scheduled For Review row
+      t.row(r => {
+        r.header('Scheduled For Review', {
+          background: '#e3fcef',
+          colwidth: [50],
+        });
+        r.cell(
+          extendedReview?.scheduledForReview
+            ? this.formatDate(new Date(extendedReview.scheduledForReview))
+            : '',
+          { background: '#e3fcef', colwidth: [0] }
+        );
       });
-    }
 
-    if (review.recommendations) {
-      builder.paragraph(p => p.bold('Recommendations:'));
-      builder.paragraph(review.recommendations);
-    }
+      // Recommendations row
+      t.row(r => {
+        r.header('Recommendations', { background: '#e3fcef', colwidth: [50] });
+        r.cell(review?.recommendations || '', {
+          background: '#e3fcef',
+          colwidth: [0],
+        });
+      });
 
-    if (review.nextSteps) {
-      builder.paragraph(p => p.bold('Next Steps:'));
-      builder.paragraph(review.nextSteps);
-    }
+      // Next Steps row
+      t.row(r => {
+        r.header('Next Steps', { background: '#e3fcef', colwidth: [50] });
+        r.cell(review?.nextSteps || '', {
+          background: '#e3fcef',
+          colwidth: [0],
+        });
+      });
+    });
   }
 
   /**

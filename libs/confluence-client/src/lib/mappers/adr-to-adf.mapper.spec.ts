@@ -356,19 +356,24 @@ describe('ADRToADFMapper', () => {
       expect(resultString).toContain('Reason 1');
     });
 
-    it('should skip decision outcome if null', () => {
+    it('should show empty decision table if outcome is null', () => {
       const adr = createMinimalADR();
       adr.decisionOutcome = null;
 
       const result = mapper.mapToADF(adr);
 
-      // Decision section should not be present if outcome is null
+      // Decision section should always be present, even with null outcome
       const decisionHeading = result.content.find(
         node =>
           node.type === 'heading' &&
           (node as any).content[0]?.text === 'Decision'
       );
-      expect(decisionHeading).toBeUndefined();
+      expect(decisionHeading).toBeDefined();
+
+      // Should have decision table with empty cells
+      const tables = result.content.filter(node => node.type === 'table');
+      const hasDecisionTable = tables.length > 0;
+      expect(hasDecisionTable).toBe(true);
     });
   });
 
