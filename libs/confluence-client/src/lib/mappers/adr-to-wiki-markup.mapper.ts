@@ -339,7 +339,7 @@ export class ADRToWikiMarkupMapper {
           this.builder.text('*Key Benefits:*');
           this.builder.paragraph('');
           option.keyBenefits.forEach((benefit: string) => {
-            this.builder.text(`* ${benefit}`);
+            this.builder.text(`✓ ${benefit}`);
             this.builder.paragraph('');
           });
         }
@@ -348,7 +348,7 @@ export class ADRToWikiMarkupMapper {
           this.builder.text('*Key Risks:*');
           this.builder.paragraph('');
           option.keyRisks.forEach((risk: string) => {
-            this.builder.text(`* ${risk}`);
+            this.builder.text(`⚠ ${risk}`);
             this.builder.paragraph('');
           });
         }
@@ -553,6 +553,11 @@ export class ADRToWikiMarkupMapper {
       });
 
       this.builder.paragraph('');
+    } else {
+      this.builder.raw(
+        '{color:#707070}_Implementation plan to be defined_{color}\n\n'
+      );
+      return;
     }
 
     if (

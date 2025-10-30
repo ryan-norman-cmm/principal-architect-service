@@ -70,6 +70,20 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('Maximum scalability');
     });
 
+    it('should display benefits with checkmarks and risks with warning symbols', () => {
+      const result = mapper.mapToWikiMarkup(
+        completeADR as unknown as ADRTemplateContext
+      );
+
+      // Benefits should have checkmarks
+      expect(result).toContain('✓ Maximum scalability');
+      expect(result).toContain('✓ Technology flexibility');
+
+      // Risks should have warning symbols
+      expect(result).toContain('⚠ High initial complexity');
+      expect(result).toContain('⚠ Distributed system challenges');
+    });
+
     it('should generate evaluation criteria table', () => {
       const result = mapper.mapToWikiMarkup(
         completeADR as unknown as ADRTemplateContext
