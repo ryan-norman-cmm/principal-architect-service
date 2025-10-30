@@ -6,8 +6,9 @@
  */
 
 import { ADRToADFMapper } from './adr-to-adf.mapper';
+import type {
+  ADRTemplateContext} from '@product-initiatives-api/architecture-decision-records-models';
 import {
-  ADRTemplateContext,
   ADRStatus,
   CriteriaRating,
 } from '@product-initiatives-api/architecture-decision-records-models';

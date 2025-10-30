@@ -185,8 +185,7 @@ export class InlineBuilder {
    * @param date - Date object or ISO 8601 string
    */
   date(date: Date | string): this {
-    const timestamp =
-      typeof date === 'string' ? date : date.toISOString();
+    const timestamp = typeof date === 'string' ? date : date.toISOString();
     const dateNode: ADFDate = {
       type: 'date',
       attrs: {

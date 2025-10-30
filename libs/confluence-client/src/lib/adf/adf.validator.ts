@@ -663,7 +663,7 @@ export class ADFValidator {
 
     // Validate width if present
     if (node.attrs?.width !== undefined) {
-      const width = node.attrs.width;
+      const {width} = node.attrs;
       if (typeof width !== 'number' || width < 0 || width > 100) {
         this.addError(
           `${path}.attrs.width`,
@@ -694,7 +694,7 @@ export class ADFValidator {
     // attrs is optional for TOC
     if (node.attrs) {
       if (node.attrs.minLevel !== undefined) {
-        const minLevel = node.attrs.minLevel;
+        const {minLevel} = node.attrs;
         if (!isValidHeadingLevel(minLevel)) {
           this.addError(
             `${path}.attrs.minLevel`,
@@ -706,7 +706,7 @@ export class ADFValidator {
       }
 
       if (node.attrs.maxLevel !== undefined) {
-        const maxLevel = node.attrs.maxLevel;
+        const {maxLevel} = node.attrs;
         if (!isValidHeadingLevel(maxLevel)) {
           this.addError(
             `${path}.attrs.maxLevel`,

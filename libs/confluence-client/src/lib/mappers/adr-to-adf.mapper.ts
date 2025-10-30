@@ -11,13 +11,34 @@ import type {
 } from '@product-initiatives-api/architecture-decision-records-models';
 import {
   ADRStatus,
-  ADROption,
-  EvaluationCriteriaMap,
   CriteriaRating,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import type { ADFDoc } from '../adf/types';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
+
+/**
+ * Extended overview interface with optional fields
+ */
+interface ExtendedOverview {
+  scope?: string;
+  contributors?: string[];
+  dueDate?: string | Date;
+  approvalDate?: string | Date;
+  [key: string]: unknown;
+}
+
+/**
+ * Extended ARB review interface with optional fields
+ */
+interface ExtendedARBReview {
+  receivedOn?: string;
+  initialScreeningCompleted?: string;
+  scheduledForReview?: string;
+  recommendations?: string;
+  nextSteps?: string;
+  [key: string]: unknown;
+}
 
 /**
  * Maps ADR entities to ADF format
@@ -31,25 +52,42 @@ export class ADRToADFMapper {
   mapToADF(adr: ADRTemplateContext): ADFDoc {
     const builder = new ADFBuilder();
 
-    this.addTitle(builder, adr);
-    this.addMetadata(builder, adr);
-    this.addOverview(builder, adr);
-    this.addProblemStatement(builder, adr);
-    this.addOptions(builder, adr);
+    // Table of contents
+    builder.tableOfContents();
+
+    // Comprehensive metadata table (matches Wiki Markup structure)
+    this.addMetadataTable(adr, builder);
+
+    // Problem Statement section
+    this.addProblemStatementSection(adr, builder);
+
+    // Options Considered section
+    this.addOptionsSection(adr, builder);
+
+    // Evaluation Criteria section
     if (adr.evaluationCriteria) {
-      this.addEvaluationCriteria(builder, adr);
+      this.addEvaluationCriteriaSection(adr, builder);
     }
+
+    // Decision section
     if (adr.decisionOutcome) {
-      this.addDecisionOutcome(builder, adr);
+      this.addDecisionSection(adr, builder);
     }
-    if (adr.implementationPlan) {
-      this.addImplementationPlan(builder, adr);
-    }
-    if (adr.arbReview) {
-      this.addARBReview(builder, adr);
-    }
+
+    // Implementation Plan section (always render with placeholder if missing)
+    this.addImplementationPlanSection(adr, builder);
+
+    // ARB Review section (always render with placeholder if missing)
+    this.addARBReviewSection(adr, builder);
+
+    // Related Information section
     if (adr.relatedInformation) {
-      this.addRelatedInformation(builder, adr);
+      this.addRelatedInformationSection(adr, builder);
+    }
+
+    // Tags
+    if (adr.tags && adr.tags.length > 0) {
+      this.addTagsSection(adr, builder);
     }
 
     const doc = builder.build();
@@ -68,168 +106,221 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Add title heading
+   * Add comprehensive metadata table at the top (matches Wiki Markup structure)
    */
-  private addTitle(builder: ADFBuilder, adr: ADRTemplateContext): void {
-    builder.heading(1, `${adr.adrId}: ${adr.title}`);
-    builder.paragraph(); // Empty paragraph for spacing
-  }
+  private addMetadataTable(adr: ADRTemplateContext, builder: ADFBuilder): void {
+    const getApprovalStatus = (status: string): string => {
+      if (status === 'approved') return 'Yes';
+      if (status === 'rejected') return 'No';
+      return 'Pending';
+    };
 
-  /**
-   * Add metadata table
-   */
-  private addMetadata(builder: ADFBuilder, adr: ADRTemplateContext): void {
     builder.table(t => {
+      // Title
+      t.row(r => {
+        r.header('Title');
+        r.cell(adr.title);
+      });
+
+      // Overview
+      if (adr.overview.description) {
+        t.row(r => {
+          r.header('Overview');
+          r.cell(adr.overview.description);
+        });
+      }
+
+      // Business Drivers
+      if (
+        adr.overview.businessDrivers &&
+        adr.overview.businessDrivers.length > 0
+      ) {
+        t.row(r => {
+          r.header('Business Drivers');
+          r.cell(adr.overview.businessDrivers.join(', '));
+        });
+      }
+
+      // Strategic Alignment
+      if (
+        adr.overview.strategicAlignment &&
+        adr.overview.strategicAlignment.length > 0
+      ) {
+        t.row(r => {
+          r.header('Strategic Alignment');
+          r.cell(adr.overview.strategicAlignment.join(', '));
+        });
+      }
+
+      // Scope
+      const extendedOverview = adr.overview as unknown as ExtendedOverview;
+      if (extendedOverview.scope) {
+        t.row(r => {
+          r.header('Scope');
+          r.cell(extendedOverview.scope || '');
+        });
+      }
+
+      // Status
       t.row(r => {
         r.header('Status');
         r.cell(this.formatStatus(adr.status));
       });
-      t.row(r => {
-        r.header('Decision Date');
-        r.cell(
-          adr.decisionDate ? this.formatDate(adr.decisionDate) : 'Pending'
-        );
-      });
-      t.row(r => {
-        r.header('Priority');
-        r.cell(adr.overview.priority);
-      });
-      t.row(r => {
-        r.header('Owner');
-        r.cell(adr.overview.owner);
-      });
-      if (adr.tags.length > 0) {
+
+      // Owner
+      if (adr.overview.owner) {
         t.row(r => {
-          r.header('Tags');
-          r.cell(adr.tags.join(', '));
+          r.header('Owner');
+          r.cell(adr.overview.owner);
         });
       }
-      if (adr.supersededBy) {
+
+      // Contributors
+      if (extendedOverview.contributors && extendedOverview.contributors.length > 0) {
         t.row(r => {
-          r.header('Superseded By');
-          r.cell(adr.supersededBy!);
+          r.header('Contributors');
+          r.cell(extendedOverview.contributors?.join(', ') || '');
+        });
+      }
+
+      // Priority
+      if (adr.overview.priority) {
+        t.row(r => {
+          r.header('Priority');
+          r.cell(adr.overview.priority);
+        });
+      }
+
+      // Due Date
+      if (extendedOverview.dueDate) {
+        const dueDate = extendedOverview.dueDate;
+        t.row(r => {
+          r.header('Due Date');
+          r.cell(this.formatDate(new Date(dueDate)));
+        });
+      }
+
+      // Approved
+      t.row(r => {
+        r.header('Approved');
+        r.cell(getApprovalStatus(adr.status));
+      });
+
+      // Approval Date
+      if (extendedOverview.approvalDate) {
+        const approvalDate = extendedOverview.approvalDate;
+        t.row(r => {
+          r.header('Approval Date');
+          r.cell(this.formatDate(new Date(approvalDate)));
+        });
+      }
+
+      // Decision
+      if (adr.decisionOutcome?.selectedOption) {
+        const selectedOption = adr.decisionOutcome.selectedOption;
+        t.row(r => {
+          r.header('Decision');
+          r.cell(selectedOption);
         });
       }
     });
+
     builder.paragraph(); // Spacing
   }
 
   /**
-   * Add overview section
+   * Add Problem Statement section (table-based format matching Wiki Markup)
    */
-  private addOverview(builder: ADFBuilder, adr: ADRTemplateContext): void {
-    builder.heading(2, 'Overview');
-    builder.panel('info', b => {
-      b.paragraph(adr.overview.description);
-      if (adr.overview.businessDrivers.length > 0) {
-        b.paragraph(p => p.bold('Business Drivers:'));
-        b.bulletList(l => {
-          adr.overview.businessDrivers.forEach(driver => l.item(driver));
-        });
-      }
-      if (adr.overview.strategicAlignment.length > 0) {
-        b.paragraph(p => p.bold('Strategic Alignment:'));
-        b.bulletList(l => {
-          adr.overview.strategicAlignment.forEach(item => l.item(item));
-        });
-      }
-    });
-    builder.paragraph();
-  }
-
-  /**
-   * Add problem statement section
-   */
-  private addProblemStatement(
-    builder: ADFBuilder,
-    adr: ADRTemplateContext
+  private addProblemStatementSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
   ): void {
     builder.heading(2, 'Problem Statement');
 
-    builder.heading(3, 'Need');
-    builder.paragraph(adr.problemStatement.need);
-
-    builder.heading(3, 'Challenge');
-    builder.paragraph(adr.problemStatement.challenge);
-
-    builder.heading(3, 'Decision Required');
-    builder.paragraph(adr.problemStatement.decisionRequired);
-
-    if (this.hasSuccessCriteria(adr.problemStatement.successCriteria)) {
-      builder.heading(3, 'Success Criteria');
-      const { userMetrics, technicalMetrics, businessMetrics } =
-        adr.problemStatement.successCriteria;
-
-      if (userMetrics?.length) {
-        builder.paragraph(p => p.bold('User Metrics:'));
-        builder.bulletList(l => userMetrics.forEach(m => l.item(m)));
+    builder.table(t => {
+      // Description row with Need, Challenge, Decision
+      const descriptionParts: string[] = [];
+      if (adr.problemStatement.need) {
+        descriptionParts.push(`**Need:** ${adr.problemStatement.need}`);
       }
-      if (technicalMetrics?.length) {
-        builder.paragraph(p => p.bold('Technical Metrics:'));
-        builder.bulletList(l => technicalMetrics.forEach(m => l.item(m)));
+      if (adr.problemStatement.challenge) {
+        descriptionParts.push(
+          `**Challenge:** ${adr.problemStatement.challenge}`
+        );
       }
-      if (businessMetrics?.length) {
-        builder.paragraph(p => p.bold('Business Metrics:'));
-        builder.bulletList(l => businessMetrics.forEach(m => l.item(m)));
+      if (adr.problemStatement.decisionRequired) {
+        descriptionParts.push(
+          `**Decision:** ${adr.problemStatement.decisionRequired}`
+        );
       }
-    }
 
-    if (this.hasConstraints(adr.problemStatement.constraints)) {
-      builder.heading(3, 'Constraints');
-      const { timeline, technical, policy } = adr.problemStatement.constraints;
-
-      if (timeline?.length) {
-        builder.paragraph(p => p.bold('Timeline:'));
-        builder.bulletList(l => timeline.forEach(t => l.item(t)));
-      }
-      if (technical?.length) {
-        builder.paragraph(p => p.bold('Technical:'));
-        builder.bulletList(l => technical.forEach(t => l.item(t)));
-      }
-      if (policy?.length) {
-        builder.paragraph(p => p.bold('Policy:'));
-        builder.bulletList(l => policy.forEach(p => l.item(p)));
-      }
-    }
-
-    builder.paragraph();
-  }
-
-  /**
-   * Add options section
-   */
-  private addOptions(builder: ADFBuilder, adr: ADRTemplateContext): void {
-    builder.heading(2, 'Options Considered');
-
-    adr.options.forEach((option, index) => {
-      builder.heading(3, `Option ${index + 1}: ${option.name}`);
-      builder.paragraph(option.overview);
-
-      if (option.keyBenefits.length > 0) {
-        builder.paragraph(p => {
-          p.text('✅ ');
-          p.bold('Key Benefits');
-        });
-        builder.bulletList(l => {
-          option.keyBenefits.forEach(benefit => l.item(benefit));
+      if (descriptionParts.length > 0) {
+        t.row(r => {
+          r.header('Description');
+          r.cell(descriptionParts.join('\n\n'));
         });
       }
 
-      if (option.keyRisks.length > 0) {
-        builder.paragraph(p => {
-          p.text('⚠️ ');
-          p.bold('Key Risks');
-        });
-        builder.bulletList(l => {
-          option.keyRisks.forEach(risk => l.item(risk));
-        });
+      // Success Criteria row
+      if (adr.problemStatement.successCriteria) {
+        const { userMetrics, technicalMetrics, businessMetrics } =
+          adr.problemStatement.successCriteria;
+        const criteriaParts: string[] = [];
+
+        if (Array.isArray(userMetrics) && userMetrics.length > 0) {
+          const metrics = userMetrics.map((m: string) => `• ${m}`).join('\n');
+          criteriaParts.push(`**User Metrics:**\n${metrics}`);
+        }
+
+        if (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) {
+          const metrics = technicalMetrics
+            .map((m: string) => `• ${m}`)
+            .join('\n');
+          criteriaParts.push(`**Technical Metrics:**\n${metrics}`);
+        }
+
+        if (Array.isArray(businessMetrics) && businessMetrics.length > 0) {
+          const metrics = businessMetrics
+            .map((m: string) => `• ${m}`)
+            .join('\n');
+          criteriaParts.push(`**Business Metrics:**\n${metrics}`);
+        }
+
+        if (criteriaParts.length > 0) {
+          t.row(r => {
+            r.header('Success Criteria');
+            r.cell(criteriaParts.join('\n\n'));
+          });
+        }
       }
 
-      if (option.architectureDiagram) {
-        builder.paragraph(p => {
-          p.bold('Architecture Diagram: ');
-          p.link('View Diagram', option.architectureDiagram!);
-        });
+      // Constraints row
+      if (adr.problemStatement.constraints) {
+        const { timeline, technical, policy } =
+          adr.problemStatement.constraints;
+        const constraintsParts: string[] = [];
+
+        if (Array.isArray(timeline) && timeline.length > 0) {
+          const items = timeline.map((c: string) => `• ${c}`).join('\n');
+          constraintsParts.push(`**Timeline:**\n${items}`);
+        }
+
+        if (Array.isArray(technical) && technical.length > 0) {
+          const items = technical.map((c: string) => `• ${c}`).join('\n');
+          constraintsParts.push(`**Technical:**\n${items}`);
+        }
+
+        if (Array.isArray(policy) && policy.length > 0) {
+          const items = policy.map((c: string) => `• ${c}`).join('\n');
+          constraintsParts.push(`**Policy:**\n${items}`);
+        }
+
+        if (constraintsParts.length > 0) {
+          t.row(r => {
+            r.header('Constraints');
+            r.cell(constraintsParts.join('\n\n'));
+          });
+        }
       }
     });
 
@@ -237,29 +328,91 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Add evaluation criteria section
+   * Add Options Considered section (matches Wiki Markup structure)
    */
-  private addEvaluationCriteria(
-    builder: ADFBuilder,
-    adr: ADRTemplateContext
+  private addOptionsSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
+  ): void {
+    builder.heading(2, 'Options Considered');
+
+    adr.options.forEach(option => {
+      // No "Option N:" prefix - just use the option name
+      builder.heading(3, option.name);
+
+      if (option.overview) {
+        builder.paragraph(option.overview);
+      }
+
+      if (option.keyBenefits && option.keyBenefits.length > 0) {
+        builder.paragraph(p => p.bold('Key Benefits:'));
+        builder.paragraph();
+        option.keyBenefits.forEach(benefit => {
+          builder.paragraph(p => {
+            p.color('✓', 'green');
+            p.text(` ${benefit}`);
+          });
+          builder.paragraph();
+        });
+      }
+
+      if (option.keyRisks && option.keyRisks.length > 0) {
+        builder.paragraph(p => p.bold('Key Risks:'));
+        builder.paragraph();
+        option.keyRisks.forEach(risk => {
+          builder.paragraph(p => {
+            p.color('✗', 'red');
+            p.text(` ${risk}`);
+          });
+          builder.paragraph();
+        });
+      }
+    });
+  }
+
+  /**
+   * Add Evaluation Criteria section (matches Wiki Markup structure)
+   */
+  private addEvaluationCriteriaSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
   ): void {
     builder.heading(2, 'Evaluation Criteria');
 
-    const criteria = adr.evaluationCriteria!;
-    const optionNames = adr.options.map(o => o.name);
+    if (!adr.evaluationCriteria) {
+      return;
+    }
+
+    const criteria = adr.evaluationCriteria;
+    const criteriaNames = Object.keys(criteria);
+
+    if (criteriaNames.length === 0) {
+      return;
+    }
+
+    // Get first non-string criteria to extract option names
+    const firstCriteria = criteria[criteriaNames[0]];
+
+    // Skip if using legacy string format
+    if (typeof firstCriteria === 'string') {
+      builder.paragraph('Legacy evaluation criteria format (migration needed)');
+      return;
+    }
+
+    const optionNames = Object.keys(firstCriteria.options);
 
     builder.table(t => {
-      // Header row
+      // Header row: Criteria | Option 1 | Option 2 | ...
       t.row(r => {
-        r.header('Criteria (Weight)');
+        r.header('Criteria');
         optionNames.forEach(name => r.header(name));
       });
 
       // Criteria rows
-      Object.entries(criteria).forEach(([criteriaName, criteriaData]) => {
+      criteriaNames.forEach(criteriaName => {
+        const criteriaData = criteria[criteriaName];
         if (typeof criteriaData === 'string') {
-          // Legacy format - skip or handle differently
-          return;
+          return; // Skip legacy format
         }
 
         const ec = criteriaData as EvaluationCriteria;
@@ -287,57 +440,108 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Add decision outcome section
+   * Add Decision section (table-based format matching Wiki Markup)
    */
-  private addDecisionOutcome(
-    builder: ADFBuilder,
-    adr: ADRTemplateContext
+  private addDecisionSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
   ): void {
-    builder.heading(2, 'Decision Outcome');
+    builder.heading(2, 'Decision');
 
-    const decision = adr.decisionOutcome!;
-    builder.panel('success', b => {
-      b.paragraph(p => {
-        p.bold('Selected Option: ');
-        p.text(decision.selectedOption);
+    if (!adr.decisionOutcome) {
+      return;
+    }
+
+    const outcome = adr.decisionOutcome;
+
+    builder.table(t => {
+      // Selected Option row
+      t.row(r => {
+        r.header('Selected Option');
+        r.cell(outcome.selectedOption);
       });
 
-      if (decision.justification.length > 0) {
-        b.paragraph(p => p.bold('Justification:'));
-        b.bulletList(l => {
-          decision.justification.forEach(reason => l.item(reason));
-        });
+      // Justification row - always render
+      let justificationText = '';
+      if (
+        Array.isArray(outcome.justification) &&
+        outcome.justification.length > 0
+      ) {
+        justificationText = outcome.justification
+          .map((j: string) => `• ${j}`)
+          .join('\n');
+      }
+      t.row(r => {
+        r.header('Justification');
+        r.cell(justificationText);
+      });
+
+      // Stakeholders row - always render
+      const stakeholdersParts: string[] = [];
+
+      if (outcome.stakeholders) {
+        if (
+          Array.isArray(outcome.stakeholders.decisionMakers) &&
+          outcome.stakeholders.decisionMakers.length > 0
+        ) {
+          const items = outcome.stakeholders.decisionMakers
+            .map((dm: string) => `• ${dm}`)
+            .join('\n');
+          stakeholdersParts.push(`**Decision Makers:**\n${items}`);
+        }
+
+        if (
+          Array.isArray(outcome.stakeholders.consulted) &&
+          outcome.stakeholders.consulted.length > 0
+        ) {
+          const items = outcome.stakeholders.consulted
+            .map((c: string) => `• ${c}`)
+            .join('\n');
+          stakeholdersParts.push(`**Consulted:**\n${items}`);
+        }
+
+        if (
+          Array.isArray(outcome.stakeholders.informed) &&
+          outcome.stakeholders.informed.length > 0
+        ) {
+          const items = outcome.stakeholders.informed
+            .map((i: string) => `• ${i}`)
+            .join('\n');
+          stakeholdersParts.push(`**Informed:**\n${items}`);
+        }
       }
 
-      if (decision.stakeholders.decisionMakers?.length) {
-        b.paragraph(p => {
-          p.bold('Decision Makers: ');
-          p.text(decision.stakeholders.decisionMakers!.join(', '));
-        });
-      }
-      if (decision.stakeholders.consulted?.length) {
-        b.paragraph(p => {
-          p.bold('Consulted: ');
-          p.text(decision.stakeholders.consulted!.join(', '));
-        });
-      }
+      t.row(r => {
+        r.header('Stakeholders');
+        r.cell(stakeholdersParts.join('\n\n'));
+      });
     });
 
     builder.paragraph();
   }
 
   /**
-   * Add implementation plan section
+   * Add Implementation Plan section (always render with placeholder if missing)
    */
-  private addImplementationPlan(
-    builder: ADFBuilder,
-    adr: ADRTemplateContext
+  private addImplementationPlanSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
   ): void {
     builder.heading(2, 'Implementation Plan');
 
-    const plan = adr.implementationPlan!;
+    const plan = adr.implementationPlan;
+    if (!plan) {
+      // Placeholder when no plan is defined (matches Wiki Markup)
+      builder.paragraph(p => {
+        p.color('Implementation plan to be defined', '#707070');
+        p.italic('_');
+      });
+      builder.paragraph();
+      return;
+    }
 
-    if (plan.keyMilestones?.length) {
+    if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
+      const keyMilestones = plan.keyMilestones;
       builder.heading(3, 'Key Milestones');
       builder.table(t => {
         t.row(r => {
@@ -348,99 +552,139 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        plan.keyMilestones!.forEach(milestone => {
+        keyMilestones.forEach(milestone => {
           t.row(r => {
             r.cell(milestone.milestone);
-            r.cell(milestone.description);
-            r.cell(milestone.targetDate);
-            r.cell(milestone.owner);
-            r.cell(milestone.status);
+            r.cell(milestone.description || '');
+            r.cell(
+              milestone.targetDate
+                ? this.formatDate(new Date(milestone.targetDate))
+                : ''
+            );
+            r.cell(milestone.owner || '');
+            r.cell(milestone.status || '');
           });
         });
       });
+
+      builder.paragraph();
     }
 
-    if (plan.responsibilities?.length) {
+    if (
+      Array.isArray(plan.responsibilities) &&
+      plan.responsibilities.length > 0
+    ) {
+      const responsibilities = plan.responsibilities;
       builder.heading(3, 'Responsibilities');
       builder.table(t => {
         t.row(r => {
           r.header('Team');
           r.header('Responsibility');
           r.header('Primary Owner');
+          r.header('Timeline');
         });
 
-        plan.responsibilities!.forEach(resp => {
+        responsibilities.forEach(resp => {
+          let timeline = '';
+          if (resp.startDate && resp.endDate) {
+            const start = new Date(resp.startDate);
+            const end = new Date(resp.endDate);
+            timeline = `${this.formatDate(start)} - ${this.formatDate(end)}`;
+          }
+
           t.row(r => {
             r.cell(resp.team);
-            r.cell(resp.responsibility);
-            r.cell(resp.primaryOwner);
+            r.cell(resp.responsibility || '');
+            r.cell(resp.primaryOwner || '');
+            r.cell(timeline);
           });
         });
       });
+
+      builder.paragraph();
+    }
+  }
+
+  /**
+   * Add ARB Review section (always render with placeholder if missing)
+   */
+  private addARBReviewSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
+  ): void {
+    builder.heading(2, 'ARB Review');
+
+    const review = adr.arbReview;
+    if (!review) {
+      // Placeholder when no review is defined (matches Wiki Markup)
+      builder.paragraph(p => {
+        p.color('ARB review pending', '#707070');
+        p.italic('_');
+      });
+      builder.paragraph();
+      return;
     }
 
-    builder.paragraph();
+    const extendedReview = review as unknown as ExtendedARBReview;
+
+    if (extendedReview.receivedOn) {
+      const receivedOn = extendedReview.receivedOn;
+      builder.paragraph(p => {
+        p.bold('Received On: ');
+        p.text(this.formatDate(new Date(receivedOn)));
+      });
+      builder.paragraph();
+    }
+
+    if (extendedReview.initialScreeningCompleted) {
+      const initialScreening = extendedReview.initialScreeningCompleted;
+      builder.paragraph(p => {
+        p.bold('Initial Screening Completed: ');
+        p.text(this.formatDate(new Date(initialScreening)));
+      });
+      builder.paragraph();
+    }
+
+    if (extendedReview.scheduledForReview) {
+      const scheduledForReview = extendedReview.scheduledForReview;
+      builder.paragraph(p => {
+        p.bold('Scheduled For Review: ');
+        p.text(this.formatDate(new Date(scheduledForReview)));
+      });
+      builder.paragraph();
+    }
+
+    if (review.recommendations) {
+      builder.paragraph(p => p.bold('Recommendations:'));
+      builder.paragraph();
+      builder.paragraph(review.recommendations);
+    }
+
+    if (review.nextSteps) {
+      builder.paragraph(p => p.bold('Next Steps:'));
+      builder.paragraph();
+      builder.paragraph(review.nextSteps);
+    }
   }
 
   /**
-   * Add ARB review section
+   * Add Related Information section (matches Wiki Markup structure)
    */
-  private addARBReview(builder: ADFBuilder, adr: ADRTemplateContext): void {
-    builder.heading(2, 'Architecture Review Board (ARB) Review');
-
-    const review = adr.arbReview!;
-    builder.panel('note', b => {
-      if (review.receivedOn) {
-        b.paragraph(p => {
-          p.bold('Received On: ');
-          p.text(review.receivedOn!);
-        });
-      }
-      if (review.scheduledForReview) {
-        b.paragraph(p => {
-          p.bold('Scheduled For Review: ');
-          p.text(review.scheduledForReview!);
-        });
-      }
-      if (review.recommendations) {
-        b.paragraph(p => p.bold('Recommendations:'));
-        b.paragraph(review.recommendations);
-      }
-      if (review.nextSteps) {
-        b.paragraph(p => p.bold('Next Steps:'));
-        b.paragraph(review.nextSteps);
-      }
-    });
-
-    builder.paragraph();
-  }
-
-  /**
-   * Add related information section
-   */
-  private addRelatedInformation(
-    builder: ADFBuilder,
-    adr: ADRTemplateContext
+  private addRelatedInformationSection(
+    adr: ADRTemplateContext,
+    builder: ADFBuilder
   ): void {
     builder.heading(2, 'Related Information');
 
-    const info = adr.relatedInformation!;
-
-    if (info.references?.length) {
-      builder.heading(3, 'References');
-      builder.bulletList(l => {
-        info.references!.forEach(ref => {
-          l.item(b => {
-            b.paragraph(p => {
-              p.bold(`[${ref.type}] `);
-              p.link(ref.reference, ref.link);
-            });
-          });
-        });
-      });
+    if (!adr.relatedInformation) {
+      return;
     }
 
-    if (info.dependencies?.length) {
+    const info = adr.relatedInformation;
+
+    // Dependencies first (matches Wiki Markup order)
+    if (Array.isArray(info.dependencies) && info.dependencies.length > 0) {
+      const dependencies = info.dependencies;
       builder.heading(3, 'Dependencies');
       builder.table(t => {
         t.row(r => {
@@ -449,15 +693,51 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        info.dependencies!.forEach(dep => {
+        dependencies.forEach(dep => {
           t.row(r => {
             r.cell(dep.dependency);
-            r.cell(dep.details);
-            r.cell(dep.status);
+            r.cell(dep.details || '');
+            r.cell(dep.status || '');
           });
         });
       });
+
+      builder.paragraph();
     }
+
+    // References second (matches Wiki Markup order)
+    if (Array.isArray(info.references) && info.references.length > 0) {
+      builder.heading(3, 'References');
+
+      info.references.forEach(ref => {
+        if (ref.link) {
+          builder.paragraph(p => {
+            p.link(ref.reference, ref.link);
+            if (ref.type) {
+              p.text(` (${ref.type})`);
+            }
+          });
+          builder.paragraph();
+        } else {
+          builder.paragraph(p => {
+            p.text(`• ${ref.reference}`);
+            if (ref.type) {
+              p.text(` (${ref.type})`);
+            }
+          });
+          builder.paragraph();
+        }
+      });
+    }
+  }
+
+  /**
+   * Add Tags section (matches Wiki Markup structure)
+   */
+  private addTagsSection(adr: ADRTemplateContext, builder: ADFBuilder): void {
+    builder.heading(2, 'Tags');
+    builder.paragraph(adr.tags.join(', '));
+    builder.paragraph();
   }
 
   // Helper methods
@@ -475,22 +755,6 @@ export class ADRToADFMapper {
 
   private formatDate(date: Date): string {
     return date.toISOString().split('T')[0];
-  }
-
-  private hasSuccessCriteria(criteria: any): boolean {
-    return !!(
-      criteria.userMetrics?.length ||
-      criteria.technicalMetrics?.length ||
-      criteria.businessMetrics?.length
-    );
-  }
-
-  private hasConstraints(constraints: any): boolean {
-    return !!(
-      constraints.timeline?.length ||
-      constraints.technical?.length ||
-      constraints.policy?.length
-    );
   }
 
   private getRatingIndicator(rating: CriteriaRating): string {
