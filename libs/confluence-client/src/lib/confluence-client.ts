@@ -133,13 +133,14 @@ export class ConfluenceClientWrapper {
       // Ensure content is compatible with new editor
       const cleanContent = this.sanitizeContentForNewEditor(request.content);
 
+      const representation = request.representation || 'storage';
       const body = {
         type: 'page',
         title: request.title,
         body: {
-          storage: {
+          [representation]: {
             value: cleanContent,
-            representation: 'storage',
+            representation,
           },
         },
         version: {

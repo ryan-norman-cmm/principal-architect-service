@@ -1,0 +1,46 @@
+{
+  "adrId": "ADR-2025-003",
+  "title": "Decision with {Special} Characters | Test",
+  "status": "approved",
+  "overview": {
+    "businessDrivers": ["Test {braces}", "Test |pipes|"],
+    "strategicAlignment": ["Strategy with {special} chars"],
+    "owner": "@owner",
+    "priority": "MEDIUM",
+    "description": "Testing special character escaping in {braces} and |pipes|"
+  },
+  "problemStatement": {
+    "need": "Need to handle {special} characters",
+    "challenge": "Characters like {braces} and |pipes| must be escaped",
+    "decisionRequired": "Decide on escaping strategy",
+    "successCriteria": {
+      "userMetrics": ["Handle {all} special |chars|"]
+    },
+    "constraints": {
+      "technical": ["Must escape {braces} and |pipes|"]
+    }
+  },
+  "options": [
+    {
+      "name": "Option with {braces}",
+      "overview": "Testing {special} characters in |text|",
+      "keyBenefits": ["Handles {all} cases"],
+      "keyRisks": ["Potential |escaping| issues"]
+    }
+  ],
+  "evaluationCriteria": null,
+  "decisionOutcome": {
+    "selectedOption": "Option with {braces}",
+    "justification": ["Properly escapes {special} chars"],
+    "stakeholders": {
+      "decisionMakers": ["@lead"]
+    }
+  },
+  "arbReview": null,
+  "implementationPlan": null,
+  "relatedInformation": null,
+  "tags": ["test", "{special}"],
+  "decisionDate": "2025-01-20T00:00:00.000Z",
+  "supersededBy": null,
+  "updatedAt": "2025-01-20T00:00:00.000Z"
+}

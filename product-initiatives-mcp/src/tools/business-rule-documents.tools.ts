@@ -19,6 +19,10 @@ async function getTools(): Promise<McpToolDefinition[]> {
     });
     _toolsCache = result.tools;
   }
+  // Type guard - at this point _toolsCache is definitely not null
+  if (!_toolsCache) {
+    throw new Error('Failed to initialize tools');
+  }
   return _toolsCache;
 }
 
