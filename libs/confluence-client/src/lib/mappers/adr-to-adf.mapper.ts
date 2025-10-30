@@ -55,12 +55,12 @@ export class ADRToADFMapper {
       // Left column: Metadata table (75% width)
       section.column(col => {
         this.addMetadataTableToBuilder(adr, col);
-      }, 75);
+      }, 66.66);
 
       // Right column: Table of contents (25% width)
       section.column(col => {
         col.tableOfContents();
-      }, 25);
+      }, 33.33);
     });
 
     // Problem Statement section
@@ -384,25 +384,32 @@ export class ADRToADFMapper {
         builder.paragraph(option.overview);
       }
 
-      if (option.keyBenefits && option.keyBenefits.length > 0) {
-        builder.paragraph(p => p.bold('Key Benefits:'));
-        option.keyBenefits.forEach(benefit => {
-          builder.paragraph(p => {
-            p.color('✓', 'green');
-            p.text(` ${benefit}`);
-          });
-        });
-      }
+      // Two-column layout: Benefits (left, 50%) | Risks (right, 50%)
+      builder.layoutSection(section => {
+        // Left column: Key Benefits in light green panel
+        section.column(col => {
+          if (option.keyBenefits && option.keyBenefits.length > 0) {
+            col.panel('success', p => {
+              p.paragraph(b => b.bold('Key Benefits'));
+              option.keyBenefits.forEach(benefit => {
+                p.paragraph(benefit);
+              });
+            });
+          }
+        }, 50);
 
-      if (option.keyRisks && option.keyRisks.length > 0) {
-        builder.paragraph(p => p.bold('Key Risks:'));
-        option.keyRisks.forEach(risk => {
-          builder.paragraph(p => {
-            p.color('✗', 'red');
-            p.text(` ${risk}`);
-          });
-        });
-      }
+        // Right column: Key Risks in light red panel
+        section.column(col => {
+          if (option.keyRisks && option.keyRisks.length > 0) {
+            col.panel('error', p => {
+              p.paragraph(b => b.bold('Key Risks'));
+              option.keyRisks.forEach(risk => {
+                p.paragraph(risk);
+              });
+            });
+          }
+        }, 50);
+      });
     });
   }
 
