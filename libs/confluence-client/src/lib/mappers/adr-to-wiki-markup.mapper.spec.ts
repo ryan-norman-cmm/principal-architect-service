@@ -19,11 +19,8 @@ describe('ADRToWikiMarkupMapper', () => {
       );
 
       expect(result).toBeTruthy();
-      expect(result).toContain(
-        'h1. ADR-2025-001: Adopt Microservices Architecture'
-      );
-      expect(result).toContain('{status:colour=green|title=Approved}');
       expect(result).toContain('{toc}');
+      expect(result).toContain('|*Title*|');
     });
 
     it('should include all major sections', () => {
@@ -31,7 +28,6 @@ describe('ADRToWikiMarkupMapper', () => {
         completeADR as unknown as ADRTemplateContext
       );
 
-      expect(result).toContain('h2. Overview');
       expect(result).toContain('h2. Problem Statement');
       expect(result).toContain('h2. Options Considered');
       expect(result).toContain('h2. Evaluation Criteria');
@@ -41,13 +37,13 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('h2. Related Information');
     });
 
-    it('should include overview details', () => {
+    it('should include overview details in metadata table', () => {
       const result = mapper.mapToWikiMarkup(
         completeADR as unknown as ADRTemplateContext
       );
 
-      expect(result).toContain('*Owner:* @john.doe');
-      expect(result).toContain('*Priority:* HIGH');
+      expect(result).toContain('|*Owner*|@john.doe|');
+      expect(result).toContain('|*Priority*|HIGH|');
       expect(result).toContain('Scalability');
       expect(result).toContain('Team Autonomy');
     });
@@ -135,16 +131,8 @@ describe('ADRToWikiMarkupMapper', () => {
       );
 
       expect(result).toBeTruthy();
-      expect(result).toContain('ADR-2025-002');
       expect(result).toContain('Minimal ADR Example');
-    });
-
-    it('should show draft status', () => {
-      const result = mapper.mapToWikiMarkup(
-        minimalADR as unknown as ADRTemplateContext
-      );
-
-      expect(result).toContain('{status:colour=yellow|title=Draft}');
+      expect(result).toContain('{toc}');
     });
 
     it('should not include empty sections', () => {
@@ -197,46 +185,6 @@ describe('ADRToWikiMarkupMapper', () => {
 
       expect(result).toContain('Option with \\{braces\\}');
       expect(result).toContain('\\|escaping\\|');
-    });
-  });
-
-  describe('Status Mapping', () => {
-    it('should map draft status', () => {
-      const result = mapper.mapToWikiMarkup(
-        minimalADR as unknown as ADRTemplateContext
-      );
-      expect(result).toContain('colour=yellow|title=Draft');
-    });
-
-    it('should map approved status', () => {
-      const result = mapper.mapToWikiMarkup(
-        completeADR as unknown as ADRTemplateContext
-      );
-      expect(result).toContain('colour=green|title=Approved');
-    });
-
-    it('should map under_review status', () => {
-      const adr = { ...minimalADR, status: 'under_review' };
-      const result = mapper.mapToWikiMarkup(
-        adr as unknown as ADRTemplateContext
-      );
-      expect(result).toContain('colour=blue|title=Under Review');
-    });
-
-    it('should map rejected status', () => {
-      const adr = { ...minimalADR, status: 'rejected' };
-      const result = mapper.mapToWikiMarkup(
-        adr as unknown as ADRTemplateContext
-      );
-      expect(result).toContain('colour=red|title=Rejected');
-    });
-
-    it('should map superseded status', () => {
-      const adr = { ...minimalADR, status: 'superseded' };
-      const result = mapper.mapToWikiMarkup(
-        adr as unknown as ADRTemplateContext
-      );
-      expect(result).toContain('colour=grey|title=Superseded');
     });
   });
 

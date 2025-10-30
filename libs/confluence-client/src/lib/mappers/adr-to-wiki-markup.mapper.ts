@@ -22,20 +22,11 @@ export class ADRToWikiMarkupMapper {
     this.validateADR(adr);
     this.builder.reset();
 
-    // Title
-    this.builder.heading(this.generateTitle(adr), 1);
-
-    // Status badge
-    this.addStatusBadge(adr);
-
     // Table of contents
     this.builder.tableOfContents();
 
     // Comprehensive metadata table
     this.addMetadataTable(adr);
-
-    // Overview section
-    this.addOverviewSection(adr);
 
     // Problem Statement section
     this.addProblemStatementSection(adr);
@@ -230,77 +221,6 @@ export class ADRToWikiMarkupMapper {
     });
 
     this.builder.paragraph('');
-  }
-
-  /**
-   * Add Overview section
-   */
-  private addOverviewSection(adr: ADRTemplateContext): void {
-    this.builder.heading('Overview', 2);
-
-    if (adr.overview.description) {
-      this.builder.paragraph(adr.overview.description);
-    }
-
-    if (adr.overview.owner) {
-      this.builder.text(`*Owner:* ${adr.overview.owner}`);
-      this.builder.paragraph('');
-    }
-
-    if (adr.overview.contributors && adr.overview.contributors.length > 0) {
-      this.builder.text(
-        `*Contributors:* ${adr.overview.contributors.join(', ')}`
-      );
-      this.builder.paragraph('');
-    }
-
-    if (adr.overview.priority) {
-      this.builder.text(`*Priority:* ${adr.overview.priority}`);
-      this.builder.paragraph('');
-    }
-
-    if (adr.overview.scope) {
-      this.builder.text(`*Scope:* ${adr.overview.scope}`);
-      this.builder.paragraph('');
-    }
-
-    if (adr.overview.dueDate) {
-      this.builder.text(
-        `*Due Date:* ${this.formatDate(new Date(adr.overview.dueDate))}`
-      );
-      this.builder.paragraph('');
-    }
-
-    if (adr.overview.approvalDate) {
-      this.builder.text(
-        `*Approval Date:* ${this.formatDate(
-          new Date(adr.overview.approvalDate)
-        )}`
-      );
-      this.builder.paragraph('');
-    }
-
-    if (
-      Array.isArray(adr.overview.businessDrivers) &&
-      adr.overview.businessDrivers.length > 0
-    ) {
-      this.builder.heading('Business Drivers', 3);
-      adr.overview.businessDrivers.forEach((driver: string) => {
-        this.builder.text(`* ${driver}`);
-        this.builder.paragraph('');
-      });
-    }
-
-    if (
-      Array.isArray(adr.overview.strategicAlignment) &&
-      adr.overview.strategicAlignment.length > 0
-    ) {
-      this.builder.heading('Strategic Alignment', 3);
-      adr.overview.strategicAlignment.forEach((alignment: string) => {
-        this.builder.text(`* ${alignment}`);
-        this.builder.paragraph('');
-      });
-    }
   }
 
   /**
