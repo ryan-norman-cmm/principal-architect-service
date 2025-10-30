@@ -5,13 +5,11 @@
  * Replaces Wiki Markup generation with modern ADF approach.
  */
 
-import type {
-  ADRTemplateContext,
-  EvaluationCriteria,
-} from '@product-initiatives-api/architecture-decision-records-models';
 import {
   ADRStatus,
   CriteriaRating,
+  type ADRTemplateContext,
+  type EvaluationCriteria,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import type { ADFDoc } from '../adf/types';
 import { ADFBuilder } from '../adf/adf.builder';
@@ -176,7 +174,10 @@ export class ADRToADFMapper {
       }
 
       // Contributors
-      if (extendedOverview.contributors && extendedOverview.contributors.length > 0) {
+      if (
+        extendedOverview.contributors &&
+        extendedOverview.contributors.length > 0
+      ) {
         t.row(r => {
           r.header('Contributors');
           r.cell(extendedOverview.contributors?.join(', ') || '');
@@ -193,7 +194,7 @@ export class ADRToADFMapper {
 
       // Due Date
       if (extendedOverview.dueDate) {
-        const dueDate = extendedOverview.dueDate;
+        const { dueDate } = extendedOverview;
         t.row(r => {
           r.header('Due Date');
           r.cell(this.formatDate(new Date(dueDate)));
@@ -208,7 +209,7 @@ export class ADRToADFMapper {
 
       // Approval Date
       if (extendedOverview.approvalDate) {
-        const approvalDate = extendedOverview.approvalDate;
+        const { approvalDate } = extendedOverview;
         t.row(r => {
           r.header('Approval Date');
           r.cell(this.formatDate(new Date(approvalDate)));
@@ -217,7 +218,7 @@ export class ADRToADFMapper {
 
       // Decision
       if (adr.decisionOutcome?.selectedOption) {
-        const selectedOption = adr.decisionOutcome.selectedOption;
+        const { selectedOption } = adr.decisionOutcome;
         t.row(r => {
           r.header('Decision');
           r.cell(selectedOption);
@@ -541,7 +542,7 @@ export class ADRToADFMapper {
     }
 
     if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
-      const keyMilestones = plan.keyMilestones;
+      const { keyMilestones } = plan;
       builder.heading(3, 'Key Milestones');
       builder.table(t => {
         t.row(r => {
@@ -574,7 +575,7 @@ export class ADRToADFMapper {
       Array.isArray(plan.responsibilities) &&
       plan.responsibilities.length > 0
     ) {
-      const responsibilities = plan.responsibilities;
+      const { responsibilities } = plan;
       builder.heading(3, 'Responsibilities');
       builder.table(t => {
         t.row(r => {
@@ -628,7 +629,7 @@ export class ADRToADFMapper {
     const extendedReview = review as unknown as ExtendedARBReview;
 
     if (extendedReview.receivedOn) {
-      const receivedOn = extendedReview.receivedOn;
+      const { receivedOn } = extendedReview;
       builder.paragraph(p => {
         p.bold('Received On: ');
         p.text(this.formatDate(new Date(receivedOn)));
@@ -646,7 +647,7 @@ export class ADRToADFMapper {
     }
 
     if (extendedReview.scheduledForReview) {
-      const scheduledForReview = extendedReview.scheduledForReview;
+      const { scheduledForReview } = extendedReview;
       builder.paragraph(p => {
         p.bold('Scheduled For Review: ');
         p.text(this.formatDate(new Date(scheduledForReview)));
@@ -684,7 +685,7 @@ export class ADRToADFMapper {
 
     // Dependencies first (matches Wiki Markup order)
     if (Array.isArray(info.dependencies) && info.dependencies.length > 0) {
-      const dependencies = info.dependencies;
+      const { dependencies } = info;
       builder.heading(3, 'Dependencies');
       builder.table(t => {
         t.row(r => {

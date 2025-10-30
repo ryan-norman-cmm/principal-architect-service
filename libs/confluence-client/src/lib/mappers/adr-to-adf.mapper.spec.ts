@@ -6,11 +6,10 @@
  */
 
 import { ADRToADFMapper } from './adr-to-adf.mapper';
-import type {
-  ADRTemplateContext} from '@product-initiatives-api/architecture-decision-records-models';
 import {
   ADRStatus,
   CriteriaRating,
+  type ADRTemplateContext,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFValidator } from '../adf/adf.validator';
 
@@ -66,9 +65,12 @@ describe('ADRToADFMapper', () => {
       expect(result.type).toBe('doc');
       expect(result.content.length).toBeGreaterThan(0);
 
-      // Should have heading
-      expect(result.content[0].type).toBe('heading');
-      expect((result.content[0] as any).attrs.level).toBe(1);
+      // Should have table of contents as first element
+      expect(result.content[0].type).toBe('tableOfContents');
+
+      // Should have metadata table
+      const table = result.content.find(node => node.type === 'table');
+      expect(table).toBeDefined();
     });
   });
 
@@ -174,23 +176,23 @@ describe('ADRToADFMapper', () => {
     });
   });
 
-  describe('Title Section', () => {
-    it('should create H1 heading with ADR ID and title', () => {
+  describe('Metadata Section', () => {
+    it('should create metadata table with title', () => {
       const adr = createMinimalADR();
       adr.adrId = 'ADR-123';
       adr.title = 'My Test ADR';
 
       const result = mapper.mapToADF(adr);
 
-      const heading = result.content.find(node => node.type === 'heading');
-      expect(heading).toBeDefined();
-      expect((heading as any).attrs.level).toBe(1);
-      expect((heading as any).content[0].text).toContain('ADR-123');
-      expect((heading as any).content[0].text).toContain('My Test ADR');
-    });
-  });
+      // Find metadata table (first table after TOC)
+      const table = result.content.find(node => node.type === 'table');
+      expect(table).toBeDefined();
 
-  describe('Metadata Section', () => {
+      // Table should contain title in cells (ADR ID is for page title, not in metadata)
+      const tableContent = JSON.stringify(table);
+      expect(tableContent).toContain('My Test ADR');
+    });
+
     it('should create table with status, date, and tags', () => {
       const adr = createMinimalADR();
       adr.status = ADRStatus.APPROVED;
@@ -206,16 +208,21 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Overview Section', () => {
-    it('should create overview panel with business drivers', () => {
+    it('should include overview in metadata table', () => {
       const adr = createMinimalADR();
       adr.overview.businessDrivers = ['Driver 1', 'Driver 2'];
       adr.overview.description = 'Test overview description';
 
       const result = mapper.mapToADF(adr);
 
-      const panel = result.content.find(node => node.type === 'panel');
-      expect(panel).toBeDefined();
-      expect((panel as any).attrs.panelType).toBe('info');
+      // Overview is now part of the metadata table
+      const table = result.content.find(node => node.type === 'table');
+      expect(table).toBeDefined();
+
+      // Table should contain overview information
+      const tableContent = JSON.stringify(table);
+      expect(tableContent).toContain('Driver 1');
+      expect(tableContent).toContain('Test overview description');
     });
   });
 
@@ -264,9 +271,16 @@ describe('ADRToADFMapper', () => {
       );
       expect(optionsHeading).toBeDefined();
 
-      // Should have bullet lists
-      const lists = result.content.filter(node => node.type === 'bulletList');
-      expect(lists.length).toBeGreaterThan(0);
+      // Should have paragraphs with colored symbols for benefits/risks
+      const paragraphs = result.content.filter(
+        node => node.type === 'paragraph'
+      );
+      expect(paragraphs.length).toBeGreaterThan(0);
+
+      // Check for benefit/risk content using string search
+      const resultString = JSON.stringify(result);
+      expect(resultString).toContain('Benefit 1');
+      expect(resultString).toContain('Risk 1');
     });
   });
 
@@ -312,7 +326,7 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Decision Outcome Section', () => {
-    it('should create success panel with selected option', () => {
+    it('should create decision table with selected option', () => {
       const adr = createMinimalADR();
       adr.decisionOutcome = {
         selectedOption: 'Option A',
@@ -324,18 +338,22 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
+      // Should have "Decision" heading (not "Decision Outcome")
       const decisionHeading = result.content.find(
         node =>
           node.type === 'heading' &&
-          (node as any).content[0]?.text?.includes('Decision Outcome')
+          (node as any).content[0]?.text?.includes('Decision')
       );
       expect(decisionHeading).toBeDefined();
 
-      const successPanel = result.content.find(
-        node =>
-          node.type === 'panel' && (node as any).attrs.panelType === 'success'
-      );
-      expect(successPanel).toBeDefined();
+      // Should have decision table (not success panel)
+      const tables = result.content.filter(node => node.type === 'table');
+      expect(tables.length).toBeGreaterThan(0);
+
+      // Table should contain decision information
+      const resultString = JSON.stringify(result);
+      expect(resultString).toContain('Option A');
+      expect(resultString).toContain('Reason 1');
     });
 
     it('should skip decision outcome if null', () => {
@@ -344,10 +362,11 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
+      // Decision section should not be present if outcome is null
       const decisionHeading = result.content.find(
         node =>
           node.type === 'heading' &&
-          (node as any).content[0]?.text?.includes('Decision Outcome')
+          (node as any).content[0]?.text === 'Decision'
       );
       expect(decisionHeading).toBeUndefined();
     });
@@ -387,9 +406,10 @@ describe('ADRToADFMapper', () => {
       const result = mapper.mapToADF(adr);
 
       expect(result.version).toBe(1);
-      // Special characters should be preserved
-      const heading = result.content[0] as any;
-      expect(heading.content[0].text).toContain('<special>');
+      // Special characters should be preserved in the document
+      const resultString = JSON.stringify(result);
+      expect(resultString).toContain('<special>');
+      expect(resultString).toContain('backslashes');
     });
   });
 });

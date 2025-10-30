@@ -12,15 +12,18 @@
  * }
  */
 
-import type { ADFDoc, ADFNode } from './types';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Note: 'any' types are necessary in this file for runtime validation
+// of potentially malformed input that doesn't conform to ADF types
+
 import {
-  BlockNode,
-  InlineNode,
   isBlockNode,
   isInlineNode,
   isValidHeadingLevel,
   isValidPanelType,
   isValidStatusColor,
+  type ADFDoc,
+  type ADFNode,
 } from './types';
 
 /**
@@ -663,7 +666,7 @@ export class ADFValidator {
 
     // Validate width if present
     if (node.attrs?.width !== undefined) {
-      const {width} = node.attrs;
+      const { width } = node.attrs;
       if (typeof width !== 'number' || width < 0 || width > 100) {
         this.addError(
           `${path}.attrs.width`,
@@ -694,7 +697,7 @@ export class ADFValidator {
     // attrs is optional for TOC
     if (node.attrs) {
       if (node.attrs.minLevel !== undefined) {
-        const {minLevel} = node.attrs;
+        const { minLevel } = node.attrs;
         if (!isValidHeadingLevel(minLevel)) {
           this.addError(
             `${path}.attrs.minLevel`,
@@ -706,7 +709,7 @@ export class ADFValidator {
       }
 
       if (node.attrs.maxLevel !== undefined) {
-        const {maxLevel} = node.attrs;
+        const { maxLevel } = node.attrs;
         if (!isValidHeadingLevel(maxLevel)) {
           this.addError(
             `${path}.attrs.maxLevel`,

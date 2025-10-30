@@ -12,37 +12,23 @@
  *   .build();
  */
 
-import type {
-  ADFDoc,
-  ADFCodeBlock,
-  ADFTableRow,
-  ADFTableCell,
-  ADFTableHeader,
-  ADFListItem,
-  ADFLayoutSection,
-  ADFLayoutColumn,
-  ADFTableOfContents,
-  ADFDate,
-  ADFMention,
-  InlineNode,
-  BlockNode,
-  TextMark,
-  CodeBlockLanguage,
-} from './types';
 import {
-  ADFParagraph,
-  ADFHeading,
-  ADFPanel,
-  ADFTable,
-  ADFBulletList,
-  ADFOrderedList,
-  ADFBlockquote,
-  ADFRule,
-  ADFExpand,
-  ADFText,
-  ADFStatus,
-  ADFHardBreak,
   isValidHeadingLevel,
+  type ADFDoc,
+  type ADFCodeBlock,
+  type ADFTableRow,
+  type ADFTableCell,
+  type ADFTableHeader,
+  type ADFListItem,
+  type ADFLayoutSection,
+  type ADFLayoutColumn,
+  type ADFTableOfContents,
+  type ADFDate,
+  type ADFMention,
+  type InlineNode,
+  type BlockNode,
+  type TextMark,
+  type CodeBlockLanguage,
 } from './types';
 
 /**

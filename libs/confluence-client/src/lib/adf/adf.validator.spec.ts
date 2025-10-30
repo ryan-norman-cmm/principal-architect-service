@@ -5,11 +5,7 @@
  * Ensures generated content is valid before sending to Confluence API.
  */
 
-import {
-  ADFValidator,
-  ValidationResult,
-  ValidationError,
-} from './adf.validator';
+import { ADFValidator } from './adf.validator';
 import { ADFBuilder } from './adf.builder';
 import type { ADFDoc } from './types';
 

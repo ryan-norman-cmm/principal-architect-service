@@ -7,7 +7,6 @@
 
 import { ADFBuilder } from './adf.builder';
 import type { ADFParagraph, ADFHeading, ADFTable, ADFPanel } from './types';
-import { ADFDoc } from './types';
 
 describe('ADFBuilder', () => {
   describe('Document Initialization', () => {
@@ -460,10 +459,10 @@ describe('ADFBuilder', () => {
     it('should handle empty content gracefully', () => {
       const doc = new ADFBuilder()
         .paragraph()
-        .bulletList(l => {
+        .bulletList(_l => {
           /* no items */
         })
-        .table(t => {
+        .table(_t => {
           /* no rows */
         })
         .build();
