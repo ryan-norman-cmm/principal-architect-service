@@ -2,8 +2,16 @@ import { Injectable } from '@nestjs/common';
 import {
   ConfluenceService,
   ADRToWikiMarkupMapper,
+  ADRToADFMapper,
 } from '@product-initiatives-api/confluence-client';
 import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
+
+/**
+ * Supported Confluence content formats
+ * - adf: Atlassian Document Format (JSON, recommended, default)
+ * - wiki: Wiki Markup (legacy format, maintained for backward compatibility)
+ */
+export type ConfluenceFormat = 'adf' | 'wiki';
 
 export interface ADREntity {
   id: string;
@@ -28,13 +36,24 @@ export interface ADREntity {
 
 @Injectable()
 export class ADRConfluencePublisherService {
-  private readonly mapper: ADRToWikiMarkupMapper;
+  private readonly wikiMapper: ADRToWikiMarkupMapper;
+  private readonly adfMapper: ADRToADFMapper;
 
   constructor(private readonly confluenceService: ConfluenceService) {
-    this.mapper = new ADRToWikiMarkupMapper();
+    this.wikiMapper = new ADRToWikiMarkupMapper();
+    this.adfMapper = new ADRToADFMapper();
   }
 
-  async publishToConfluence(adr: ADREntity): Promise<PublishADRResult> {
+  /**
+   * Publish ADR to Confluence
+   * @param adr - The ADR entity to publish
+   * @param format - Content format ('adf' | 'wiki'). Defaults to 'adf'.
+   * @returns Publishing result with success status and any errors
+   */
+  async publishToConfluence(
+    adr: ADREntity,
+    format: ConfluenceFormat = 'adf'
+  ): Promise<PublishADRResult> {
     try {
       // Validate confluencePageUrl
       if (!adr.confluencePageUrl || adr.confluencePageUrl.trim() === '') {
@@ -53,18 +72,34 @@ export class ADRConfluencePublisherService {
         };
       }
 
-      // Generate title and wiki markup content
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const adrContext = adr as any;
-      const title = this.mapper.generateTitle(adrContext);
-      const wikiMarkup = this.mapper.mapToWikiMarkup(adrContext);
 
-      // Publish to Confluence with wiki markup representation
+      // Generate content based on format
+      let content: string;
+      let representation: 'storage' | 'wiki';
+      const title =
+        format === 'wiki'
+          ? this.wikiMapper.generateTitle(adrContext)
+          : `${adr.adrId}: ${adr.title}`;
+
+      if (format === 'wiki') {
+        // Legacy Wiki Markup format
+        content = this.wikiMapper.mapToWikiMarkup(adrContext);
+        representation = 'wiki';
+      } else {
+        // Modern ADF format (default)
+        const adfDoc = this.adfMapper.mapToADF(adrContext);
+        content = JSON.stringify(adfDoc);
+        representation = 'storage'; // ADF uses 'storage' representation
+      }
+
+      // Publish to Confluence
       await this.confluenceService.updatePage(
         pageId,
-        wikiMarkup,
+        content,
         title,
-        'wiki'
+        representation
       );
 
       return {

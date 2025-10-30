@@ -59,16 +59,41 @@ describe('ADRConfluencePublisherService', () => {
   });
 
   describe('publishToConfluence()', () => {
-    it('should publish ADR successfully', async () => {
+    it('should publish ADR successfully with ADF format (default)', async () => {
       const result = await service.publishToConfluence(mockADR);
 
       expect(result.success).toBe(true);
       expect(result.pageUrl).toBe(mockADR.confluencePageUrl);
       expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
         '123456789',
-        expect.stringContaining('Test ADR'),
+        expect.stringContaining('"type":"doc"'), // ADF JSON
+        'ADR-2025-001: Test ADR',
+        'storage' // ADF uses storage representation
+      );
+    });
+
+    it('should publish ADR successfully with wiki markup format', async () => {
+      const result = await service.publishToConfluence(mockADR, 'wiki');
+
+      expect(result.success).toBe(true);
+      expect(result.pageUrl).toBe(mockADR.confluencePageUrl);
+      expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
+        '123456789',
+        expect.stringContaining('Test ADR'), // Wiki markup text
         expect.stringContaining('ADR-2025-001'),
         'wiki'
+      );
+    });
+
+    it('should publish ADR with explicit ADF format parameter', async () => {
+      const result = await service.publishToConfluence(mockADR, 'adf');
+
+      expect(result.success).toBe(true);
+      expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
+        '123456789',
+        expect.stringContaining('"version":1'), // ADF version
+        expect.any(String),
+        'storage'
       );
     });
 

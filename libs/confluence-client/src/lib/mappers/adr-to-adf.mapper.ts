@@ -107,7 +107,7 @@ export class ADRToADFMapper {
       if (adr.supersededBy) {
         t.row(r => {
           r.header('Superseded By');
-          r.cell(adr.supersededBy);
+          r.cell(adr.supersededBy!);
         });
       }
     });
@@ -228,7 +228,7 @@ export class ADRToADFMapper {
       if (option.architectureDiagram) {
         builder.paragraph(p => {
           p.bold('Architecture Diagram: ');
-          p.link('View Diagram', option.architectureDiagram);
+          p.link('View Diagram', option.architectureDiagram!);
         });
       }
     });
@@ -312,13 +312,13 @@ export class ADRToADFMapper {
       if (decision.stakeholders.decisionMakers?.length) {
         b.paragraph(p => {
           p.bold('Decision Makers: ');
-          p.text(decision.stakeholders.decisionMakers.join(', '));
+          p.text(decision.stakeholders.decisionMakers!.join(', '));
         });
       }
       if (decision.stakeholders.consulted?.length) {
         b.paragraph(p => {
           p.bold('Consulted: ');
-          p.text(decision.stakeholders.consulted.join(', '));
+          p.text(decision.stakeholders.consulted!.join(', '));
         });
       }
     });
@@ -348,7 +348,7 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        plan.keyMilestones.forEach(milestone => {
+        plan.keyMilestones!.forEach(milestone => {
           t.row(r => {
             r.cell(milestone.milestone);
             r.cell(milestone.description);
@@ -369,7 +369,7 @@ export class ADRToADFMapper {
           r.header('Primary Owner');
         });
 
-        plan.responsibilities.forEach(resp => {
+        plan.responsibilities!.forEach(resp => {
           t.row(r => {
             r.cell(resp.team);
             r.cell(resp.responsibility);
@@ -393,13 +393,13 @@ export class ADRToADFMapper {
       if (review.receivedOn) {
         b.paragraph(p => {
           p.bold('Received On: ');
-          p.text(review.receivedOn);
+          p.text(review.receivedOn!);
         });
       }
       if (review.scheduledForReview) {
         b.paragraph(p => {
           p.bold('Scheduled For Review: ');
-          p.text(review.scheduledForReview);
+          p.text(review.scheduledForReview!);
         });
       }
       if (review.recommendations) {
@@ -449,7 +449,7 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        info.dependencies.forEach(dep => {
+        info.dependencies!.forEach(dep => {
           t.row(r => {
             r.cell(dep.dependency);
             r.cell(dep.details);
