@@ -504,7 +504,7 @@ export class ADRToADFMapper {
 
         const ec = criteriaData as EvaluationCriteria;
         t.row(r => {
-          r.cell(`${criteriaName}`);
+          r.header(criteriaName, '#deebff');
           r.cell(ec.weight);
           optionNames.forEach(optionName => {
             const assessment = ec.options[optionName];
