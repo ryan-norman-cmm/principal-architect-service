@@ -339,8 +339,8 @@ export class ADRToWikiMarkupMapper {
           this.builder.text('*Key Benefits:*');
           this.builder.paragraph('');
           option.keyBenefits.forEach((benefit: string) => {
-            this.builder.text(`✓ ${benefit}`);
-            this.builder.paragraph('');
+            const escapedBenefit = this.escapeWikiMarkup(benefit);
+            this.builder.raw(`{color:green}✓{color} ${escapedBenefit}\n\n`);
           });
         }
 
@@ -348,8 +348,8 @@ export class ADRToWikiMarkupMapper {
           this.builder.text('*Key Risks:*');
           this.builder.paragraph('');
           option.keyRisks.forEach((risk: string) => {
-            this.builder.text(`⚠ ${risk}`);
-            this.builder.paragraph('');
+            const escapedRisk = this.escapeWikiMarkup(risk);
+            this.builder.raw(`{color:red}✗{color} ${escapedRisk}\n\n`);
           });
         }
       }
@@ -402,11 +402,13 @@ export class ADRToWikiMarkupMapper {
 
         const row: TableCell[] = [{ content: criteriaName }];
 
-        // Add rating emoji for each option
+        // Add rating emoji and assessment text for each option
         optionNames.forEach((optionName: string) => {
-          const assessment = criteriaData.options[optionName];
-          const emoji = this.getRatingEmoji(assessment.rating);
-          row.push({ content: emoji });
+          const assessmentData = criteriaData.options[optionName];
+          const emoji = this.getRatingEmoji(assessmentData.rating);
+          const text = assessmentData.assessment || '';
+          const cellContent = text ? `${emoji} ${text}` : emoji;
+          row.push({ content: cellContent });
         });
 
         tb.row(row);
@@ -716,5 +718,15 @@ export class ADRToWikiMarkupMapper {
    */
   private formatDate(date: Date): string {
     return date.toISOString().split('T')[0];
+  }
+
+  /**
+   * Escape special Wiki markup characters
+   */
+  private escapeWikiMarkup(text: string): string {
+    return text
+      .replace(/\{/g, '\\{')
+      .replace(/\}/g, '\\}')
+      .replace(/\|/g, '\\|');
   }
 }

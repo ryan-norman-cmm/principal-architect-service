@@ -70,18 +70,20 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('Maximum scalability');
     });
 
-    it('should display benefits with checkmarks and risks with warning symbols', () => {
+    it('should display benefits with green checkmarks and risks with red X symbols', () => {
       const result = mapper.mapToWikiMarkup(
         completeADR as unknown as ADRTemplateContext
       );
 
-      // Benefits should have checkmarks
-      expect(result).toContain('✓ Maximum scalability');
-      expect(result).toContain('✓ Technology flexibility');
+      // Benefits should have green checkmarks
+      expect(result).toContain('{color:green}✓{color} Maximum scalability');
+      expect(result).toContain('{color:green}✓{color} Technology flexibility');
 
-      // Risks should have warning symbols
-      expect(result).toContain('⚠ High initial complexity');
-      expect(result).toContain('⚠ Distributed system challenges');
+      // Risks should have red X symbols
+      expect(result).toContain('{color:red}✗{color} High initial complexity');
+      expect(result).toContain(
+        '{color:red}✗{color} Distributed system challenges'
+      );
     });
 
     it('should generate evaluation criteria table', () => {
@@ -96,6 +98,11 @@ describe('ADRToWikiMarkupMapper', () => {
       expect(result).toContain('🟢'); // Good rating emoji
       expect(result).toContain('🟡'); // Okay rating emoji
       expect(result).toContain('🔴'); // Bad rating emoji
+
+      // Should include assessment text with emojis
+      expect(result).toContain('🟢 Excellent independent scaling capabilities');
+      expect(result).toContain('🔴 Limited to vertical scaling only');
+      expect(result).toContain('🟡 Good for extracted services only');
     });
 
     it('should include decision outcome', () => {
