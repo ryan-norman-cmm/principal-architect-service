@@ -699,26 +699,29 @@ export class ADFBuilder {
 
   /**
    * Add a table of contents using the proper ADF extension node format
-   * Table of contents must be represented as an extension node with the toc macro
-   * @param options - Optional configuration for TOC
+   * Table of contents uses the extension type (not bodiedExtension) based on real Confluence format
    */
-  tableOfContents(options?: {
-    minLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-    maxLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-    exclude?: boolean;
-    class?: string;
-  }): this {
-    // ADF requires extensions to be represented as bodied extensions with the proper structure
+  tableOfContents(): this {
+    // Generate a unique localId for this TOC
+    const localId = crypto.randomUUID();
+
     const tocExtension: ADFTableOfContents = {
-      type: 'bodiedExtension',
+      type: 'extension',
       attrs: {
         extensionType: 'com.atlassian.confluence.macro.core',
         extensionKey: 'toc',
         parameters: {
-          macroParams: options || {},
+          macroParams: {}, // Empty object for default TOC behavior
+          macroMetadata: {
+            schemaVersion: {
+              value: '1',
+            },
+            title: 'Table of Contents',
+          },
         },
+        layout: 'default',
+        localId,
       },
-      content: [],
     };
     this.content.push(tocExtension);
     return this;
