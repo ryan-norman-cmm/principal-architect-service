@@ -254,7 +254,7 @@ export class ADRToADFMapper {
         adr.problemStatement.decisionRequired
       ) {
         t.row(r => {
-          r.header('Description');
+          r.header('Description', '#FFCCCC');
           r.cell(p => {
             let first = true;
             if (adr.problemStatement.need) {
@@ -289,7 +289,7 @@ export class ADRToADFMapper {
 
         if (hasMetrics) {
           t.row(r => {
-            r.header('Success Criteria');
+            r.header('Success Criteria', '#FFCCCC');
             r.cell(p => {
               let first = true;
 
@@ -337,7 +337,7 @@ export class ADRToADFMapper {
 
         if (hasConstraints) {
           t.row(r => {
-            r.header('Constraints');
+            r.header('Constraints', '#FFCCCC');
             r.cell(p => {
               let first = true;
 
