@@ -90,9 +90,10 @@ describe('ADRToWikiMarkupMapper', () => {
       );
 
       expect(result).toContain(
-        '*Selected Option:* Option 1: Full Microservices'
+        '|*Selected Option*|Option 1: Full Microservices|'
       );
       expect(result).toContain('Long-term scalability needs');
+      expect(result).toContain('|*Stakeholders*|');
     });
 
     it('should include implementation milestones', () => {

@@ -440,60 +440,71 @@ export class ADRToWikiMarkupMapper {
     const outcome = adr.decisionOutcome;
     if (!outcome) return;
 
-    // Format justification - handle array, null, or undefined
-    let decisionContent = `*Selected Option:* ${outcome.selectedOption}`;
+    this.builder.table(tb => {
+      // Selected Option row
+      tb.row([
+        { content: '*Selected Option*', header: true },
+        { content: outcome.selectedOption },
+      ]);
 
-    if (
-      Array.isArray(outcome.justification) &&
-      outcome.justification.length > 0
-    ) {
-      const justificationText = outcome.justification
-        .map((j: string) => `* ${j}`)
-        .join('\n');
-      decisionContent += `\n\n*Justification:*\n${justificationText}`;
-    }
-
-    this.builder.paragraph(decisionContent);
-
-    if (outcome.stakeholders) {
-      this.builder.heading('Stakeholders', 3);
-
+      // Justification row
       if (
-        Array.isArray(outcome.stakeholders.decisionMakers) &&
-        outcome.stakeholders.decisionMakers.length > 0
+        Array.isArray(outcome.justification) &&
+        outcome.justification.length > 0
       ) {
-        this.builder.text('*Decision Makers:*');
-        this.builder.paragraph('');
-        outcome.stakeholders.decisionMakers.forEach((dm: string) => {
-          this.builder.text(`* ${dm}`);
-          this.builder.paragraph('');
-        });
+        const justificationText = outcome.justification
+          .map((j: string) => `* ${j}`)
+          .join('\n');
+        tb.row([
+          { content: '*Justification*', header: true },
+          { content: justificationText },
+        ]);
       }
 
-      if (
-        Array.isArray(outcome.stakeholders.consulted) &&
-        outcome.stakeholders.consulted.length > 0
-      ) {
-        this.builder.text('*Consulted:*');
-        this.builder.paragraph('');
-        outcome.stakeholders.consulted.forEach((c: string) => {
-          this.builder.text(`* ${c}`);
-          this.builder.paragraph('');
-        });
-      }
+      // Stakeholders row
+      if (outcome.stakeholders) {
+        const stakeholdersParts: string[] = [];
 
-      if (
-        Array.isArray(outcome.stakeholders.informed) &&
-        outcome.stakeholders.informed.length > 0
-      ) {
-        this.builder.text('*Informed:*');
-        this.builder.paragraph('');
-        outcome.stakeholders.informed.forEach((i: string) => {
-          this.builder.text(`* ${i}`);
-          this.builder.paragraph('');
-        });
+        if (
+          Array.isArray(outcome.stakeholders.decisionMakers) &&
+          outcome.stakeholders.decisionMakers.length > 0
+        ) {
+          const items = outcome.stakeholders.decisionMakers
+            .map((dm: string) => `* ${dm}`)
+            .join('\n');
+          stakeholdersParts.push(`*Decision Makers:*\n${items}`);
+        }
+
+        if (
+          Array.isArray(outcome.stakeholders.consulted) &&
+          outcome.stakeholders.consulted.length > 0
+        ) {
+          const items = outcome.stakeholders.consulted
+            .map((c: string) => `* ${c}`)
+            .join('\n');
+          stakeholdersParts.push(`*Consulted:*\n${items}`);
+        }
+
+        if (
+          Array.isArray(outcome.stakeholders.informed) &&
+          outcome.stakeholders.informed.length > 0
+        ) {
+          const items = outcome.stakeholders.informed
+            .map((i: string) => `* ${i}`)
+            .join('\n');
+          stakeholdersParts.push(`*Informed:*\n${items}`);
+        }
+
+        if (stakeholdersParts.length > 0) {
+          tb.row([
+            { content: '*Stakeholders*', header: true },
+            { content: stakeholdersParts.join('\n\n') },
+          ]);
+        }
       }
-    }
+    });
+
+    this.builder.paragraph('');
   }
 
   /**
