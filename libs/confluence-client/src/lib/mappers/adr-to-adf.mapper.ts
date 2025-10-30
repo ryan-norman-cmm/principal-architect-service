@@ -172,7 +172,19 @@ export class ADRToADFMapper {
       // Status
       t.row(r => {
         r.header('Status');
-        r.cell(this.formatStatus(adr.status));
+        r.cell(p => {
+          const statusText = this.formatStatus(adr.status);
+          const statusColor = this.getStatusColor(adr.status);
+          const localId = `status-${Date.now()}-${Math.random()}`;
+          p.getNodes().push({
+            type: 'status',
+            attrs: {
+              text: statusText,
+              color: statusColor,
+              localId,
+            },
+          });
+        });
       });
 
       // Owner
@@ -196,9 +208,21 @@ export class ADRToADFMapper {
 
       // Priority
       if (adr.overview.priority) {
+        const { priority } = adr.overview;
         t.row(r => {
           r.header('Priority');
-          r.cell(adr.overview.priority);
+          r.cell(p => {
+            const priorityColor = this.getPriorityColor(priority);
+            const localId = `status-${Date.now()}-${Math.random()}`;
+            p.getNodes().push({
+              type: 'status',
+              attrs: {
+                text: priority,
+                color: priorityColor,
+                localId,
+              },
+            });
+          });
         });
       }
 
@@ -214,7 +238,19 @@ export class ADRToADFMapper {
       // Approved
       t.row(r => {
         r.header('Approved');
-        r.cell(getApprovalStatus(adr.status));
+        r.cell(p => {
+          const approvalStatus = getApprovalStatus(adr.status);
+          const approvalColor = this.getApprovalColor(approvalStatus);
+          const localId = `status-${Date.now()}-${Math.random()}`;
+          p.getNodes().push({
+            type: 'status',
+            attrs: {
+              text: approvalStatus,
+              color: approvalColor,
+              localId,
+            },
+          });
+        });
       });
 
       // Approval Date
@@ -790,6 +826,40 @@ export class ADRToADFMapper {
       [ADRStatus.SUPERSEDED]: 'Superseded',
     };
     return statusMap[status] || status;
+  }
+
+  private getStatusColor(
+    status: ADRStatus
+  ): 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral' {
+    const colorMap: Record<
+      ADRStatus,
+      'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral'
+    > = {
+      [ADRStatus.DRAFT]: 'neutral',
+      [ADRStatus.UNDER_REVIEW]: 'yellow',
+      [ADRStatus.APPROVED]: 'green',
+      [ADRStatus.REJECTED]: 'red',
+      [ADRStatus.SUPERSEDED]: 'purple',
+    };
+    return colorMap[status] || 'neutral';
+  }
+
+  private getPriorityColor(
+    priority: string
+  ): 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral' {
+    const lowerPriority = priority.toLowerCase();
+    if (lowerPriority === 'critical' || lowerPriority === 'high') return 'red';
+    if (lowerPriority === 'medium') return 'yellow';
+    if (lowerPriority === 'low') return 'green';
+    return 'neutral';
+  }
+
+  private getApprovalColor(
+    approval: string
+  ): 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral' {
+    if (approval === 'Yes') return 'green';
+    if (approval === 'No') return 'red';
+    return 'yellow'; // Pending
   }
 
   private formatDate(date: Date): string {

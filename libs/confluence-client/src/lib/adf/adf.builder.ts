@@ -319,6 +319,13 @@ export class ParagraphBuilder {
   }
 
   /**
+   * Get inline nodes (for manual node insertion)
+   */
+  getNodes(): InlineNode[] {
+    return this.inlineBuilder.getNodes();
+  }
+
+  /**
    * Build the complete paragraph node
    */
   build(): ADFParagraph {
