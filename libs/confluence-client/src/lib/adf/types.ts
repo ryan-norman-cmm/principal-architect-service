@@ -1,0 +1,301 @@
+/**
+ * ADF (Atlassian Document Format) Type Definitions
+ *
+ * Complete TypeScript type definitions for Confluence's ADF format.
+ * Based on: https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/
+ *
+ * ADF is a JSON-based specification for representing rich content in Confluence Cloud.
+ * It provides type-safe, programmatic document generation that's fully editable in Confluence UI.
+ */
+
+// ============================================================================
+// Text Marks (Inline Formatting)
+// ============================================================================
+
+/** Bold text formatting */
+export interface StrongMark {
+  type: 'strong';
+}
+
+/** Italic text formatting */
+export interface EmMark {
+  type: 'em';
+}
+
+/** Inline code/monospace formatting */
+export interface CodeMark {
+  type: 'code';
+}
+
+/** Strikethrough text formatting */
+export interface StrikeMark {
+  type: 'strike';
+}
+
+/** Underline text formatting */
+export interface UnderlineMark {
+  type: 'underline';
+}
+
+/** Hyperlink with URL */
+export interface LinkMark {
+  type: 'link';
+  attrs: {
+    href: string;
+  };
+}
+
+/** Text color formatting */
+export interface TextColorMark {
+  type: 'textColor';
+  attrs: {
+    color: string;
+  };
+}
+
+/** Union of all text formatting marks */
+export type TextMark =
+  | StrongMark
+  | EmMark
+  | CodeMark
+  | StrikeMark
+  | UnderlineMark
+  | LinkMark
+  | TextColorMark;
+
+// ============================================================================
+// Inline Nodes
+// ============================================================================
+
+/** Text content with optional formatting marks */
+export interface ADFText {
+  type: 'text';
+  text: string;
+  marks?: TextMark[];
+}
+
+/** Hard line break within a paragraph */
+export interface ADFHardBreak {
+  type: 'hardBreak';
+}
+
+/** Status label/badge with color */
+export interface ADFStatus {
+  type: 'status';
+  attrs: {
+    text: string;
+    color: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral';
+    localId: string; // Must be unique within document
+  };
+}
+
+/** Union of all inline node types */
+export type InlineNode = ADFText | ADFHardBreak | ADFStatus;
+
+// ============================================================================
+// Block Nodes
+// ============================================================================
+
+/** Standard paragraph containing inline content */
+export interface ADFParagraph {
+  type: 'paragraph';
+  content: InlineNode[];
+}
+
+/** Heading with level 1-6 */
+export interface ADFHeading {
+  type: 'heading';
+  attrs: {
+    level: 1 | 2 | 3 | 4 | 5 | 6;
+  };
+  content: InlineNode[];
+}
+
+/** Code block with optional syntax highlighting */
+export interface ADFCodeBlock {
+  type: 'codeBlock';
+  attrs: {
+    language?: string;
+  };
+  content: ADFText[];
+}
+
+/** Colored information panel */
+export interface ADFPanel {
+  type: 'panel';
+  attrs: {
+    panelType: 'info' | 'note' | 'warning' | 'success' | 'error';
+  };
+  content: BlockNode[];
+}
+
+/** Blockquote for quoted text */
+export interface ADFBlockquote {
+  type: 'blockquote';
+  content: BlockNode[];
+}
+
+/** Horizontal rule/divider */
+export interface ADFRule {
+  type: 'rule';
+}
+
+/** Collapsible/expandable section */
+export interface ADFExpand {
+  type: 'expand';
+  attrs: {
+    title: string;
+  };
+  content: BlockNode[];
+}
+
+// ============================================================================
+// Table Structures
+// ============================================================================
+
+/** Table header cell */
+export interface ADFTableHeader {
+  type: 'tableHeader';
+  attrs?: {
+    colspan?: number;
+    rowspan?: number;
+    background?: string;
+  };
+  content: BlockNode[];
+}
+
+/** Table data cell */
+export interface ADFTableCell {
+  type: 'tableCell';
+  attrs?: {
+    colspan?: number;
+    rowspan?: number;
+    background?: string;
+  };
+  content: BlockNode[];
+}
+
+/** Table row containing header or data cells */
+export interface ADFTableRow {
+  type: 'tableRow';
+  content: (ADFTableHeader | ADFTableCell)[];
+}
+
+/** Table with rows */
+export interface ADFTable {
+  type: 'table';
+  attrs: {
+    isNumberColumnEnabled: boolean;
+    layout: 'default' | 'wide' | 'full-width';
+  };
+  content: ADFTableRow[];
+}
+
+// ============================================================================
+// List Structures
+// ============================================================================
+
+/** List item containing block content and optional nested lists */
+export interface ADFListItem {
+  type: 'listItem';
+  content: BlockNode[];
+}
+
+/** Unordered bullet list */
+export interface ADFBulletList {
+  type: 'bulletList';
+  content: ADFListItem[];
+}
+
+/** Ordered numbered list */
+export interface ADFOrderedList {
+  type: 'orderedList';
+  content: ADFListItem[];
+}
+
+// ============================================================================
+// Document Root and Node Unions
+// ============================================================================
+
+/** Union of all block-level node types */
+export type BlockNode =
+  | ADFParagraph
+  | ADFHeading
+  | ADFCodeBlock
+  | ADFPanel
+  | ADFBlockquote
+  | ADFRule
+  | ADFExpand
+  | ADFTable
+  | ADFBulletList
+  | ADFOrderedList;
+
+/** Generic ADF node (block or inline) */
+export type ADFNode = BlockNode | InlineNode;
+
+/** Root document structure */
+export interface ADFDoc {
+  version: 1; // ADF version (always 1 for current spec)
+  type: 'doc';
+  content: BlockNode[];
+}
+
+// ============================================================================
+// Type Guards
+// ============================================================================
+
+/**
+ * Check if a node is a block-level node
+ */
+export function isBlockNode(node: ADFNode): node is BlockNode {
+  const blockTypes = [
+    'paragraph',
+    'heading',
+    'codeBlock',
+    'panel',
+    'blockquote',
+    'rule',
+    'expand',
+    'table',
+    'bulletList',
+    'orderedList',
+  ];
+  return blockTypes.includes(node.type);
+}
+
+/**
+ * Check if a node is an inline node
+ */
+export function isInlineNode(node: ADFNode): node is InlineNode {
+  const inlineTypes = ['text', 'hardBreak', 'status'];
+  return inlineTypes.includes(node.type);
+}
+
+/**
+ * Validate heading level is within range 1-6
+ */
+export function isValidHeadingLevel(
+  level: number
+): level is 1 | 2 | 3 | 4 | 5 | 6 {
+  return level >= 1 && level <= 6;
+}
+
+/**
+ * Validate panel type is a valid value
+ */
+export function isValidPanelType(
+  type: string
+): type is 'info' | 'note' | 'warning' | 'success' | 'error' {
+  return ['info', 'note', 'warning', 'success', 'error'].includes(type);
+}
+
+/**
+ * Validate status color is a valid value
+ */
+export function isValidStatusColor(
+  color: string
+): color is 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral' {
+  return ['blue', 'green', 'red', 'yellow', 'purple', 'neutral'].includes(
+    color
+  );
+}
