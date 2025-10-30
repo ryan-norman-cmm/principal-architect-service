@@ -447,24 +447,25 @@ export class ADRToWikiMarkupMapper {
         { content: outcome.selectedOption },
       ]);
 
-      // Justification row
+      // Justification row - always render
+      let justificationText = '';
       if (
         Array.isArray(outcome.justification) &&
         outcome.justification.length > 0
       ) {
-        const justificationText = outcome.justification
+        justificationText = outcome.justification
           .map((j: string) => `* ${j}`)
           .join('\n');
-        tb.row([
-          { content: '*Justification*', header: true },
-          { content: justificationText },
-        ]);
       }
+      tb.row([
+        { content: '*Justification*', header: true },
+        { content: justificationText },
+      ]);
 
-      // Stakeholders row
+      // Stakeholders row - always render
+      const stakeholdersParts: string[] = [];
+
       if (outcome.stakeholders) {
-        const stakeholdersParts: string[] = [];
-
         if (
           Array.isArray(outcome.stakeholders.decisionMakers) &&
           outcome.stakeholders.decisionMakers.length > 0
@@ -494,14 +495,12 @@ export class ADRToWikiMarkupMapper {
             .join('\n');
           stakeholdersParts.push(`*Informed:*\n${items}`);
         }
-
-        if (stakeholdersParts.length > 0) {
-          tb.row([
-            { content: '*Stakeholders*', header: true },
-            { content: stakeholdersParts.join('\n\n') },
-          ]);
-        }
       }
+
+      tb.row([
+        { content: '*Stakeholders*', header: true },
+        { content: stakeholdersParts.join('\n\n') },
+      ]);
     });
 
     this.builder.paragraph('');
