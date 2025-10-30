@@ -369,7 +369,9 @@ export class TableRowBuilder {
       content: [
         {
           type: 'paragraph',
-          content: [{ type: 'text', text: content }],
+          content: [
+            { type: 'text', text: content, marks: [{ type: 'strong' }] },
+          ],
         },
       ],
     };

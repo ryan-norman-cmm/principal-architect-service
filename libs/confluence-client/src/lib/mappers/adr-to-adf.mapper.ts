@@ -83,10 +83,10 @@ export class ADRToADFMapper {
       this.addRelatedInformationSection(adr, builder);
     }
 
-    // Tags
-    if (adr.tags && adr.tags.length > 0) {
-      this.addTagsSection(adr, builder);
-    }
+    // // Tags
+    // if (adr.tags && adr.tags.length > 0) {
+    //   this.addTagsSection(adr, builder);
+    // }
 
     const doc = builder.build();
 
@@ -225,8 +225,6 @@ export class ADRToADFMapper {
         });
       }
     });
-
-    builder.paragraph(); // Spacing
   }
 
   /**
@@ -357,8 +355,6 @@ export class ADRToADFMapper {
         }
       }
     });
-
-    builder.paragraph();
   }
 
   /**
@@ -380,25 +376,21 @@ export class ADRToADFMapper {
 
       if (option.keyBenefits && option.keyBenefits.length > 0) {
         builder.paragraph(p => p.bold('Key Benefits:'));
-        builder.paragraph();
         option.keyBenefits.forEach(benefit => {
           builder.paragraph(p => {
             p.color('✓', 'green');
             p.text(` ${benefit}`);
           });
-          builder.paragraph();
         });
       }
 
       if (option.keyRisks && option.keyRisks.length > 0) {
         builder.paragraph(p => p.bold('Key Risks:'));
-        builder.paragraph();
         option.keyRisks.forEach(risk => {
           builder.paragraph(p => {
             p.color('✗', 'red');
             p.text(` ${risk}`);
           });
-          builder.paragraph();
         });
       }
     });
@@ -469,8 +461,6 @@ export class ADRToADFMapper {
         });
       });
     });
-
-    builder.paragraph();
   }
 
   /**
@@ -561,8 +551,6 @@ export class ADRToADFMapper {
         });
       });
     });
-
-    builder.paragraph();
   }
 
   /**
@@ -611,8 +599,6 @@ export class ADRToADFMapper {
           });
         });
       });
-
-      builder.paragraph();
     }
 
     if (
@@ -645,8 +631,6 @@ export class ADRToADFMapper {
           });
         });
       });
-
-      builder.paragraph();
     }
   }
 
@@ -666,7 +650,6 @@ export class ADRToADFMapper {
         p.color('ARB review pending', '#707070');
         p.italic('_');
       });
-      builder.paragraph();
       return;
     }
 
@@ -678,7 +661,6 @@ export class ADRToADFMapper {
         p.bold('Received On: ');
         p.text(this.formatDate(new Date(receivedOn)));
       });
-      builder.paragraph();
     }
 
     if (extendedReview.initialScreeningCompleted) {
@@ -687,7 +669,6 @@ export class ADRToADFMapper {
         p.bold('Initial Screening Completed: ');
         p.text(this.formatDate(new Date(initialScreening)));
       });
-      builder.paragraph();
     }
 
     if (extendedReview.scheduledForReview) {
@@ -696,18 +677,15 @@ export class ADRToADFMapper {
         p.bold('Scheduled For Review: ');
         p.text(this.formatDate(new Date(scheduledForReview)));
       });
-      builder.paragraph();
     }
 
     if (review.recommendations) {
       builder.paragraph(p => p.bold('Recommendations:'));
-      builder.paragraph();
       builder.paragraph(review.recommendations);
     }
 
     if (review.nextSteps) {
       builder.paragraph(p => p.bold('Next Steps:'));
-      builder.paragraph();
       builder.paragraph(review.nextSteps);
     }
   }
@@ -746,8 +724,6 @@ export class ADRToADFMapper {
           });
         });
       });
-
-      builder.paragraph();
     }
 
     // References second (matches Wiki Markup order)
@@ -762,7 +738,6 @@ export class ADRToADFMapper {
               p.text(` (${ref.type})`);
             }
           });
-          builder.paragraph();
         } else {
           builder.paragraph(p => {
             p.text(`• ${ref.reference}`);
@@ -770,7 +745,6 @@ export class ADRToADFMapper {
               p.text(` (${ref.type})`);
             }
           });
-          builder.paragraph();
         }
       });
     }
@@ -782,7 +756,6 @@ export class ADRToADFMapper {
   private addTagsSection(adr: ADRTemplateContext, builder: ADFBuilder): void {
     builder.heading(2, 'Tags');
     builder.paragraph(adr.tags.join(', '));
-    builder.paragraph();
   }
 
   // Helper methods
