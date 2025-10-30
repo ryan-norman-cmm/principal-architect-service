@@ -31,6 +31,9 @@ export class ADRToWikiMarkupMapper {
     // Table of contents
     this.builder.tableOfContents();
 
+    // Comprehensive metadata table
+    this.addMetadataTable(adr);
+
     // Overview section
     this.addOverviewSection(adr);
 
@@ -117,6 +120,119 @@ export class ADRToWikiMarkupMapper {
   }
 
   /**
+   * Add comprehensive metadata table at the top
+   */
+  private addMetadataTable(adr: ADRTemplateContext): void {
+    const getApprovalStatus = (status: string): string => {
+      if (status === 'approved') return 'Yes';
+      if (status === 'rejected') return 'No';
+      return 'Pending';
+    };
+
+    this.builder.table(tb => {
+      // Title
+      tb.row([{ content: '*Title*', header: true }, { content: adr.title }]);
+
+      // Overview
+      if (adr.overview.description) {
+        tb.row([
+          { content: '*Overview*', header: true },
+          { content: adr.overview.description },
+        ]);
+      }
+
+      // Business Drivers
+      if (
+        adr.overview.businessDrivers &&
+        adr.overview.businessDrivers.length > 0
+      ) {
+        tb.row([
+          { content: '*Business Drivers*', header: true },
+          { content: adr.overview.businessDrivers.join(', ') },
+        ]);
+      }
+
+      // Strategic Alignment
+      if (
+        adr.overview.strategicAlignment &&
+        adr.overview.strategicAlignment.length > 0
+      ) {
+        tb.row([
+          { content: '*Strategic Alignment*', header: true },
+          { content: adr.overview.strategicAlignment.join(', ') },
+        ]);
+      }
+
+      // Scope
+      if (adr.overview.scope) {
+        tb.row([
+          { content: '*Scope*', header: true },
+          { content: adr.overview.scope },
+        ]);
+      }
+
+      // Status
+      tb.row([{ content: '*Status*', header: true }, { content: adr.status }]);
+
+      // Owner
+      if (adr.overview.owner) {
+        tb.row([
+          { content: '*Owner*', header: true },
+          { content: adr.overview.owner },
+        ]);
+      }
+
+      // Contributors
+      if (adr.overview.contributors && adr.overview.contributors.length > 0) {
+        tb.row([
+          { content: '*Contributors*', header: true },
+          { content: adr.overview.contributors.join(', ') },
+        ]);
+      }
+
+      // Priority
+      if (adr.overview.priority) {
+        tb.row([
+          { content: '*Priority*', header: true },
+          { content: adr.overview.priority },
+        ]);
+      }
+
+      // Due Date
+      if (adr.overview.dueDate) {
+        tb.row([
+          { content: '*Due Date*', header: true },
+          { content: this.formatDate(new Date(adr.overview.dueDate)) },
+        ]);
+      }
+
+      // Approved
+      tb.row([
+        { content: '*Approved*', header: true },
+        { content: getApprovalStatus(adr.status) },
+      ]);
+
+      // Approval Date
+      if (adr.overview.approvalDate) {
+        tb.row([
+          { content: '*Approval Date*', header: true },
+          { content: this.formatDate(new Date(adr.overview.approvalDate)) },
+        ]);
+      }
+
+      // Decision
+      if (adr.decisionOutcome?.selectedOption) {
+        tb.row([
+          { content: '*Decision*', header: true },
+          { content: adr.decisionOutcome.selectedOption },
+        ]);
+      }
+    });
+
+    this.builder.paragraph('');
+  }
+
+  /**
    * Add Overview section
    */
   private addOverviewSection(adr: ADRTemplateContext): void {
@@ -193,99 +309,92 @@ export class ADRToWikiMarkupMapper {
   private addProblemStatementSection(adr: ADRTemplateContext): void {
     this.builder.heading('Problem Statement', 2);
 
-    if (adr.problemStatement.need) {
-      this.builder.heading('Need', 3);
-      this.builder.paragraph(adr.problemStatement.need);
-    }
+    this.builder.table(tb => {
+      // Description row with Need, Challenge, Decision
+      const descriptionParts: string[] = [];
+      if (adr.problemStatement.need) {
+        descriptionParts.push(`*Need:* ${adr.problemStatement.need}`);
+      }
+      if (adr.problemStatement.challenge) {
+        descriptionParts.push(`*Challenge:* ${adr.problemStatement.challenge}`);
+      }
+      if (adr.problemStatement.decisionRequired) {
+        descriptionParts.push(
+          `*Decision:* ${adr.problemStatement.decisionRequired}`
+        );
+      }
 
-    if (adr.problemStatement.challenge) {
-      this.builder.heading('Challenge', 3);
-      this.builder.paragraph(adr.problemStatement.challenge);
-    }
+      if (descriptionParts.length > 0) {
+        tb.row([
+          { content: '*Description*', header: true },
+          { content: descriptionParts.join('\n') },
+        ]);
+      }
 
-    if (adr.problemStatement.decisionRequired) {
-      this.builder.heading('Decision Required', 3);
-      this.builder.paragraph(adr.problemStatement.decisionRequired);
-    }
-
-    if (adr.problemStatement.successCriteria) {
-      const { userMetrics, technicalMetrics, businessMetrics } =
-        adr.problemStatement.successCriteria;
-
-      if (
-        (Array.isArray(userMetrics) && userMetrics.length > 0) ||
-        (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) ||
-        (Array.isArray(businessMetrics) && businessMetrics.length > 0)
-      ) {
-        this.builder.heading('Success Criteria', 3);
+      // Success Criteria row
+      if (adr.problemStatement.successCriteria) {
+        const { userMetrics, technicalMetrics, businessMetrics } =
+          adr.problemStatement.successCriteria;
+        const criteriaParts: string[] = [];
 
         if (Array.isArray(userMetrics) && userMetrics.length > 0) {
-          this.builder.text('*User Metrics:*');
-          this.builder.paragraph('');
-          userMetrics.forEach((metric: string) => {
-            this.builder.text(`* ${metric}`);
-            this.builder.paragraph('');
-          });
+          const metrics = userMetrics.map((m: string) => `* ${m}`).join('\n');
+          criteriaParts.push(`*User Metrics:*\n${metrics}`);
         }
 
         if (Array.isArray(technicalMetrics) && technicalMetrics.length > 0) {
-          this.builder.text('*Technical Metrics:*');
-          this.builder.paragraph('');
-          technicalMetrics.forEach((metric: string) => {
-            this.builder.text(`* ${metric}`);
-            this.builder.paragraph('');
-          });
+          const metrics = technicalMetrics
+            .map((m: string) => `* ${m}`)
+            .join('\n');
+          criteriaParts.push(`*Technical Metrics:*\n${metrics}`);
         }
 
         if (Array.isArray(businessMetrics) && businessMetrics.length > 0) {
-          this.builder.text('*Business Metrics:*');
-          this.builder.paragraph('');
-          businessMetrics.forEach((metric: string) => {
-            this.builder.text(`* ${metric}`);
-            this.builder.paragraph('');
-          });
+          const metrics = businessMetrics
+            .map((m: string) => `* ${m}`)
+            .join('\n');
+          criteriaParts.push(`*Business Metrics:*\n${metrics}`);
+        }
+
+        if (criteriaParts.length > 0) {
+          tb.row([
+            { content: '*Success Criteria*', header: true },
+            { content: criteriaParts.join('\n\n') },
+          ]);
         }
       }
-    }
 
-    if (adr.problemStatement.constraints) {
-      const { timeline, technical, policy } = adr.problemStatement.constraints;
-
-      if (
-        (Array.isArray(timeline) && timeline.length > 0) ||
-        (Array.isArray(technical) && technical.length > 0) ||
-        (Array.isArray(policy) && policy.length > 0)
-      ) {
-        this.builder.heading('Constraints', 3);
+      // Constraints row
+      if (adr.problemStatement.constraints) {
+        const { timeline, technical, policy } =
+          adr.problemStatement.constraints;
+        const constraintsParts: string[] = [];
 
         if (Array.isArray(timeline) && timeline.length > 0) {
-          this.builder.text('*Timeline:*');
-          this.builder.paragraph('');
-          timeline.forEach((constraint: string) => {
-            this.builder.text(`* ${constraint}`);
-            this.builder.paragraph('');
-          });
+          const items = timeline.map((c: string) => `* ${c}`).join('\n');
+          constraintsParts.push(`*Timeline:*\n${items}`);
         }
 
         if (Array.isArray(technical) && technical.length > 0) {
-          this.builder.text('*Technical:*');
-          this.builder.paragraph('');
-          technical.forEach((constraint: string) => {
-            this.builder.text(`* ${constraint}`);
-            this.builder.paragraph('');
-          });
+          const items = technical.map((c: string) => `* ${c}`).join('\n');
+          constraintsParts.push(`*Technical:*\n${items}`);
         }
 
         if (Array.isArray(policy) && policy.length > 0) {
-          this.builder.text('*Policy:*');
-          this.builder.paragraph('');
-          policy.forEach((constraint: string) => {
-            this.builder.text(`* ${constraint}`);
-            this.builder.paragraph('');
-          });
+          const items = policy.map((c: string) => `* ${c}`).join('\n');
+          constraintsParts.push(`*Policy:*\n${items}`);
+        }
+
+        if (constraintsParts.length > 0) {
+          tb.row([
+            { content: '*Constraints*', header: true },
+            { content: constraintsParts.join('\n\n') },
+          ]);
         }
       }
-    }
+    });
+
+    this.builder.paragraph('');
   }
 
   /**
@@ -479,41 +588,40 @@ export class ADRToWikiMarkupMapper {
     if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
       this.builder.heading('Key Milestones', 3);
 
-      plan.keyMilestones.forEach(
-        (milestone: {
-          milestone: string;
-          description?: string;
-          targetDate?: string;
-          owner?: string;
-          status?: string;
-        }) => {
-          this.builder.text(`*${milestone.milestone}*`);
-          this.builder.paragraph('');
+      const { keyMilestones } = plan;
+      this.builder.table(tb => {
+        tb.headers([
+          'Milestone',
+          'Description',
+          'Target Date',
+          'Owner',
+          'Status',
+        ]);
 
-          if (milestone.description) {
-            this.builder.paragraph(milestone.description);
+        keyMilestones.forEach(
+          (milestone: {
+            milestone: string;
+            description?: string;
+            targetDate?: string;
+            owner?: string;
+            status?: string;
+          }) => {
+            tb.row([
+              { content: milestone.milestone },
+              { content: milestone.description || '' },
+              {
+                content: milestone.targetDate
+                  ? this.formatDate(new Date(milestone.targetDate))
+                  : '',
+              },
+              { content: milestone.owner || '' },
+              { content: milestone.status || '' },
+            ]);
           }
+        );
+      });
 
-          if (milestone.targetDate) {
-            this.builder.text(
-              `Target Date: ${this.formatDate(new Date(milestone.targetDate))}`
-            );
-            this.builder.paragraph('');
-          }
-
-          if (milestone.owner) {
-            this.builder.text(`Owner: ${milestone.owner}`);
-            this.builder.paragraph('');
-          }
-
-          if (milestone.status) {
-            this.builder.text(`Status: ${milestone.status}`);
-            this.builder.paragraph('');
-          }
-
-          this.builder.paragraph('');
-        }
-      );
+      this.builder.paragraph('');
     }
 
     if (
@@ -522,38 +630,36 @@ export class ADRToWikiMarkupMapper {
     ) {
       this.builder.heading('Responsibilities', 3);
 
-      plan.responsibilities.forEach(
-        (resp: {
-          team: string;
-          responsibility?: string;
-          primaryOwner?: string;
-          startDate?: string;
-          endDate?: string;
-        }) => {
-          this.builder.text(`*${resp.team}*`);
-          this.builder.paragraph('');
+      const { responsibilities } = plan;
+      this.builder.table(tb => {
+        tb.headers(['Team', 'Responsibility', 'Primary Owner', 'Timeline']);
 
-          if (resp.responsibility) {
-            this.builder.paragraph(resp.responsibility);
+        responsibilities.forEach(
+          (resp: {
+            team: string;
+            responsibility?: string;
+            primaryOwner?: string;
+            startDate?: string;
+            endDate?: string;
+          }) => {
+            let timeline = '';
+            if (resp.startDate && resp.endDate) {
+              const start = new Date(resp.startDate);
+              const end = new Date(resp.endDate);
+              timeline = `${this.formatDate(start)} - ${this.formatDate(end)}`;
+            }
+
+            tb.row([
+              { content: resp.team },
+              { content: resp.responsibility || '' },
+              { content: resp.primaryOwner || '' },
+              { content: timeline },
+            ]);
           }
+        );
+      });
 
-          if (resp.primaryOwner) {
-            this.builder.text(`Primary Owner: ${resp.primaryOwner}`);
-            this.builder.paragraph('');
-          }
-
-          if (resp.startDate && resp.endDate) {
-            const start = new Date(resp.startDate);
-            const end = new Date(resp.endDate);
-            this.builder.text(
-              `Timeline: ${this.formatDate(start)} - ${this.formatDate(end)}`
-            );
-            this.builder.paragraph('');
-          }
-
-          this.builder.paragraph('');
-        }
-      );
+      this.builder.paragraph('');
     }
   }
 
@@ -616,23 +722,22 @@ export class ADRToWikiMarkupMapper {
     if (Array.isArray(info.dependencies) && info.dependencies.length > 0) {
       this.builder.heading('Dependencies', 3);
 
-      info.dependencies.forEach(
-        (dep: { dependency: string; details?: string; status?: string }) => {
-          this.builder.text(`*${dep.dependency}*`);
-          this.builder.paragraph('');
+      const { dependencies } = info;
+      this.builder.table(tb => {
+        tb.headers(['Dependency', 'Details', 'Status']);
 
-          if (dep.details) {
-            this.builder.paragraph(dep.details);
+        dependencies.forEach(
+          (dep: { dependency: string; details?: string; status?: string }) => {
+            tb.row([
+              { content: dep.dependency },
+              { content: dep.details || '' },
+              { content: dep.status || '' },
+            ]);
           }
+        );
+      });
 
-          if (dep.status) {
-            this.builder.text(`Status: ${dep.status}`);
-            this.builder.paragraph('');
-          }
-
-          this.builder.paragraph('');
-        }
-      );
+      this.builder.paragraph('');
     }
 
     if (Array.isArray(info.references) && info.references.length > 0) {
