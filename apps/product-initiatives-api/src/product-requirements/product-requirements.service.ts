@@ -132,6 +132,32 @@ export class ProductRequirementsService {
     }
   }
 
+  async updateEntity(
+    id: string,
+    updateData: { confluencePageUrl?: string; confluenceSpaceKey?: string }
+  ): Promise<ProductRequirement> {
+    // Find entity by fileId
+    const dbEntity = await this.productRequirementRepository.findOne({
+      where: { fileId: id },
+    });
+
+    if (!dbEntity) {
+      throw new NotFoundException(
+        `Product requirement with ID ${id} not found`
+      );
+    }
+
+    // Update entity fields
+    if (updateData.confluencePageUrl !== undefined) {
+      dbEntity.confluencePageUrl = updateData.confluencePageUrl;
+    }
+    if (updateData.confluenceSpaceKey !== undefined) {
+      dbEntity.confluenceSpaceKey = updateData.confluenceSpaceKey;
+    }
+
+    return this.productRequirementRepository.save(dbEntity);
+  }
+
   async publishToConfluence(id: string): Promise<PublishResult> {
     // Find the database entity to get the entity ID
     const dbEntity = await this.productRequirementRepository.findOne({

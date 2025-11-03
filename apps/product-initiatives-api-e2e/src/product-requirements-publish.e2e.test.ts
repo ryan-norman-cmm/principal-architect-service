@@ -29,12 +29,10 @@ describe('Product Requirements Confluence Publishing E2E', () => {
     // Create a test initiative for associating requirements
     const timestamp = Date.now();
     const initiativeResponse = await testContext.httpClient.post(
-      '/initiative-resources',
+      '/product-initiatives',
       {
         name: `E2E Test Initiative for Product Requirements Publishing ${timestamp}`,
         description: 'Test initiative for Confluence publishing E2E tests',
-        type: 'product',
-        status: 'active',
       }
     );
 
@@ -61,7 +59,7 @@ describe('Product Requirements Confluence Publishing E2E', () => {
     if (testInitiativeId) {
       try {
         await testContext.httpClient.delete(
-          `/initiative-resources/${testInitiativeId}`
+          `/product-initiatives/${testInitiativeId}`
         );
       } catch {
         // Ignore cleanup errors
@@ -152,9 +150,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update with empty confluencePageUrl
+      // Update entity with empty confluencePageUrl
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}`,
+        `/product-requirements/${requirementId}/entity`,
         {
           confluencePageUrl: '',
         }
@@ -205,9 +203,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update with invalid URL (missing page ID)
+      // Update entity with invalid URL (missing page ID)
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}`,
+        `/product-requirements/${requirementId}/entity`,
         {
           confluencePageUrl: 'https://example.atlassian.net/wiki/invalid',
         }
@@ -288,9 +286,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update with valid Confluence URL (mock page ID for testing)
+      // Update entity with valid Confluence URL (mock page ID for testing)
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}`,
+        `/product-requirements/${requirementId}/entity`,
         {
           confluencePageUrl:
             'https://example.atlassian.net/wiki/spaces/PROD/pages/123456789',
