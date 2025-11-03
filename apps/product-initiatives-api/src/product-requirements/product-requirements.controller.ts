@@ -68,4 +68,10 @@ export class ProductRequirementsController {
   remove(@Param('id') id: string): Promise<void> {
     return this.productRequirementsService.remove(id);
   }
+
+  @Post(':id/publish-to-confluence')
+  @HttpCode(HttpStatus.OK)
+  async publishToConfluence(@Param('id') id: string) {
+    return this.productRequirementsService.publishToConfluence(id);
+  }
 }
