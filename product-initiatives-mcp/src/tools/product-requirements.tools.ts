@@ -36,6 +36,49 @@ export const productRequirementsTools: McpToolDefinition[] = [];
 export async function initializeProductRequirementsTools(): Promise<void> {
   productRequirementsTools.length = 0; // Clear array
   productRequirementsTools.push(...(await getTools()));
+
+  // Add entity update tool for Confluence URL management
+  productRequirementsTools.push({
+    name: 'update_product_requirements_entity',
+    description:
+      'Update entity metadata for a product requirement (e.g., Confluence page URL). Use this to set or update the confluencePageUrl and confluenceSpaceKey before publishing.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'The UUID of the product requirement to update',
+        },
+        confluencePageUrl: {
+          type: 'string',
+          description:
+            'Confluence page URL (e.g., https://example.atlassian.net/wiki/spaces/PROD/pages/123456789)',
+        },
+        confluenceSpaceKey: {
+          type: 'string',
+          description: 'Confluence space key (optional)',
+        },
+      },
+      required: ['id'],
+    },
+  });
+
+  // Add publish to Confluence tool
+  productRequirementsTools.push({
+    name: 'publish_product_requirement',
+    description:
+      'Publish a product requirement to an existing Confluence page. The product requirement must have a confluencePageUrl set (use update_product_requirements_entity first). This will overwrite the existing page content with the formatted product requirement document.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'The UUID of the product requirement to publish',
+        },
+      },
+      required: ['id'],
+    },
+  });
 }
 
 interface ToolCallArgs {
@@ -148,6 +191,58 @@ export async function handleProductRequirementsToolCall(
             {
               type: 'text',
               text: JSON.stringify(updateResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_product_requirements_entity': {
+        const { id, confluencePageUrl, confluenceSpaceKey } = args as {
+          id: string;
+          confluencePageUrl?: string;
+          confluenceSpaceKey?: string;
+        };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+
+        const payload: Record<string, string> = {};
+        if (confluencePageUrl !== undefined) {
+          payload.confluencePageUrl = confluencePageUrl;
+        }
+        if (confluenceSpaceKey !== undefined) {
+          payload.confluenceSpaceKey = confluenceSpaceKey;
+        }
+
+        const entityUpdateResponse = await apiClient.patch(
+          `/product-requirements/${id}/entity`,
+          payload
+        );
+        logger.info(`Updated product requirements entity: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(entityUpdateResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'publish_product_requirement': {
+        const { id } = args;
+        if (typeof id !== 'string') {
+          throw new Error('id must be a string');
+        }
+        const publishResponse = await apiClient.post(
+          `/product-requirements/${id}/publish-to-confluence`
+        );
+        logger.info(`Published product requirement to Confluence: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(publishResponse.data, null, 2),
             },
           ],
         };
