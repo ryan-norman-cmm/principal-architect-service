@@ -318,4 +318,91 @@ describe('ProductRequirement Entity', () => {
       expect(requirement).toBeInstanceOf(ProductRequirement);
     });
   });
+
+  describe('Confluence Integration Fields', () => {
+    it('should have confluencePageUrl field', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluencePageUrl =
+        'https://example.atlassian.net/wiki/spaces/PROD/pages/123456';
+
+      expect(requirement.confluencePageUrl).toBeDefined();
+      expect(requirement.confluencePageUrl).toBe(
+        'https://example.atlassian.net/wiki/spaces/PROD/pages/123456'
+      );
+    });
+
+    it('should allow null for confluencePageUrl', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluencePageUrl = null;
+
+      expect(requirement.confluencePageUrl).toBeNull();
+    });
+
+    it('should have confluenceSpaceKey field', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluenceSpaceKey = 'PROD';
+
+      expect(requirement.confluenceSpaceKey).toBeDefined();
+      expect(requirement.confluenceSpaceKey).toBe('PROD');
+    });
+
+    it('should allow null for confluenceSpaceKey', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluenceSpaceKey = null;
+
+      expect(requirement.confluenceSpaceKey).toBeNull();
+    });
+
+    it('should accept long Confluence URLs up to 500 characters', () => {
+      const requirement = new ProductRequirement();
+      const longUrl = `https://example.atlassian.net/wiki/spaces/PROD/pages/${'1'.repeat(
+        400
+      )}`;
+
+      requirement.confluencePageUrl = longUrl;
+
+      expect(requirement.confluencePageUrl).toBe(longUrl);
+      expect(requirement.confluencePageUrl?.length).toBeLessThanOrEqual(500);
+    });
+
+    it('should accept space keys up to 50 characters', () => {
+      const requirement = new ProductRequirement();
+      const spaceKey = 'PRODUCT_REQUIREMENTS_SPACE_KEY_EXAMPLE';
+
+      requirement.confluenceSpaceKey = spaceKey;
+
+      expect(requirement.confluenceSpaceKey).toBe(spaceKey);
+      expect(requirement.confluenceSpaceKey?.length).toBeLessThanOrEqual(50);
+    });
+
+    it('should allow both Confluence fields to be set independently', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluencePageUrl =
+        'https://example.atlassian.net/wiki/spaces/PROD/pages/123456';
+      requirement.confluenceSpaceKey = 'PROD';
+
+      expect(requirement.confluencePageUrl).toBeDefined();
+      expect(requirement.confluenceSpaceKey).toBeDefined();
+      expect(requirement.confluencePageUrl).toContain(
+        requirement.confluenceSpaceKey!
+      );
+    });
+
+    it('should allow confluencePageUrl without confluenceSpaceKey', () => {
+      const requirement = new ProductRequirement();
+      requirement.confluencePageUrl =
+        'https://example.atlassian.net/wiki/spaces/PROD/pages/123456';
+      requirement.confluenceSpaceKey = null;
+
+      expect(requirement.confluencePageUrl).toBeDefined();
+      expect(requirement.confluenceSpaceKey).toBeNull();
+    });
+
+    it('should initialize Confluence fields as undefined by default', () => {
+      const requirement = new ProductRequirement();
+
+      expect(requirement.confluencePageUrl).toBeUndefined();
+      expect(requirement.confluenceSpaceKey).toBeUndefined();
+    });
+  });
 });

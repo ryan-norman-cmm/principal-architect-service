@@ -33,6 +33,12 @@ export class ProductRequirement {
   @JoinColumn({ name: 'initiativeId' })
   initiative!: InitiativeResource;
 
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  confluencePageUrl!: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  confluenceSpaceKey!: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 
