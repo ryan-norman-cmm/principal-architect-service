@@ -6,6 +6,7 @@ export * from './lib/templates/technical-requirements.template';
 export * from './lib/mappers/requirements-to-confluence.mapper';
 export * from './lib/mappers/adr-to-wiki-markup.mapper';
 export * from './lib/mappers/adr-to-adf.mapper';
+// export * from './lib/mappers/product-requirements-to-adf.mapper'; // TODO: Fix type issues
 export * from './config/confluence.config';
 
 // Wiki Markup Builder
