@@ -253,48 +253,231 @@ export const minimalTechnicalEstimatesCreateSchema = {
 
 /**
  * Minimal schema for creating initiative releases
- * Only requires basic metadata and release overview
+ * Creates a basic release breakdown with at least one release.
+ * Use update to add more releases, detailed validation metrics, and technical surface details.
  */
 export const minimalInitiativeReleasesCreateSchema = {
   type: 'object',
-  required: ['metadata', 'release_overview'],
+  required: ['metadata', 'release_overview', 'releases'],
   properties: {
     metadata: {
       type: 'object',
-      required: ['initiative_name', 'status', 'created_date'],
+      required: [
+        'initiative_name',
+        'initiative_id',
+        'total_releases',
+        'target_release',
+      ],
       properties: {
         initiative_name: {
           type: 'string',
-          description: 'Name of the initiative',
+          description: 'Name of the Initiative',
         },
-        owner: {
+        initiative_id: {
           type: 'string',
-          description: 'Initiative owner (optional)',
+          description: 'Tracking ID for Initiative (e.g., INIT-001, FEAT-123)',
         },
-        status: {
+        total_releases: {
+          type: 'integer',
+          description:
+            'Total number of Initiative Releases in this breakdown (minimum 1)',
+          minimum: 1,
+        },
+        target_release: {
           type: 'string',
-          enum: ['Planning', 'InProgress', 'Released', 'Cancelled'],
-          description: 'Initiative status',
+          description: 'Target release (e.g., MVP Phase 1, Q2 2025)',
         },
-        created_date: {
+        created: {
           type: 'string',
           format: 'date',
-          description: 'Creation date (YYYY-MM-DD)',
+          description:
+            'Creation date (YYYY-MM-DD, optional - will be auto-generated)',
         },
       },
     },
     release_overview: {
       type: 'object',
-      required: ['description'],
+      required: ['summary_table'],
       properties: {
-        description: {
-          type: 'string',
-          description: 'Overview of the release initiative',
+        summary_table: {
+          type: 'array',
+          description:
+            'High-level release overview - at least one release entry required',
+          minItems: 1,
+          items: {
+            type: 'object',
+            required: [
+              'release_id',
+              'name',
+              'sequence_number',
+              'priority_score',
+              'user_capability',
+              'category',
+            ],
+            properties: {
+              release_id: {
+                type: 'string',
+                pattern: '^REL-[0-9]{3}$',
+                description:
+                  'Unique release identifier (e.g., REL-001, REL-002)',
+              },
+              name: {
+                type: 'string',
+                maxLength: 100,
+                description:
+                  'Clear, user-outcome focused release name (max 100 chars)',
+              },
+              sequence_number: {
+                type: 'integer',
+                description: 'Delivery order (1 = first, 2 = second, etc.)',
+                minimum: 1,
+              },
+              priority_score: {
+                type: 'number',
+                minimum: 0,
+                maximum: 10,
+                description: 'Composite priority score (0-10 scale)',
+              },
+              user_capability: {
+                type: 'string',
+                maxLength: 100,
+                description:
+                  'One sentence - what users can now do (max 100 chars)',
+              },
+              category: {
+                type: 'string',
+                enum: ['MVP', 'CONDITIONAL', 'DEFER'],
+                description: 'Delivery priority category',
+              },
+              dependencies: {
+                type: 'string',
+                description:
+                  "Brief dependency summary (e.g., 'REL-001', 'None - Foundation', optional)",
+              },
+            },
+          },
         },
-        target_date: {
-          type: 'string',
-          format: 'date',
-          description: 'Target release date (optional)',
+        key_insights: {
+          type: 'object',
+          description: 'Optional insights - can be added later via update',
+          properties: {
+            fastest_path: {
+              type: 'string',
+              description: 'Quickest route to core value delivery (optional)',
+            },
+            optional_enhancements: {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+              description:
+                'Conditional/deferred releases and what they add (optional)',
+            },
+          },
+        },
+      },
+    },
+    releases: {
+      type: 'array',
+      description:
+        'Detailed release definitions - at least one required, add more details via update',
+      minItems: 1,
+      items: {
+        type: 'object',
+        required: [
+          'release_id',
+          'name',
+          'category',
+          'priority_score',
+          'value_summary',
+          'scope',
+          'validation',
+        ],
+        properties: {
+          release_id: {
+            type: 'string',
+            pattern: '^REL-[0-9]{3}$',
+            description: 'Unique release identifier (must match summary_table)',
+          },
+          name: {
+            type: 'string',
+            maxLength: 100,
+            description:
+              'Clear, user-outcome focused release name (must match summary_table)',
+          },
+          category: {
+            type: 'string',
+            enum: ['MVP', 'CONDITIONAL', 'DEFER'],
+            description:
+              'Delivery priority category (must match summary_table)',
+          },
+          priority_score: {
+            type: 'number',
+            minimum: 0,
+            maximum: 10,
+            description: 'Composite priority score (must match summary_table)',
+          },
+          value_summary: {
+            type: 'string',
+            maxLength: 200,
+            description:
+              'One sentence - what user value is delivered (max 200 chars)',
+          },
+          scope: {
+            type: 'object',
+            required: ['user_capabilities'],
+            properties: {
+              user_capabilities: {
+                type: 'array',
+                minItems: 1,
+                items: {
+                  type: 'string',
+                },
+                description:
+                  'Specific things users can now do - at least one required',
+              },
+            },
+          },
+          validation: {
+            type: 'object',
+            required: ['hypothesis', 'metrics'],
+            properties: {
+              hypothesis: {
+                type: 'string',
+                maxLength: 300,
+                description: 'Primary hypothesis being tested (max 300 chars)',
+              },
+              metrics: {
+                type: 'array',
+                minItems: 1,
+                items: {
+                  type: 'object',
+                  required: ['metric', 'target', 'frequency'],
+                  properties: {
+                    metric: {
+                      type: 'string',
+                      description: 'Name of the metric',
+                    },
+                    target: {
+                      type: 'string',
+                      description: 'Target value or percentage',
+                    },
+                    frequency: {
+                      type: 'string',
+                      enum: ['daily', 'weekly', 'end_of_release'],
+                    },
+                  },
+                },
+                description: 'At least one success metric required',
+              },
+            },
+          },
+          sequencing_rationale: {
+            type: 'string',
+            maxLength: 200,
+            description:
+              'Why this release is sequenced here - optional, 1 sentence max 200 chars',
+          },
         },
       },
     },
