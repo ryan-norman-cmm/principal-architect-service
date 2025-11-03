@@ -78,11 +78,17 @@ export const minimalTechnicalRequirementsCreateSchema = {
 /**
  * Minimal schema for creating product requirements
  * Only requires basic project metadata and feature summary
+ * MUST be associated with an initiative via initiativeId
  */
 export const minimalProductRequirementsCreateSchema = {
   type: 'object',
-  required: ['project_metadata', 'feature_summary'],
+  required: ['initiativeId', 'project_metadata', 'feature_summary'],
   properties: {
+    initiativeId: {
+      type: 'string',
+      description: 'UUID of the product initiative this requirement belongs to',
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    },
     project_metadata: {
       type: 'object',
       required: ['feature_name', 'product_manager', 'status', 'created_date'],

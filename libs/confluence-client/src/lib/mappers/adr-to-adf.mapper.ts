@@ -52,19 +52,13 @@ export class ADRToADFMapper {
 
     // Two-column layout: Metadata table (75%) and TOC (25%)
     builder.layoutSection(section => {
-      // Left column: Metadata table (75% width)
+      // Left column: Metadata table with decision at bottom row (75% width)
       section.column(col => {
         this.addMetadataTableToBuilder(adr, col);
       }, 66.66);
 
-      // Right column: Decision component and Table of contents (25% width)
+      // Right column: Table of contents (25% width)
       section.column(col => {
-        // Add decision component above TOC if decision has been made
-        if (adr.decisionOutcome?.selectedOption) {
-          col.paragraph(b => b.bold('Decision'));
-          col.decision(adr.decisionOutcome.selectedOption);
-        }
-
         col.panel('info', p => {
           p.paragraph(b => b.bold('On This Page'));
         });
@@ -282,6 +276,20 @@ export class ADRToADFMapper {
             r.cell(this.formatDate(new Date(approvalDate)), { colwidth: [0] });
           });
         }
+
+        // Decision at the bottom row
+        if (adr.decisionOutcome?.selectedOption) {
+          const { selectedOption } = adr.decisionOutcome;
+          t.row(r => {
+            r.header('Decision', { colwidth: [50] });
+            r.cell(
+              p => {
+                p.bold(selectedOption);
+              },
+              { colwidth: [0] }
+            );
+          });
+        }
       },
       { width: 760 }
     );
@@ -441,8 +449,9 @@ export class ADRToADFMapper {
     builder.heading(2, 'Options Considered');
 
     adr.options.forEach(option => {
-      // No "Option N:" prefix - just use the option name
-      builder.heading(3, option.name);
+      // Remove "Option N:" prefix if present
+      const optionName = this.removeOptionPrefix(option.name);
+      builder.heading(3, optionName);
 
       if (option.overview) {
         builder.paragraph(option.overview);
@@ -942,5 +951,13 @@ export class ADRToADFMapper {
       [CriteriaRating.EVALUATE]: '#f4f5f7',
     };
     return colors[rating] || '#f4f5f7';
+  }
+
+  /**
+   * Remove "Option N:" prefix from option names
+   */
+  private removeOptionPrefix(name: string): string {
+    // Match patterns like "Option 1:", "Option 2:", etc. at the start
+    return name.replace(/^Option\s+\d+:\s*/, '');
   }
 }
