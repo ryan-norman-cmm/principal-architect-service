@@ -69,15 +69,6 @@ export class ProductRequirementsController {
     return this.productRequirementsService.remove(id);
   }
 
-  @Patch(':id/entity')
-  async updateEntity(
-    @Param('id') id: string,
-    @Body()
-    updateData: { confluencePageUrl?: string; confluenceSpaceKey?: string }
-  ): Promise<ProductRequirement> {
-    return this.productRequirementsService.updateEntity(id, updateData);
-  }
-
   @Post(':id/publish-to-confluence')
   @HttpCode(HttpStatus.OK)
   async publishToConfluence(@Param('id') id: string) {

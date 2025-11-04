@@ -150,9 +150,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update entity with empty confluencePageUrl
+      // Update with empty confluencePageUrl
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}/entity`,
+        `/product-requirements/${requirementId}`,
         {
           confluencePageUrl: '',
         }
@@ -203,9 +203,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update entity with invalid URL (missing page ID)
+      // Update with invalid URL (missing page ID)
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}/entity`,
+        `/product-requirements/${requirementId}`,
         {
           confluencePageUrl: 'https://example.atlassian.net/wiki/invalid',
         }
@@ -286,9 +286,9 @@ describe('Product Requirements Confluence Publishing E2E', () => {
       const requirementId = createResponse.data._id;
       createdRequirementIds.push(requirementId);
 
-      // Update entity with valid Confluence URL (mock page ID for testing)
+      // Update with valid Confluence URL (mock page ID for testing)
       await testContext.httpClient.patch(
-        `/product-requirements/${requirementId}/entity`,
+        `/product-requirements/${requirementId}`,
         {
           confluencePageUrl:
             'https://example.atlassian.net/wiki/spaces/PROD/pages/123456789',

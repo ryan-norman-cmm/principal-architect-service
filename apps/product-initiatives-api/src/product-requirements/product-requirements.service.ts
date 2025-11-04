@@ -92,7 +92,10 @@ export class ProductRequirementsService {
 
   async update(
     id: string,
-    updateDto: UpdateProductRequirementsDto
+    updateDto: UpdateProductRequirementsDto & {
+      confluencePageUrl?: string;
+      confluenceSpaceKey?: string;
+    }
   ): Promise<ProductRequirementsDocument> {
     const existing = await this.storage.findById(id);
     if (!existing) {
@@ -101,14 +104,42 @@ export class ProductRequirementsService {
       );
     }
 
-    const updated = await this.storage.update(
-      id,
-      updateDto as Partial<ProductRequirementsDocument>
-    );
-    if (!updated) {
-      throw new NotFoundException(
-        `Product requirement with ID ${id} not found`
+    // Extract Confluence metadata fields
+    const { confluencePageUrl, confluenceSpaceKey, ...documentUpdates } =
+      updateDto;
+
+    // Update document content if there are any document fields
+    let updated: ProductRequirementsDocument;
+    if (Object.keys(documentUpdates).length > 0) {
+      const result = await this.storage.update(
+        id,
+        documentUpdates as Partial<ProductRequirementsDocument>
       );
+      if (!result) {
+        throw new NotFoundException(
+          `Product requirement with ID ${id} not found`
+        );
+      }
+      updated = result;
+    } else {
+      updated = existing;
+    }
+
+    // Update entity metadata if Confluence fields are provided
+    if (confluencePageUrl !== undefined || confluenceSpaceKey !== undefined) {
+      const dbEntity = await this.productRequirementRepository.findOne({
+        where: { fileId: id },
+      });
+
+      if (dbEntity) {
+        if (confluencePageUrl !== undefined) {
+          dbEntity.confluencePageUrl = confluencePageUrl;
+        }
+        if (confluenceSpaceKey !== undefined) {
+          dbEntity.confluenceSpaceKey = confluenceSpaceKey;
+        }
+        await this.productRequirementRepository.save(dbEntity);
+      }
     }
 
     return updated;
@@ -130,32 +161,6 @@ export class ProductRequirementsService {
         `Product requirement with ID ${id} not found`
       );
     }
-  }
-
-  async updateEntity(
-    id: string,
-    updateData: { confluencePageUrl?: string; confluenceSpaceKey?: string }
-  ): Promise<ProductRequirement> {
-    // Find entity by fileId
-    const dbEntity = await this.productRequirementRepository.findOne({
-      where: { fileId: id },
-    });
-
-    if (!dbEntity) {
-      throw new NotFoundException(
-        `Product requirement with ID ${id} not found`
-      );
-    }
-
-    // Update entity fields
-    if (updateData.confluencePageUrl !== undefined) {
-      dbEntity.confluencePageUrl = updateData.confluencePageUrl;
-    }
-    if (updateData.confluenceSpaceKey !== undefined) {
-      dbEntity.confluenceSpaceKey = updateData.confluenceSpaceKey;
-    }
-
-    return this.productRequirementRepository.save(dbEntity);
   }
 
   async publishToConfluence(id: string): Promise<PublishResult> {
