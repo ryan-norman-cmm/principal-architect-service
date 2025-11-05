@@ -373,7 +373,6 @@ describe('Architecture Decision Records E2E', () => {
       expect(updateResponse.data.id).toBe(createdId);
     });
   });
-
   describe('SEARCH ADRs', () => {
     test('should search ADRs by keyword', async () => {
       const response = await testContext.httpClient.get(
@@ -419,7 +418,6 @@ describe('Architecture Decision Records E2E', () => {
       const response = await testContext.httpClient.get(
         '/architecture-decision-records/search?keyword=xyznonexistentkeyword123'
       );
-
       expect(response.status).toBe(200);
       expect(Array.isArray(response.data)).toBe(true);
       expect(response.data).toHaveLength(0);

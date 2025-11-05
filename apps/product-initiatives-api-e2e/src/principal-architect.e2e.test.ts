@@ -81,7 +81,6 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       trackCreatedRequirement(testContext, createdRequirementId);
     });
   });
-
   describe('API Integration', () => {
     test('should handle multiple requests concurrently', async () => {
       const requirements = [
