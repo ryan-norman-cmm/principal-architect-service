@@ -30,51 +30,51 @@
 
 #### T004-T009: Mapper Foundation Tests (TDD - RED)
 
-- [ ] T004 [US1] Write test for basic ADF structure with H1 heading and metadata panel in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
-- [ ] T005 [US1] Write test for metadata section rendering (info panel, status badge, dates) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
-- [ ] T006 [US1] Write test for assumptions section with bullet list in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
-- [ ] T007 [US1] Write test for problem/solution context section (4 subsections) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
-- [ ] T008 [US1] Write test for empty/minimal document handling (only required fields) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
-- [ ] T009 [US1] Write test for ADF validation success after document generation in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T004 [US1] Write test for basic ADF structure with H1 heading and metadata panel in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T005 [US1] Write test for metadata section rendering (info panel, status badge, dates) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T006 [US1] Write test for assumptions section with bullet list in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T007 [US1] Write test for problem/solution context section (4 subsections) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T008 [US1] Write test for empty/minimal document handling (only required fields) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
+- [x] T009 [US1] Write test for ADF validation success after document generation in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.spec.ts`
 
 #### T010-T015: Mapper Foundation Implementation (TDD - GREEN)
 
-- [ ] T010 [US1] Implement `mapToADF()` method with document builder initialization in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
-- [ ] T011 [US1] Implement `buildMetadataSection()` with H1 heading, info panel, and status badge in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
-- [ ] T012 [US1] Implement `buildAssumptions()` with conditional rendering (bullet list or placeholder) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
-- [ ] T013 [US1] Implement `buildProblemSolutionContext()` with 4 subsections (H3 headings + paragraphs) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
-- [ ] T014 [US1] Implement ADF document validation using ADFValidator in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
-- [ ] T015 [US1] Verify all T004-T009 tests pass (GREEN)
+- [x] T010 [US1] Implement `mapToADF()` method with document builder initialization in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
+- [x] T011 [US1] Implement `buildMetadataSection()` with H1 heading, info panel, and status badge in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
+- [x] T012 [US1] Implement `buildAssumptions()` with conditional rendering (bullet list or placeholder) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
+- [x] T013 [US1] Implement `buildProblemSolutionContext()` with 4 subsections (H3 headings + paragraphs) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
+- [x] T014 [US1] Implement ADF document validation using ADFValidator in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/mappers/technical-requirements-to-adf.mapper.ts`
+- [x] T015 [US1] Verify all T004-T009 tests pass (GREEN)
 
 #### T016-T021: Publisher Service Tests (TDD - RED)
 
-- [ ] T016 [US1] Write test for successful publish flow (load document, validate URL, map to ADF, call Confluence API) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
-- [ ] T017 [US1] Write test for missing confluencePageUrl error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
-- [ ] T018 [US1] Write test for invalid URL format error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
-- [ ] T019 [US1] Write test for document not found error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
-- [ ] T020 [US1] Write test for Confluence API failure handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
-- [ ] T021 [US1] Write test for page ID extraction from URL (regex validation) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T016 [US1] Write test for successful publish flow (load document, validate URL, map to ADF, call Confluence API) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T017 [US1] Write test for missing confluencePageUrl error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T018 [US1] Write test for invalid URL format error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T019 [US1] Write test for document not found error handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T020 [US1] Write test for Confluence API failure handling in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
+- [x] T021 [US1] Write test for page ID extraction from URL (regex validation) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.spec.ts`
 
 #### T022-T026: Publisher Service Implementation (TDD - GREEN)
 
-- [ ] T022 [US1] Implement `TechnicalRequirementsConfluencePublisherService` class with constructor DI in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
-- [ ] T023 [US1] Implement `publish()` method with document loading and URL validation in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
-- [ ] T024 [US1] Implement `extractPageIdFromUrl()` private method with regex extraction in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
-- [ ] T025 [US1] Implement ADF transformation and Confluence API call in `publish()` method in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
-- [ ] T026 [US1] Verify all T016-T021 tests pass (GREEN)
+- [x] T022 [US1] Implement `TechnicalRequirementsConfluencePublisherService` class with constructor DI in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
+- [x] T023 [US1] Implement `publish()` method with document loading and URL validation in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
+- [x] T024 [US1] Implement `extractPageIdFromUrl()` private method with regex extraction in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
+- [x] T025 [US1] Implement ADF transformation and Confluence API call in `publish()` method in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/services/technical-requirements-confluence-publisher.service.ts`
+- [x] T026 [US1] Verify all T016-T021 tests pass (GREEN)
 
 #### T027-T030: Controller Integration
 
-- [ ] T027 [US1] Add `POST /:id/publish-to-confluence` endpoint to controller in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/technical-requirements.controller.ts`
-- [ ] T028 [US1] Register `TechnicalRequirementsConfluencePublisherService` in module providers in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/technical-requirements.module.ts`
-- [ ] T029 [US1] Write integration test for publish endpoint (end-to-end API call) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/integration/technical-requirements-confluence-publisher.integration.spec.ts`
-- [ ] T030 [US1] Verify integration test passes with minimal document (metadata + assumptions + problem/solution context only)
+- [x] T027 [US1] Add `POST /:id/publish-to-confluence` endpoint to controller in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/technical-requirements.controller.ts`
+- [x] T028 [US1] Register `TechnicalRequirementsConfluencePublisherService` in module providers in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/technical-requirements.module.ts`
+- [x] T029 [US1] Write integration test for publish endpoint (end-to-end API call) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-api/src/technical-requirements/integration/technical-requirements-confluence-publisher.integration.spec.ts`
+- [x] T030 [US1] Verify integration test passes with minimal document (metadata + assumptions + problem/solution context only)
 
 #### T031-T033: MCP Tool Registration
 
-- [ ] T031 [US1] Create `publish-technical-requirements.tool.ts` with MCP tool definition (name, description, schema) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/tools/technical-requirements/publish-technical-requirements.tool.ts`
-- [ ] T032 [US1] Implement tool handler calling publisher service in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/tools/technical-requirements/publish-technical-requirements.tool.ts`
-- [ ] T033 [US1] Register tool in MCP server in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/main.ts`
+- [x] T031 [US1] Create `publish-technical-requirements.tool.ts` with MCP tool definition (name, description, schema) in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/tools/technical-requirements/publish-technical-requirements.tool.ts`
+- [x] T032 [US1] Implement tool handler calling publisher service in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/tools/technical-requirements/publish-technical-requirements.tool.ts`
+- [x] T033 [US1] Register tool in MCP server in `/Users/rnorman/Projects/principal-architect-service/apps/product-initiatives-mcp/src/main.ts`
 
 ---
 
