@@ -36,6 +36,23 @@ export const initiativeReleasesTools: McpToolDefinition[] = [];
 export async function initializeInitiativeReleasesTools(): Promise<void> {
   initiativeReleasesTools.length = 0; // Clear array
   initiativeReleasesTools.push(...(await getTools()));
+
+  // Add publish tool
+  initiativeReleasesTools.push({
+    name: 'publish_initiative_releases',
+    description:
+      'Publish an initiative release document to an existing Confluence page. The initiative release must have a confluencePageUrl set (use update_initiative_releases with confluencePageUrl field first). This will overwrite the existing page content with the formatted initiative release document.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'The UUID of the initiative release to publish',
+        },
+      },
+      required: ['id'],
+    },
+  });
 }
 
 interface ToolCallArgs {
@@ -148,6 +165,25 @@ export async function handleInitiativeReleasesToolCall(
             {
               type: 'text',
               text: JSON.stringify(updateResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'publish_initiative_releases': {
+        const { id } = args as { id: string };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        const publishResponse = await apiClient.post(
+          `/initiative-releases/${id}/publish`
+        );
+        logger.info(`Published initiative release: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(publishResponse.data, null, 2),
             },
           ],
         };

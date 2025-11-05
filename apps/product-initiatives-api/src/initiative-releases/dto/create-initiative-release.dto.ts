@@ -1,6 +1,8 @@
 // DTO that accepts the complete InitiativeRelease schema
 // TypeScript provides compile-time structure validation
 export class CreateInitiativeReleaseDto {
+  confluencePageUrl?: string;
+
   metadata!: {
     initiative_name: string;
     initiative_id: string;
