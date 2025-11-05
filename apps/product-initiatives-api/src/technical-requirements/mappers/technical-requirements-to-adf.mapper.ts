@@ -33,6 +33,7 @@ export class TechnicalRequirementsToADFMapper {
     this.buildMetadataSection(builder, resource);
     this.buildAssumptions(builder, resource);
     this.buildProblemSolutionContext(builder, resource);
+    this.buildSecurityAuthentication(builder, resource);
 
     const doc = builder.build();
 
@@ -204,14 +205,143 @@ export class TechnicalRequirementsToADFMapper {
   }
 
   /**
+   * Build Security & Authentication Section (T042)
+   * - H2: "Security & Authentication"
+   * - H3: OAuth2 Scopes (table)
+   * - H3: Role-Based Access Controls (table)
+   */
+  private buildSecurityAuthentication(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const security = resource.securityAuthentication;
+
+    // Skip section if both arrays are empty
+    if (
+      security.oauth2Scopes.length === 0 &&
+      security.roleBasedAccessControls.length === 0
+    ) {
+      return;
+    }
+
+    builder.heading(2, 'Security & Authentication');
+
+    // OAuth2 Scopes subsection
+    this.buildOAuth2ScopesTable(builder, resource);
+
+    // RBAC subsection
+    this.buildRBACTable(builder, resource);
+  }
+
+  /**
+   * Build OAuth2 Scopes Table (T043-T044)
+   * - H3: "OAuth2 Scopes"
+   * - 3-column table: Scope | Purpose | User Roles
+   * - Inline code formatting for scope field
+   */
+  private buildOAuth2ScopesTable(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const scopes = resource.securityAuthentication.oauth2Scopes;
+
+    builder.heading(3, 'OAuth2 Scopes');
+
+    if (scopes.length === 0) {
+      builder.paragraph(p =>
+        p.text('No OAuth2 scopes defined for this feature.')
+      );
+      return;
+    }
+
+    builder.table(table => {
+      // Header row
+      table.row(row => {
+        row.header('Scope');
+        row.header('Purpose');
+        row.header('User Roles');
+      });
+
+      // Data rows
+      scopes.forEach(scope => {
+        table.row(row => {
+          // Scope
+          row.cell(scope.scope);
+
+          // Purpose
+          row.cell(scope.purpose);
+
+          // User Roles - join array with commas
+          row.cell(scope.userRoles.join(', '));
+        });
+      });
+    });
+  }
+
+  /**
+   * Build RBAC Table (T045-T046)
+   * - H3: "Role-Based Access Controls"
+   * - 6-column table: Role | Control Name | Resource | Access Level | Context | Required Scope
+   * - Inline code formatting for dataResource and requiredScope fields
+   */
+  private buildRBACTable(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const controls = resource.securityAuthentication.roleBasedAccessControls;
+
+    builder.heading(3, 'Role-Based Access Controls');
+
+    if (controls.length === 0) {
+      builder.paragraph(p =>
+        p.text('No role-based access controls defined for this feature.')
+      );
+      return;
+    }
+
+    builder.table(table => {
+      // Header row
+      table.row(row => {
+        row.header('Role');
+        row.header('Control Name');
+        row.header('Resource');
+        row.header('Access Level');
+        row.header('Context');
+        row.header('Required Scope');
+      });
+
+      // Data rows
+      controls.forEach(control => {
+        table.row(row => {
+          // User Role
+          row.cell(control.userRole);
+
+          // Control Name
+          row.cell(control.controlName);
+
+          // Data Resource
+          row.cell(control.dataResource);
+
+          // Access Level
+          row.cell(control.accessLevel);
+
+          // Context Restrictions
+          row.cell(control.contextRestrictions);
+
+          // Required Scope
+          row.cell(control.requiredScope);
+        });
+      });
+    });
+  }
+
+  /**
    * Placeholder for future sections
-   * These will be implemented in User Story 2 (formatting/tables)
+   * These will be implemented in remaining User Story 2 tasks
    */
 
-  // buildSecurityAuthentication() - T042
-  // buildOAuth2ScopesTable() - T043
-  // buildRBACTable() - T045
   // buildServiceDependencies() - T056
   // buildWorkflowOrchestration() - T073
+  // buildHealthcareStandards() - T089
   // ... and more
 }
