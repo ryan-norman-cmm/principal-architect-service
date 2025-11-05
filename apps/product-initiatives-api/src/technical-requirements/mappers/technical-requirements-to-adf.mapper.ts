@@ -97,14 +97,20 @@ export class TechnicalRequirementsToADFMapper {
       // Created date
       if (resource.metadata.created) {
         p.paragraph(para =>
-          para.text('Created: ').text(resource.metadata.created)
+          para
+            .text('Created: ')
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            .text(resource.metadata.created!)
         );
       }
 
       // Approved date (if present)
       if (resource.metadata.approved) {
         p.paragraph(para =>
-          para.text('Approved: ').text(resource.metadata.approved)
+          para
+            .text('Approved: ')
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            .text(resource.metadata.approved!)
         );
       }
 
