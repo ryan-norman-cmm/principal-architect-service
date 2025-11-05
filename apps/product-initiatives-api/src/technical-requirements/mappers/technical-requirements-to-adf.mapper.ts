@@ -6,10 +6,6 @@ import {
 } from '@product-initiatives-api/confluence-client';
 import type { TechnicalRequirementsDocument } from '@product-initiatives-api/technical-requirements-models';
 
-// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-// Non-null assertions (!) are used after conditional checks for optional fields.
-// These are safe because they're only called when the field is truthy (checked in if statements).
-
 /**
  * Maps technical requirements documents to Atlassian Document Format (ADF).
  *
@@ -117,6 +113,7 @@ export class TechnicalRequirementsToADFMapper {
         p.paragraph(para =>
           para
             .text('Business Rules: ')
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             .code(resource.metadata.businessRulesDocument!)
         );
       }
@@ -126,6 +123,7 @@ export class TechnicalRequirementsToADFMapper {
         p.paragraph(para =>
           para
             .text('Product Requirements: ')
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             .code(resource.metadata.productRequirements!)
         );
       }

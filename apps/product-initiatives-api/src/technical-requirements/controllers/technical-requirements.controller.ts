@@ -12,6 +12,7 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { TechnicalRequirementsService } from '../services/technical-requirements.service';
+import { TechnicalRequirementsConfluencePublisherService } from '../services/technical-requirements-confluence-publisher.service';
 import { CreateTechnicalRequirementDto } from '../dto/create-technical-requirement.dto';
 import { ConfluenceService } from '@product-initiatives-api/confluence-client';
 import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
@@ -20,6 +21,7 @@ import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validat
 export class TechnicalRequirementsController {
   constructor(
     private readonly technicalRequirementsService: TechnicalRequirementsService,
+    private readonly publisherService: TechnicalRequirementsConfluencePublisherService,
     private readonly confluenceService: ConfluenceService
   ) {}
 
@@ -60,19 +62,20 @@ export class TechnicalRequirementsController {
     return this.technicalRequirementsService.remove(id);
   }
 
+  /**
+   * Publish technical requirements document to Confluence
+   *
+   * @param id - UUID of the technical requirements document
+   * @returns Publishing result with success flag and either pageUrl or error
+   *
+   * @example
+   * POST /api/technical-requirements/550e8400-e29b-41d4-a716-446655440000/publish-to-confluence
+   * Response: { "success": true, "pageUrl": "https://confluence.example.com/pages/123456" }
+   */
   @Post(':id/publish-to-confluence')
   @HttpCode(HttpStatus.OK)
   async publishToConfluence(@Param('id') id: string) {
-    const requirement = await this.technicalRequirementsService.findOne(id);
-    if (!requirement) {
-      throw new Error(`Technical requirement with ID ${id} not found`);
-    }
-
-    // Cast to any for Confluence compatibility (Confluence uses older interface)
-    return this.confluenceService.publishTechnicalRequirements(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      requirement as any
-    );
+    return this.publisherService.publish(id);
   }
 
   @Get('confluence/health')
