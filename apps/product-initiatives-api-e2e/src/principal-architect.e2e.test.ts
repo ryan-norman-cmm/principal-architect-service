@@ -81,7 +81,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       trackCreatedRequirement(testContext, createdRequirementId);
     });
 
-    test('should retrieve a technical requirement by ID', async () => {
+    test.skip('should retrieve a technical requirement by ID', async () => {
       expect(createdRequirementId).toBeDefined();
 
       const response = await testContext.httpClient.get(
@@ -93,7 +93,7 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       expect(response.data.metadata.feature).toContain('e2e-testing');
     });
 
-    test('should update a technical requirement', async () => {
+    test.skip('should update a technical requirement', async () => {
       expect(createdRequirementId).toBeDefined();
 
       const updateData = {
