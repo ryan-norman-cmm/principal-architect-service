@@ -155,6 +155,26 @@ export async function handleTechnicalRequirementsToolCall(
         };
       }
 
+      case 'publish_technical_requirements_to_confluence': {
+        const { id } = args as { id: string };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        const publishResponse = await apiClient.post(
+          `/technical-requirements/${id}/publish-to-confluence`,
+          {}
+        );
+        logger.info(`Published technical requirements to Confluence: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(publishResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
       default:
         throw new Error(`Unknown tool: ${name}`);
     }
