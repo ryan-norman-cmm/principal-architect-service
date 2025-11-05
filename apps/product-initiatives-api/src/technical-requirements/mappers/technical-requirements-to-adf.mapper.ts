@@ -6,6 +6,10 @@ import {
 } from '@product-initiatives-api/confluence-client';
 import type { TechnicalRequirementsDocument } from '@product-initiatives-api/technical-requirements-models';
 
+// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+// Non-null assertions (!) are used after conditional checks for optional fields.
+// These are safe because they're only called when the field is truthy (checked in if statements).
+
 /**
  * Maps technical requirements documents to Atlassian Document Format (ADF).
  *
@@ -40,7 +44,9 @@ export class TechnicalRequirementsToADFMapper {
     const result = this.validator.validate(doc);
     if (!result.valid) {
       throw new Error(
-        `Invalid ADF: ${result.errors.map((e: ValidationError) => e.message).join(', ')}`
+        `Invalid ADF: ${result.errors
+          .map((e: ValidationError) => e.message)
+          .join(', ')}`
       );
     }
 
@@ -59,66 +65,68 @@ export class TechnicalRequirementsToADFMapper {
     const feature = resource.metadata.feature || 'Technical Requirements';
     builder.heading(1, `Technical Requirements: ${feature}`);
 
-    builder.panel('info', (p) => {
+    builder.panel('info', p => {
       // Feature
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para.text('Feature: ').bold(resource.metadata.feature)
       );
 
       // Purpose
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para.text('Purpose: ').text(resource.metadata.purpose)
       );
 
       // Status
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para
           .text('Status: ')
           .bold(this.getStatusColor(resource.metadata.status))
       );
 
       // Technical Lead
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para.text('Technical Lead: ').text(resource.metadata.technicalLead)
       );
 
       // Product Manager
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para.text('Product Manager: ').text(resource.metadata.productManager)
       );
 
       // Target Release
-      p.paragraph((para) =>
+      p.paragraph(para =>
         para.text('Target Release: ').text(resource.metadata.targetRelease)
       );
 
       // Created date
       if (resource.metadata.created) {
-        p.paragraph((para) =>
+        p.paragraph(para =>
           para.text('Created: ').text(resource.metadata.created)
         );
       }
 
       // Approved date (if present)
       if (resource.metadata.approved) {
-        p.paragraph((para) =>
+        p.paragraph(para =>
           para.text('Approved: ').text(resource.metadata.approved)
         );
       }
 
       // Business Rules Document reference (if present)
       if (resource.metadata.businessRulesDocument) {
-        p.paragraph((para) =>
-          para.text('Business Rules: ').code(resource.metadata.businessRulesDocument)
+        p.paragraph(para =>
+          para
+            .text('Business Rules: ')
+            .code(resource.metadata.businessRulesDocument!)
         );
       }
 
       // Product Requirements reference (if present)
       if (resource.metadata.productRequirements) {
-        p.paragraph((para) =>
+        p.paragraph(para =>
           para
             .text('Product Requirements: ')
-            .code(resource.metadata.productRequirements)
+            .code(resource.metadata.productRequirements!)
         );
       }
     });
@@ -139,10 +147,10 @@ export class TechnicalRequirementsToADFMapper {
 
     builder.heading(2, 'Assumptions');
 
-    builder.bulletList((list) => {
-      resource.assumptions.forEach((assumption) => {
-        list.item((item) => {
-          item.paragraph((p) => p.text(assumption));
+    builder.bulletList(list => {
+      resource.assumptions.forEach(assumption => {
+        list.item(item => {
+          item.paragraph(p => p.text(assumption));
         });
       });
     });
@@ -163,19 +171,19 @@ export class TechnicalRequirementsToADFMapper {
 
     // Business Problem
     builder.heading(3, 'Business Problem');
-    builder.paragraph((p) => p.text(psc.businessProblem));
+    builder.paragraph(p => p.text(psc.businessProblem));
 
     // High Level Technical Approach
     builder.heading(3, 'High Level Technical Approach');
-    builder.paragraph((p) => p.text(psc.highLevelTechnicalApproach));
+    builder.paragraph(p => p.text(psc.highLevelTechnicalApproach));
 
     // Key Technical Challenges
     builder.heading(3, 'Key Technical Challenges');
-    builder.paragraph((p) => p.text(psc.keyTechnicalChallenges));
+    builder.paragraph(p => p.text(psc.keyTechnicalChallenges));
 
     // Solution Architecture
     builder.heading(3, 'Solution Architecture');
-    builder.paragraph((p) => p.text(psc.solutionArchitecture));
+    builder.paragraph(p => p.text(psc.solutionArchitecture));
   }
 
   /**

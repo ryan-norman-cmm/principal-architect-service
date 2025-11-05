@@ -1,0 +1,125 @@
+openapi: 3.0.0
+info:
+  title: Initiative Releases Publishing API
+  version: 1.0.0
+  description: API contract for publishing initiative releases to Confluence
+
+paths:
+  /initiative-releases/{id}/publish:
+    post:
+      summary: Publish initiative release to Confluence
+      description: |
+        Publishes an initiative release document to an existing Confluence page.
+        The initiative release must have a `confluencePageUrl` set before publishing.
+        Use the PATCH /initiative-releases/{id} endpoint to set the URL first.
+
+        This operation:
+        - Loads the initiative release from file storage
+        - Transforms it to ADF (Atlassian Document Format)
+        - Updates the existing Confluence page (preserves title)
+        - Returns success status with the Confluence page URL
+      operationId: publishInitiativeRelease
+      tags:
+        - Initiative Releases
+        - Confluence Publishing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID of the initiative release to publish
+          schema:
+            type: string
+            format: uuid
+          example: '550e8400-e29b-41d4-a716-446655440000'
+      responses:
+        '200':
+          description: Successfully published to Confluence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishSuccessResponse'
+              example:
+                success: true
+                pageUrl: 'https://your-domain.atlassian.net/wiki/spaces/SPACE/pages/123456/Release+Plan'
+        '400':
+          description: Bad request - validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishErrorResponse'
+              examples:
+                missingUrl:
+                  value:
+                    success: false
+                    error: 'Confluence page URL is required. Please set it via update_initiative_releases first.'
+                invalidUrlFormat:
+                  value:
+                    success: false
+                    error: 'Invalid Confluence page URL format'
+        '404':
+          description: Initiative release not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishErrorResponse'
+              example:
+                success: false
+                error: 'Initiative release with ID 550e8400-e29b-41d4-a716-446655440000 not found'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishErrorResponse'
+              examples:
+                adfValidation:
+                  value:
+                    success: false
+                    error: "Failed to publish: Invalid ADF: content[5]: Missing required property 'type'"
+                confluenceApi:
+                  value:
+                    success: false
+                    error: 'Failed to publish: Confluence API error - Page not found or access denied'
+
+components:
+  schemas:
+    PublishSuccessResponse:
+      type: object
+      required:
+        - success
+        - pageUrl
+      properties:
+        success:
+          type: boolean
+          description: Publication success status
+          example: true
+        pageUrl:
+          type: string
+          format: uri
+          description: URL of the published Confluence page
+          example: 'https://your-domain.atlassian.net/wiki/spaces/SPACE/pages/123456/Release+Plan'
+
+    PublishErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          description: Publication success status
+          example: false
+        error:
+          type: string
+          description: Error message describing what went wrong
+          example: 'Confluence page URL is required. Please set it first.'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: API authentication token
+
+security:
+  - bearerAuth: []

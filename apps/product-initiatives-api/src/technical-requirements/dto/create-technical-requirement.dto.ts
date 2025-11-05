@@ -7,6 +7,8 @@ export class CreateTechnicalRequirementDto
 {
   initiativeId?: string;
 
+  confluencePageUrl?: string | null;
+
   metadata!: {
     feature: string;
     purpose: string;

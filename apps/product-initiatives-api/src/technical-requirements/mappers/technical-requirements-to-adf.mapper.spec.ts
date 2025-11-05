@@ -97,7 +97,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       // Check for H1 heading node
       const headingNode = adf.content.find(
-        (node) => node.type === 'heading' && node.attrs?.level === 1
+        node => node.type === 'heading' && node.attrs?.level === 1
       );
       expect(headingNode).toBeDefined();
       expect(headingNode?.content?.[0]?.text).toContain('User Authentication');
@@ -107,16 +107,16 @@ describe('TechnicalRequirementsToADFMapper', () => {
       const adf = mapper.mapToADF(minimalDocument);
 
       // Find panel node
-      const panelNode = adf.content.find((node) => node.type === 'panel');
+      const panelNode = adf.content.find(node => node.type === 'panel');
       expect(panelNode).toBeDefined();
       expect(panelNode?.attrs?.panelType).toBe('info');
 
       // Verify panel contains metadata paragraphs
       const panelContent = panelNode?.content || [];
       const metadataText = panelContent
-        .map((node) => {
+        .map(node => {
           const content = node.content as any[];
-          return content?.map((c) => c.text).join('') || '';
+          return content?.map(c => c.text).join('') || '';
         })
         .join('');
 
@@ -143,12 +143,12 @@ describe('TechnicalRequirementsToADFMapper', () => {
       };
 
       const adf = mapper.mapToADF(docWithAllMetadata);
-      const panelNode = adf.content.find((node) => node.type === 'panel');
+      const panelNode = adf.content.find(node => node.type === 'panel');
       const panelContent = panelNode?.content || [];
       const metadataText = panelContent
-        .map((node) => {
+        .map(node => {
           const content = node.content as any[];
-          return content?.map((c) => c.text).join('') || '';
+          return content?.map(c => c.text).join('') || '';
         })
         .join('');
 
@@ -162,12 +162,12 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
     it('should render status badge with correct styling', () => {
       const adf = mapper.mapToADF(minimalDocument);
-      const panelNode = adf.content.find((node) => node.type === 'panel');
+      const panelNode = adf.content.find(node => node.type === 'panel');
       const panelContent = panelNode?.content || [];
 
       // Find status badge in panel
       const statusContent = panelContent
-        .map((node) => JSON.stringify(node))
+        .map(node => JSON.stringify(node))
         .join('');
 
       // Status should be rendered as text containing "Draft"
@@ -191,7 +191,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       const adf = mapper.mapToADF(docWithAssumptions);
       const bulletListNode = adf.content.find(
-        (node) => node.type === 'bulletList'
+        node => node.type === 'bulletList'
       );
 
       expect(bulletListNode).toBeDefined();
@@ -199,9 +199,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       // Verify list items contain assumptions
       const listContent = bulletListNode?.content || [];
-      const listText = listContent
-        .map((item) => JSON.stringify(item))
-        .join('');
+      const listText = listContent.map(item => JSON.stringify(item)).join('');
 
       expect(listText).toContain('Assumption 1');
       expect(listText).toContain('Assumption 2');
@@ -213,7 +211,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       // No assumptions section should be created for empty array
       const assumptionsHeading = adf.content.find(
-        (node) =>
+        node =>
           node.type === 'heading' &&
           node.content?.[0]?.text?.includes('Assumptions')
       );
@@ -231,7 +229,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       // Find H2 "Problem & Solution Context" heading
       const mainHeading = adf.content.find(
-        (node) =>
+        node =>
           node.type === 'heading' &&
           node.attrs?.level === 2 &&
           node.content?.[0]?.text?.includes('Problem')
@@ -241,7 +239,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
 
       // Count H3 subsection headings
       const h3Headings = adf.content.filter(
-        (node) =>
+        node =>
           node.type === 'heading' &&
           node.attrs?.level === 3 &&
           (node.content?.[0]?.text?.includes('Business Problem') ||
@@ -312,7 +310,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
       expect(adf.content.length).toBeGreaterThan(0);
 
       // Each content node should have type
-      adf.content.forEach((node) => {
+      adf.content.forEach(node => {
         expect(node.type).toBeDefined();
       });
     });
@@ -327,7 +325,7 @@ describe('TechnicalRequirementsToADFMapper', () => {
     it('should include info panel after heading', () => {
       const adf = mapper.mapToADF(minimalDocument);
 
-      const panelNode = adf.content.find((node) => node.type === 'panel');
+      const panelNode = adf.content.find(node => node.type === 'panel');
       expect(panelNode).toBeDefined();
       expect(panelNode?.attrs?.panelType).toBe('info');
     });
