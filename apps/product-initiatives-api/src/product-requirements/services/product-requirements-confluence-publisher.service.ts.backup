@@ -1,0 +1,714 @@
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import {
+  ConfluenceService,
+  ADFBuilder,
+} from '@product-initiatives-api/confluence-client';
+import { ProductRequirement } from '../entities/product-requirement.entity';
+import { ProductRequirementsFileStorage } from '../storage/product-requirements-file.storage';
+import type { ProductRequirementsDocument } from '@product-initiatives-api/product-requirements-models';
+
+export interface PublishResult {
+  success: boolean;
+  pageUrl?: string;
+  error?: string;
+}
+
+@Injectable()
+export class ProductRequirementsConfluencePublisherService {
+  constructor(
+    @InjectRepository(ProductRequirement)
+    private readonly requirementsRepository: Repository<ProductRequirement>,
+    private readonly fileStorage: ProductRequirementsFileStorage,
+    private readonly confluenceService: ConfluenceService
+  ) {}
+
+  /**
+   * Publish product requirements to Confluence (updates existing page)
+   * @param requirementId - The ID of the product requirement to publish
+   * @returns Publication result with success status
+   */
+  async publish(requirementId: string): Promise<PublishResult> {
+    try {
+      // 1. Fetch the product requirement entity
+      const requirement = await this.requirementsRepository.findOne({
+        where: { id: requirementId },
+      });
+
+      if (!requirement) {
+        throw new BadRequestException(
+          `Product requirement with ID ${requirementId} not found`
+        );
+      }
+
+      // 2. Validate Confluence URL exists
+      if (
+        !requirement.confluencePageUrl ||
+        requirement.confluencePageUrl.trim() === ''
+      ) {
+        throw new BadRequestException(
+          'Confluence page URL is required. Please set it first.'
+        );
+      }
+
+      // 3. Extract page ID from URL
+      const pageId = this.extractPageIdFromUrl(requirement.confluencePageUrl);
+      if (!pageId) {
+        throw new BadRequestException('Invalid Confluence page URL format');
+      }
+
+      // 4. Load requirements document from file storage
+      const requirementsDoc = await this.fileStorage.findById(
+        requirement.fileId
+      );
+
+      if (!requirementsDoc) {
+        throw new BadRequestException(
+          `Requirements file not found for ID ${requirement.fileId}`
+        );
+      }
+
+      // 5. Transform to ADF format
+      const adfDoc = this.buildADF(requirementsDoc);
+      const content = JSON.stringify(adfDoc);
+      const projectName =
+        requirementsDoc.project_metadata.project_name ||
+        (requirementsDoc.project_metadata as any).feature_name ||
+        'Untitled';
+      const title = `Product Requirements: ${projectName}`;
+
+      // 6. Update the Confluence page
+      await this.confluenceService.updatePage(
+        pageId,
+        content,
+        title,
+        'atlas_doc_format'
+      );
+
+      return {
+        success: true,
+        pageUrl: requirement.confluencePageUrl,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: `Failed to publish to Confluence: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      };
+    }
+  }
+
+  /**
+   * Build comprehensive ADF document following the standard PRD template
+   * @private
+   */
+  private buildADF(req: ProductRequirementsDocument) {
+    const builder = new ADFBuilder();
+
+    // Get project name - handle both schema variations
+    const projectName =
+      req.project_metadata.project_name ||
+      (req.project_metadata as any).feature_name ||
+      'Untitled';
+
+    // Title
+    builder.heading(1, projectName);
+
+    // === SUMMARY SECTION ===
+    this.buildSummarySection(builder, req);
+
+    // === MISSING REQUIREMENTS SECTION ===
+    this.buildMissingRequirementsSection(builder, req);
+
+    // === PROBLEM & SOLUTION SECTION ===
+    this.buildProblemSolutionSection(builder, req);
+
+    // === USERS & STAKEHOLDERS SECTION ===
+    this.buildUsersStakeholdersSection(builder, req);
+
+    // === ACCESS & PERMISSIONS SECTION ===
+    this.buildAccessPermissionsSection(builder, req);
+
+    // === UI REQUIREMENTS SECTION ===
+    this.buildUIRequirementsSection(builder, req);
+
+    // === WORKFLOWS & PROCESSES SECTION ===
+    this.buildWorkflowsSection(builder, req);
+
+    // === SERVICES & INTEGRATION POINTS SECTION ===
+    this.buildServicesIntegrationsSection(builder, req);
+
+    // === REQUIREMENTS PRIORITY SECTION ===
+    this.buildRequirementsPrioritySection(builder, req);
+
+    // === RISKS & DEPENDENCIES SECTION ===
+    this.buildRisksDependenciesSection(builder, req);
+
+    // === APPENDIX SECTION ===
+    this.buildAppendixSection(builder, req);
+
+    return builder.build();
+  }
+
+  private buildSummarySection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Summary');
+    builder.paragraph(
+      "Section Instructions: Provide a quick snapshot of the initiative's scale and moving parts before diving into details."
+    );
+
+    const userRoleCount = (req.users_and_stakeholders as any)?.user_roles?.length || 0;
+    const uiScreenCount = (req.ui_requirements as any)?.screens?.length || 0;
+    const workflowCount = (req.workflows as any)?.workflow_definitions?.length || (req.workflows as any)?.length || 0;
+    const internalServiceCount =
+      (req.services_integrations as any)?.internal_services?.length || 0;
+    const externalIntegrationCount =
+      (req.services_integrations as any)?.external_partners?.length || 0;
+
+    builder.bulletList((l) => {
+      l.item(`**User Roles**: ${userRoleCount} total`);
+      l.item(`**UI Screens/Components**: ${uiScreenCount} total`);
+      l.item(`**Key Workflows**: ${workflowCount} total`);
+      l.item(`**Internal Services**: ${internalServiceCount} total`);
+      l.item(`**External Integrations**: ${externalIntegrationCount} total`);
+    });
+  }
+
+  private buildMissingRequirementsSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Missing Requirements');
+    builder.paragraph(
+      'Section Instructions: List all requirements that are missing required to fully complete template, frame each as a question to be answered by a product manager.'
+    );
+
+    const openItems = (req as any).requirement_open_items?.open_items || [];
+    if (openItems.length === 0) {
+      builder.paragraph('No missing requirements identified.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Missing Requirement');
+          r.header('Answer');
+          r.header('Answered By');
+          r.header('Answered On');
+        });
+        openItems.forEach((item: any) => {
+          t.row((r) => {
+            r.cell(item.question || 'Not specified');
+            r.cell(item.answer || '');
+            r.cell(item.answered_by || '');
+            r.cell(item.answered_on || '');
+          });
+        });
+      });
+    }
+  }
+
+  private buildProblemSolutionSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Problem & Solution');
+
+    // Problem Statement
+    builder.heading(3, 'Problem Statement');
+    builder.paragraph(
+      "Section Instructions: Synthesize the primary problem from the BRD's problem statement."
+    );
+
+    const problemStatement =
+      req.problem_and_solution?.problem_statement || 'Not specified';
+    builder.paragraph(problemStatement);
+
+    builder.paragraph('**Who has this problem and how painful is it?**');
+    const currentState =
+      req.problem_and_solution?.current_state || 'Not specified';
+    builder.bulletList((l) => {
+      l.item(`**Primary sufferer**: ${currentState}`);
+      l.item(`**Secondary impact**: ${(req.problem_and_solution as any)?.impact_analysis || 'Not specified'}`);
+    });
+
+    // Solution Overview
+    builder.heading(3, 'Solution Overview');
+    const proposedSolution =
+      req.problem_and_solution?.proposed_solution || 'Not specified';
+    builder.paragraph(proposedSolution);
+
+    const expectedBenefits =
+      (req.problem_and_solution as any)?.expected_benefits || [];
+    if (expectedBenefits.length > 0) {
+      builder.bulletList((l) => {
+        expectedBenefits.forEach((benefit: any) => l.item(benefit));
+      });
+    }
+
+    // Assumptions
+    builder.heading(3, 'Assumptions');
+    const assumptions = (req.problem_and_solution as any)?.assumptions || [];
+    if (assumptions.length === 0) {
+      builder.paragraph('No assumptions documented.');
+    } else {
+      builder.bulletList((l) => {
+        assumptions.forEach((assumption: any) => l.item(assumption));
+      });
+    }
+
+    // Success Metrics
+    builder.heading(3, 'Success Metrics');
+    builder.paragraph(
+      'Instructions for Quality Metrics: Success Indicator should be a clear user or business outcome.'
+    );
+
+    const successMetrics = (req.feature_summary as any)?.success_metrics || [];
+    if (successMetrics.length === 0) {
+      builder.paragraph('No success metrics defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Success Indicator');
+          r.header('Leading Indicators');
+          r.header('Lagging Indicators');
+        });
+        successMetrics.forEach((metric: any) => {
+          t.row((r) => {
+            r.cell(metric.metric || metric.metric_name || 'Not specified');
+            r.cell(metric.leading_indicator || metric.target || 'Not specified');
+            r.cell(metric.lagging_indicator || metric.measurement || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  private buildUsersStakeholdersSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Users & Stakeholders');
+    builder.paragraph(
+      'Section Instructions: Define all user types mentioned (use industry common terminology).'
+    );
+
+    builder.heading(3, 'User Roles & Goals');
+
+    const userRoles = (req.users_and_stakeholders as any)?.user_roles || [];
+    if (userRoles.length === 0) {
+      builder.paragraph('No user roles defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('User Type');
+          r.header('What They Need To Do');
+          r.header('Anticipated User Volume');
+          r.header('Usage Frequency');
+          r.header('Network Category');
+        });
+        userRoles.forEach((role: any) => {
+          t.row((r) => {
+            r.cell(role.name || 'Not specified');
+            r.cell(role.description || role.responsibilities || 'Not specified');
+            r.cell(role.anticipated_volume || 'Not specified');
+            r.cell(role.usage_frequency || 'Not specified');
+            r.cell(role.permission || role.network_category || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  private buildAccessPermissionsSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Access & Permissions');
+    builder.paragraph(
+      'Section Instructions: Extract from user descriptions and workflow steps. Document what users can and cannot do.'
+    );
+
+    builder.heading(3, 'User Access Matrix');
+
+    const accessPermissions = (req.access_permissions as any)?.user_permissions || [];
+    if (accessPermissions.length === 0) {
+      builder.paragraph('No access permissions defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('User Type');
+          r.header('Can Do');
+          r.header('Cannot Do');
+        });
+        accessPermissions.forEach((perm: any) => {
+          t.row((r) => {
+            r.cell(perm.user_type || 'Not specified');
+            r.cell(
+              Array.isArray(perm.allowed_actions)
+                ? perm.allowed_actions.join('; ')
+                : perm.allowed_actions || 'Not specified'
+            );
+            r.cell(
+              Array.isArray(perm.restricted_actions)
+                ? perm.restricted_actions.join('; ')
+                : perm.restricted_actions || 'Not specified'
+            );
+          });
+        });
+      });
+    }
+  }
+
+  private buildUIRequirementsSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'User Interface Requirements');
+    builder.paragraph(
+      'Section Instructions: Only document screens and components explicitly described.'
+    );
+
+    builder.heading(3, 'Screen Inventory');
+
+    const screens = (req.ui_requirements as any)?.screens || [];
+    if (screens.length === 0) {
+      builder.paragraph('No UI screens defined.');
+      return;
+    }
+
+    builder.table((t) => {
+      t.row((r) => {
+        r.header('Screen Name');
+        r.header('Type');
+        r.header('Purpose');
+        r.header('Users');
+      });
+      screens.forEach((screen: any) => {
+        t.row((r) => {
+          r.cell(screen.name || 'Not specified');
+          r.cell(screen.type || 'Screen');
+          r.cell(screen.purpose || screen.description || 'Not specified');
+          r.cell(
+            Array.isArray(screen.users)
+              ? screen.users.join(', ')
+              : screen.users || 'Not specified'
+          );
+        });
+      });
+    });
+
+    // Screen Details
+    builder.heading(3, 'Screen Details');
+    screens.forEach((screen: any) => {
+      builder.heading(4, `Screen: ${screen.name || 'Untitled'}`);
+
+      // Data Displayed
+      builder.paragraph('**Data Displayed:**');
+      const dataElements = screen.data_elements || [];
+      if (dataElements.length === 0) {
+        builder.paragraph('No data elements specified.');
+      } else {
+        builder.table((t) => {
+          t.row((r) => {
+            r.header('Data Element');
+            r.header('Description');
+          });
+          dataElements.forEach((elem: any) => {
+            t.row((r) => {
+              r.cell(elem.name || 'Not specified');
+              r.cell(elem.description || 'Not specified');
+            });
+          });
+        });
+      }
+
+      // User Actions
+      builder.paragraph('**User Actions:**');
+      const actions = screen.user_actions || [];
+      if (actions.length === 0) {
+        builder.paragraph('No user actions specified.');
+      } else {
+        builder.table((t) => {
+          t.row((r) => {
+            r.header('Action');
+            r.header('Description');
+          });
+          actions.forEach((action: any) => {
+            t.row((r) => {
+              r.cell(action.name || action.action || 'Not specified');
+              r.cell(action.description || 'Not specified');
+            });
+          });
+        });
+      }
+    });
+  }
+
+  private buildWorkflowsSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Workflows & Processes');
+    builder.paragraph(
+      'Section Instructions: Document each workflow with defined steps focused on what the user experiences.'
+    );
+
+    builder.heading(3, 'Workflow Definitions');
+
+    const workflows = (req.workflows as any)?.workflow_definitions || (req.workflows as any) || [];
+    if (workflows.length === 0) {
+      builder.paragraph('No workflows defined.');
+      return;
+    }
+
+    builder.table((t) => {
+      t.row((r) => {
+        r.header('Workflow Name');
+        r.header('Frequency');
+        r.header('Volume');
+        r.header('Starting Point');
+        r.header('Success Endpoint');
+      });
+      workflows.forEach((wf: any) => {
+        t.row((r) => {
+          r.cell(wf.name || 'Not specified');
+          r.cell(wf.frequency || 'Not specified');
+          r.cell(wf.volume || 'Not specified');
+          r.cell(wf.trigger || wf.starting_point || 'Not specified');
+          r.cell(wf.success_criteria || wf.success_endpoint || 'Not specified');
+        });
+      });
+    });
+
+    // Workflow Steps Detail
+    builder.heading(3, 'Workflow Steps Detail');
+    workflows.forEach((wf: any, index: number) => {
+      builder.heading(4, `Workflow #${index + 1}: ${wf.name || 'Untitled'}`);
+
+      const steps = wf.steps || [];
+      if (steps.length === 0) {
+        builder.paragraph('No steps defined.');
+      } else {
+        builder.table((t) => {
+          t.row((r) => {
+            r.header('Step');
+            r.header('Action');
+            r.header('Who Does This');
+          });
+          steps.forEach((step: any, stepIndex: any) => {
+            t.row((r) => {
+              r.cell(String(stepIndex + 1));
+              r.cell(step.action || step.description || 'Not specified');
+              r.cell(step.actor || step.user_role || 'Not specified');
+            });
+          });
+        });
+      }
+    });
+
+    // Decision Points
+    builder.heading(3, 'Decision Points');
+    const decisionPoints = (req.workflows as any)?.decision_points || [];
+    if (decisionPoints.length === 0) {
+      builder.paragraph('No decision points defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Decision');
+          r.header('Information Needed');
+          r.header('Outcomes');
+          r.header('Decision Maker');
+        });
+        decisionPoints.forEach((dp: any) => {
+          t.row((r) => {
+            r.cell(dp.decision || dp.name || 'Not specified');
+            r.cell(dp.information_required || dp.data_required || 'Not specified');
+            r.cell(
+              Array.isArray(dp.outcomes)
+                ? dp.outcomes.join(', ')
+                : dp.outcomes || 'Not specified'
+            );
+            r.cell(dp.decision_maker || dp.user_role || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  private buildServicesIntegrationsSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Services & Integration Points');
+    builder.paragraph(
+      'Section Instructions: List all systems mentioned as data sources or providing actions.'
+    );
+
+    // CMM Service Dependencies
+    builder.heading(3, 'CMM Service Dependencies');
+    const internalServices = (req.services_integrations as any)?.internal_services || [];
+    if (internalServices.length === 0) {
+      builder.paragraph('No internal service dependencies.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Service');
+          r.header('What We Need From Them');
+          r.header('Actions We Ask Them To Do');
+        });
+        internalServices.forEach((svc: any) => {
+          t.row((r) => {
+            r.cell(svc.service_name || 'Not specified');
+            r.cell(svc.data_consumed || svc.purpose || 'Not specified');
+            r.cell(
+              Array.isArray(svc.actions)
+                ? svc.actions.join(', ')
+                : svc.actions || 'Not specified'
+            );
+          });
+        });
+      });
+    }
+
+    // External Partners & Systems
+    builder.heading(3, 'External Partners & Systems');
+    const externalPartners = (req.services_integrations as any)?.external_partners || [];
+    if (externalPartners.length === 0) {
+      builder.paragraph('No external partner dependencies.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Partner');
+          r.header('What We Send Them');
+          r.header('What They Send Us');
+          r.header('Workflow Blocked if Unavailable?');
+          r.header('How we send data');
+          r.header('How we consume data');
+        });
+        externalPartners.forEach((partner: any) => {
+          t.row((r) => {
+            r.cell(partner.partner_name || 'Not specified');
+            r.cell(partner.data_sent || 'Not specified');
+            r.cell(partner.data_received || 'Not specified');
+            r.cell(partner.critical_dependency ? 'Yes' : 'No');
+            r.cell(partner.integration_method || partner.send_method || 'Not specified');
+            r.cell(partner.consumption_method || partner.receive_method || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  private buildRequirementsPrioritySection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Requirements Priority');
+    builder.paragraph(
+      "Section Instructions: Strictly follow document's priority markers."
+    );
+
+    // In Scope Requirements
+    builder.heading(3, 'In Scope Requirements');
+    const inScopeReqs = (req.requirements_priority as any)?.in_scope || [];
+    if (inScopeReqs.length === 0) {
+      builder.paragraph('No in-scope requirements defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Requirement');
+          r.header('Description');
+        });
+        inScopeReqs.forEach((item: any) => {
+          t.row((r) => {
+            r.cell(item.requirement || item.name || 'Not specified');
+            r.cell(item.description || 'Not specified');
+          });
+        });
+      });
+    }
+
+    // Future Capabilities
+    builder.heading(3, 'Future Capabilities');
+    const futureCapabilities = (req.requirements_priority as any)?.future_capabilities || [];
+    if (futureCapabilities.length === 0) {
+      builder.paragraph('No future capabilities defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Requirement');
+          r.header('Description');
+          r.header('Potential Value');
+        });
+        futureCapabilities.forEach((item: any) => {
+          t.row((r) => {
+            r.cell(item.requirement || item.name || 'Not specified');
+            r.cell(item.description || 'Not specified');
+            r.cell(item.value || item.potential_value || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  private buildRisksDependenciesSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Risks & Dependencies');
+
+    const businessRisks =
+      (req.open_questions_risks as any)?.business_risks || [];
+    const dependencies =
+      (req.open_questions_risks as any)?.dependencies || [];
+
+    builder.bulletList((l) => {
+      l.item(`**Business risks**: ${businessRisks.length > 0 ? businessRisks.join('; ') : 'None identified'}`);
+      l.item(`**Dependencies**: ${dependencies.length > 0 ? dependencies.join('; ') : 'None identified'}`);
+    });
+  }
+
+  private buildAppendixSection(
+    builder: ADFBuilder,
+    req: ProductRequirementsDocument
+  ) {
+    builder.heading(2, 'Appendix');
+
+    builder.heading(3, 'Key Terms');
+    const keyTerms = (req.appendix as any)?.key_terms || [];
+    if (keyTerms.length === 0) {
+      builder.paragraph('No key terms defined.');
+    } else {
+      builder.table((t) => {
+        t.row((r) => {
+          r.header('Term');
+          r.header('Definition');
+          r.header('Context');
+        });
+        keyTerms.forEach((term: any) => {
+          t.row((r) => {
+            r.cell(term.term || 'Not specified');
+            r.cell(term.definition || 'Not specified');
+            r.cell(term.context || 'Not specified');
+          });
+        });
+      });
+    }
+  }
+
+  /**
+   * Extract page ID from Confluence URL
+   * @private
+   */
+  private extractPageIdFromUrl(url: string): string | null {
+    try {
+      const match = url.match(/\/pages\/(\d+)/);
+      return match ? match[1] : null;
+    } catch {
+      return null;
+    }
+  }
+}

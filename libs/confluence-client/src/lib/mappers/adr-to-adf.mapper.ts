@@ -67,29 +67,29 @@ export class ADRToADFMapper {
     });
 
     // Problem Statement section
-    this.addProblemStatementSection(adr, builder);
+    this.buildProblemStatementSection(adr, builder);
 
     // Options Considered section
-    this.addOptionsSection(adr, builder);
+    this.buildOptionsSection(adr, builder);
 
     // Evaluation Criteria section
     if (adr.evaluationCriteria) {
-      this.addEvaluationCriteriaSection(adr, builder);
+      this.buildEvaluationCriteriaSection(adr, builder);
     }
 
     // Decision section (always render, even if no decision outcome yet)
-    this.addDecisionSection(adr, builder);
+    this.buildDecisionSection(adr, builder);
 
     // Implementation Plan section (always render with placeholder if missing)
-    this.addImplementationPlanSection(adr, builder);
+    this.buildImplementationPlanSection(adr, builder);
 
     // Related Information section
     if (adr.relatedInformation) {
-      this.addRelatedInformationSection(adr, builder);
+      this.buildRelatedInformationSection(adr, builder);
     }
 
     // ARB Review section (always render as table with light green background)
-    this.addARBReviewSection(adr, builder);
+    this.buildARBReviewSection(adr, builder);
 
     // // Tags
     // if (adr.tags && adr.tags.length > 0) {
@@ -298,7 +298,7 @@ export class ADRToADFMapper {
   /**
    * Add Problem Statement section (table-based format matching Wiki Markup)
    */
-  private addProblemStatementSection(
+  private buildProblemStatementSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -437,12 +437,14 @@ export class ADRToADFMapper {
         }
       }
     });
+
+    builder.rule(); // Horizontal separator after Problem Statement
   }
 
   /**
    * Add Options Considered section (matches Wiki Markup structure)
    */
-  private addOptionsSection(
+  private buildOptionsSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -488,12 +490,14 @@ export class ADRToADFMapper {
         }, 50);
       });
     });
+
+    builder.rule(); // Horizontal separator after Options
   }
 
   /**
    * Add Evaluation Criteria section (matches Wiki Markup structure)
    */
-  private addEvaluationCriteriaSection(
+  private buildEvaluationCriteriaSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -555,12 +559,14 @@ export class ADRToADFMapper {
         });
       });
     });
+
+    builder.rule(); // Horizontal separator after Evaluation Criteria
   }
 
   /**
    * Add Decision section (table-based format matching Wiki Markup)
    */
-  private addDecisionSection(
+  private buildDecisionSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -646,12 +652,14 @@ export class ADRToADFMapper {
         );
       });
     });
+
+    builder.rule(); // Horizontal separator after Decision
   }
 
   /**
    * Add Implementation Plan section (always render with placeholder if missing)
    */
-  private addImplementationPlanSection(
+  private buildImplementationPlanSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -737,12 +745,14 @@ export class ADRToADFMapper {
         });
       });
     }
+
+    builder.rule(); // Horizontal separator after Implementation Plan
   }
 
   /**
    * Add ARB Review section (always render with placeholder if missing)
    */
-  private addARBReviewSection(
+  private buildARBReviewSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -812,12 +822,14 @@ export class ADRToADFMapper {
         });
       });
     });
+
+    builder.rule(); // Horizontal separator after ARB Review
   }
 
   /**
    * Add Related Information section (matches Wiki Markup structure)
    */
-  private addRelatedInformationSection(
+  private buildRelatedInformationSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
   ): void {
@@ -872,6 +884,8 @@ export class ADRToADFMapper {
         }
       });
     }
+
+    builder.rule(); // Horizontal separator after Related Information
   }
 
   /**

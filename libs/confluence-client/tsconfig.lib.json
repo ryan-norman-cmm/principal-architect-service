@@ -4,7 +4,9 @@
     "outDir": "../../dist/out-tsc",
     "declaration": true,
     "types": ["node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "composite": false,
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
   "exclude": [

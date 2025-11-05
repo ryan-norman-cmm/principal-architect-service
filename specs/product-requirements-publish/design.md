@@ -4,7 +4,7 @@
 
 **Feature Name:** Product Requirements Publish to Confluence
 **Purpose:** Enable publishing of product requirements documents from SQLite database to Confluence using the comprehensive template format, following the established ADR publishing pattern
-**Design Approach:** Service-based architecture with mapper pattern for data transformation
+**Design Approach:** Service-based architecture with inline ADF mapping for simplified maintenance and reduced abstraction
 
 ## Architecture Diagram
 
@@ -16,20 +16,17 @@ graph TB
 
     subgraph "Service Layer"
         PRService[ProductRequirementsService<br/>publishToConfluence]
-        Publisher[ProductRequirementsConfluencePublisher<br/>Service]
-    end
-
-    subgraph "Mapper Layer"
-        Mapper[ProductRequirementsToADFMapper<br/>mapToADF]
+        Publisher[ProductRequirementsConfluencePublisher<br/>Service with Inline ADF Mapping]
     end
 
     subgraph "Infrastructure"
-        ConfluenceService[ConfluenceService<br/>createOrUpdatePage]
+        ConfluenceService[ConfluenceService<br/>updatePage]
         ADFBuilder[ADFBuilder<br/>Document Construction]
     end
 
     subgraph "Data Layer"
         Entity[ProductRequirement<br/>Entity]
+        FileStorage[ProductRequirementsFileStorage<br/>JSON Document Access]
         DB[(SQLite<br/>Database)]
     end
 
@@ -37,13 +34,12 @@ graph TB
     PRService --> Entity
     PRService --> Publisher
     Entity --> DB
-    Publisher --> Mapper
-    Mapper --> ADFBuilder
+    Publisher --> FileStorage
+    Publisher --> ADFBuilder
     Publisher --> ConfluenceService
 
     style Controller fill:#e1f5e1
     style Publisher fill:#ffe1e1
-    style Mapper fill:#ffe1e1
     style ADFBuilder fill:#e1f5ff
 ```
 
@@ -55,7 +51,6 @@ sequenceDiagram
     participant Controller
     participant PRService as ProductRequirementsService
     participant Publisher as ConfluencePublisher
-    participant Mapper as ADFMapper
     participant Confluence as ConfluenceService
     participant DB as Database
 
@@ -81,13 +76,9 @@ sequenceDiagram
         Controller-->>Client: 400 Bad Request
     end
 
-    Publisher->>Mapper: mapToADF(requirement)
+    Note over Publisher: Transform data to ADF inline:<br/>- Map all template sections<br/>- Add placeholders for empty<br/>- Format tables and lists<br/>- Uses private build* methods
 
-    Note over Mapper: Transform data to ADF:<br/>- Map all template sections<br/>- Add placeholders for empty<br/>- Format tables and lists
-
-    Mapper-->>Publisher: ADF Document
-
-    Publisher->>Confluence: createOrUpdatePage(pageData)
+    Publisher->>Confluence: updatePage(pageId, content)
 
     alt Confluence API Success
         Confluence-->>Publisher: Page URL
@@ -111,14 +102,22 @@ sequenceDiagram
 **Location:** `/apps/product-initiatives-api/src/product-requirements/product-requirements.controller.ts`
 **Purpose:** Expose REST endpoint for publishing requirements to Confluence
 
-**Interface:**
+**Architectural Decision - Simplified Publishing Flow:**
+
+The implementation uses an **update-only approach** where product requirements must have a `confluencePageUrl` set before publishing. This differs from the initial design that included `PublishOptionsDto` with space key and parent page parameters.
+
+**Rationale:**
+
+- **Simplicity**: Update-only flow reduces complexity by requiring explicit Confluence page URL setup
+- **Control**: Forces deliberate page creation and linking, preventing accidental page proliferation
+- **Consistency**: Mirrors the ADR publishing pattern which also requires pre-existing page URLs
+- **MVP Focus**: Deferred page creation logic to future iteration, focusing on core update functionality
+
+**Implementation Interface:**
 
 ```typescript
-interface PublishOptionsDto {
-  spaceKey?: string;      // Confluence space key (default from env)
-  parentPageId?: string;  // Parent page ID for hierarchy
-  format?: 'atlas_doc_format' | 'wiki'; // Default: atlas_doc_format
-}
+// Simplified - no PublishOptionsDto needed
+// Product requirement must have confluencePageUrl already set
 
 interface PublishResponseDto {
   success: boolean;
@@ -169,57 +168,59 @@ async publishToConfluence(
 @Injectable()
 export class ProductRequirementsConfluencePublisherService {
   constructor(
-    private readonly confluenceService: ConfluenceService,
-    private readonly adfMapper: ProductRequirementsToADFMapper
+    @InjectRepository(ProductRequirement)
+    private readonly requirementsRepository: Repository<ProductRequirement>,
+    private readonly fileStorage: ProductRequirementsFileStorage,
+    private readonly confluenceService: ConfluenceService
   ) {}
 
-  async publishToConfluence(
-    requirement: ProductRequirementWithData,
-    options: PublishOptions
-  ): Promise<PublishResult> {
-    // 1. Validate required fields
-    // 2. Generate page title: "PRD: {requirement.name}"
-    // 3. Map to ADF using mapper
-    // 4. Create or update Confluence page
-    // 5. Store Confluence URL in database
-    // 6. Return result
+  async publish(requirementId: string): Promise<PublishResult> {
+    // 1. Fetch entity and validate Confluence URL exists
+    // 2. Load requirements document from file storage
+    // 3. Transform to ADF inline using buildADF()
+    // 4. Update existing Confluence page (no title change)
+    // 5. Return result
   }
 
-  private validateRequirement(
-    requirement: ProductRequirementWithData
-  ): ValidationResult;
+  private buildADF(req: ProductRequirementsDocument): ADFDoc;
   private extractPageIdFromUrl(url: string): string | null;
-  private generatePageTitle(requirement: ProductRequirementWithData): string;
+  // + 12 private build* methods for each document section
 }
 ```
 
-### 4. ADF Mapper (New)
+### 4. ADF Mapping (Inline Approach)
 
-**Component:** `ProductRequirementsToADFMapper`
-**Location:** `/libs/confluence-client/src/lib/mappers/product-requirements-to-adf.mapper.ts`
-**Purpose:** Transform product requirements data to Atlassian Document Format
+**Architectural Decision:** Instead of creating a separate mapper class, ADF mapping is implemented inline within the ProductRequirementsConfluencePublisherService using private `build*` methods. This approach was chosen for:
 
-**Interface:**
+- **Simplicity**: Fewer abstractions, easier to understand and maintain
+- **Cohesion**: Mapping logic stays close to publishing logic
+- **Pragmatism**: For a single-purpose publisher, separation provides minimal benefit
 
-```typescript
-export class ProductRequirementsToADFMapper {
-  mapToADF(requirement: ProductRequirementsDocument): ADFDoc {
-    // Build comprehensive document structure
-  }
+**Implementation Pattern:**
 
-  private buildSummarySection(summary: FeatureSummary): BlockNode[];
-  private buildOpenItemsTable(items: RequirementOpenItem[]): BlockNode;
-  private buildProblemSection(problemSolution: ProblemAndSolution): BlockNode[];
-  private buildUserRolesMatrix(users: UsersAndStakeholders): BlockNode;
-  private buildWorkflowsSection(workflows: Workflow[]): BlockNode[];
-  private buildUIRequirements(ui: UiRequirements): BlockNode[];
-  private buildAccessPermissionsMatrix(access: AccessPermissions): BlockNode;
-  private buildServicesSection(services: ServicesIntegrations): BlockNode[];
-  private buildPrioritySection(priority: RequirementsPriority): BlockNode[];
-  private buildRisksSection(risks: OpenQuestionsRisks): BlockNode[];
-  private buildGlossary(appendix: Appendix): BlockNode;
+The publisher service contains 13 private methods for building different sections:
+
+- `buildADF(req)` - Main orchestrator
+- `buildDocumentMetadata(builder, req)` - Metadata header
+- `buildSummarySection(builder, req)` - Executive summary
+- `buildMissingRequirementsSection(builder, req)` - Open items table
+- `buildProblemSolutionSection(builder, req)` - Problem/solution content
+- `buildUsersStakeholdersSection(builder, req)` - User roles matrix
+- `buildAccessPermissionsSection(builder, req)` - Access matrix
+- `buildUIRequirementsSection(builder, req)` - Screen inventory
+- `buildWorkflowsSection(builder, req)` - Workflow details
+- `buildServicesIntegrationsSection(builder, req)` - Service dependencies
+- `buildRequirementsPrioritySection(builder, req)` - MoSCoW prioritization
+- `buildRisksDependenciesSection(builder, req)` - Risks/dependencies tables
+- `buildAppendixSection(builder, req)` - Glossary/references
+
+Each method uses the ADFBuilder fluent API to construct ADF document nodes:
+private buildPrioritySection(priority: RequirementsPriority): BlockNode[];
+private buildRisksSection(risks: OpenQuestionsRisks): BlockNode[];
+private buildGlossary(appendix: Appendix): BlockNode;
 }
-```
+
+````
 
 ### 5. Data Model Enhancement
 
@@ -240,7 +241,7 @@ export class ProductRequirement {
   @Column({ type: 'text', nullable: true })
   confluenceSpaceKey?: string | null;
 }
-```
+````
 
 ## Data Models
 

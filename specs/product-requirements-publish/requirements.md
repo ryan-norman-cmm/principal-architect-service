@@ -5,6 +5,7 @@
 **Feature Name:** Publish Product Requirements to Confluence
 **Description:** Enable publishing of product requirements documents from the SQLite database to Confluence using a comprehensive template format, mirroring the existing ADR publishing capability
 **Priority:** High
+**Estimated Effort:** 21 hours (completed in 5 tasks over 2-3 days)
 
 ## User Stories
 
@@ -47,20 +48,22 @@
 - **And** empty sections display appropriate placeholder text
 - **And** all tables are properly formatted with headers and data rows
 
-### Story 3: Configure Confluence Space and Parent Page
+### Story 3: Update Existing Confluence Page
 
 **As a** product manager
-**I want** to specify where my requirements are published in Confluence
-**So that** documents are organized correctly in our documentation structure
+**I want** to update an existing Confluence page with my requirements
+**So that** I can maintain version-controlled documentation in a pre-configured location
+
+**Note:** This implementation uses an update-only approach. Product requirements must have a `confluencePageUrl` set before publishing (via the update_product_requirements MCP tool). This architectural decision prioritizes simplicity and explicit control over page organization.
 
 #### Acceptance Criteria (EARS Format)
 
-- **Given** a product requirement ready for publishing
-- **When** I provide Confluence space key and optional parent page ID
-- **Then** the requirement is published to the specified location
-- **And** if no parent page is specified, it's published at the space root
-- **And** the page title follows the pattern: "PRD: [Requirement Name]"
-- **And** the Confluence URL is stored in the database for future reference
+- **Given** a product requirement with a valid `confluencePageUrl` already set
+- **When** I invoke the publish_product_requirements tool
+- **Then** the existing Confluence page is updated with the formatted content
+- **And** the page content is completely replaced with the new formatted document
+- **And** the page title remains unchanged (must be managed separately in Confluence)
+- **And** a success response confirms the update with the Confluence page URL
 
 ### Story 4: Handle Template Formatting in ADF
 

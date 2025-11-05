@@ -197,7 +197,16 @@
       "Bash(E2E_TEST=true PORT=3002 npx nx test:*)",
       "Bash(NX_DAEMON=false npx nx serve:*)",
       "mcp__common-gotchas__update_gotcha",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "mcp__sequential-thinking__sequentialthinking",
+      "Bash(xargs ps:*)",
+      "Bash(BRANCH=\"001-adf-mapper-consistency\")",
+      "Bash(SPECS_DIR=\"specs/$BRANCH\")",
+      "Bash(FEATURE_SPEC=:*)",
+      "Bash(IMPL_PLAN=:*)",
+      "Bash(__NEW_LINE__ printf '{\"\"FEATURE_SPEC\"\":\"\"%s\"\",\"\"IMPL_PLAN\"\":\"\"%s\"\",\"\"SPECS_DIR\"\":\"\"%s\"\",\"\"BRANCH\"\":\"\"%s\"\"}\\n' )",
+      "Bash(\"$FEATURE_SPEC\" \"$IMPL_PLAN\" \"$SPECS_DIR\" \"$BRANCH\")",
+      "Bash(.specify/scripts/bash/check-prerequisites.sh:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

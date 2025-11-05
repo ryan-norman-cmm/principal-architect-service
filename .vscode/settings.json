@@ -57,5 +57,11 @@
     "*.test.ts": "${capture}.ts"
   },
   "vitest.include": ["**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-  "vitest.exclude": ["**/node_modules/**", "**/dist/**", "**/cypress/**", "**/.{nx,git}/**"]
+  "vitest.exclude": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/cypress/**",
+    "**/.{nx,git}/**"
+  ],
+  "vitest.disableWorkspaceWarning": true
 }
