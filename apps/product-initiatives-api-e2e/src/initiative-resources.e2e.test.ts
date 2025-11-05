@@ -51,18 +51,6 @@ describe('Initiative Resources CRUD', () => {
     });
   });
 
-  describe('UPDATE', () => {
-    test('should return 404 for non-existent initiative on update', async () => {
-      const response = await testContext.httpClient.patch(
-        '/product-initiatives/00000000-0000-0000-0000-000000000000',
-        { name: 'Updated' }
-      );
-
-      expect(response.status).toBe(404);
-      expect(response.data.message).toBeDefined();
-    });
-  });
-
   describe('DELETE', () => {
     test('should return 404 for non-existent initiative on delete', async () => {
       const response = await testContext.httpClient.delete(

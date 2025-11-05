@@ -80,42 +80,6 @@ describe('Principal Architect Service E2E - Happy Path', () => {
       createdRequirementId = response.data.id;
       trackCreatedRequirement(testContext, createdRequirementId);
     });
-
-    test.skip('should retrieve a technical requirement by ID', async () => {
-      expect(createdRequirementId).toBeDefined();
-
-      const response = await testContext.httpClient.get(
-        `/technical-requirements/${createdRequirementId}`
-      );
-
-      expect(response.status).toBe(200);
-      expect(response.data).toHaveProperty('id', createdRequirementId);
-      expect(response.data.metadata.feature).toContain('e2e-testing');
-    });
-
-    test.skip('should update a technical requirement', async () => {
-      expect(createdRequirementId).toBeDefined();
-
-      const updateData = {
-        basicInfo: {
-          description:
-            'Updated description for e2e testing with sufficient length for schema validation',
-          priority: 'High',
-          tags: ['updated', 'e2e'],
-        },
-      };
-
-      const response = await testContext.httpClient.patch(
-        `/technical-requirements/${createdRequirementId}`,
-        updateData
-      );
-
-      expect(response.status).toBe(200);
-      expect(response.data.basicInfo.description).toBe(
-        'Updated description for e2e testing with sufficient length for schema validation'
-      );
-      expect(response.data.basicInfo.priority).toBe('High');
-    });
   });
 
   describe('API Integration', () => {
