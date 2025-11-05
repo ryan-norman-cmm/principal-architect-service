@@ -11,13 +11,15 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { InitiativeReleasesService } from '../services/initiative-releases.service';
+import { InitiativeReleasesConfluencePublisherService } from '../services/initiative-releases-confluence-publisher.service';
 import { CreateInitiativeReleaseDto } from '../dto/create-initiative-release.dto';
 import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
 
 @Controller('initiative-releases')
 export class InitiativeReleasesController {
   constructor(
-    private readonly initiativeReleasesService: InitiativeReleasesService
+    private readonly initiativeReleasesService: InitiativeReleasesService,
+    private readonly confluencePublisherService: InitiativeReleasesConfluencePublisherService
   ) {}
 
   @Post()
@@ -50,5 +52,11 @@ export class InitiativeReleasesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string): Promise<void> {
     return this.initiativeReleasesService.remove(id);
+  }
+
+  @Post(':id/publish')
+  @HttpCode(HttpStatus.OK)
+  publish(@Param('id') id: string) {
+    return this.confluencePublisherService.publish(id);
   }
 }
