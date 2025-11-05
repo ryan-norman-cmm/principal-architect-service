@@ -58,10 +58,9 @@ export interface FeatureSummary {
 }
 
 export interface SuccessMetric {
-  metric_name: string;
-  target_value?: string | number | null;
-  metric_type?: 'leading' | 'lagging' | 'other';
-  measurement_method?: string | null;
+  success_indicator: string;
+  leading_indicators: string[];
+  lagging_indicators: string[];
 }
 
 // ============================================================================
@@ -85,10 +84,24 @@ export interface RequirementOpenItem {
 
 export interface ProblemAndSolution {
   problem_statement?: string | null;
-  current_state?: string | null;
   proposed_solution?: string | null;
   alternative_solutions?: AlternativeSolution[];
   impact_if_not_implemented?: string | null;
+  primary_sufferer?: PrimarySufferer;
+  secondary_impact?: SecondaryImpact;
+  user_facing_capabilities?: string[];
+  core_services?: string[];
+  expected_benefits?: string[];
+}
+
+export interface PrimarySufferer {
+  role: string;
+  impact: string;
+}
+
+export interface SecondaryImpact {
+  stakeholders: string[];
+  impact: string;
 }
 
 export interface AlternativeSolution {
@@ -116,6 +129,7 @@ export interface UserRole {
   network_category?: string | null;
   pain_points?: string[];
   goals?: string[];
+  primary_use_cases?: string[];
 }
 
 export interface StakeholderMatrixEntry {
@@ -139,8 +153,16 @@ export interface Workflow {
   success_endpoint?: string | null;
   failure_scenarios?: FailureScenario[];
   steps?: WorkflowStep[];
+  decision_points?: DecisionPoint[];
   business_rules?: string[];
   performance_requirements?: PerformanceRequirement;
+}
+
+export interface DecisionPoint {
+  decision: string;
+  information_needed: string;
+  outcomes: string;
+  decision_maker: string;
 }
 
 export interface FailureScenario {
@@ -181,8 +203,21 @@ export interface PageScreen {
   purpose?: string | null;
   user_roles?: string[];
   components?: UiComponent[];
+  data_elements?: DataElement[];
+  user_actions?: UserAction[];
   wireframe_reference?: string | null;
   responsive_requirements?: string | null;
+}
+
+export interface DataElement {
+  element: string;
+  description: string;
+  source?: string | null;
+}
+
+export interface UserAction {
+  action: string;
+  description: string;
 }
 
 export interface UiComponent {

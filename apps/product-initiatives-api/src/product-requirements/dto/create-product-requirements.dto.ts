@@ -28,10 +28,9 @@ export class CreateProductRequirementsDto
     business_value?: string | null;
     target_audience?: string | null;
     success_metrics?: Array<{
-      metric_name: string;
-      target_value?: string | number | null;
-      metric_type?: 'leading' | 'lagging' | 'other';
-      measurement_method?: string | null;
+      success_indicator: string;
+      leading_indicators: string[];
+      lagging_indicators: string[];
     }>;
     assumptions?: string[];
     constraints?: string[];
@@ -50,7 +49,6 @@ export class CreateProductRequirementsDto
 
   problem_and_solution!: {
     problem_statement?: string | null;
-    current_state?: string | null;
     proposed_solution?: string | null;
     alternative_solutions?: Array<{
       solution: string;
@@ -59,6 +57,18 @@ export class CreateProductRequirementsDto
       reason_not_chosen?: string | null;
     }>;
     impact_if_not_implemented?: string | null;
+    // Enhanced fields
+    primary_sufferer?: {
+      role: string;
+      impact: string;
+    };
+    secondary_impact?: {
+      stakeholders: string[];
+      impact: string;
+    };
+    user_facing_capabilities?: string[];
+    core_services?: string[];
+    expected_benefits?: string[];
   };
 
   users_and_stakeholders!: {
@@ -71,6 +81,7 @@ export class CreateProductRequirementsDto
       network_category?: string | null;
       pain_points?: string[];
       goals?: string[];
+      primary_use_cases?: string[];
     }>;
     stakeholder_matrix?: Array<{
       stakeholder: string;
@@ -103,6 +114,12 @@ export class CreateProductRequirementsDto
       prerequisites?: string[];
       validation_rules?: string[];
     }>;
+    decision_points?: Array<{
+      decision: string;
+      information_needed: string;
+      outcomes: string;
+      decision_maker: string;
+    }>;
     business_rules?: string[];
     performance_requirements?: {
       response_time?: string | null;
@@ -121,6 +138,15 @@ export class CreateProductRequirementsDto
         description?: string | null;
         required?: boolean;
         validation_rules?: string[];
+      }>;
+      data_elements?: Array<{
+        element: string;
+        description: string;
+        source?: string | null;
+      }>;
+      user_actions?: Array<{
+        action: string;
+        description: string;
       }>;
       wireframe_reference?: string | null;
       responsive_requirements?: string | null;

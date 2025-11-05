@@ -91,15 +91,12 @@ export class ProductRequirementsConfluencePublisherService {
       // 5. Transform to ADF format
       const adfDoc = this.buildADF(requirementsDoc);
       const content = JSON.stringify(adfDoc);
-      const projectName =
-        requirementsDoc.project_metadata.project_name || 'Untitled';
-      const title = `Product Requirements: ${projectName}`;
 
-      // 6. Update the Confluence page
+      // 6. Update the Confluence page (without changing the title)
       await this.confluenceService.updatePage(
         pageId,
         content,
-        title,
+        undefined,
         'atlas_doc_format'
       );
 
@@ -123,12 +120,6 @@ export class ProductRequirementsConfluencePublisherService {
    */
   private buildADF(req: ProductRequirementsDocument) {
     const builder = new ADFBuilder();
-
-    // Get project name
-    const projectName = req.project_metadata.project_name || 'Untitled';
-
-    // Title
-    builder.heading(1, projectName);
 
     // === DOCUMENT METADATA ===
     this.buildDocumentMetadata(builder, req);
@@ -209,11 +200,31 @@ export class ProductRequirementsConfluencePublisherService {
       req.services_integrations?.external_services?.length || 0;
 
     builder.bulletList(l => {
-      l.item(`**User Roles**: ${userRoleCount} total`);
-      l.item(`**UI Screens/Components**: ${uiScreenCount} total`);
-      l.item(`**Key Workflows**: ${workflowCount} total`);
-      l.item(`**Internal Services**: ${internalServiceCount} total`);
-      l.item(`**External Integrations**: ${externalServiceCount} total`);
+      l.item(b => {
+        b.paragraph(p => p.bold('User Roles:').text(` ${userRoleCount} total`));
+      });
+      l.item(b => {
+        b.paragraph(p =>
+          p.bold('UI Screens/Components:').text(` ${uiScreenCount} total`)
+        );
+      });
+      l.item(b => {
+        b.paragraph(p =>
+          p.bold('Key Workflows:').text(` ${workflowCount} total`)
+        );
+      });
+      l.item(b => {
+        b.paragraph(p =>
+          p.bold('Internal Services:').text(` ${internalServiceCount} total`)
+        );
+      });
+      l.item(b => {
+        b.paragraph(p =>
+          p
+            .bold('External Integrations:')
+            .text(` ${externalServiceCount} total`)
+        );
+      });
     });
   }
 
@@ -269,54 +280,77 @@ export class ProductRequirementsConfluencePublisherService {
     const secondaryImpact = req.problem_and_solution?.secondary_impact;
     builder.bulletList(l => {
       if (primarySufferer) {
-        l.item(
-          `**Primary sufferer**: ${primarySufferer.role} - ${primarySufferer.impact}`
-        );
+        l.item(b => {
+          b.paragraph(p =>
+            p
+              .bold('Primary sufferer:')
+              .text(` ${primarySufferer.role} - ${primarySufferer.impact}`)
+          );
+        });
       } else {
-        l.item(`**Primary sufferer**: Not specified`);
+        l.item(b => {
+          b.paragraph(p => p.bold('Primary sufferer:').text(' Not specified'));
+        });
       }
       if (secondaryImpact) {
-        l.item(
-          `**Secondary impact**: ${secondaryImpact.stakeholders.join(', ')} - ${
-            secondaryImpact.impact
-          }`
-        );
+        l.item(b => {
+          b.paragraph(p =>
+            p
+              .bold('Secondary impact:')
+              .text(
+                ` ${secondaryImpact.stakeholders.join(', ')} - ${
+                  secondaryImpact.impact
+                }`
+              )
+          );
+        });
       } else {
-        l.item(`**Secondary impact**: Not specified`);
+        l.item(b => {
+          b.paragraph(p => p.bold('Secondary impact:').text(' Not specified'));
+        });
       }
     });
 
-    // Solution Overview
-    builder.heading(3, 'Solution Overview');
-    const proposedSolution =
-      req.problem_and_solution?.proposed_solution || 'Not specified';
-    builder.paragraph(proposedSolution);
-
-    // Solution Capabilities
+    // Solution Overview - only show if there's content
+    const proposedSolution = req.problem_and_solution?.proposed_solution;
     const userFacingCapabilities =
       req.problem_and_solution?.user_facing_capabilities || [];
     const coreServices = req.problem_and_solution?.core_services || [];
     const expectedBenefits = req.problem_and_solution?.expected_benefits || [];
 
-    if (userFacingCapabilities.length > 0) {
-      builder.paragraph(p => p.bold('User-Facing Capabilities:'));
-      builder.bulletList(l => {
-        userFacingCapabilities.forEach((cap: string) => l.item(cap));
-      });
-    }
+    const hasSolutionContent =
+      proposedSolution ||
+      userFacingCapabilities.length > 0 ||
+      coreServices.length > 0 ||
+      expectedBenefits.length > 0;
 
-    if (coreServices.length > 0) {
-      builder.paragraph(p => p.bold('Core Services:'));
-      builder.bulletList(l => {
-        coreServices.forEach((svc: string) => l.item(svc));
-      });
-    }
+    if (hasSolutionContent) {
+      builder.heading(3, 'Solution Overview');
 
-    if (expectedBenefits.length > 0) {
-      builder.paragraph(p => p.bold('Expected Benefits:'));
-      builder.bulletList(l => {
-        expectedBenefits.forEach((benefit: string) => l.item(benefit));
-      });
+      if (proposedSolution) {
+        builder.paragraph(proposedSolution);
+      }
+
+      if (userFacingCapabilities.length > 0) {
+        builder.paragraph(p => p.bold('User-Facing Capabilities:'));
+        builder.bulletList(l => {
+          userFacingCapabilities.forEach((cap: string) => l.item(cap));
+        });
+      }
+
+      if (coreServices.length > 0) {
+        builder.paragraph(p => p.bold('Core Services:'));
+        builder.bulletList(l => {
+          coreServices.forEach((svc: string) => l.item(svc));
+        });
+      }
+
+      if (expectedBenefits.length > 0) {
+        builder.paragraph(p => p.bold('Expected Benefits:'));
+        builder.bulletList(l => {
+          expectedBenefits.forEach((benefit: string) => l.item(benefit));
+        });
+      }
     }
 
     // Assumptions
@@ -789,25 +823,57 @@ export class ProductRequirementsConfluencePublisherService {
     const businessRisks = req.open_questions_risks?.risks || [];
     const dependencies = req.open_questions_risks?.dependencies || [];
 
-    builder.bulletList(l => {
-      if (businessRisks.length > 0) {
+    // Business Risks Table
+    builder.heading(3, 'Business Risks');
+    if (businessRisks.length === 0) {
+      builder.paragraph('None identified');
+    } else {
+      builder.table(t => {
+        t.row(r => {
+          r.header('Risk Description');
+          r.header('Probability');
+          r.header('Impact');
+          r.header('Mitigation Strategy');
+          r.header('Owner');
+          r.header('Status');
+        });
         businessRisks.forEach((risk: Risk) => {
-          l.item(
-            `Business Risk: ${risk.risk_description || JSON.stringify(risk)}`
-          );
+          t.row(r => {
+            r.cell(risk.risk_description || 'Not specified');
+            r.cell(risk.probability || 'Not specified');
+            r.cell(risk.impact || 'Not specified');
+            r.cell(risk.mitigation_strategy || 'Not specified');
+            r.cell(risk.owner || 'Not specified');
+            r.cell(risk.status || 'Not specified');
+          });
         });
-      } else {
-        l.item('Business Risks: None identified');
-      }
+      });
+    }
 
-      if (dependencies.length > 0) {
-        dependencies.forEach((dep: Dependency) => {
-          l.item(`Dependency: ${dep.dependency || JSON.stringify(dep)}`);
+    // Dependencies Table
+    builder.heading(3, 'Dependencies');
+    if (dependencies.length === 0) {
+      builder.paragraph('None identified');
+    } else {
+      builder.table(t => {
+        t.row(r => {
+          r.header('Dependency');
+          r.header('Type');
+          r.header('Owner');
+          r.header('Target Date');
+          r.header('Risk if Delayed');
         });
-      } else {
-        l.item('Dependencies: None identified');
-      }
-    });
+        dependencies.forEach((dep: Dependency) => {
+          t.row(r => {
+            r.cell(dep.dependency || 'Not specified');
+            r.cell(dep.type || 'Not specified');
+            r.cell(dep.owner || 'Not specified');
+            r.cell(dep.target_date || 'Not specified');
+            r.cell(dep.risk_if_delayed || 'Not specified');
+          });
+        });
+      });
+    }
 
     // Add horizontal rule after Risks & Dependencies section
     builder.rule();

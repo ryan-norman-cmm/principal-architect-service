@@ -89,7 +89,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'create_product_requirements' ||
     name === 'list_product_requirements' ||
     name === 'get_product_requirements' ||
-    name === 'update_product_requirements'
+    name === 'update_product_requirements' ||
+    name === 'publish_product_requirements'
   ) {
     return handleProductRequirementsToolCall(name, args);
   }

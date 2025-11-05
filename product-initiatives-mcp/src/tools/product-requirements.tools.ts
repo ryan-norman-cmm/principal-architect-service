@@ -39,15 +39,15 @@ export async function initializeProductRequirementsTools(): Promise<void> {
 
   // Add publish to Confluence tool
   productRequirementsTools.push({
-    name: 'publish_product_requirement',
+    name: 'publish_product_requirements',
     description:
-      'Publish a product requirement to an existing Confluence page. The product requirement must have a confluencePageUrl set (use update_product_requirements with confluencePageUrl field first). This will overwrite the existing page content with the formatted product requirement document.',
+      'Publish a product requirements document to an existing Confluence page. The product requirements must have a confluencePageUrl set (use update_product_requirements with confluencePageUrl field first). This will overwrite the existing page content with the formatted product requirements document.',
     inputSchema: {
       type: 'object',
       properties: {
         id: {
           type: 'string',
-          description: 'The UUID of the product requirement to publish',
+          description: 'The UUID of the product requirements to publish',
         },
       },
       required: ['id'],
@@ -170,15 +170,24 @@ export async function handleProductRequirementsToolCall(
         };
       }
 
-      case 'publish_product_requirement': {
+      case 'publish_product_requirements': {
         const { id } = args;
         if (typeof id !== 'string') {
           throw new Error('id must be a string');
         }
+        logger.info(`Publishing product requirement to Confluence: ${id}`);
+
         const publishResponse = await apiClient.post(
-          `/product-requirements/${id}/publish-to-confluence`
+          `/product-requirements/${id}/publish-to-confluence`,
+          {},
+          { timeout: 60000 } // 60 second timeout for Confluence publish
         );
-        logger.info(`Published product requirement to Confluence: ${id}`);
+
+        logger.info(
+          `Successfully published product requirement to Confluence: ${id}`,
+          publishResponse.data
+        );
+
         return {
           content: [
             {

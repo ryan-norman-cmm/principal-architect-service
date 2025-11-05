@@ -164,7 +164,7 @@ export class ConfluenceService {
   async updatePage(
     pageId: string,
     content: string,
-    title: string,
+    title?: string,
     representation?: 'storage' | 'wiki' | 'atlas_doc_format'
   ) {
     try {
@@ -176,7 +176,7 @@ export class ConfluenceService {
 
       return await this.client.updatePage({
         id: pageId,
-        title,
+        title: title ?? existingPage.title,
         content,
         version: existingPage.version,
         representation,
