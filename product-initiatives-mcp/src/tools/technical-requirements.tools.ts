@@ -36,6 +36,24 @@ export const technicalRequirementsTools: McpToolDefinition[] = [];
 export async function initializeTechnicalRequirementsTools(): Promise<void> {
   technicalRequirementsTools.length = 0; // Clear array
   technicalRequirementsTools.push(...(await getTools()));
+
+  // Add publish tool
+  technicalRequirementsTools.push({
+    name: 'publish_technical_requirements_to_confluence',
+    description:
+      'Publish a technical requirements document to an existing Confluence page. The technical requirements document must have a confluencePageUrl set (use update_technical_requirements with confluencePageUrl field first). This will overwrite the existing page content with the formatted technical requirements document.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description:
+            'The UUID of the technical requirements document to publish',
+        },
+      },
+      required: ['id'],
+    },
+  });
 }
 
 interface ToolCallArgs {
@@ -150,6 +168,26 @@ export async function handleTechnicalRequirementsToolCall(
             {
               type: 'text',
               text: JSON.stringify(updateResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'publish_technical_requirements_to_confluence': {
+        const { id } = args as { id: string };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+        const publishResponse = await apiClient.post(
+          `/technical-requirements/${id}/publish-to-confluence`,
+          {}
+        );
+        logger.info(`Published technical requirements to Confluence: ${id}`);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(publishResponse.data, null, 2),
             },
           ],
         };

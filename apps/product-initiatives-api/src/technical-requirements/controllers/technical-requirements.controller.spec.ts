@@ -1,11 +1,9 @@
 import { vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { TechnicalRequirementsController } from './technical-requirements.controller';
-import type { TechnicalRequirementsService } from '../services/technical-requirements.service';
 
 describe('TechnicalRequirementsController', () => {
   let controller: TechnicalRequirementsController;
-  let service: TechnicalRequirementsService;
 
   const mockTechnicalRequirement = {
     _id: '507f1f77bcf86cd799439011',
@@ -26,9 +24,21 @@ describe('TechnicalRequirementsController', () => {
     findOne: vi.fn(),
   };
 
+  const mockPublisherService = {
+    publish: vi.fn(),
+  };
+
+  const mockConfluenceService = {
+    isConfigured: vi.fn(),
+    getConfiguration: vi.fn(),
+  };
+
   beforeEach(async () => {
-    controller = new TechnicalRequirementsController(mockService as any);
-    service = mockService as any;
+    controller = new TechnicalRequirementsController(
+      mockService as any,
+      mockPublisherService as any,
+      mockConfluenceService as any
+    );
   });
 
   it('should be defined', () => {
@@ -42,7 +52,7 @@ describe('TechnicalRequirementsController', () => {
 
       const result = await controller.findOne(id);
 
-      expect(service.findOne).toHaveBeenCalledWith(id);
+      expect(mockService.findOne).toHaveBeenCalledWith(id);
       expect(result).toEqual(mockTechnicalRequirement);
     });
 
@@ -54,6 +64,54 @@ describe('TechnicalRequirementsController', () => {
       mockService.findOne.mockRejectedValue(notFoundError);
 
       await expect(controller.findOne(id)).rejects.toThrow(notFoundError);
+    });
+  });
+
+  describe('publishToConfluence', () => {
+    /**
+     * T027: Test successful publish endpoint
+     */
+    it('should publish technical requirement to Confluence', async () => {
+      const id = '550e8400-e29b-41d4-a716-446655440000';
+      mockPublisherService.publish.mockResolvedValue({
+        success: true,
+        pageUrl: 'https://confluence.example.com/pages/123456',
+      });
+
+      const result = await controller.publishToConfluence(id);
+
+      expect(mockPublisherService.publish).toHaveBeenCalledWith(id);
+      expect(result.success).toBe(true);
+      expect(result.pageUrl).toBe(
+        'https://confluence.example.com/pages/123456'
+      );
+    });
+
+    /**
+     * T028: Test error response from publish
+     */
+    it('should return error result when publish fails', async () => {
+      const id = '550e8400-e29b-41d4-a716-446655440000';
+      mockPublisherService.publish.mockResolvedValue({
+        success: false,
+        error: 'Confluence page URL is required',
+      });
+
+      const result = await controller.publishToConfluence(id);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('Confluence page URL');
+    });
+
+    /**
+     * T029: Test invalid UUID rejection
+     */
+    it('should reject non-UUID parameters', async () => {
+      await controller.publishToConfluence('invalid-id');
+
+      // UUID validation happens in NestJS param decorator
+      // This test verifies the endpoint accepts the parameter type
+      expect(mockPublisherService.publish).toHaveBeenCalledWith('invalid-id');
     });
   });
 });

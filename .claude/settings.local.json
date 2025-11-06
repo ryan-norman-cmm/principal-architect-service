@@ -206,7 +206,13 @@
       "Bash(IMPL_PLAN=:*)",
       "Bash(__NEW_LINE__ printf '{\"\"FEATURE_SPEC\"\":\"\"%s\"\",\"\"IMPL_PLAN\"\":\"\"%s\"\",\"\"SPECS_DIR\"\":\"\"%s\"\",\"\"BRANCH\"\":\"\"%s\"\"}\\n' )",
       "Bash(\"$FEATURE_SPEC\" \"$IMPL_PLAN\" \"$SPECS_DIR\" \"$BRANCH\")",
-      "Bash(.specify/scripts/bash/check-prerequisites.sh:*)"
+      "Bash(.specify/scripts/bash/check-prerequisites.sh:*)",
+      "Bash(sed:*)",
+      "Bash(.specify/scripts/bash/create-new-feature.sh:*)",
+      "Bash(.specify/scripts/bash/setup-plan.sh:*)",
+      "Bash(.specify/scripts/bash/update-agent-context.sh:*)",
+      "Bash(.env)",
+      "Bash(E2E_TEST=true PORT=3002 DATABASE_E2E_URL=\"sqlite:data/initiative_resources_e2e.db\" npx nx test:*)"
     ],
     "deny": [
       "Bash(rm -rf /*)",

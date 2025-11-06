@@ -79,7 +79,12 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'create_feature_requirements' ||
     name === 'list_feature_requirements' ||
     name === 'get_feature_requirements' ||
-    name === 'update_feature_requirements'
+    name === 'update_feature_requirements' ||
+    name === 'create_technical_requirements' ||
+    name === 'list_technical_requirements' ||
+    name === 'get_technical_requirements' ||
+    name === 'update_technical_requirements' ||
+    name === 'publish_technical_requirements_to_confluence'
   ) {
     return handleTechnicalRequirementsToolCall(name, args);
   }
@@ -120,7 +125,8 @@ export async function handleToolCall(name: string, args: ToolCallArgs) {
     name === 'create_initiative_releases' ||
     name === 'list_initiative_releases' ||
     name === 'get_initiative_releases' ||
-    name === 'update_initiative_releases'
+    name === 'update_initiative_releases' ||
+    name === 'publish_initiative_releases'
   ) {
     return handleInitiativeReleasesToolCall(name, args);
   }

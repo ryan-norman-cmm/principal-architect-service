@@ -1,0 +1,200 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Technical Requirements Publish MCP Tool Contract",
+  "description": "Contract definition for the technical_requirements_publish MCP tool",
+  "tool": {
+    "name": "technical_requirements_publish",
+    "description": "Publish a technical requirements document to an existing Confluence page in ADF format. The document must have a confluencePageUrl set before publishing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "UUID of the technical requirements document to publish"
+        }
+      },
+      "required": ["id"]
+    }
+  },
+  "responses": {
+    "success": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "const": true
+        },
+        "pageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the updated Confluence page"
+        }
+      },
+      "required": ["success", "pageUrl"],
+      "example": {
+        "success": true,
+        "pageUrl": "https://confluence.example.com/pages/123456"
+      }
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "const": false
+        },
+        "error": {
+          "type": "string",
+          "description": "Human-readable error message describing what went wrong"
+        }
+      },
+      "required": ["success", "error"],
+      "examples": {
+        "missingUrl": {
+          "success": false,
+          "error": "Confluence page URL is required. Please set it via update_technical_requirements first."
+        },
+        "invalidUrl": {
+          "success": false,
+          "error": "Invalid Confluence page URL format. Expected format: https://confluence.example.com/pages/{pageId}"
+        },
+        "notFound": {
+          "success": false,
+          "error": "Technical requirements document with ID abc-123 not found"
+        },
+        "confluenceError": {
+          "success": false,
+          "error": "Failed to publish: Confluence API error - Page not found or access denied"
+        },
+        "validationError": {
+          "success": false,
+          "error": "Failed to publish: Invalid ADF structure - missing required heading node"
+        }
+      }
+    }
+  },
+  "implementation": {
+    "location": "apps/product-initiatives-mcp/src/tools/technical-requirements/publish-technical-requirements.tool.ts",
+    "service": "TechnicalRequirementsConfluencePublisherService",
+    "method": "publish(id: string): Promise<PublishResult>"
+  },
+  "dependencies": {
+    "internal": [
+      "TechnicalRequirementsStorageService - Load document from file storage",
+      "TechnicalRequirementsToADFMapper - Transform JSON to ADF format",
+      "ConfluenceService - Update Confluence page via API"
+    ],
+    "external": ["Confluence Cloud API - Page update endpoint"]
+  },
+  "validation": {
+    "input": {
+      "id": {
+        "required": true,
+        "format": "UUID v4",
+        "example": "550e8400-e29b-41d4-a716-446655440000"
+      }
+    },
+    "preconditions": {
+      "documentExists": "Technical requirements document with provided ID must exist in storage",
+      "urlSet": "Document must have non-empty confluencePageUrl field",
+      "urlValid": "URL must match pattern: https://{domain}/pages/{pageId}"
+    },
+    "postconditions": {
+      "pageUpdated": "Confluence page content is replaced with ADF document",
+      "titlePreserved": "Confluence page title remains unchanged",
+      "versionIncremented": "Confluence page version number increments by 1"
+    }
+  },
+  "testScenarios": [
+    {
+      "name": "Successful publish",
+      "given": "Technical requirements document exists with valid confluencePageUrl",
+      "when": "User calls technical_requirements_publish with document ID",
+      "then": "Document is transformed to ADF and published to Confluence, success result returned"
+    },
+    {
+      "name": "Missing Confluence URL",
+      "given": "Technical requirements document exists but confluencePageUrl is empty",
+      "when": "User calls technical_requirements_publish",
+      "then": "Error returned with message to set URL first"
+    },
+    {
+      "name": "Invalid URL format",
+      "given": "Technical requirements document has malformed confluencePageUrl",
+      "when": "User calls technical_requirements_publish",
+      "then": "Error returned with invalid URL format message"
+    },
+    {
+      "name": "Document not found",
+      "given": "No document exists with provided ID",
+      "when": "User calls technical_requirements_publish",
+      "then": "Error returned with not found message"
+    },
+    {
+      "name": "Confluence API failure",
+      "given": "Valid document and URL, but Confluence API is unreachable",
+      "when": "User calls technical_requirements_publish",
+      "then": "Error returned with Confluence API error details"
+    },
+    {
+      "name": "ADF validation failure",
+      "given": "Document data generates invalid ADF structure",
+      "when": "Mapper attempts to transform document",
+      "then": "Error returned with specific validation failure details"
+    }
+  ],
+  "performance": {
+    "target": "< 15 seconds from tool invocation to Confluence page update",
+    "breakdown": {
+      "loadDocument": "< 100ms",
+      "transformToADF": "< 5 seconds (for documents with 100+ tables)",
+      "confluenceAPICall": "< 10 seconds"
+    }
+  },
+  "exampleUsage": {
+    "claude": {
+      "description": "Example conversation in Claude Desktop using MCP tool",
+      "steps": [
+        {
+          "user": "Publish the technical requirements for feature X to Confluence",
+          "claude": "I'll publish the technical requirements document. First, I need the document ID.",
+          "tool_call": {
+            "tool": "technical_requirements_list",
+            "params": {}
+          }
+        },
+        {
+          "tool_response": {
+            "results": [
+              {
+                "id": "550e8400-e29b-41d4-a716-446655440000",
+                "metadata": {
+                  "feature": "Feature X"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "claude": "Now I'll publish the document to Confluence.",
+          "tool_call": {
+            "tool": "technical_requirements_publish",
+            "params": {
+              "id": "550e8400-e29b-41d4-a716-446655440000"
+            }
+          }
+        },
+        {
+          "tool_response": {
+            "success": true,
+            "pageUrl": "https://confluence.example.com/pages/123456"
+          }
+        },
+        {
+          "claude": "Successfully published! You can view the technical requirements at: https://confluence.example.com/pages/123456"
+        }
+      ]
+    }
+  }
+}
