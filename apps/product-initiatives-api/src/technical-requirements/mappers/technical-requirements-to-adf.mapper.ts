@@ -34,6 +34,15 @@ export class TechnicalRequirementsToADFMapper {
     this.buildAssumptions(builder, resource);
     this.buildProblemSolutionContext(builder, resource);
     this.buildSecurityAuthentication(builder, resource);
+    this.buildServiceDependencies(builder, resource);
+    this.buildHealthcareStandards(builder, resource);
+    this.buildWorkflowOrchestration(builder, resource);
+    this.buildEventsNotifications(builder, resource);
+    this.buildUITechnicalRequirements(builder, resource);
+    this.buildPerformanceScale(builder, resource);
+    this.buildTestingQuality(builder, resource);
+    this.buildRisksMitigations(builder, resource);
+    this.buildOpenQuestions(builder, resource);
 
     const doc = builder.build();
 
@@ -336,12 +345,594 @@ export class TechnicalRequirementsToADFMapper {
   }
 
   /**
-   * Placeholder for future sections
-   * These will be implemented in remaining User Story 2 tasks
+   * Build Service Dependencies Section
    */
+  private buildServiceDependencies(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const deps = resource.serviceDependencies;
+    const hasContent =
+      deps.internalServices.length > 0 ||
+      deps.externalIntegrations.outgoingEndpoints.length > 0 ||
+      deps.externalIntegrations.incomingEndpoints.length > 0 ||
+      deps.graphqlRequirements.requiredQueries.length > 0 ||
+      deps.graphqlRequirements.requiredMutations.length > 0;
 
-  // buildServiceDependencies() - T056
-  // buildWorkflowOrchestration() - T073
-  // buildHealthcareStandards() - T089
-  // ... and more
+    if (!hasContent) return;
+
+    builder.heading(2, 'Service Dependencies');
+
+    // Internal Services
+    if (deps.internalServices.length > 0) {
+      builder.heading(3, 'Internal Services');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Service');
+          row.header('Purpose');
+        });
+        deps.internalServices.forEach(svc => {
+          table.row(row => {
+            row.cell(svc.serviceName);
+            row.cell(svc.purpose);
+          });
+        });
+      });
+    }
+
+    // External Integrations - Outgoing
+    if (deps.externalIntegrations.outgoingEndpoints.length > 0) {
+      builder.heading(3, 'External Integrations - Outgoing');
+      builder.table(table => {
+        table.row(row => {
+          row.header('System');
+          row.header('Endpoint');
+          row.header('Type');
+          row.header('API Type');
+          row.header('Authentication');
+          row.header('Purpose');
+        });
+        deps.externalIntegrations.outgoingEndpoints.forEach(ep => {
+          table.row(row => {
+            row.cell(ep.system);
+            row.cell(ep.endpoint);
+            row.cell(ep.type);
+            row.cell(ep.apiType);
+            row.cell(ep.authentication);
+            row.cell(ep.purpose);
+          });
+        });
+      });
+    }
+
+    // External Integrations - Incoming
+    if (deps.externalIntegrations.incomingEndpoints.length > 0) {
+      builder.heading(3, 'External Integrations - Incoming');
+      builder.table(table => {
+        table.row(row => {
+          row.header('System');
+          row.header('Endpoint');
+          row.header('Type');
+          row.header('API Type');
+          row.header('Authentication');
+          row.header('Purpose');
+        });
+        deps.externalIntegrations.incomingEndpoints.forEach(ep => {
+          table.row(row => {
+            row.cell(ep.system);
+            row.cell(ep.endpoint);
+            row.cell(ep.type);
+            row.cell(ep.apiType);
+            row.cell(ep.authentication);
+            row.cell(ep.purpose);
+          });
+        });
+      });
+    }
+
+    // GraphQL - Queries
+    if (deps.graphqlRequirements.requiredQueries.length > 0) {
+      builder.heading(3, 'GraphQL Queries');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Query Name');
+          row.header('Purpose');
+          row.header('Data Resources');
+          row.header('Operation Type');
+        });
+        deps.graphqlRequirements.requiredQueries.forEach(q => {
+          table.row(row => {
+            row.cell(q.queryName);
+            row.cell(q.purpose);
+            row.cell(q.dataResources);
+            row.cell(q.operationType);
+          });
+        });
+      });
+    }
+
+    // GraphQL - Mutations
+    if (deps.graphqlRequirements.requiredMutations.length > 0) {
+      builder.heading(3, 'GraphQL Mutations');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Mutation Name');
+          row.header('Purpose');
+          row.header('Operation');
+          row.header('Operation Type');
+        });
+        deps.graphqlRequirements.requiredMutations.forEach(m => {
+          table.row(row => {
+            row.cell(m.mutationName);
+            row.cell(m.purpose);
+            row.cell(m.operation);
+            row.cell(m.operationType);
+          });
+        });
+      });
+    }
+  }
+
+  /**
+   * Build Healthcare Standards Section
+   */
+  private buildHealthcareStandards(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const standards = resource.healthcareStandards;
+    if (standards.fhirResourceMapping.length === 0) return;
+
+    builder.heading(2, 'Healthcare Standards');
+    builder.heading(3, 'FHIR Resource Mapping');
+    builder.table(table => {
+      table.row(row => {
+        row.header('Use Case');
+        row.header('FHIR Resource');
+        row.header('Profile');
+      });
+      standards.fhirResourceMapping.forEach(mapping => {
+        table.row(row => {
+          row.cell(mapping.useCase);
+          row.cell(mapping.fhirResource);
+          row.cell(mapping.profile);
+        });
+      });
+    });
+  }
+
+  /**
+   * Build Workflow Orchestration Section
+   */
+  private buildWorkflowOrchestration(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const wf = resource.workflowOrchestration;
+    const hasContent =
+      wf.workflowDefinitions.length > 0 ||
+      wf.workflowDetails.length > 0 ||
+      wf.decisionTables.length > 0;
+
+    if (!hasContent) return;
+
+    builder.heading(2, 'Workflow Orchestration');
+
+    // Workflow Definitions
+    if (wf.workflowDefinitions.length > 0) {
+      builder.heading(3, 'Workflow Definitions');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Workflow Name');
+          row.header('Workflow Type');
+          row.header('BPM Elements');
+          row.header('DMN Tables');
+        });
+        wf.workflowDefinitions.forEach(def => {
+          table.row(row => {
+            row.cell(def.workflowName);
+            row.cell(def.workflowType);
+            row.cell(def.bpmElements);
+            row.cell(def.dmnTables);
+          });
+        });
+      });
+    }
+
+    // Workflow Details (per-workflow steps)
+    wf.workflowDetails.forEach(detail => {
+      builder.heading(3, `${detail.workflowName} - Steps`);
+      builder.table(table => {
+        table.row(row => {
+          row.header('Action');
+          row.header('Actor');
+          row.header('Error Handling');
+        });
+        detail.steps.forEach(step => {
+          table.row(row => {
+            row.cell(step.action);
+            row.cell(step.actor);
+            row.cell(step.errorHandling || '');
+          });
+        });
+      });
+    });
+
+    // Decision Tables
+    wf.decisionTables.forEach(dt => {
+      builder.heading(3, `Decision Table: ${dt.tableName}`);
+      builder.paragraph(`Inputs: ${dt.inputs.join(', ')}`);
+      builder.paragraph(`Outputs: ${dt.outputs.join(', ')}`);
+      builder.table(table => {
+        // Header row - dynamic columns based on inputs
+        table.row(row => {
+          dt.inputs.forEach(input => row.header(input));
+          dt.outputs.forEach(output => row.header(output));
+          row.header('Action');
+        });
+        // Data rows
+        dt.rules.forEach(rule => {
+          table.row(row => {
+            rule.inputs.forEach(val => row.cell(String(val)));
+            rule.outputs.forEach(val => row.cell(String(val ?? '')));
+            row.cell(rule.action);
+          });
+        });
+      });
+    });
+  }
+
+  /**
+   * Build Events & Notifications Section
+   */
+  private buildEventsNotifications(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const events = resource.eventsNotifications;
+    if (events.entityLifecycleEvents.length === 0) return;
+
+    builder.heading(2, 'Events & Notifications');
+    builder.heading(3, 'Entity Lifecycle Events');
+    builder.table(table => {
+      table.row(row => {
+        row.header('Entity');
+        row.header('Event');
+        row.header('Trigger');
+        row.header('Payload');
+        row.header('Subscribers');
+      });
+      events.entityLifecycleEvents.forEach(evt => {
+        table.row(row => {
+          row.cell(evt.entityType);
+          row.cell(evt.eventType);
+          row.cell(evt.triggerCondition);
+          row.cell(evt.payloadDescription);
+          row.cell(evt.intendedSubscribers.join(', '));
+        });
+      });
+    });
+  }
+
+  /**
+   * Build UI Technical Requirements Section
+   */
+  private buildUITechnicalRequirements(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const ui = resource.uiTechnicalRequirements;
+    const hasContent =
+      ui.screenSpecs.length > 0 ||
+      ui.componentSpecs.length > 0 ||
+      ui.notificationSpecs.length > 0;
+
+    if (!hasContent) return;
+
+    builder.heading(2, 'UI Technical Requirements');
+
+    // Screen Specs
+    if (ui.screenSpecs.length > 0) {
+      builder.heading(3, 'Screen Specifications');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Name');
+          row.header('Purpose');
+          row.header('Components');
+          row.header('Performance Target');
+        });
+        ui.screenSpecs.forEach(spec => {
+          table.row(row => {
+            row.cell(spec.name);
+            row.cell(spec.purpose);
+            row.cell(spec.screenComponents);
+            row.cell(spec.performanceTarget);
+          });
+        });
+      });
+    }
+
+    // Component Specs
+    if (ui.componentSpecs.length > 0) {
+      builder.heading(3, 'Component Specifications');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Name');
+          row.header('Purpose');
+          row.header('Screen');
+          row.header('Data Elements');
+          row.header('User Actions');
+        });
+        ui.componentSpecs.forEach(spec => {
+          table.row(row => {
+            row.cell(spec.name);
+            row.cell(spec.purpose);
+            row.cell(spec.screen);
+            row.cell(spec.dataElements);
+            row.cell(spec.userActions);
+          });
+        });
+      });
+    }
+
+    // Notification Specs
+    if (ui.notificationSpecs.length > 0) {
+      builder.heading(3, 'Notification Specifications');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Name');
+          row.header('Purpose');
+          row.header('Channel');
+          row.header('Data Elements');
+        });
+        ui.notificationSpecs.forEach(spec => {
+          table.row(row => {
+            row.cell(spec.name);
+            row.cell(spec.purpose);
+            row.cell(spec.channel);
+            row.cell(spec.dataElements);
+          });
+        });
+      });
+    }
+  }
+
+  /**
+   * Build Performance & Scale Section
+   */
+  private buildPerformanceScale(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const perf = resource.performanceScale;
+    const hasContent =
+      perf.performanceTargets.length > 0 ||
+      perf.loadProjections.length > 0 ||
+      perf.dataRetention.length > 0 ||
+      perf.growthProjections.length > 0;
+
+    if (!hasContent) return;
+
+    builder.heading(2, 'Performance & Scale');
+
+    // Performance Targets
+    if (perf.performanceTargets.length > 0) {
+      builder.heading(3, 'Performance Targets');
+      builder.table(table => {
+        table.row(row => {
+          row.header('User Action');
+          row.header('P50 Target');
+          row.header('P99 Target');
+        });
+        perf.performanceTargets.forEach(target => {
+          table.row(row => {
+            row.cell(target.userAction);
+            row.cell(target.p50Target);
+            row.cell(target.p99Target);
+          });
+        });
+      });
+    }
+
+    // Load Projections
+    if (perf.loadProjections.length > 0) {
+      builder.heading(3, 'Load Projections');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Metric');
+          row.header('Projected Volume');
+          row.header('Peak');
+        });
+        perf.loadProjections.forEach(proj => {
+          table.row(row => {
+            row.cell(proj.metric);
+            row.cell(proj.projectedVolume);
+            row.cell(proj.peak || '');
+          });
+        });
+      });
+    }
+
+    // Data Retention
+    if (perf.dataRetention.length > 0) {
+      builder.heading(3, 'Data Retention');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Data Type');
+          row.header('Retention Period');
+          row.header('Archival Strategy');
+        });
+        perf.dataRetention.forEach(ret => {
+          table.row(row => {
+            row.cell(ret.dataType);
+            row.cell(ret.retentionPeriod);
+            row.cell(ret.archivalStrategy);
+          });
+        });
+      });
+    }
+
+    // Growth Projections
+    if (perf.growthProjections.length > 0) {
+      builder.heading(3, 'Growth Projections');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Data');
+          row.header('Growth Rate');
+          row.header('Hot Storage');
+          row.header('Annual Cold Storage');
+        });
+        perf.growthProjections.forEach(proj => {
+          table.row(row => {
+            row.cell(proj.data);
+            row.cell(proj.storageGrowthRate);
+            row.cell(proj.hotStorageRequirement);
+            row.cell(proj.annualColdStorageRequirement);
+          });
+        });
+      });
+    }
+  }
+
+  /**
+   * Build Testing & Quality Section
+   */
+  private buildTestingQuality(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const test = resource.testingQuality;
+    const hasContent =
+      test.testScenarios.length > 0 ||
+      test.productionSmokeTests.length > 0 ||
+      test.monitoringAlerting.length > 0;
+
+    if (!hasContent) return;
+
+    builder.heading(2, 'Testing & Quality');
+
+    // Test Scenarios
+    if (test.testScenarios.length > 0) {
+      builder.heading(3, 'Test Scenarios');
+      test.testScenarios.forEach(testScenario => {
+        builder.heading(4, `Feature: ${testScenario.feature}`);
+        builder.table(table => {
+          table.row(row => {
+            row.header('Scenario');
+            row.header('Type');
+            row.header('Given');
+            row.header('When');
+            row.header('Then');
+          });
+          testScenario.scenarios.forEach(scenario => {
+            table.row(row => {
+              row.cell(scenario.name);
+              row.cell(scenario.type);
+              row.cell(scenario.given.join(', '));
+              row.cell(scenario.when.join(', '));
+              row.cell(scenario.then.join(', '));
+            });
+          });
+        });
+      });
+    }
+
+    // Production Smoke Tests
+    if (test.productionSmokeTests.length > 0) {
+      builder.heading(3, 'Production Smoke Tests');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Workflow');
+          row.header('Reason');
+          row.header('Key Checks');
+        });
+        test.productionSmokeTests.forEach(smokeTest => {
+          table.row(row => {
+            row.cell(smokeTest.workflow);
+            row.cell(smokeTest.reason);
+            row.cell(smokeTest.keyChecks);
+          });
+        });
+      });
+    }
+
+    // Monitoring & Alerting
+    if (test.monitoringAlerting.length > 0) {
+      builder.heading(3, 'Monitoring & Alerting');
+      builder.table(table => {
+        table.row(row => {
+          row.header('Metric');
+          row.header('Alert Threshold');
+          row.header('Action');
+        });
+        test.monitoringAlerting.forEach(alert => {
+          table.row(row => {
+            row.cell(alert.metric);
+            row.cell(alert.alertThreshold);
+            row.cell(alert.action);
+          });
+        });
+      });
+    }
+  }
+
+  /**
+   * Build Risks & Mitigations Section
+   */
+  private buildRisksMitigations(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const risks = resource.risksMitigations;
+    if (risks.technicalRisks.length === 0) return;
+
+    builder.heading(2, 'Risks & Mitigations');
+    builder.table(table => {
+      table.row(row => {
+        row.header('Risk');
+        row.header('Identified By');
+        row.header('Impact');
+        row.header('Probability');
+        row.header('Mitigation Strategy');
+      });
+      risks.technicalRisks.forEach(risk => {
+        table.row(row => {
+          row.cell(risk.risk);
+          row.cell(risk.identifiedBy);
+          row.cell(risk.impact);
+          row.cell(risk.probability);
+          row.cell(risk.mitigationStrategy);
+        });
+      });
+    });
+  }
+
+  /**
+   * Build Open Questions Section
+   */
+  private buildOpenQuestions(
+    builder: ADFBuilder,
+    resource: TechnicalRequirementsDocument
+  ): void {
+    const questions = resource.openQuestions;
+    if (questions.architectureQuestions.length === 0) return;
+
+    builder.heading(2, 'Open Questions');
+    builder.table(table => {
+      table.row(row => {
+        row.header('Question');
+        row.header('Impact on Architecture');
+        row.header('Sizing Impact');
+        row.header('Need By When');
+      });
+      questions.architectureQuestions.forEach(q => {
+        table.row(row => {
+          row.cell(q.question);
+          row.cell(q.impactOnArchitecture);
+          row.cell(q.sizingImpact);
+          row.cell(q.needByWhen);
+        });
+      });
+    });
+  }
 }

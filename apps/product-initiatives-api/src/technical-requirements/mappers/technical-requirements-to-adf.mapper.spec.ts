@@ -566,7 +566,6 @@ describe('TechnicalRequirementsToADFMapper', () => {
       };
 
       const adf = mapper.mapToADF(docWithSecurity);
-
       // Check for table header styling
       // Note: ADFBuilder should apply header styling automatically
       const tableNode = adf.content.find(node => node.type === 'table');
