@@ -1,10 +1,21 @@
 import {
   ADFBuilder,
   ADFValidator,
+  type TableRowBuilder,
+  type TableStructureBuilder,
   type ADFDoc,
   type ValidationError,
 } from '@product-initiatives-api/confluence-client';
-import type { TechnicalRequirementsDocument } from '@product-initiatives-api/technical-requirements-models';
+import type {
+  TechnicalRequirementsDocument,
+  Scenario,
+  ProductionSmokeTest,
+  MonitoringAlert,
+  TechnicalRisk,
+  ArchitectureQuestion,
+  TestScenario,
+  GrowthProjection,
+} from '@product-initiatives-api/technical-requirements-models';
 
 /**
  * Maps technical requirements documents to Atlassian Document Format (ADF).
@@ -274,9 +285,9 @@ export class TechnicalRequirementsToADFMapper {
       return;
     }
 
-    builder.table(table => {
+    builder.table((table: TableStructureBuilder) => {
       // Header row
-      table.row(row => {
+      table.row((row: TableRowBuilder) => {
         row.header('Scope');
         row.header('Purpose');
         row.header('User Roles');
@@ -284,7 +295,7 @@ export class TechnicalRequirementsToADFMapper {
 
       // Data rows
       scopes.forEach(scope => {
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           // Scope
           row.cell(scope.scope);
 
@@ -319,9 +330,9 @@ export class TechnicalRequirementsToADFMapper {
       return;
     }
 
-    builder.table(table => {
+    builder.table((table: TableStructureBuilder) => {
       // Header row
-      table.row(row => {
+      table.row((row: TableRowBuilder) => {
         row.header('Role');
         row.header('Control Name');
         row.header('Resource');
@@ -332,7 +343,7 @@ export class TechnicalRequirementsToADFMapper {
 
       // Data rows
       controls.forEach(control => {
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           // User Role
           row.cell(control.userRole);
 
@@ -377,14 +388,14 @@ export class TechnicalRequirementsToADFMapper {
     // Internal Services
     if (deps.internalServices.length > 0) {
       builder.heading(3, 'Internal Services');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Service');
           row.header('FHIR Endpoint');
           row.header('Purpose');
         });
         deps.internalServices.forEach(svc => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(svc.service);
             row.cell(svc.fhirEndpoint);
             row.cell(svc.purpose);
@@ -396,8 +407,8 @@ export class TechnicalRequirementsToADFMapper {
     // External Integrations - Outgoing
     if (deps.externalIntegrations.outgoingEndpoints.length > 0) {
       builder.heading(3, 'External Integrations - Outgoing');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('System');
           row.header('Endpoint');
           row.header('Type');
@@ -406,7 +417,7 @@ export class TechnicalRequirementsToADFMapper {
           row.header('Purpose');
         });
         deps.externalIntegrations.outgoingEndpoints.forEach(ep => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(ep.system);
             row.cell(ep.endpoint);
             row.cell(ep.type);
@@ -421,8 +432,8 @@ export class TechnicalRequirementsToADFMapper {
     // External Integrations - Incoming
     if (deps.externalIntegrations.incomingEndpoints.length > 0) {
       builder.heading(3, 'External Integrations - Incoming');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('System');
           row.header('Endpoint');
           row.header('Type');
@@ -431,7 +442,7 @@ export class TechnicalRequirementsToADFMapper {
           row.header('Purpose');
         });
         deps.externalIntegrations.incomingEndpoints.forEach(ep => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(ep.system);
             row.cell(ep.endpoint);
             row.cell(ep.type);
@@ -446,15 +457,15 @@ export class TechnicalRequirementsToADFMapper {
     // GraphQL - Queries
     if (deps.graphqlRequirements.requiredQueries.length > 0) {
       builder.heading(3, 'GraphQL Queries');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Query Name');
           row.header('Purpose');
           row.header('Data Resources');
           row.header('Operation Type');
         });
         deps.graphqlRequirements.requiredQueries.forEach(q => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(q.queryName);
             row.cell(q.purpose);
             row.cell(q.dataResources);
@@ -467,15 +478,15 @@ export class TechnicalRequirementsToADFMapper {
     // GraphQL - Mutations
     if (deps.graphqlRequirements.requiredMutations.length > 0) {
       builder.heading(3, 'GraphQL Mutations');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Mutation Name');
           row.header('Purpose');
           row.header('Operation');
           row.header('Operation Type');
         });
         deps.graphqlRequirements.requiredMutations.forEach(m => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(m.mutationName);
             row.cell(m.purpose);
             row.cell(m.operation);
@@ -498,14 +509,14 @@ export class TechnicalRequirementsToADFMapper {
 
     builder.heading(2, 'Healthcare Standards');
     builder.heading(3, 'FHIR Resource Mapping');
-    builder.table(table => {
-      table.row(row => {
+    builder.table((table: TableStructureBuilder) => {
+      table.row((row: TableRowBuilder) => {
         row.header('Use Case');
         row.header('FHIR Resource');
         row.header('Profile');
       });
       standards.fhirResourceMapping.forEach(mapping => {
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           row.cell(mapping.useCase);
           row.cell(mapping.fhirResource);
           row.cell(mapping.profile);
@@ -534,15 +545,15 @@ export class TechnicalRequirementsToADFMapper {
     // Workflow Definitions
     if (wf.workflowDefinitions.length > 0) {
       builder.heading(3, 'Workflow Definitions');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Workflow Name');
           row.header('Workflow Type');
           row.header('BPM Elements');
           row.header('DMN Tables');
         });
         wf.workflowDefinitions.forEach(def => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(def.workflowName);
             row.cell(def.workflowType);
             row.cell(def.bpmElements);
@@ -555,14 +566,14 @@ export class TechnicalRequirementsToADFMapper {
     // Workflow Details (per-workflow steps)
     wf.workflowDetails.forEach(detail => {
       builder.heading(3, `${detail.workflowName} - Steps`);
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Action');
           row.header('Actor');
           row.header('Error Handling');
         });
         detail.steps.forEach(step => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(step.action);
             row.cell(step.actor);
             row.cell(step.errorHandling || '');
@@ -576,16 +587,16 @@ export class TechnicalRequirementsToADFMapper {
       builder.heading(3, `Decision Table: ${dt.tableName}`);
       builder.paragraph(`Inputs: ${dt.inputs.join(', ')}`);
       builder.paragraph(`Outputs: ${dt.outputs.join(', ')}`);
-      builder.table(table => {
+      builder.table((table: TableStructureBuilder) => {
         // Header row - dynamic columns based on inputs
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           dt.inputs.forEach(input => row.header(input));
           dt.outputs.forEach(output => row.header(output));
           row.header('Action');
         });
         // Data rows
         dt.rules.forEach(rule => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             rule.inputs.forEach(val => row.cell(String(val)));
             rule.outputs.forEach(val => row.cell(String(val ?? '')));
             row.cell(rule.action);
@@ -607,8 +618,8 @@ export class TechnicalRequirementsToADFMapper {
 
     builder.heading(2, 'Events & Notifications');
     builder.heading(3, 'Entity Lifecycle Events');
-    builder.table(table => {
-      table.row(row => {
+    builder.table((table: TableStructureBuilder) => {
+      table.row((row: TableRowBuilder) => {
         row.header('Event Name');
         row.header('Primary Resource');
         row.header('Trigger Condition');
@@ -617,7 +628,7 @@ export class TechnicalRequirementsToADFMapper {
         row.header('FHIR Path');
       });
       events.entityLifecycleEvents.forEach(evt => {
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           row.cell(evt.eventName);
           row.cell(evt.primaryResource);
           row.cell(evt.triggerCondition);
@@ -649,15 +660,15 @@ export class TechnicalRequirementsToADFMapper {
     // Screen Specs
     if (ui.screenSpecs.length > 0) {
       builder.heading(3, 'Screen Specifications');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Name');
           row.header('Purpose');
           row.header('Components');
           row.header('Performance Target');
         });
         ui.screenSpecs.forEach(spec => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(spec.name);
             row.cell(spec.purpose);
             row.cell(spec.screenComponents);
@@ -670,8 +681,8 @@ export class TechnicalRequirementsToADFMapper {
     // Component Specs
     if (ui.componentSpecs.length > 0) {
       builder.heading(3, 'Component Specifications');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Name');
           row.header('Purpose');
           row.header('Screen');
@@ -679,7 +690,7 @@ export class TechnicalRequirementsToADFMapper {
           row.header('User Actions');
         });
         ui.componentSpecs.forEach(spec => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(spec.name);
             row.cell(spec.purpose);
             row.cell(spec.screen);
@@ -693,15 +704,15 @@ export class TechnicalRequirementsToADFMapper {
     // Notification Specs
     if (ui.notificationSpecs.length > 0) {
       builder.heading(3, 'Notification Specifications');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Name');
           row.header('Purpose');
           row.header('Channel');
           row.header('Data Elements');
         });
         ui.notificationSpecs.forEach(spec => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(spec.name);
             row.cell(spec.purpose);
             row.cell(spec.channel);
@@ -733,14 +744,14 @@ export class TechnicalRequirementsToADFMapper {
     // Performance Targets
     if (perf.performanceTargets.length > 0) {
       builder.heading(3, 'Performance Targets');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('User Action');
           row.header('P50 Target');
           row.header('P99 Target');
         });
         perf.performanceTargets.forEach(target => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(target.userAction);
             row.cell(target.p50Target);
             row.cell(target.p99Target);
@@ -752,14 +763,14 @@ export class TechnicalRequirementsToADFMapper {
     // Load Projections
     if (perf.loadProjections.length > 0) {
       builder.heading(3, 'Load Projections');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Metric');
           row.header('Projected Volume');
           row.header('Peak');
         });
         perf.loadProjections.forEach(proj => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(proj.metric);
             row.cell(proj.projectedVolume);
             row.cell(proj.peak || '');
@@ -771,14 +782,14 @@ export class TechnicalRequirementsToADFMapper {
     // Data Retention
     if (perf.dataRetention.length > 0) {
       builder.heading(3, 'Data Retention');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Data Type');
           row.header('Retention Period');
           row.header('Archival Strategy');
         });
         perf.dataRetention.forEach(ret => {
-          table.row(row => {
+          table.row((row: TableRowBuilder) => {
             row.cell(ret.dataType);
             row.cell(ret.retentionPeriod);
             row.cell(ret.archivalStrategy);
@@ -790,15 +801,15 @@ export class TechnicalRequirementsToADFMapper {
     // Growth Projections
     if (perf.growthProjections.length > 0) {
       builder.heading(3, 'Growth Projections');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Data');
           row.header('Growth Rate');
           row.header('Hot Storage');
           row.header('Annual Cold Storage');
         });
-        perf.growthProjections.forEach(proj => {
-          table.row(row => {
+        perf.growthProjections.forEach((proj: GrowthProjection) => {
+          table.row((row: TableRowBuilder) => {
             row.cell(proj.data);
             row.cell(proj.storageGrowthRate);
             row.cell(proj.hotStorageRequirement);
@@ -829,18 +840,18 @@ export class TechnicalRequirementsToADFMapper {
     // Test Scenarios
     if (test.testScenarios.length > 0) {
       builder.heading(3, 'Test Scenarios');
-      test.testScenarios.forEach(testScenario => {
+      test.testScenarios.forEach((testScenario: TestScenario) => {
         builder.heading(4, `Feature: ${testScenario.feature}`);
-        builder.table(table => {
-          table.row(row => {
+        builder.table((table: TableStructureBuilder) => {
+          table.row((row: TableRowBuilder) => {
             row.header('Scenario');
             row.header('Type');
             row.header('Given');
             row.header('When');
             row.header('Then');
           });
-          testScenario.scenarios.forEach(scenario => {
-            table.row(row => {
+          testScenario.scenarios.forEach((scenario: Scenario) => {
+            table.row((row: TableRowBuilder) => {
               row.cell(scenario.name);
               row.cell(scenario.type);
               row.cell(scenario.given.join(', '));
@@ -855,14 +866,14 @@ export class TechnicalRequirementsToADFMapper {
     // Production Smoke Tests
     if (test.productionSmokeTests.length > 0) {
       builder.heading(3, 'Production Smoke Tests');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Workflow');
           row.header('Reason');
           row.header('Key Checks');
         });
-        test.productionSmokeTests.forEach(smokeTest => {
-          table.row(row => {
+        test.productionSmokeTests.forEach((smokeTest: ProductionSmokeTest) => {
+          table.row((row: TableRowBuilder) => {
             row.cell(smokeTest.workflow);
             row.cell(smokeTest.reason);
             row.cell(smokeTest.keyChecks);
@@ -874,14 +885,14 @@ export class TechnicalRequirementsToADFMapper {
     // Monitoring & Alerting
     if (test.monitoringAlerting.length > 0) {
       builder.heading(3, 'Monitoring & Alerting');
-      builder.table(table => {
-        table.row(row => {
+      builder.table((table: TableStructureBuilder) => {
+        table.row((row: TableRowBuilder) => {
           row.header('Metric');
           row.header('Alert Threshold');
           row.header('Action');
         });
-        test.monitoringAlerting.forEach(alert => {
-          table.row(row => {
+        test.monitoringAlerting.forEach((alert: MonitoringAlert) => {
+          table.row((row: TableRowBuilder) => {
             row.cell(alert.metric);
             row.cell(alert.alertThreshold);
             row.cell(alert.action);
@@ -902,16 +913,16 @@ export class TechnicalRequirementsToADFMapper {
     if (risks.technicalRisks.length === 0) return;
 
     builder.heading(2, 'Risks & Mitigations');
-    builder.table(table => {
-      table.row(row => {
+    builder.table((table: TableStructureBuilder) => {
+      table.row((row: TableRowBuilder) => {
         row.header('Risk');
         row.header('Identified By');
         row.header('Impact');
         row.header('Probability');
         row.header('Mitigation Strategy');
       });
-      risks.technicalRisks.forEach(risk => {
-        table.row(row => {
+      risks.technicalRisks.forEach((risk: TechnicalRisk) => {
+        table.row((row: TableRowBuilder) => {
           row.cell(risk.risk);
           row.cell(risk.identifiedBy);
           row.cell(risk.impact);
@@ -933,15 +944,15 @@ export class TechnicalRequirementsToADFMapper {
     if (questions.architectureQuestions.length === 0) return;
 
     builder.heading(2, 'Open Questions');
-    builder.table(table => {
-      table.row(row => {
+    builder.table((table: TableStructureBuilder) => {
+      table.row((row: TableRowBuilder) => {
         row.header('Question');
         row.header('Impact on Architecture');
         row.header('Sizing Impact');
         row.header('Need By When');
       });
-      questions.architectureQuestions.forEach(q => {
-        table.row(row => {
+      questions.architectureQuestions.forEach((q: ArchitectureQuestion) => {
+        table.row((row: TableRowBuilder) => {
           row.cell(q.question);
           row.cell(q.impactOnArchitecture);
           row.cell(q.sizingImpact);

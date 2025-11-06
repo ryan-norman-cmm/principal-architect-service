@@ -1,6 +1,8 @@
 import {
   ADFBuilder,
   ADFValidator,
+  type TableRowBuilder,
+  type TableStructureBuilder,
   type ADFDoc,
   type ValidationError,
 } from '@product-initiatives-api/confluence-client';
@@ -122,9 +124,9 @@ export class EstimatesSummaryToADFMapper {
       return;
     }
 
-    builder.table(table => {
+    builder.table((table: TableStructureBuilder) => {
       // Header row with styling
-      table.row(row => {
+      table.row((row: TableRowBuilder) => {
         row.header('Category', { background: '#deebff' });
         row.header('Precise Total', { background: '#deebff' });
         row.header('Rounded Total', { background: '#deebff' });
@@ -143,7 +145,7 @@ export class EstimatesSummaryToADFMapper {
           categoryTotal.weeks
         );
 
-        table.row(row => {
+        table.row((row: TableRowBuilder) => {
           row.cell(categoryTotal.category);
           row.cell(
             `${categoryTotal.weeks} week${categoryTotal.weeks !== 1 ? 's' : ''}`
