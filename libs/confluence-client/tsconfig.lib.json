@@ -15,5 +15,10 @@
     "src/**/*.test.ts",
     "**/*.spec.ts",
     "**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../architecture-decision-records-models/tsconfig.lib.json"
+    }
   ]
 }
