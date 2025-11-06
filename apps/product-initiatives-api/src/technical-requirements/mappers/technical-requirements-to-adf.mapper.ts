@@ -31,17 +31,28 @@ export class TechnicalRequirementsToADFMapper {
 
     // Build document in sections following strict order
     this.buildMetadataSection(builder, resource);
+    builder.rule();
     this.buildAssumptions(builder, resource);
     this.buildProblemSolutionContext(builder, resource);
+    builder.rule();
     this.buildSecurityAuthentication(builder, resource);
+    builder.rule();
     this.buildServiceDependencies(builder, resource);
+    builder.rule();
     this.buildHealthcareStandards(builder, resource);
+    builder.rule();
     this.buildWorkflowOrchestration(builder, resource);
+    builder.rule();
     this.buildEventsNotifications(builder, resource);
+    builder.rule();
     this.buildUITechnicalRequirements(builder, resource);
+    builder.rule();
     this.buildPerformanceScale(builder, resource);
+    builder.rule();
     this.buildTestingQuality(builder, resource);
+    builder.rule();
     this.buildRisksMitigations(builder, resource);
+    builder.rule();
     this.buildOpenQuestions(builder, resource);
 
     const doc = builder.build();
@@ -369,11 +380,13 @@ export class TechnicalRequirementsToADFMapper {
       builder.table(table => {
         table.row(row => {
           row.header('Service');
+          row.header('FHIR Endpoint');
           row.header('Purpose');
         });
         deps.internalServices.forEach(svc => {
           table.row(row => {
-            row.cell(svc.serviceName);
+            row.cell(svc.service);
+            row.cell(svc.fhirEndpoint);
             row.cell(svc.purpose);
           });
         });
@@ -596,19 +609,21 @@ export class TechnicalRequirementsToADFMapper {
     builder.heading(3, 'Entity Lifecycle Events');
     builder.table(table => {
       table.row(row => {
-        row.header('Entity');
-        row.header('Event');
-        row.header('Trigger');
-        row.header('Payload');
-        row.header('Subscribers');
+        row.header('Event Name');
+        row.header('Primary Resource');
+        row.header('Trigger Condition');
+        row.header('Event Payload');
+        row.header('Interaction');
+        row.header('FHIR Path');
       });
       events.entityLifecycleEvents.forEach(evt => {
         table.row(row => {
-          row.cell(evt.entityType);
-          row.cell(evt.eventType);
+          row.cell(evt.eventName);
+          row.cell(evt.primaryResource);
           row.cell(evt.triggerCondition);
-          row.cell(evt.payloadDescription);
-          row.cell(evt.intendedSubscribers.join(', '));
+          row.cell(evt.eventPayload);
+          row.cell(evt.interaction);
+          row.cell(evt.fhirPathExpression || 'N/A');
         });
       });
     });
