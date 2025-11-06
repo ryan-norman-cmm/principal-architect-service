@@ -20,7 +20,25 @@ async function getTools(): Promise<McpToolDefinition[]> {
       schema: technicalEstimatesSchema,
       createSchema: minimalTechnicalEstimatesCreateSchema,
     });
-    _toolsCache = result.tools;
+
+    // Add custom publish-summary tool
+    const publishSummaryTool: McpToolDefinition = {
+      name: 'publish_technical_estimates_summary',
+      description:
+        'Publish technical estimates summary to Confluence with intelligent rounding. Aggregates estimates by category and applies duration-based rounding rules (<2mo: 2-week increments, 2-6mo: conditional monthly, 6+mo: quarterly). Returns success status, page URL, and summary statistics.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: {
+            type: 'string',
+            description: 'UUID of the technical estimates document to publish',
+          },
+        },
+        required: ['id'],
+      },
+    };
+
+    _toolsCache = [...result.tools, publishSummaryTool];
   }
   // Type guard - at this point _toolsCache is definitely not null
   if (!_toolsCache) {
@@ -148,6 +166,46 @@ export async function handleTechnicalEstimatesToolCall(
             {
               type: 'text',
               text: JSON.stringify(updateResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'publish_technical_estimates_summary': {
+        const { id } = args as { id: string };
+        if (!id) {
+          throw new Error('id parameter is required');
+        }
+
+        const publishResponse = await apiClient.post(
+          `/technical-estimates/${id}/publish-summary`
+        );
+        logger.info(`Published technical estimates summary: ${id}`);
+
+        const result = publishResponse.data;
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Successfully published technical estimates summary to Confluence!
+
+✅ Status: ${result.success ? 'Published' : 'Failed'}
+🔗 Page URL: ${result.pageUrl || 'N/A'}
+
+📊 Summary Statistics:
+   • Total Categories: ${result.summary?.componentCount || 0}
+   • Non-Zero Categories: ${result.summary?.categories || 0}
+   • Grand Total (Precise): ${result.summary?.grandTotal?.precise || 'N/A'}
+   • Grand Total (Rounded): ${result.summary?.grandTotal?.rounded || 'N/A'}
+
+The summary page displays:
+   - Aggregated estimates by category with intelligent rounding
+   - Both precise and rounded totals for transparency
+   - Rounding rule descriptions for each category
+   - Grand total with applied rounding methodology
+
+Full Response:
+${JSON.stringify(result, null, 2)}`,
             },
           ],
         };
