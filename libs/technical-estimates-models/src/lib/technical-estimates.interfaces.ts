@@ -39,6 +39,7 @@ export interface Metadata {
   productManager: string;
   estimator: string;
   confluenceSummaryPageUrl?: string; // Optional Confluence URL for summary page
+  confluencePageUrl?: string; // Optional Confluence URL for detailed technical estimates page
 }
 
 // ============================================================================

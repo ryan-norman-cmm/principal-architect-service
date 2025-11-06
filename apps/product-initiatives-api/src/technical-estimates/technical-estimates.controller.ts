@@ -64,13 +64,14 @@ export class TechnicalEstimatesController {
    * Publish technical estimates summary to Confluence
    *
    * @param id - UUID of the technical estimates document
-   * @returns Publishing result with success flag and either pageUrl or error
+   * @returns Publishing result with success flag, pageUrl, and optional detailedEstimatesUrl
    *
    * @example
    * POST /api/technical-estimates/550e8400-e29b-41d4-a716-446655440000/publish-summary
    * Response: {
    *   "success": true,
    *   "pageUrl": "https://confluence.example.com/pages/789012",
+   *   "detailedEstimatesUrl": "https://confluence.example.com/pages/111222",
    *   "summary": {
    *     "componentCount": 15,
    *     "categories": 3,
@@ -123,6 +124,7 @@ export class TechnicalEstimatesController {
       return {
         success: true,
         pageUrl: document.metadata.confluenceSummaryPageUrl,
+        detailedEstimatesUrl: document.metadata.confluencePageUrl || null,
         summary: {
           componentCount: document.summary.totalsByCategory.length,
           categories: document.summary.totalsByCategory.filter(c => c.weeks > 0)

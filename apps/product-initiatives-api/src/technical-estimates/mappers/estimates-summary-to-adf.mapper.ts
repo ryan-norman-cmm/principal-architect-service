@@ -43,9 +43,12 @@ export class EstimatesSummaryToADFMapper {
     this.buildRoundingMethodology(builder);
 
     // Add link to detailed estimates if available
-    if (resource.metadata.confluenceSummaryPageUrl) {
+    if (resource.metadata.confluencePageUrl) {
       builder.rule();
-      this.buildDetailedEstimatesLink(builder);
+      this.buildDetailedEstimatesLink(
+        builder,
+        resource.metadata.confluencePageUrl
+      );
     }
 
     const doc = builder.build();
@@ -236,21 +239,28 @@ export class EstimatesSummaryToADFMapper {
 
   /**
    * Build link to detailed estimates document
+   *
+   * @param builder The ADF builder
+   * @param pageUrl The Confluence page URL for the detailed estimates
    */
-  private buildDetailedEstimatesLink(builder: ADFBuilder): void {
+  private buildDetailedEstimatesLink(
+    builder: ADFBuilder,
+    pageUrl: string
+  ): void {
     builder.heading(2, 'Detailed Estimates');
 
     builder.paragraph(p =>
       p
         .text(
-          'For complete technical estimates with component-level breakdowns, see the full '
+          'For complete technical estimates with component-level breakdowns, '
         )
-        .italic('Technical Estimates Document')
+        .link('View full technical estimates document', pageUrl)
+        .text('.')
     );
 
     builder.paragraph(p =>
       p.text(
-        'The detailed document includes security & authentication, service dependencies, healthcare standards, workflow orchestration, and more.'
+        'The detailed document includes security & authentication, service dependencies, healthcare standards, workflow orchestration, events & notifications, UI requirements, performance & scale, testing & quality, and platform capabilities.'
       )
     );
   }

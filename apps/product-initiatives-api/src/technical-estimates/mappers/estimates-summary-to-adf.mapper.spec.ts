@@ -348,6 +348,100 @@ describe('EstimatesSummaryToADFMapper', () => {
   });
 
   /**
+   * T020: Test navigation links to detailed estimates
+   */
+  describe('T020 [US2]: Navigation to detailed estimates', () => {
+    it('should include link to detailed estimates when confluencePageUrl is provided', () => {
+      const docWithDetailedUrl: TechnicalEstimatesDocument = {
+        ...minimalDocument,
+        metadata: {
+          ...minimalDocument.metadata,
+          confluencePageUrl: 'https://confluence.example.com/pages/654321',
+        },
+      };
+
+      const adf = mapper.mapToADF(docWithDetailedUrl);
+
+      // Find "Detailed Estimates" heading
+      const headings = adf.content.filter(
+        (node: any) => node.type === 'heading'
+      );
+      const detailedHeading = headings.find((node: any) =>
+        node.content?.[0]?.text?.includes('Detailed Estimates')
+      );
+
+      expect(detailedHeading).toBeDefined();
+      expect(detailedHeading?.attrs?.level).toBe(2); // H2 heading
+
+      // Find paragraph with link
+      const content = JSON.stringify(adf.content);
+      expect(content).toContain('https://confluence.example.com/pages/654321');
+      expect(content).toContain('View full technical estimates document');
+    });
+
+    it('should not include detailed estimates section when confluencePageUrl is missing', () => {
+      const docWithoutUrl: TechnicalEstimatesDocument = {
+        ...minimalDocument,
+        metadata: {
+          ...minimalDocument.metadata,
+          // No confluencePageUrl
+        },
+      };
+
+      const adf = mapper.mapToADF(docWithoutUrl);
+
+      const headings = adf.content.filter(
+        (node: any) => node.type === 'heading'
+      );
+      const detailedHeading = headings.find((node: any) =>
+        node.content?.[0]?.text?.includes('Detailed Estimates')
+      );
+
+      expect(detailedHeading).toBeUndefined();
+    });
+
+    it('should create proper link structure in ADF', () => {
+      const docWithDetailedUrl: TechnicalEstimatesDocument = {
+        ...minimalDocument,
+        metadata: {
+          ...minimalDocument.metadata,
+          confluencePageUrl: 'https://confluence.example.com/pages/999999',
+        },
+      };
+
+      const adf = mapper.mapToADF(docWithDetailedUrl);
+
+      // Find the paragraph after the Detailed Estimates heading
+      const headingIndex = adf.content.findIndex(
+        (node: any) =>
+          node.type === 'heading' &&
+          node.content?.[0]?.text?.includes('Detailed Estimates')
+      );
+
+      expect(headingIndex).toBeGreaterThan(-1);
+
+      // The paragraph with the link should be right after the heading
+      const linkParagraph = adf.content[headingIndex + 1];
+      expect(linkParagraph?.type).toBe('paragraph');
+
+      // Check for link node structure
+      const linkNode = linkParagraph?.content?.find(
+        (node: any) => node.type === 'text' && node.marks
+      );
+      expect(linkNode).toBeDefined();
+
+      // Verify link mark with correct URL
+      const linkMark = linkNode?.marks?.find(
+        (mark: any) => mark.type === 'link'
+      );
+      expect(linkMark).toBeDefined();
+      expect(linkMark?.attrs?.href).toBe(
+        'https://confluence.example.com/pages/999999'
+      );
+    });
+  });
+
+  /**
    * Edge cases and validation
    */
   describe('Edge cases', () => {

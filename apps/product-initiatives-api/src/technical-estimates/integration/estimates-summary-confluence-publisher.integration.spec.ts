@@ -340,5 +340,84 @@ describe('Technical Estimates Summary Confluence Publisher Integration', () => {
       const adfText = JSON.stringify(adf.content);
       expect(adfText).toContain('8 quarter');
     });
+
+    /**
+     * T022 [US2]: Test navigation link to detailed estimates
+     */
+    it('should include navigation link to detailed estimates when URL provided', async () => {
+      const docWithDetailedUrl = {
+        ...testDocument,
+        metadata: {
+          ...testDocument.metadata,
+          confluencePageUrl: 'https://confluence.example.com/pages/111222',
+        },
+      };
+
+      mockService.findOne.mockResolvedValue(docWithDetailedUrl);
+
+      const result = await controller.publishSummary(
+        '550e8400-e29b-41d4-a716-446655440000'
+      );
+
+      // Verify detailedEstimatesUrl is returned in response
+      expect(result.detailedEstimatesUrl).toBe(
+        'https://confluence.example.com/pages/111222'
+      );
+
+      const adfContent = mockConfluenceService.updatePage.mock.calls[0][1];
+      const adf = JSON.parse(adfContent);
+
+      // Find Detailed Estimates heading
+      const headings = adf.content.filter(
+        (node: any) => node.type === 'heading'
+      );
+      const detailedHeading = headings.find((node: any) =>
+        node.content?.[0]?.text?.includes('Detailed Estimates')
+      );
+
+      expect(detailedHeading).toBeDefined();
+
+      // Verify link is present in content
+      const contentText = JSON.stringify(adf.content);
+      expect(contentText).toContain(
+        'https://confluence.example.com/pages/111222'
+      );
+      expect(contentText).toContain('View full technical estimates document');
+    });
+
+    /**
+     * T022 [US2]: Test no navigation link when URL not provided
+     */
+    it('should not include navigation link when detailed page URL missing', async () => {
+      const docWithoutDetailedUrl = {
+        ...testDocument,
+        metadata: {
+          ...testDocument.metadata,
+          confluencePageUrl: undefined,
+        },
+      };
+
+      mockService.findOne.mockResolvedValue(docWithoutDetailedUrl);
+
+      const result = await controller.publishSummary(
+        '550e8400-e29b-41d4-a716-446655440000'
+      );
+
+      // Verify detailedEstimatesUrl is null when not provided
+      expect(result.detailedEstimatesUrl).toBeNull();
+
+      const adfContent = mockConfluenceService.updatePage.mock.calls[0][1];
+      const adf = JSON.parse(adfContent);
+
+      // Detailed Estimates heading should NOT be present
+      const headings = adf.content.filter(
+        (node: any) => node.type === 'heading'
+      );
+      const detailedHeading = headings.find((node: any) =>
+        node.content?.[0]?.text?.includes('Detailed Estimates')
+      );
+
+      expect(detailedHeading).toBeUndefined();
+    });
   });
 });

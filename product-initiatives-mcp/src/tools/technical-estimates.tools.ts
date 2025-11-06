@@ -183,6 +183,12 @@ export async function handleTechnicalEstimatesToolCall(
         logger.info(`Published technical estimates summary: ${id}`);
 
         const result = publishResponse.data;
+
+        // Build navigation section if detailed estimates URL is available
+        const navigationSection = result.detailedEstimatesUrl
+          ? `\n🔗 Detailed Estimates: ${result.detailedEstimatesUrl}\n`
+          : '';
+
         return {
           content: [
             {
@@ -190,8 +196,7 @@ export async function handleTechnicalEstimatesToolCall(
               text: `Successfully published technical estimates summary to Confluence!
 
 ✅ Status: ${result.success ? 'Published' : 'Failed'}
-🔗 Page URL: ${result.pageUrl || 'N/A'}
-
+🔗 Summary Page: ${result.pageUrl || 'N/A'}${navigationSection}
 📊 Summary Statistics:
    • Total Categories: ${result.summary?.componentCount || 0}
    • Non-Zero Categories: ${result.summary?.categories || 0}
@@ -202,7 +207,11 @@ The summary page displays:
    - Aggregated estimates by category with intelligent rounding
    - Both precise and rounded totals for transparency
    - Rounding rule descriptions for each category
-   - Grand total with applied rounding methodology
+   - Grand total with applied rounding methodology${
+     result.detailedEstimatesUrl
+       ? '\n   - Navigation link to detailed technical estimates'
+       : ''
+   }
 
 Full Response:
 ${JSON.stringify(result, null, 2)}`,
