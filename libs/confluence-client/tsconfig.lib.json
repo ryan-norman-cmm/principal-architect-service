@@ -5,7 +5,7 @@
     "declaration": true,
     "types": ["node"],
     "skipLibCheck": true,
-    "composite": false,
+    "composite": true,
     "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
