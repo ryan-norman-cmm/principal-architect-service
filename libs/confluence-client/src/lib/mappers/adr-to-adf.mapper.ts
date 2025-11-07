@@ -447,8 +447,7 @@ export class ADRToADFMapper {
 
   /**
    * Render diagrams for an ADR option
-   * Implements layout strategy: 2-column for pairs, full-width for odd diagrams
-   * Uses Miro embed rendering when miroLink is present
+   * All diagrams are rendered sequentially, each in its own expand component
    */
   private renderDiagrams(option: ADROption, builder: ADFBuilder): void {
     if (!option.diagrams || option.diagrams.length === 0) {
@@ -457,120 +456,83 @@ export class ADRToADFMapper {
 
     const { diagrams } = option;
 
-    // Process diagrams in pairs for 2-column layout
-    for (let i = 0; i < diagrams.length; i += 2) {
-      const diagram1 = diagrams[i];
-      const diagram2 = diagrams[i + 1];
+    // Render each diagram sequentially, one after another
+    for (const diagram of diagrams) {
+      this.renderDiagramInExpand(diagram, builder);
+    }
+  }
 
-      if (diagram2) {
-        // Render pair in 2-column layout
-        builder.layoutSection(section => {
-          // Left column - first diagram
-          section.column(col => {
-            this.renderDiagramWithMiroEmbed(diagram1, col);
-          }, 50);
+  /**
+   * Render a diagram in an expand component
+   * Uses Miro embed if miroLink is present, otherwise renders Mermaid diagram
+   * All diagrams are always wrapped in expand components for consistent UX
+   */
+  private renderDiagramInExpand(
+    diagram: ADROptionDiagram,
+    builder: ADFBuilder
+  ): void {
+    const title = diagram.title || 'Diagram';
+    const { miroLink } = diagram;
 
-          // Right column - second diagram
-          section.column(col => {
-            this.renderDiagramWithMiroEmbed(diagram2, col);
-          }, 50);
+    // Create expand component for all diagrams (Miro or Mermaid)
+    builder.expand(title, expandBuilder => {
+      if (miroLink) {
+        // Render Miro embed
+        // CRITICAL: Miro embed via Confluence native macro (extension node)
+        // These exact values are required for Confluence to render the Miro board
+        expandBuilder.extension({
+          extensionKey: 'miro-macro-resizing', // MUST BE EXACT - activates Miro macro
+          extensionType: 'com.atlassian.confluence.macro.core', // MUST BE EXACT - core macro type
+          parameters: {
+            macroParams: {
+              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              accessLink: { value: miroLink! }, // Full Miro embed URL
+            },
+            macroMetadata: {
+              schemaVersion: { value: '1' },
+              placeholder: [
+                {
+                  // Icon shown before macro loads
+                  type: 'icon',
+                  data: {
+                    url: 'https://miro.com/embed/confluence-cloud-app/img/miro.png',
+                  },
+                },
+              ],
+              title: 'Miro', // Display name of macro
+              macroId: { value: crypto.randomUUID() }, // Unique ID per macro instance
+            },
+          },
+          layout: 'default', // Can be 'default', 'wide', or 'full-width'
+          localId: crypto.randomUUID(), // Unique ID per ADF node
+        });
+
+        // Styled description (if present) - gray italic
+        if (diagram.description) {
+          expandBuilder.paragraph(p => {
+            p.text(diagram.description, [
+              { type: 'em' },
+              { type: 'textColor', attrs: { color: '#97a0af' } },
+            ]);
+          });
+        }
+
+        // External Miro link
+        expandBuilder.paragraph(p => {
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          p.link('View in Miro →', miroLink!);
         });
       } else {
-        // Odd diagram - render at full width
-        this.renderDiagramWithMiroEmbed(diagram1, builder);
+        // Render Mermaid diagram (fallback)
+        // Paragraph: diagram description
+        if (diagram.description) {
+          expandBuilder.paragraph(diagram.description);
+        }
+
+        // Code block: Mermaid syntax
+        expandBuilder.codeBlock('mermaid', diagram.mermaidSyntax);
       }
-    }
-  }
-
-  /**
-   * Render a diagram with Miro embed in expand component, or fallback to standard Mermaid rendering
-   * Implements US1: View ADR Option with Visual Diagram
-   */
-  private renderDiagramWithMiroEmbed(
-    diagram: ADROptionDiagram,
-    builder: ADFBuilder
-  ): void {
-    // Fallback to standard Mermaid rendering if no Miro URL
-    if (!diagram.miroLink) {
-      this.renderSingleDiagram(diagram, builder);
-      return;
-    }
-
-    const title = diagram.title || 'Diagram';
-    const { miroLink } = diagram; // Already verified as non-null above
-
-    // Create expand component with Miro embed
-    builder.expand(title, expandBuilder => {
-      // CRITICAL: Miro embed via Confluence native macro (extension node)
-      // These exact values are required for Confluence to render the Miro board
-      expandBuilder.extension({
-        extensionKey: 'miro-macro-resizing', // MUST BE EXACT - activates Miro macro
-        extensionType: 'com.atlassian.confluence.macro.core', // MUST BE EXACT - core macro type
-        parameters: {
-          macroParams: {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            accessLink: { value: miroLink! }, // Full Miro embed URL (verified non-null above)
-          },
-          macroMetadata: {
-            schemaVersion: { value: '1' },
-            placeholder: [
-              {
-                // Icon shown before macro loads
-                type: 'icon',
-                data: {
-                  url: 'https://miro.com/embed/confluence-cloud-app/img/miro.png',
-                },
-              },
-            ],
-            title: 'Miro', // Display name of macro
-            macroId: { value: crypto.randomUUID() }, // Unique ID per macro instance
-          },
-        },
-        layout: 'default', // Can be 'default', 'wide', or 'full-width'
-        localId: crypto.randomUUID(), // Unique ID per ADF node
-      });
-
-      // Styled description (if present) - gray italic
-      if (diagram.description) {
-        expandBuilder.paragraph(p => {
-          p.text(diagram.description, [
-            { type: 'em' },
-            { type: 'textColor', attrs: { color: '#97a0af' } },
-          ]);
-        });
-      }
-
-      // External Miro link
-      expandBuilder.paragraph(p => {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        p.link('View in Miro →', miroLink!);
-      });
     });
-  }
-
-  /**
-   * Render a single diagram with title, description, Mermaid code, and optional Miro link
-   */
-  private renderSingleDiagram(
-    diagram: ADROptionDiagram,
-    builder: ADFBuilder
-  ): void {
-    // Heading: diagram title
-    builder.heading(4, diagram.title);
-
-    // Paragraph: diagram description
-    builder.paragraph(diagram.description);
-
-    // Code block: Mermaid syntax
-    builder.codeBlock('mermaid', diagram.mermaidSyntax);
-
-    // Optional Miro link
-    if (diagram.miroLink) {
-      const { miroLink } = diagram;
-      builder.paragraph(p => {
-        p.link('View in Miro →', miroLink);
-      });
-    }
   }
 
   /**

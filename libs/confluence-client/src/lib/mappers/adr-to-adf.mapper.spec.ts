@@ -504,8 +504,8 @@ describe('ADRToADFMapper', () => {
       });
     });
 
-    describe('T014: 2-column layout generation for diagram pairs', () => {
-      it('should render 2 diagrams in 2-column layout', () => {
+    describe('T014: Sequential diagram rendering', () => {
+      it('should render 2 diagrams sequentially in expand components', () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -525,15 +525,26 @@ describe('ADRToADFMapper', () => {
         const result = mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
-        // Should have layout section for 2-column
-        expect(resultString).toContain('"type":"layoutSection"');
-        expect(resultString).toContain('"type":"layoutColumn"');
+        // Should have expand components for diagrams
+        expect(resultString).toContain('"type":"expand"');
         // Should have both diagrams
         expect(resultString).toContain('Diagram 1');
         expect(resultString).toContain('Diagram 2');
+
+        // Verify expand nodes exist (not inside layoutSections for diagrams)
+        const expandNodes = [];
+        const findExpands = (nodes: any[]) => {
+          if (!nodes) return;
+          for (const node of nodes) {
+            if (node.type === 'expand') expandNodes.push(node);
+            if (node.content) findExpands(node.content);
+          }
+        };
+        findExpands(result.content);
+        expect(expandNodes.length).toBeGreaterThanOrEqual(2);
       });
 
-      it('should render 4 diagrams in 2 sections of 2-column layout', () => {
+      it('should render 4 diagrams sequentially in expand components', () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -565,18 +576,30 @@ describe('ADRToADFMapper', () => {
         const result = mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
-        // Should have multiple layout sections
-        expect(resultString).toContain('"type":"layoutSection"');
+        // Should have expand components for diagrams
+        expect(resultString).toContain('"type":"expand"');
         // Should have all 4 diagrams
         expect(resultString).toContain('Diagram 1');
         expect(resultString).toContain('Diagram 2');
         expect(resultString).toContain('Diagram 3');
         expect(resultString).toContain('Diagram 4');
+
+        // Verify expand nodes exist
+        const expandNodes = [];
+        const findExpands = (nodes: any[]) => {
+          if (!nodes) return;
+          for (const node of nodes) {
+            if (node.type === 'expand') expandNodes.push(node);
+            if (node.content) findExpands(node.content);
+          }
+        };
+        findExpands(result.content);
+        expect(expandNodes.length).toBeGreaterThanOrEqual(4);
       });
     });
 
-    describe('T015: Full-width rendering for odd diagrams', () => {
-      it('should render 3 diagrams: 2-column layout + full-width', () => {
+    describe('T015: Sequential rendering for all diagrams', () => {
+      it('should render 3 diagrams sequentially in expand components', () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -592,8 +615,8 @@ describe('ADRToADFMapper', () => {
             mermaidSyntax: 'graph TD\\n  C-->D',
           },
           {
-            title: 'Diagram 3 (Full Width)',
-            description: 'Third diagram at full width',
+            title: 'Diagram 3',
+            description: 'Third diagram',
             diagramType: 'sequence',
             mermaidSyntax: 'sequenceDiagram\\n  A->>B: Call',
           },
@@ -602,14 +625,24 @@ describe('ADRToADFMapper', () => {
         const result = mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
-        // Should have all 3 diagrams
+        // Should have all 3 diagrams in expand components
         expect(resultString).toContain('Diagram 1');
         expect(resultString).toContain('Diagram 2');
-        expect(resultString).toContain('Diagram 3 (Full Width)');
-        // Should have layout section for first 2
-        expect(resultString).toContain('"type":"layoutSection"');
-        // Third should be outside layout (full width)
-        expect(resultString).toContain('Third diagram at full width');
+        expect(resultString).toContain('Diagram 3');
+        expect(resultString).toContain('"type":"expand"');
+        expect(resultString).toContain('Third diagram');
+
+        // Verify expand nodes exist
+        const expandNodes = [];
+        const findExpands = (nodes: any[]) => {
+          if (!nodes) return;
+          for (const node of nodes) {
+            if (node.type === 'expand') expandNodes.push(node);
+            if (node.content) findExpands(node.content);
+          }
+        };
+        findExpands(result.content);
+        expect(expandNodes.length).toBeGreaterThanOrEqual(3);
       });
     });
   });
@@ -979,45 +1012,27 @@ describe('ADRToADFMapper', () => {
 
         const result = mapper.mapToADF(adr);
 
-        // Should NOT have expand node (Mermaid renders without expand)
+        // Should have expand node (all diagrams use expand now)
         const expandNode = findNodeByType(result.content, 'expand');
-        expect(expandNode).toBeUndefined();
+        expect(expandNode).toBeDefined();
+        expect(expandNode?.attrs?.title).toBe('Architecture Diagram');
 
-        // Should have h4 heading with diagram title
-        let foundHeading = false;
-        for (const node of result.content) {
-          if (
-            node.type === 'heading' &&
-            node.attrs?.level === 4 &&
-            node.content?.[0]?.text === 'Architecture Diagram'
-          ) {
-            foundHeading = true;
-            break;
-          }
-          // Also check inside layout sections
-          if (node.type === 'layoutSection' && node.content) {
-            for (const col of node.content) {
-              if (col.content) {
-                for (const colNode of col.content) {
-                  if (
-                    colNode.type === 'heading' &&
-                    colNode.attrs?.level === 4 &&
-                    colNode.content?.[0]?.text === 'Architecture Diagram'
-                  ) {
-                    foundHeading = true;
-                    break;
-                  }
-                }
-              }
-            }
-          }
-        }
-        expect(foundHeading).toBe(true);
+        // Should have Mermaid code block inside expand
+        const codeBlockNode = findNodeByType(expandNode?.content, 'codeBlock');
+        expect(codeBlockNode).toBeDefined();
+        expect(codeBlockNode?.attrs?.language).toBe('mermaid');
 
-        // Should have code block with Mermaid syntax
-        const codeBlock = findNodeByType(result.content, 'codeBlock');
-        expect(codeBlock).toBeDefined();
-        expect(codeBlock?.attrs?.language).toBe('mermaid');
+        // Should have description paragraph inside expand
+        const paragraphNode = expandNode?.content?.find(
+          (n: any) => n.type === 'paragraph'
+        );
+        expect(paragraphNode).toBeDefined();
+        const paragraphText = paragraphNode?.content?.[0]?.text;
+        expect(paragraphText).toBe('Shows system components');
+
+        // Should NOT have extension node (no Miro embed)
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        expect(extensionNode).toBeUndefined();
       });
 
       it('should use default title "Diagram" when diagram title is empty', () => {
