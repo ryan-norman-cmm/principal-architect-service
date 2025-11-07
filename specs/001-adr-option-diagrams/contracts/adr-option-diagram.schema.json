@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ADR Option Diagram Schema",
+  "description": "Schema for diagrams embedded within ADR options. Diagrams use Mermaid syntax with optional Miro links.",
+  "type": "object",
+  "required": ["title", "description", "diagramType", "mermaidSyntax"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "description": "Title of the diagram (3-200 characters). Rendered as h4 heading in Confluence."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000,
+      "description": "Description explaining the diagram's purpose and key insights (10-2000 characters). Rendered as paragraph in Confluence."
+    },
+    "diagramType": {
+      "type": "string",
+      "enum": [
+        "system_c4",
+        "container_c4",
+        "component_c4",
+        "sequence",
+        "workflow"
+      ],
+      "description": "Type of diagram for categorization and guidance. Choose the type that best represents your architectural view:\n- system_c4: High-level system context showing external dependencies\n- container_c4: Container/service level showing major components\n- component_c4: Component level showing internal structure\n- sequence: Interaction/flow diagrams showing temporal behavior\n- workflow: Process flow diagrams showing business/operational steps"
+    },
+    "mermaidSyntax": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50000,
+      "description": "Mermaid diagram syntax (1-50000 characters). Must be valid Mermaid code. Validation occurs at Confluence rendering time. Keep diagrams focused and under 15 nodes for readability. Examples:\n- graph TD for top-down flowcharts\n- sequenceDiagram for interaction flows\n- C4Context for C4 diagrams"
+    },
+    "miroLink": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 500,
+      "description": "Optional link to Miro board for additional context or editable version (max 500 characters). Ensure board is accessible to stakeholders. Rendered as clickable 'View in Miro →' link in Confluence."
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "title": "System Context - Authentication Flow",
+      "description": "High-level view of how the authentication service interacts with external identity providers and internal services. Shows the main actors and system boundaries.",
+      "diagramType": "system_c4",
+      "mermaidSyntax": "graph TD\n  A[User] -->|Login Request| B[Auth Service]\n  B -->|Verify| C[Identity Provider]\n  B -->|Create Session| D[Session Store]\n  D -->|Session Token| A",
+      "miroLink": "https://miro.com/app/board/abc123"
+    },
+    {
+      "title": "Token Validation Sequence",
+      "description": "Detailed sequence showing how JWT tokens are validated across service boundaries. Highlights security checkpoints and error handling.",
+      "diagramType": "sequence",
+      "mermaidSyntax": "sequenceDiagram\n  participant User\n  participant API\n  participant AuthService\n  User->>API: Request with JWT\n  API->>AuthService: Validate JWT\n  AuthService-->>API: Token Valid\n  API-->>User: Response"
+    }
+  ]
+}

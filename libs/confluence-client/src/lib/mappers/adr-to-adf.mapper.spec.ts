@@ -389,6 +389,33 @@ describe('ADRToADFMapper', () => {
       expect(validationResult.valid).toBe(true);
       expect(validationResult.errors).toHaveLength(0);
     });
+
+    it('T024: should generate valid ADF with diagrams that passes validation', () => {
+      const adr = createMinimalADR();
+      adr.options[0].diagrams = [
+        {
+          title: 'System Context',
+          description: 'High-level architecture diagram',
+          diagramType: 'system_c4',
+          mermaidSyntax: 'graph TD\\n  A[User]-->B[System]',
+        },
+        {
+          title: 'Container Diagram',
+          description: 'Service architecture with Miro link',
+          diagramType: 'container_c4',
+          mermaidSyntax: 'graph TD\\n  A-->B',
+          miroLink: 'https://miro.com/app/board/abc123',
+        },
+      ];
+
+      const result = mapper.mapToADF(adr);
+
+      const validator = new ADFValidator();
+      const validationResult = validator.validate(result);
+
+      expect(validationResult.valid).toBe(true);
+      expect(validationResult.errors).toHaveLength(0);
+    });
   });
 
   describe('Edge Cases', () => {
@@ -415,6 +442,175 @@ describe('ADRToADFMapper', () => {
       const resultString = JSON.stringify(result);
       expect(resultString).toContain('<special>');
       expect(resultString).toContain('backslashes');
+    });
+  });
+
+  describe('T013-T015: Diagram Rendering', () => {
+    describe('T013: ADRToADFMapper diagram rendering', () => {
+      it('should render a single diagram with full width', () => {
+        const adr = createMinimalADR();
+        adr.options[0].diagrams = [
+          {
+            title: 'System Context',
+            description: 'High-level architecture diagram',
+            diagramType: 'system_c4',
+            mermaidSyntax: 'graph TD\\n  A[User]-->B[System]',
+          },
+        ];
+
+        const result = mapper.mapToADF(adr);
+        const resultString = JSON.stringify(result);
+
+        // Should have diagram title as heading
+        expect(resultString).toContain('System Context');
+        // Should have description
+        expect(resultString).toContain('High-level architecture diagram');
+        // Should have code block with mermaid language
+        expect(resultString).toContain('"type":"codeBlock"');
+        expect(resultString).toContain('"language":"mermaid"');
+        // Should have mermaid syntax
+        expect(resultString).toContain('graph TD');
+      });
+
+      it('should render diagram with optional Miro link', () => {
+        const adr = createMinimalADR();
+        adr.options[0].diagrams = [
+          {
+            title: 'Container Diagram',
+            description: 'Service architecture',
+            diagramType: 'container_c4',
+            mermaidSyntax: 'graph TD\\n  A-->B',
+            miroLink: 'https://miro.com/app/board/abc123',
+          },
+        ];
+
+        const result = mapper.mapToADF(adr);
+        const resultString = JSON.stringify(result);
+
+        // Should have Miro link
+        expect(resultString).toContain('https://miro.com/app/board/abc123');
+        expect(resultString).toContain('View in Miro');
+      });
+
+      it('should handle option with no diagrams (backward compatibility)', () => {
+        const adr = createMinimalADR();
+        // No diagrams field - backward compatibility
+
+        const result = mapper.mapToADF(adr);
+
+        expect(result.version).toBe(1);
+        expect(result.type).toBe('doc');
+        // Should not throw error
+      });
+    });
+
+    describe('T014: 2-column layout generation for diagram pairs', () => {
+      it('should render 2 diagrams in 2-column layout', () => {
+        const adr = createMinimalADR();
+        adr.options[0].diagrams = [
+          {
+            title: 'Diagram 1',
+            description: 'First diagram description',
+            diagramType: 'system_c4',
+            mermaidSyntax: 'graph TD\\n  A1-->B1',
+          },
+          {
+            title: 'Diagram 2',
+            description: 'Second diagram description',
+            diagramType: 'container_c4',
+            mermaidSyntax: 'graph TD\\n  A2-->B2',
+          },
+        ];
+
+        const result = mapper.mapToADF(adr);
+        const resultString = JSON.stringify(result);
+
+        // Should have layout section for 2-column
+        expect(resultString).toContain('"type":"layoutSection"');
+        expect(resultString).toContain('"type":"layoutColumn"');
+        // Should have both diagrams
+        expect(resultString).toContain('Diagram 1');
+        expect(resultString).toContain('Diagram 2');
+      });
+
+      it('should render 4 diagrams in 2 sections of 2-column layout', () => {
+        const adr = createMinimalADR();
+        adr.options[0].diagrams = [
+          {
+            title: 'Diagram 1',
+            description: 'First',
+            diagramType: 'system_c4',
+            mermaidSyntax: 'graph TD\\n  A-->B',
+          },
+          {
+            title: 'Diagram 2',
+            description: 'Second',
+            diagramType: 'container_c4',
+            mermaidSyntax: 'graph TD\\n  C-->D',
+          },
+          {
+            title: 'Diagram 3',
+            description: 'Third',
+            diagramType: 'sequence',
+            mermaidSyntax: 'sequenceDiagram\\n  A->>B: Call',
+          },
+          {
+            title: 'Diagram 4',
+            description: 'Fourth',
+            diagramType: 'workflow',
+            mermaidSyntax: 'graph TD\\n  E-->F',
+          },
+        ];
+
+        const result = mapper.mapToADF(adr);
+        const resultString = JSON.stringify(result);
+
+        // Should have multiple layout sections
+        expect(resultString).toContain('"type":"layoutSection"');
+        // Should have all 4 diagrams
+        expect(resultString).toContain('Diagram 1');
+        expect(resultString).toContain('Diagram 2');
+        expect(resultString).toContain('Diagram 3');
+        expect(resultString).toContain('Diagram 4');
+      });
+    });
+
+    describe('T015: Full-width rendering for odd diagrams', () => {
+      it('should render 3 diagrams: 2-column layout + full-width', () => {
+        const adr = createMinimalADR();
+        adr.options[0].diagrams = [
+          {
+            title: 'Diagram 1',
+            description: 'First',
+            diagramType: 'system_c4',
+            mermaidSyntax: 'graph TD\\n  A-->B',
+          },
+          {
+            title: 'Diagram 2',
+            description: 'Second',
+            diagramType: 'container_c4',
+            mermaidSyntax: 'graph TD\\n  C-->D',
+          },
+          {
+            title: 'Diagram 3 (Full Width)',
+            description: 'Third diagram at full width',
+            diagramType: 'sequence',
+            mermaidSyntax: 'sequenceDiagram\\n  A->>B: Call',
+          },
+        ];
+
+        const result = mapper.mapToADF(adr);
+        const resultString = JSON.stringify(result);
+
+        // Should have all 3 diagrams
+        expect(resultString).toContain('Diagram 1');
+        expect(resultString).toContain('Diagram 2');
+        expect(resultString).toContain('Diagram 3 (Full Width)');
+        // Should have layout section for first 2
+        expect(resultString).toContain('"type":"layoutSection"');
+        // Third should be outside layout (full width)
+        expect(resultString).toContain('Third diagram at full width');
+      });
     });
   });
 });

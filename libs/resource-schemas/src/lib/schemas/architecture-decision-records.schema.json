@@ -91,8 +91,19 @@
       "minItems": 2,
       "items": {
         "type": "object",
-        "required": ["name", "overview", "keyBenefits", "keyRisks"],
+        "required": [
+          "optionIndex",
+          "name",
+          "overview",
+          "keyBenefits",
+          "keyRisks"
+        ],
         "properties": {
+          "optionIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Sequential index of the option (1-based)"
+          },
           "name": {
             "type": "string",
             "minLength": 3,
@@ -102,6 +113,126 @@
             "type": "string",
             "minLength": 20,
             "description": "Overview of this option (minimum 20 characters)"
+          },
+          "keyBenefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Key benefits of this option"
+          },
+          "diagrams": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "description",
+                "diagramType",
+                "mermaidSyntax"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "description": "Title of the diagram (3-200 characters). Rendered as h4 heading in Confluence.",
+                  "examples": [
+                    "System Context Diagram",
+                    "Authentication Flow",
+                    "Database Schema - Event Sourcing",
+                    "Service Communication Pattern"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 2000,
+                  "description": "Description explaining the diagram's purpose and key insights (10-2000 characters). Rendered as paragraph in Confluence. Focus on WHY this diagram matters and what architectural decisions it illuminates.",
+                  "examples": [
+                    "Shows how the authentication service integrates with the API gateway using OAuth 2.0. Note the token validation happens at the gateway level to reduce latency.",
+                    "Illustrates the event sourcing pattern with separate read and write models. Events are stored in the event store and projected into read-optimized views.",
+                    "Demonstrates the request flow through the system, highlighting the circuit breaker pattern between services to prevent cascading failures."
+                  ]
+                },
+                "diagramType": {
+                  "type": "string",
+                  "enum": [
+                    "system_c4",
+                    "container_c4",
+                    "component_c4",
+                    "sequence",
+                    "workflow"
+                  ],
+                  "description": "Type of diagram for categorization and guidance. Choose based on abstraction level: system_c4 (highest - system boundaries, external actors), container_c4 (services/databases/deployment units), component_c4 (internal structure/modules), sequence (API flows/interactions), workflow (business processes/decision trees)",
+                  "examples": ["system_c4", "container_c4", "sequence"]
+                },
+                "mermaidSyntax": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50000,
+                  "description": "Mermaid diagram syntax (1-50000 characters). Must be valid Mermaid code. Validation occurs at Confluence rendering time. BEST PRACTICE: Keep diagrams focused (10-15 nodes max) for readability. Test syntax at https://mermaid.live/ before submitting.",
+                  "examples": [
+                    "graph TD\n  User[Customer] -->|HTTPS| API[API Gateway]\n  API --> Auth[Auth Service]\n  API --> Data[Data Service]\n  Data --> DB[(PostgreSQL)]",
+                    "sequenceDiagram\n  Client->>API: POST /auth/login\n  API->>Database: Validate credentials\n  Database-->>API: User data\n  API-->>Client: JWT token",
+                    "graph LR\n  Start[User Request] --> Validate{Valid?}\n  Validate -->|Yes| Process[Process Data]\n  Validate -->|No| Error[Return Error]\n  Process --> Success[Return Success]"
+                  ]
+                },
+                "miroLink": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 500,
+                  "description": "Optional link to Miro board for additional context or editable version (max 500 characters). Use for: collaborative editing, detailed exploration, evolving diagrams. Ensure board is accessible to stakeholders. Rendered as clickable 'View in Miro →' link in Confluence.",
+                  "examples": [
+                    "https://miro.com/app/board/o9J_system-architecture-v2",
+                    "https://miro.com/app/board/uXjVPqRS-mY=/widget/123456789"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "examples": [
+                {
+                  "title": "System Context",
+                  "description": "High-level view showing how our system integrates with external services and user types",
+                  "diagramType": "system_c4",
+                  "mermaidSyntax": "graph TD\n  User[End User] --> System[Our Platform]\n  Admin[Administrator] --> System\n  System --> Auth[Auth0]\n  System --> Payment[Stripe]\n  System --> DB[(PostgreSQL)]"
+                },
+                {
+                  "title": "Authentication Flow",
+                  "description": "Shows the OAuth 2.0 token exchange and validation sequence",
+                  "diagramType": "sequence",
+                  "mermaidSyntax": "sequenceDiagram\n  User->>Client: Login\n  Client->>API: POST /auth/login\n  API->>Auth0: Validate credentials\n  Auth0-->>API: Access token\n  API-->>Client: JWT\n  Client->>API: GET /protected\n  API->>API: Validate JWT\n  API-->>Client: Protected data",
+                  "miroLink": "https://miro.com/app/board/o9J_auth-flow-detailed"
+                }
+              ]
+            },
+            "description": "Optional array of diagrams (0-4) to visualize this option. GUIDELINES FOR HIGH-VALUE DIAGRAMS: (1) Show architectural decisions, not implementation details, (2) Complement text, don't duplicate it, (3) Focus on what's unique or complex about this option, (4) Use appropriate abstraction level for your audience, (5) Keep diagrams simple (10-15 nodes max), (6) Include Miro links for collaborative refinement. COMMON PITFALLS: Avoid diagrams that are too detailed, show obvious information, or duplicate what's already clear in the text.",
+            "examples": [
+              [
+                {
+                  "title": "System Architecture",
+                  "description": "Microservices architecture with event-driven communication",
+                  "diagramType": "container_c4",
+                  "mermaidSyntax": "graph TD\n  API[API Gateway] --> Auth[Auth Service]\n  API --> Orders[Order Service]\n  API --> Inventory[Inventory Service]\n  Orders --> Queue[Message Queue]\n  Inventory --> Queue"
+                }
+              ],
+              [
+                {
+                  "title": "System Context",
+                  "description": "External integrations and system boundaries",
+                  "diagramType": "system_c4",
+                  "mermaidSyntax": "graph TD\n  Users --> System\n  System --> Auth0\n  System --> Stripe"
+                },
+                {
+                  "title": "Request Flow",
+                  "description": "API request processing with circuit breaker pattern",
+                  "diagramType": "sequence",
+                  "mermaidSyntax": "sequenceDiagram\n  Client->>Gateway: Request\n  Gateway->>Service: Forward\n  Service-->>Gateway: Response\n  Gateway-->>Client: Response"
+                }
+              ]
+            ]
           },
           "keyBenefits": {
             "type": "array",
@@ -125,7 +256,47 @@
     },
     "evaluationCriteria": {
       "type": "object",
-      "description": "Criteria used to evaluate options"
+      "description": "Criteria used to evaluate options. Each criteria has assessments keyed by option index (e.g., '1', '2', '3')",
+      "patternProperties": {
+        "^[A-Za-z]": {
+          "type": "object",
+          "required": ["weight", "options"],
+          "properties": {
+            "weight": {
+              "type": "string",
+              "enum": ["High", "Medium", "Low"],
+              "description": "Importance weight of this criterion"
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional description of the criterion"
+            },
+            "options": {
+              "type": "object",
+              "description": "Assessments for each option, keyed by option index (e.g., '1', '2', '3')",
+              "patternProperties": {
+                "^[0-9]+$": {
+                  "type": "object",
+                  "required": ["rating", "assessment"],
+                  "properties": {
+                    "rating": {
+                      "type": "string",
+                      "enum": ["good", "okay", "bad", "evaluate"],
+                      "description": "Rating for this option on this criterion"
+                    },
+                    "assessment": {
+                      "type": "string",
+                      "description": "Assessment text for this option on this criterion"
+                    }
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "decisionOutcome": {
       "type": "object",

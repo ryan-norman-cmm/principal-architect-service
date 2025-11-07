@@ -160,6 +160,7 @@ export type CodeBlockLanguage =
   | 'less'
   | 'lua'
   | 'markdown'
+  | 'mermaid'
   | 'objectivec'
   | 'perl'
   | 'php'

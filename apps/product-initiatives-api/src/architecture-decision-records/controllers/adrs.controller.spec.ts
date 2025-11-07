@@ -87,6 +87,64 @@ describe('ADRsController', () => {
       expect(result).toEqual(mockADR);
       expect(service.create).toHaveBeenCalledWith(createDto);
     });
+
+    it('T016: should create an ADR with diagrams', async () => {
+      const createDto: CreateADRDto = {
+        title: 'ADR with Diagrams',
+        status: ADRStatus.DRAFT,
+        overview: mockADR.overview,
+        problemStatement: mockADR.problemStatement,
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview with diagrams for better understanding',
+            diagrams: [
+              {
+                title: 'System Context',
+                description: 'High-level architecture diagram',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A[User]-->B[System]',
+              },
+              {
+                title: 'Container Diagram',
+                description: 'Service architecture',
+                diagramType: 'container_c4',
+                mermaidSyntax: 'graph TD\n  A-->B',
+                miroLink: 'https://miro.com/app/board/abc123',
+              },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Alternative approach',
+            keyBenefits: ['Benefit 2'],
+            keyRisks: ['Risk 2'],
+          },
+        ],
+        tags: ['test', 'diagrams'],
+      };
+
+      const mockADRWithDiagrams = {
+        ...mockADR,
+        options: createDto.options,
+      };
+
+      (service.create as any).mockResolvedValue(mockADRWithDiagrams);
+
+      const result = await controller.create(createDto);
+
+      expect(result).toEqual(mockADRWithDiagrams);
+      expect(service.create).toHaveBeenCalledWith(createDto);
+      expect(result.options[0].diagrams).toHaveLength(2);
+      expect(result.options[0].diagrams![0].title).toBe('System Context');
+      expect(result.options[0].diagrams![1].miroLink).toBe(
+        'https://miro.com/app/board/abc123'
+      );
+    });
   });
 
   describe('findAll', () => {

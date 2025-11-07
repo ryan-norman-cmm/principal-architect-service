@@ -89,8 +89,19 @@ export const minimalADRCreateSchema = {
       minItems: 2,
       items: {
         type: 'object',
-        required: ['name', 'overview', 'keyBenefits', 'keyRisks'],
+        required: [
+          'optionIndex',
+          'name',
+          'overview',
+          'keyBenefits',
+          'keyRisks',
+        ],
         properties: {
+          optionIndex: {
+            type: 'integer',
+            minimum: 1,
+            description: 'Sequential index of the option (1-based)',
+          },
           name: {
             type: 'string',
             minLength: 3,
@@ -173,16 +184,16 @@ export const minimalADRCreateSchema = {
           technicalRisk: 'medium_weight',
         },
         {
-          // New format example
+          // New format example using option indices
           performance: {
             weight: 'High',
             description: 'System performance and latency requirements',
             options: {
-              Microservices: {
+              1: {
                 assessment: 'Excellent - handles 10k req/s with auto-scaling',
                 rating: 'good',
               },
-              'Modular Monolith': {
+              2: {
                 assessment: 'Good - handles 5k req/s but limited scaling',
                 rating: 'okay',
               },
@@ -191,11 +202,11 @@ export const minimalADRCreateSchema = {
           cost: {
             weight: 'Medium',
             options: {
-              Microservices: {
+              1: {
                 assessment: 'High - $100k initial, $10k/month operational',
                 rating: 'bad',
               },
-              'Modular Monolith': {
+              2: {
                 assessment: 'Low - $50k initial, $5k/month operational',
                 rating: 'good',
               },

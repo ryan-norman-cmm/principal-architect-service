@@ -8,6 +8,8 @@
 import {
   ADRStatus,
   CriteriaRating,
+  type ADROptionDiagram,
+  type ADROption,
   type ADRTemplateContext,
   type EvaluationCriteria,
 } from '@product-initiatives-api/architecture-decision-records-models';
@@ -277,19 +279,21 @@ export class ADRToADFMapper {
           });
         }
 
-        // Decision at the bottom row
-        if (adr.decisionOutcome?.selectedOption) {
-          const { selectedOption } = adr.decisionOutcome;
-          t.row(r => {
-            r.header('Decision', { colwidth: [50] });
+        // Decision at the bottom row (always show, even if empty)
+        t.row(r => {
+          r.header('Decision', { colwidth: [50] });
+          const selectedOption = adr.decisionOutcome?.selectedOption;
+          if (selectedOption) {
             r.cell(
               p => {
                 p.bold(selectedOption);
               },
               { colwidth: [0] }
             );
-          });
-        }
+          } else {
+            r.cell('', { colwidth: [0] });
+          }
+        });
       },
       { width: 760 }
     );
@@ -442,6 +446,67 @@ export class ADRToADFMapper {
   }
 
   /**
+   * Render diagrams for an ADR option
+   * Implements layout strategy: 2-column for pairs, full-width for odd diagrams
+   */
+  private renderDiagrams(option: ADROption, builder: ADFBuilder): void {
+    if (!option.diagrams || option.diagrams.length === 0) {
+      return;
+    }
+
+    const { diagrams } = option;
+
+    // Process diagrams in pairs for 2-column layout
+    for (let i = 0; i < diagrams.length; i += 2) {
+      const diagram1 = diagrams[i];
+      const diagram2 = diagrams[i + 1];
+
+      if (diagram2) {
+        // Render pair in 2-column layout
+        builder.layoutSection(section => {
+          // Left column - first diagram
+          section.column(col => {
+            this.renderSingleDiagram(diagram1, col);
+          }, 50);
+
+          // Right column - second diagram
+          section.column(col => {
+            this.renderSingleDiagram(diagram2, col);
+          }, 50);
+        });
+      } else {
+        // Odd diagram - render at full width
+        this.renderSingleDiagram(diagram1, builder);
+      }
+    }
+  }
+
+  /**
+   * Render a single diagram with title, description, Mermaid code, and optional Miro link
+   */
+  private renderSingleDiagram(
+    diagram: ADROptionDiagram,
+    builder: ADFBuilder
+  ): void {
+    // Heading: diagram title
+    builder.heading(4, diagram.title);
+
+    // Paragraph: diagram description
+    builder.paragraph(diagram.description);
+
+    // Code block: Mermaid syntax
+    builder.codeBlock('mermaid', diagram.mermaidSyntax);
+
+    // Optional Miro link
+    if (diagram.miroLink) {
+      const { miroLink } = diagram;
+      builder.paragraph(p => {
+        p.link('View in Miro →', miroLink);
+      });
+    }
+  }
+
+  /**
    * Add Options Considered section (matches Wiki Markup structure)
    */
   private buildOptionsSection(
@@ -450,7 +515,7 @@ export class ADRToADFMapper {
   ): void {
     builder.heading(2, 'Options Considered');
 
-    adr.options.forEach(option => {
+    adr.options.forEach((option, index) => {
       // Remove "Option N:" prefix if present
       const optionName = this.removeOptionPrefix(option.name);
       builder.heading(3, optionName);
@@ -458,6 +523,9 @@ export class ADRToADFMapper {
       if (option.overview) {
         builder.paragraph(option.overview);
       }
+
+      // Render diagrams if present
+      this.renderDiagrams(option, builder);
 
       // Two-column layout: Benefits (left, 50%) | Risks (right, 50%)
       builder.layoutSection(section => {
@@ -489,6 +557,11 @@ export class ADRToADFMapper {
           }
         }, 50);
       });
+
+      // Add horizontal rule between options (but not after the last one)
+      if (index < adr.options.length - 1) {
+        builder.rule();
+      }
     });
 
     builder.rule(); // Horizontal separator after Options
@@ -523,14 +596,21 @@ export class ADRToADFMapper {
       return;
     }
 
-    const optionNames = Object.keys(firstCriteria.options);
+    // Use option order from adr.options to maintain consistency
+    // Store the display name and option index for lookup
+    const optionMappings = adr.options.map(option => ({
+      displayName: this.removeOptionPrefix(option.name),
+      optionIndex: option.optionIndex,
+    }));
 
     builder.table(t => {
-      // Header row: Criteria | Option 1 | Option 2 | ...
+      // Header row: Criteria | Weight | Option 1 | Option 2 | ...
       t.row(r => {
         r.header('Criteria', { background: '#deebff' });
         r.header('Weight', { background: '#deebff' });
-        optionNames.forEach(name => r.header(name, { background: '#deebff' }));
+        optionMappings.forEach(mapping =>
+          r.header(mapping.displayName, { background: '#deebff' })
+        );
       });
 
       // Criteria rows
@@ -544,8 +624,10 @@ export class ADRToADFMapper {
         t.row(r => {
           r.header(criteriaName, { background: '#deebff' });
           r.cell(ec.weight);
-          optionNames.forEach(optionName => {
-            const assessment = ec.options[optionName];
+          optionMappings.forEach(mapping => {
+            // Look up assessment using option index
+            const assessment = ec.options[mapping.optionIndex];
+
             if (assessment) {
               r.cell(
                 `${this.getRatingIndicator(assessment.rating)} ${

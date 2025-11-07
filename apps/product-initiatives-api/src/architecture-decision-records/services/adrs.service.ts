@@ -363,6 +363,179 @@ export class ADRsService {
           `Option ${index + 1}: at least one key risk is required`
         );
       }
+
+      // T023: Validate diagrams if present (max 4)
+      // T060-T061: Enhanced validation with security and edge case handling
+      if (option.diagrams) {
+        if (!Array.isArray(option.diagrams)) {
+          throw new BadRequestException(
+            `Option ${index + 1}: diagrams must be an array`
+          );
+        }
+        if (option.diagrams.length > 4) {
+          throw new BadRequestException(
+            `Option ${index + 1}: maximum of 4 diagrams allowed (found ${
+              option.diagrams.length
+            }). ` +
+              `GUIDELINE: Use diagrams to show high-value insights, not every detail. Consider consolidating similar diagrams.`
+          );
+        }
+
+        // Validate each diagram has required fields
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        option.diagrams.forEach((diagram: any, diagramIndex: number) => {
+          const diagramLabel = `Option ${index + 1}, Diagram ${
+            diagramIndex + 1
+          }`;
+
+          // Title validation
+          if (!diagram.title) {
+            throw new BadRequestException(
+              `${diagramLabel}: title is required. Provide a concise, descriptive title (3-200 characters).`
+            );
+          }
+          if (typeof diagram.title !== 'string') {
+            throw new BadRequestException(
+              `${diagramLabel}: title must be a string (received ${typeof diagram.title})`
+            );
+          }
+          if (diagram.title.length < 3) {
+            throw new BadRequestException(
+              `${diagramLabel}: title too short (${diagram.title.length} characters). Minimum 3 characters required. Example: "System Context Diagram"`
+            );
+          }
+          if (diagram.title.length > 200) {
+            throw new BadRequestException(
+              `${diagramLabel}: title too long (${diagram.title.length} characters). Maximum 200 characters. Keep it concise.`
+            );
+          }
+
+          // Description validation
+          if (!diagram.description) {
+            throw new BadRequestException(
+              `${diagramLabel}: description is required. Explain what the diagram shows and why it matters (10-2000 characters).`
+            );
+          }
+          if (typeof diagram.description !== 'string') {
+            throw new BadRequestException(
+              `${diagramLabel}: description must be a string (received ${typeof diagram.description})`
+            );
+          }
+          if (diagram.description.length < 10) {
+            throw new BadRequestException(
+              `${diagramLabel}: description too short (${diagram.description.length} characters). Minimum 10 characters. Explain the diagram's purpose and key insights.`
+            );
+          }
+          if (diagram.description.length > 2000) {
+            throw new BadRequestException(
+              `${diagramLabel}: description too long (${diagram.description.length} characters). Maximum 2000 characters. Be concise.`
+            );
+          }
+
+          // Diagram type validation
+          if (!diagram.diagramType) {
+            throw new BadRequestException(
+              `${diagramLabel}: diagramType is required. Choose from: system_c4, container_c4, component_c4, sequence, workflow`
+            );
+          }
+          const validDiagramTypes = [
+            'system_c4',
+            'container_c4',
+            'component_c4',
+            'sequence',
+            'workflow',
+          ];
+          if (!validDiagramTypes.includes(diagram.diagramType)) {
+            throw new BadRequestException(
+              `${diagramLabel}: invalid diagramType "${
+                diagram.diagramType
+              }". Must be one of: ${validDiagramTypes.join(', ')}. ` +
+                `Choose based on abstraction level: system_c4 (highest), container_c4 (services), component_c4 (internals), sequence (flows), workflow (processes).`
+            );
+          }
+
+          // Mermaid syntax validation
+          if (!diagram.mermaidSyntax) {
+            throw new BadRequestException(
+              `${diagramLabel}: mermaidSyntax is required. Provide valid Mermaid diagram code. Test at https://mermaid.live/`
+            );
+          }
+          if (typeof diagram.mermaidSyntax !== 'string') {
+            throw new BadRequestException(
+              `${diagramLabel}: mermaidSyntax must be a string (received ${typeof diagram.mermaidSyntax})`
+            );
+          }
+          if (diagram.mermaidSyntax.length === 0) {
+            throw new BadRequestException(
+              `${diagramLabel}: mermaidSyntax cannot be empty. Provide valid Mermaid code.`
+            );
+          }
+          if (diagram.mermaidSyntax.length > 50000) {
+            throw new BadRequestException(
+              `${diagramLabel}: mermaidSyntax too large (${diagram.mermaidSyntax.length} characters). Maximum 50000 characters. ` +
+                `Consider simplifying the diagram or splitting into multiple diagrams. Keep diagrams focused (10-15 nodes recommended).`
+            );
+          }
+
+          // T060: Security validation - basic injection prevention
+          // Note: Mermaid rendering happens in Confluence with proper sandboxing
+          // We validate for common injection patterns but rely on Confluence security
+          const dangerousPatterns = [
+            /<script/i,
+            /javascript:/i,
+            /onerror=/i,
+            /onclick=/i,
+            /<iframe/i,
+          ];
+          for (const pattern of dangerousPatterns) {
+            if (pattern.test(diagram.mermaidSyntax)) {
+              throw new BadRequestException(
+                `${diagramLabel}: mermaidSyntax contains potentially unsafe content. ` +
+                  `Mermaid diagrams should contain only diagram syntax, not HTML or JavaScript. ` +
+                  `Detected pattern: ${pattern.source}`
+              );
+            }
+          }
+
+          // Miro link validation (optional field)
+          if (diagram.miroLink !== undefined && diagram.miroLink !== null) {
+            if (typeof diagram.miroLink !== 'string') {
+              throw new BadRequestException(
+                `${diagramLabel}: miroLink must be a string (received ${typeof diagram.miroLink})`
+              );
+            }
+            if (diagram.miroLink.length > 500) {
+              throw new BadRequestException(
+                `${diagramLabel}: miroLink too long (${diagram.miroLink.length} characters). Maximum 500 characters.`
+              );
+            }
+            if (diagram.miroLink.length > 0) {
+              try {
+                const url = new URL(diagram.miroLink);
+                // Validate it's HTTPS for security
+                if (url.protocol !== 'https:') {
+                  throw new BadRequestException(
+                    `${diagramLabel}: miroLink must use HTTPS protocol (found ${url.protocol}). ` +
+                      `Example: https://miro.com/app/board/o9J_system-architecture`
+                  );
+                }
+                // Recommend Miro domain but don't enforce (allow flexibility)
+                if (!url.hostname.includes('miro.com')) {
+                  // Just a warning in the error message, but we'll allow it
+                  // Users might use other collaboration tools
+                }
+              } catch (error) {
+                throw new BadRequestException(
+                  `${diagramLabel}: miroLink is not a valid URL. Must be a complete URL starting with https://. ` +
+                    `Example: https://miro.com/app/board/o9J_system-architecture. Error: ${
+                      error instanceof Error ? error.message : 'Invalid URL'
+                    }`
+                );
+              }
+            }
+          }
+        });
+      }
     });
   }
 

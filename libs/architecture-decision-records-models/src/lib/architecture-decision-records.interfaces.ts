@@ -37,11 +37,146 @@ export interface ADRProblemStatement {
   };
 }
 
+/**
+ * ADR Option Diagram Interface
+ *
+ * Represents a single diagram that visualizes an architectural option.
+ * Each option can have 0-4 diagrams to communicate architecture decisions effectively.
+ *
+ * @remarks
+ * **Best Practices**:
+ * - Use diagrams to show **high-value insights** that complement the text
+ * - Avoid duplicating information already clearly stated in the overview
+ * - Choose diagram types that match the level of detail needed
+ * - Keep diagrams focused (max 10-15 nodes for readability)
+ * - Use Miro links for collaborative editing and detailed exploration
+ *
+ * **When to Use Each Diagram Type**:
+ * - `system_c4`: High-level system context, external actors, system boundaries
+ * - `container_c4`: Services, databases, containers, deployment units
+ * - `component_c4`: Internal component structure, modules, class organization
+ * - `sequence`: Request/response flows, API interactions, process sequences
+ * - `workflow`: Business process flows, decision trees, state machines
+ *
+ * **Rendering in Confluence**:
+ * - Diagrams are rendered in pairs with 2-column layout (50% width each)
+ * - Odd diagrams render at full width
+ * - Each diagram shows: title (h4), description (paragraph), Mermaid code block, optional Miro link
+ *
+ * @example
+ * ```typescript
+ * const systemDiagram: ADROptionDiagram = {
+ *   title: 'System Context',
+ *   description: 'Shows how our system interacts with external services and users',
+ *   diagramType: 'system_c4',
+ *   mermaidSyntax: 'graph TD\n  User[Customer]-->System[Our API]\n  System-->DB[PostgreSQL]',
+ *   miroLink: 'https://miro.com/app/board/o9J_system-context'
+ * };
+ * ```
+ *
+ * @see {@link https://mermaid.js.org/ Mermaid Documentation}
+ * @see {@link https://c4model.com/ C4 Model Documentation}
+ */
+export interface ADROptionDiagram {
+  /**
+   * Title of the diagram (3-200 characters)
+   *
+   * Rendered as an h4 heading in Confluence above the diagram.
+   * Should be concise and descriptive.
+   *
+   * @example "System Context Diagram"
+   * @example "User Authentication Flow"
+   * @example "Database Schema - Event Sourcing"
+   */
+  readonly title: string;
+
+  /**
+   * Description explaining the diagram's purpose and key insights (10-2000 characters)
+   *
+   * Rendered as a paragraph in Confluence below the title.
+   * Use this to:
+   * - Explain what the diagram shows
+   * - Highlight key architectural decisions visible in the diagram
+   * - Call out important relationships or patterns
+   * - Provide context not obvious from the diagram alone
+   *
+   * @example "Shows how the authentication service integrates with the API gateway using OAuth 2.0.
+   * Note the token validation happens at the gateway level to reduce latency."
+   */
+  readonly description: string;
+
+  /**
+   * Type of diagram for categorization and rendering guidance
+   *
+   * Helps readers understand the level of abstraction and guides diagram creation.
+   *
+   * - `system_c4`: Highest level - system boundaries, external actors, context
+   * - `container_c4`: Containers/services level - deployment units, databases
+   * - `component_c4`: Component level - internal structure, modules, classes
+   * - `sequence`: Interaction flows - API calls, message sequences, protocols
+   * - `workflow`: Process flows - business logic, decision trees, state machines
+   *
+   * @example "system_c4" for showing how the system fits in the broader landscape
+   * @example "sequence" for showing API request/response flows
+   */
+  readonly diagramType:
+    | 'system_c4'
+    | 'container_c4'
+    | 'component_c4'
+    | 'sequence'
+    | 'workflow';
+
+  /**
+   * Mermaid diagram syntax (1-50000 characters)
+   *
+   * Valid Mermaid code that will be rendered in a code block with syntax highlighting.
+   * Confluence will attempt to render the Mermaid diagram if the plugin is available.
+   *
+   * **Guidelines**:
+   * - Use valid Mermaid syntax (validated at Confluence rendering time, not at creation)
+   * - Keep diagrams focused - aim for 10-15 nodes maximum for readability
+   * - Use descriptive node labels
+   * - Include arrows/relationships that show the key architectural decisions
+   * - Test your Mermaid syntax in a Mermaid live editor before submitting
+   *
+   * @example "graph TD\n  A[User] -->|HTTPS| B[API Gateway]\n  B --> C[Auth Service]\n  B --> D[Data Service]"
+   * @example "sequenceDiagram\n  Client->>API: POST /auth/login\n  API->>Database: Validate credentials\n  Database-->>API: User data\n  API-->>Client: JWT token"
+   *
+   * @see {@link https://mermaid.live/ Mermaid Live Editor} for testing syntax
+   */
+  readonly mermaidSyntax: string;
+
+  /**
+   * Optional link to Miro board (max 500 characters)
+   *
+   * Rendered as a clickable "View in Miro →" link below the diagram in Confluence.
+   * Use Miro for:
+   * - Collaborative editing and brainstorming
+   * - More detailed diagrams that need interactivity
+   * - Diagrams that will evolve during discussions
+   * - Providing an editable version for stakeholders
+   *
+   * **Requirements**:
+   * - Must be a valid URL
+   * - Should point to a Miro board accessible to stakeholders
+   * - Typically starts with `https://miro.com/app/board/`
+   *
+   * @example "https://miro.com/app/board/o9J_system-architecture-v2"
+   * @example "https://miro.com/app/board/uXjVPqRS-mY=/widget/123456789"
+   */
+  readonly miroLink?: string;
+}
+
 // ADR Option Interface
 export interface ADROption {
+  optionIndex: number;
   name: string;
   overview: string;
   architectureDiagram?: string;
+
+  /** Optional array of diagrams (0-4) to visualize this option */
+  diagrams?: ADROptionDiagram[];
+
   keyBenefits: string[];
   keyRisks: string[];
 }
@@ -64,7 +199,7 @@ export interface OptionAssessment {
 export interface EvaluationCriteria {
   weight: 'High' | 'Medium' | 'Low';
   description?: string;
-  options: Record<string, OptionAssessment>;
+  options: Record<number, OptionAssessment>;
 }
 
 // Evaluation Criteria Map Type (supports both new and legacy formats)

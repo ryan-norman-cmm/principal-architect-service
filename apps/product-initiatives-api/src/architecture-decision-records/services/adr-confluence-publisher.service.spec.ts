@@ -31,6 +31,7 @@ describe('ADRConfluencePublisherService', () => {
     },
     options: [
       {
+        optionIndex: 1,
         name: 'Option 1',
         overview: 'Test',
         keyBenefits: ['B1'],
@@ -59,7 +60,7 @@ describe('ADRConfluencePublisherService', () => {
   });
 
   describe('publishToConfluence()', () => {
-    it('should publish ADR successfully with ADF format (default)', async () => {
+    it('should publish ADR successfully with ADF format', async () => {
       const result = await service.publishToConfluence(mockADR);
 
       expect(result.success).toBe(true);
@@ -69,34 +70,6 @@ describe('ADRConfluencePublisherService', () => {
         expect.stringContaining('"type":"doc"'), // ADF JSON
         'ADR-2025-001: Test ADR',
         'atlas_doc_format' // ADF uses atlas_doc_format representation
-      );
-    });
-
-    it('should publish ADR successfully with wiki markup format', async () => {
-      const result = await service.publishToConfluence(mockADR, 'wiki');
-
-      expect(result.success).toBe(true);
-      expect(result.pageUrl).toBe(mockADR.confluencePageUrl);
-      expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
-        '123456789',
-        expect.stringContaining('Test ADR'), // Wiki markup text
-        expect.stringContaining('ADR-2025-001'),
-        'wiki'
-      );
-    });
-
-    it('should publish ADR with explicit ADF format parameter', async () => {
-      const result = await service.publishToConfluence(
-        mockADR,
-        'atlas_doc_format'
-      );
-
-      expect(result.success).toBe(true);
-      expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
-        '123456789',
-        expect.stringContaining('"version":1'), // ADF version
-        expect.any(String),
-        'atlas_doc_format'
       );
     });
 
@@ -135,6 +108,77 @@ describe('ADRConfluencePublisherService', () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('Failed to publish to Confluence');
+    });
+
+    it('T017: should publish ADR with diagrams to Confluence', async () => {
+      const adrWithDiagrams = {
+        ...mockADR,
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Test overview',
+            diagrams: [
+              {
+                title: 'System Context',
+                description: 'High-level architecture diagram',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A[User]-->B[System]',
+              },
+              {
+                title: 'Container Diagram',
+                description: 'Service architecture',
+                diagramType: 'container_c4',
+                mermaidSyntax: 'graph TD\n  A-->B',
+                miroLink: 'https://miro.com/app/board/abc123',
+              },
+            ],
+            keyBenefits: ['B1'],
+            keyRisks: ['R1'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Alternative approach',
+            diagrams: [
+              {
+                title: 'Sequence Diagram',
+                description: 'Flow diagram',
+                diagramType: 'sequence',
+                mermaidSyntax: 'sequenceDiagram\n  A->>B: Call',
+              },
+            ],
+            keyBenefits: ['B2'],
+            keyRisks: ['R2'],
+          },
+        ],
+      };
+
+      const result = await service.publishToConfluence(adrWithDiagrams);
+
+      expect(result.success).toBe(true);
+      expect(result.pageUrl).toBe(mockADR.confluencePageUrl);
+
+      // Verify the ADF contains diagram content
+      const updatePageCall = mockConfluenceService.updatePage.mock.calls[0];
+      const adfContent = updatePageCall[1];
+
+      // Should contain diagram titles
+      expect(adfContent).toContain('System Context');
+      expect(adfContent).toContain('Container Diagram');
+      expect(adfContent).toContain('Sequence Diagram');
+
+      // Should contain Mermaid code blocks
+      expect(adfContent).toContain('"type":"codeBlock"');
+      expect(adfContent).toContain('"language":"mermaid"');
+
+      // Should contain Miro link
+      expect(adfContent).toContain('https://miro.com/app/board/abc123');
+      expect(adfContent).toContain('View in Miro');
+
+      // Should contain layout sections for diagram pairs
+      expect(adfContent).toContain('"type":"layoutSection"');
+      expect(adfContent).toContain('"type":"layoutColumn"');
     });
   });
 

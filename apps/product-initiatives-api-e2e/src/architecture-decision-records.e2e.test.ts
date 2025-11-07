@@ -423,4 +423,477 @@ describe('Architecture Decision Records E2E', () => {
       expect(response.data).toHaveLength(0);
     });
   });
+
+  describe('ADR OPTIONS DIAGRAMS (T026-T032)', () => {
+    test('T026: should create ADR with 0 diagrams (backward compatibility)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR No Diagrams ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'MEDIUM',
+          description:
+            'Test ADR without diagrams to verify backward compatibility',
+        },
+        problemStatement: {
+          need: 'Need to verify backward compatibility',
+          challenge: 'Ensure old ADRs without diagrams still work',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Test option without diagrams',
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Another test option',
+            keyBenefits: ['Benefit 2'],
+            keyRisks: ['Risk 2'],
+          },
+        ],
+        tags: ['e2e', 'no-diagrams'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toBeUndefined();
+      createdADRIds.push(response.data.id);
+    });
+
+    test('T027: should create ADR with 1 diagram (full-width rendering)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR 1 Diagram ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description: 'Test ADR with single diagram for full-width rendering',
+        },
+        problemStatement: {
+          need: 'Need to test single diagram rendering',
+          challenge: 'Ensure single diagrams display at full width',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Option with single diagram',
+            diagrams: [
+              {
+                title: 'System Context Diagram',
+                description:
+                  'High-level architecture showing system boundaries and external actors',
+                diagramType: 'system_c4',
+                mermaidSyntax:
+                  'graph TD\n  User[User]-->System[Our System]\n  System-->DB[Database]',
+              },
+            ],
+            keyBenefits: ['Clear visualization'],
+            keyRisks: ['May be too simple'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Alternative without diagram',
+            keyBenefits: ['Simpler'],
+            keyRisks: ['Less clear'],
+          },
+        ],
+        tags: ['e2e', '1-diagram'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toHaveLength(1);
+      expect(response.data.options[0].diagrams[0].title).toBe(
+        'System Context Diagram'
+      );
+      expect(response.data.options[0].diagrams[0].diagramType).toBe(
+        'system_c4'
+      );
+      createdADRIds.push(response.data.id);
+    });
+
+    test('T028: should create ADR with 2 diagrams (2-column layout)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR 2 Diagrams ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description:
+            'Test ADR with 2 diagrams for 2-column layout verification',
+        },
+        problemStatement: {
+          need: 'Need to test 2-column diagram layout',
+          challenge: 'Ensure 2 diagrams render side by side',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Microservices Option',
+            overview: 'Microservices architecture with multiple diagrams',
+            diagrams: [
+              {
+                title: 'System Context',
+                description: 'Overall system boundaries',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A[User]-->B[System]',
+              },
+              {
+                title: 'Container Diagram',
+                description: 'Services and containers',
+                diagramType: 'container_c4',
+                mermaidSyntax:
+                  'graph TD\n  API[API Gateway]-->Auth[Auth Service]\n  API-->Data[Data Service]',
+              },
+            ],
+            keyBenefits: ['Scalable', 'Flexible'],
+            keyRisks: ['Complex', 'Distributed'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Monolith Option',
+            overview: 'Traditional monolithic approach',
+            keyBenefits: ['Simple'],
+            keyRisks: ['Limited scalability'],
+          },
+        ],
+        tags: ['e2e', '2-diagrams'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toHaveLength(2);
+      expect(response.data.options[0].diagrams[0].diagramType).toBe(
+        'system_c4'
+      );
+      expect(response.data.options[0].diagrams[1].diagramType).toBe(
+        'container_c4'
+      );
+      createdADRIds.push(response.data.id);
+    });
+
+    test('T029: should create ADR with 3 diagrams (2-column + full-width)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR 3 Diagrams ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description: 'Test ADR with 3 diagrams for mixed layout verification',
+        },
+        problemStatement: {
+          need: 'Need to test mixed layout (2-column + full-width)',
+          challenge: 'Ensure 3 diagrams render with proper layout strategy',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option with 3 Diagrams',
+            overview: 'Comprehensive architecture visualization',
+            diagrams: [
+              {
+                title: 'System Context',
+                description: 'High-level view',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A-->B',
+              },
+              {
+                title: 'Container View',
+                description: 'Container-level architecture',
+                diagramType: 'container_c4',
+                mermaidSyntax: 'graph TD\n  C-->D',
+              },
+              {
+                title: 'Sequence Flow',
+                description: 'Detailed interaction flow',
+                diagramType: 'sequence',
+                mermaidSyntax:
+                  'sequenceDiagram\n  A->>B: Request\n  B->>A: Response',
+              },
+            ],
+            keyBenefits: ['Comprehensive documentation'],
+            keyRisks: ['May be too detailed'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Simple Option',
+            overview: 'Minimal documentation',
+            keyBenefits: ['Quick to understand'],
+            keyRisks: ['Missing details'],
+          },
+        ],
+        tags: ['e2e', '3-diagrams'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toHaveLength(3);
+      createdADRIds.push(response.data.id);
+    });
+
+    test('T030: should create ADR with 4 diagrams (2 sections of 2-column)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR 4 Diagrams ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description: 'Test ADR with maximum 4 diagrams for full layout test',
+        },
+        problemStatement: {
+          need: 'Need to test maximum diagram count',
+          challenge:
+            'Ensure 4 diagrams render in 2 sections of 2-column layout',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Comprehensive Option',
+            overview: 'Full architectural documentation',
+            diagrams: [
+              {
+                title: 'System Context',
+                description: 'Highest level view',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A-->B',
+              },
+              {
+                title: 'Container Diagram',
+                description: 'Container-level view',
+                diagramType: 'container_c4',
+                mermaidSyntax: 'graph TD\n  C-->D',
+              },
+              {
+                title: 'Component Diagram',
+                description: 'Component-level details',
+                diagramType: 'component_c4',
+                mermaidSyntax: 'graph TD\n  E-->F',
+              },
+              {
+                title: 'Workflow Diagram',
+                description: 'Process flow',
+                diagramType: 'workflow',
+                mermaidSyntax: 'graph LR\n  Start-->Process-->End',
+              },
+            ],
+            keyBenefits: ['Complete documentation', 'All perspectives covered'],
+            keyRisks: ['Information overload'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Minimal Option',
+            overview: 'Basic approach',
+            keyBenefits: ['Simple'],
+            keyRisks: ['Incomplete'],
+          },
+        ],
+        tags: ['e2e', '4-diagrams', 'max-diagrams'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toHaveLength(4);
+      expect(response.data.options[0].diagrams[0].diagramType).toBe(
+        'system_c4'
+      );
+      expect(response.data.options[0].diagrams[3].diagramType).toBe('workflow');
+      createdADRIds.push(response.data.id);
+    });
+
+    test('T031: should reject ADR with 5 diagrams (validation error)', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR 5 Diagrams ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description: 'Test ADR with too many diagrams to verify validation',
+        },
+        problemStatement: {
+          need: 'Need to test diagram limit validation',
+          challenge: 'Ensure system rejects more than 4 diagrams',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option with Too Many Diagrams',
+            overview: 'This should fail validation',
+            diagrams: [
+              {
+                title: 'Diagram 1',
+                description: 'First diagram',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  A-->B',
+              },
+              {
+                title: 'Diagram 2',
+                description: 'Second diagram',
+                diagramType: 'container_c4',
+                mermaidSyntax: 'graph TD\n  C-->D',
+              },
+              {
+                title: 'Diagram 3',
+                description: 'Third diagram',
+                diagramType: 'component_c4',
+                mermaidSyntax: 'graph TD\n  E-->F',
+              },
+              {
+                title: 'Diagram 4',
+                description: 'Fourth diagram',
+                diagramType: 'sequence',
+                mermaidSyntax: 'sequenceDiagram\n  A->>B: Call',
+              },
+              {
+                title: 'Diagram 5',
+                description: 'Fifth diagram (should fail)',
+                diagramType: 'workflow',
+                mermaidSyntax: 'graph TD\n  G-->H',
+              },
+            ],
+            keyBenefits: ['Too many benefits'],
+            keyRisks: ['Should fail validation'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Valid Option',
+            overview: 'This option is valid',
+            keyBenefits: ['Valid'],
+            keyRisks: ['None'],
+          },
+        ],
+        tags: ['e2e', '5-diagrams', 'should-fail'],
+      };
+
+      try {
+        await testContext.httpClient.post(
+          '/architecture-decision-records',
+          adr
+        );
+        throw new Error('Expected request to fail but it succeeded');
+      } catch (error: any) {
+        expect(error.response.status).toBe(400);
+        expect(error.response.data.message).toContain('maximum of 4 diagrams');
+      }
+    });
+
+    test('T032: should create ADR with Miro links', async () => {
+      const timestamp = Date.now();
+      const adr = {
+        title: `E2E Test ADR with Miro Links ${timestamp}`,
+        status: 'draft',
+        overview: {
+          businessDrivers: ['Test Driver'],
+          strategicAlignment: ['Test Strategy'],
+          owner: '@test-owner',
+          priority: 'HIGH',
+          description:
+            'Test ADR with Miro links for clickable link verification',
+        },
+        problemStatement: {
+          need: 'Need to test Miro link rendering',
+          challenge: 'Ensure Miro links are preserved and clickable',
+          decisionRequired: 'Test decision',
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option with Miro Links',
+            overview: 'Architecture with editable Miro boards',
+            diagrams: [
+              {
+                title: 'System Architecture',
+                description:
+                  'Overall system design with interactive Miro board',
+                diagramType: 'system_c4',
+                mermaidSyntax: 'graph TD\n  User-->System-->DB',
+                miroLink: 'https://miro.com/app/board/o9J_system-architecture',
+              },
+              {
+                title: 'Data Flow',
+                description: 'Data flow diagram with editable version',
+                diagramType: 'workflow',
+                mermaidSyntax: 'graph LR\n  Input-->Process-->Output',
+                miroLink: 'https://miro.com/app/board/o9J_data-flow-diagram',
+              },
+            ],
+            keyBenefits: ['Interactive diagrams', 'Easy to edit'],
+            keyRisks: ['Requires Miro access'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option without Miro',
+            overview: 'Static diagrams only',
+            keyBenefits: ['No external dependencies'],
+            keyRisks: ['Harder to collaborate'],
+          },
+        ],
+        tags: ['e2e', 'miro-links'],
+      };
+
+      const response = await testContext.httpClient.post(
+        '/architecture-decision-records',
+        adr
+      );
+
+      expect(response.status).toBe(201);
+      expect(response.data.options[0].diagrams).toHaveLength(2);
+      expect(response.data.options[0].diagrams[0].miroLink).toBe(
+        'https://miro.com/app/board/o9J_system-architecture'
+      );
+      expect(response.data.options[0].diagrams[1].miroLink).toBe(
+        'https://miro.com/app/board/o9J_data-flow-diagram'
+      );
+      createdADRIds.push(response.data.id);
+    });
+  });
 });
