@@ -218,6 +218,41 @@ export interface ADFExpand {
   content: BlockNode[];
 }
 
+/**
+ * Extension node for Confluence macros (e.g., Miro embed, custom extensions)
+ * Supports various extension types including Miro board embeds
+ */
+export interface ADFExtension {
+  type: 'extension';
+  attrs: {
+    extensionKey: string; // e.g., 'miro-macro-resizing' for Miro embeds
+    extensionType: string; // e.g., 'com.atlassian.confluence.macro.core'
+    parameters: {
+      macroParams: Record<string, { value: string }>;
+      macroMetadata: {
+        schemaVersion: { value: string };
+        placeholder?: Array<{
+          type: string;
+          data: { url: string };
+        }>;
+        title: string;
+        macroId: { value: string };
+      };
+    };
+    layout: 'default' | 'wide' | 'full-width';
+    localId: string;
+  };
+}
+
+/**
+ * Helper configuration for Miro extension embeds
+ */
+export interface MiroExtensionConfig {
+  embedUrl: string; // Full Miro embed URL with access token
+  macroId: string; // UUID for macro instance
+  localId: string; // UUID for node instance
+}
+
 /** Layout column within a section */
 export interface ADFLayoutColumn {
   type: 'layoutColumn';

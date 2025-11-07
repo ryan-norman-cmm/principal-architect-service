@@ -668,6 +668,58 @@ export class ADFBuilder {
   }
 
   /**
+   * Add an extension node (e.g., for Miro embeds, custom macros)
+   * @param config - Extension configuration with required attributes
+   * @example
+   * // Miro embed
+   * builder.extension({
+   *   extensionKey: 'miro-macro-resizing',
+   *   extensionType: 'com.atlassian.confluence.macro.core',
+   *   parameters: {
+   *     macroParams: { accessLink: { value: miroLink } },
+   *     macroMetadata: {
+   *       schemaVersion: { value: '1' },
+   *       placeholder: [{ type: 'icon', data: { url: 'https://...' } }],
+   *       title: 'Miro',
+   *       macroId: { value: crypto.randomUUID() }
+   *     }
+   *   },
+   *   layout: 'default',
+   *   localId: crypto.randomUUID()
+   * });
+   */
+  extension(config: {
+    extensionKey: string;
+    extensionType: string;
+    parameters: {
+      macroParams: Record<string, { value: string }>;
+      macroMetadata: {
+        schemaVersion: { value: string };
+        placeholder?: Array<{ type: string; data: { url: string } }>;
+        title: string;
+        macroId: { value: string };
+      };
+    };
+    layout?: 'default' | 'wide' | 'full-width';
+    localId?: string;
+  }): this {
+    // Use type assertion since our extension config is more flexible than the strict ADFExtension type
+    // This allows for different extension types (Miro, TOC, etc.) with varying parameter structures
+    this.content.push({
+      type: 'extension',
+      attrs: {
+        extensionKey: config.extensionKey,
+        extensionType: config.extensionType,
+        parameters: config.parameters,
+        layout: config.layout || 'default',
+        localId: config.localId || crypto.randomUUID(),
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    return this;
+  }
+
+  /**
    * Add a layout section with multiple columns
    * @param builder - Builder callback for creating columns
    * @example
