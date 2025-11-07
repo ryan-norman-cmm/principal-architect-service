@@ -5,13 +5,13 @@
  * Uses fixtures from wiki-markup tests for consistency.
  */
 
-import { ADRToADFMapper } from './adr-to-adf.mapper';
 import {
   ADRStatus,
   CriteriaRating,
   type ADRTemplateContext,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFValidator } from '../adf/adf.validator';
+import { ADRToADFMapper } from './adr-to-adf.mapper';
 
 describe('ADRToADFMapper', () => {
   let mapper: ADRToADFMapper;
@@ -613,7 +613,551 @@ describe('ADRToADFMapper', () => {
       });
     });
   });
+
+  describe('Miro Diagram Embedding', () => {
+    describe('US1: View ADR Option with Visual Diagram', () => {
+      it('should render Miro diagram in expand component with extension node', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              name: 'Option 1',
+              overview: 'Test option',
+              keyBenefits: ['Benefit 1'],
+              keyRisks: ['Risk 1'],
+              diagrams: [
+                {
+                  title: 'Architecture Diagram',
+                  description: 'Shows system components',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/live-embed/test123/?boardAccessToken=token123',
+                },
+              ],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+
+        // Find the expand node
+        const expandNode = findNodeByType(result.content, 'expand');
+        expect(expandNode).toBeDefined();
+        expect(expandNode?.attrs?.title).toBe('Architecture Diagram');
+
+        // Find the extension node within expand
+        expect(expandNode?.content).toBeDefined();
+        const extensionNode = findNodeByType(expandNode.content, 'extension');
+        expect(extensionNode).toBeDefined();
+        expect(extensionNode?.attrs?.extensionKey).toBe('miro-macro-resizing');
+        expect(extensionNode?.attrs?.extensionType).toBe(
+          'com.atlassian.confluence.macro.core'
+        );
+        expect(
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value
+        ).toBe(
+          'https://miro.com/app/live-embed/test123/?boardAccessToken=token123'
+        );
+      });
+
+      it('should use diagram title as expand header', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              name: 'Option 1',
+              overview: 'Test',
+              keyBenefits: [],
+              keyRisks: [],
+              diagrams: [
+                {
+                  title: 'Custom Diagram Title',
+                  description: 'Description text',
+                  diagramType: 'sequence',
+                  mermaidSyntax: 'sequenceDiagram',
+                  miroLink: 'https://miro.com/app/live-embed/abc123/',
+                },
+              ],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+
+        expect(expandNode?.attrs?.title).toBe('Custom Diagram Title');
+      });
+
+      it('should render description with em and textColor marks (gray italic)', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              name: 'Option 1',
+              overview: 'Test',
+              keyBenefits: [],
+              keyRisks: [],
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'This is the diagram description',
+                  diagramType: 'workflow',
+                  mermaidSyntax: 'graph LR',
+                  miroLink: 'https://miro.com/app/live-embed/xyz/',
+                },
+              ],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        expect(expandNode?.content).toBeDefined();
+
+        // Find paragraph node with description
+        const paragraphNode = expandNode.content.find(
+          (node: any) => node.type === 'paragraph'
+        );
+        expect(paragraphNode).toBeDefined();
+
+        // Check text content
+        const textNode = paragraphNode?.content?.[0];
+        expect(textNode?.text).toBe('This is the diagram description');
+
+        // Check for em mark
+        expect(textNode?.marks).toContainEqual({ type: 'em' });
+
+        // Check for textColor mark with gray color
+        const textColorMark = textNode?.marks?.find(
+          (mark: any) => mark.type === 'textColor'
+        );
+        expect(textColorMark).toBeDefined();
+        expect(textColorMark?.attrs?.color).toBe('#97a0af');
+      });
+
+      it('should validate Miro extension node structure exactly', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test',
+              keyBenefits: [],
+              keyRisks: [],
+              diagrams: [
+                {
+                  title: 'Test',
+                  description: 'Desc',
+                  diagramType: 'component_c4',
+                  mermaidSyntax: 'graph',
+                  miroLink:
+                    'https://miro.com/app/live-embed/board123/?boardAccessToken=secret',
+                },
+              ],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+
+        // Verify exact structure
+        expect(extensionNode?.type).toBe('extension');
+        expect(extensionNode?.attrs?.extensionKey).toBe('miro-macro-resizing');
+        expect(extensionNode?.attrs?.extensionType).toBe(
+          'com.atlassian.confluence.macro.core'
+        );
+        expect(extensionNode?.attrs?.layout).toBe('default');
+        expect(extensionNode?.attrs?.localId).toBeDefined();
+
+        // Verify parameters structure
+        const params = extensionNode?.attrs?.parameters;
+        expect(params?.macroParams?.accessLink?.value).toBe(
+          'https://miro.com/app/live-embed/board123/?boardAccessToken=secret'
+        );
+        expect(params?.macroMetadata?.schemaVersion?.value).toBe('1');
+        expect(params?.macroMetadata?.title).toBe('Miro');
+        expect(params?.macroMetadata?.macroId?.value).toBeDefined();
+
+        // Verify placeholder structure
+        expect(params?.macroMetadata?.placeholder).toHaveLength(1);
+        expect(params?.macroMetadata?.placeholder?.[0]?.type).toBe('icon');
+        expect(params?.macroMetadata?.placeholder?.[0]?.data?.url).toBe(
+          'https://miro.com/embed/confluence-cloud-app/img/miro.png'
+        );
+      });
+    });
+
+    describe('US2: Expand Diagram for Detailed Review', () => {
+      it('should render expand component with correct ADF structure for native Confluence behavior', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'System Diagram',
+                  description: 'Interactive system diagram',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/live-embed/xyz/?boardAccessToken=token',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+
+        // Verify expand node structure supports Confluence native expand/collapse
+        expect(expandNode?.type).toBe('expand');
+        expect(expandNode?.attrs?.title).toBe('System Diagram');
+        expect(expandNode?.content).toBeDefined();
+        expect(Array.isArray(expandNode?.content)).toBe(true);
+
+        // Verify no explicit "collapsed" attribute (Confluence default behavior)
+        expect(expandNode?.attrs).not.toHaveProperty('collapsed');
+
+        // Verify expand contains extension node for Miro
+        const extensionNode = findNodeByType(expandNode.content, 'extension');
+        expect(extensionNode).toBeDefined();
+      });
+
+      it('should maintain independent expand states for multiple diagrams', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Diagram 1',
+                  description: 'First diagram',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A1-->B1;',
+                  miroLink: 'https://miro.com/app/live-embed/board1/',
+                },
+                {
+                  title: 'Diagram 2',
+                  description: 'Second diagram',
+                  diagramType: 'container_c4',
+                  mermaidSyntax: 'graph TD;\n  A2-->B2;',
+                  miroLink: 'https://miro.com/app/live-embed/board2/',
+                },
+                {
+                  title: 'Diagram 3',
+                  description: 'Third diagram',
+                  diagramType: 'sequence',
+                  mermaidSyntax: 'sequenceDiagram',
+                  miroLink: 'https://miro.com/app/live-embed/board3/',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+
+        // Find "Options Considered" section
+        let optionsSectionIndex = -1;
+        for (let i = 0; i < result.content.length; i++) {
+          if (
+            result.content[i].type === 'heading' &&
+            result.content[i].content?.[0]?.text === 'Options Considered'
+          ) {
+            optionsSectionIndex = i;
+            break;
+          }
+        }
+
+        expect(optionsSectionIndex).toBeGreaterThan(-1);
+
+        // Collect expand nodes only from options section (until next h2 heading)
+        const allExpandNodes: any[] = [];
+        function collectExpandNodes(nodes: any[]): void {
+          for (const node of nodes) {
+            if (node.type === 'expand') {
+              allExpandNodes.push(node);
+            }
+            if (node.content) {
+              collectExpandNodes(node.content);
+            }
+            if (node.type === 'layoutSection' && node.content) {
+              for (const col of node.content) {
+                if (col.content) collectExpandNodes(col.content);
+              }
+            }
+          }
+        }
+
+        // Search from options section until next h2 heading
+        for (let i = optionsSectionIndex + 1; i < result.content.length; i++) {
+          const node = result.content[i];
+          if (node.type === 'heading' && node.attrs?.level === 2) {
+            break; // Stop at next h2 section
+          }
+          collectExpandNodes([node]);
+        }
+
+        // De-duplicate by localId (the collect function may find same nodes multiple times)
+        const uniqueExpandNodes = Array.from(
+          new Map(
+            allExpandNodes.map(node => {
+              const ext = findNodeByType(node.content, 'extension');
+              return [ext?.attrs?.localId, node];
+            })
+          ).values()
+        );
+
+        // Verify we have exactly 3 unique expand nodes (one per diagram with miroLink)
+        expect(uniqueExpandNodes).toHaveLength(3);
+
+        // Verify each diagram has unique title
+        const titles = uniqueExpandNodes.map(n => n.attrs.title);
+        expect(titles).toContain('Diagram 1');
+        expect(titles).toContain('Diagram 2');
+        expect(titles).toContain('Diagram 3');
+
+        // Verify each expand has its own extension node with unique IDs
+        const localIds = new Set<string>();
+        const macroIds = new Set<string>();
+
+        for (const expandNode of uniqueExpandNodes) {
+          const extensionNode = findNodeByType(expandNode.content, 'extension');
+          expect(extensionNode).toBeDefined();
+
+          // Collect localId and macroId
+          localIds.add(extensionNode.attrs.localId);
+          macroIds.add(
+            extensionNode.attrs.parameters.macroMetadata.macroId.value
+          );
+        }
+
+        // Verify all IDs are unique (no duplicates)
+        expect(localIds.size).toBe(3);
+        expect(macroIds.size).toBe(3);
+      });
+    });
+
+    describe('US3: Handle Missing or Invalid Diagram Data', () => {
+      it('should fallback to Mermaid rendering when miroLink is missing', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Architecture Diagram',
+                  description: 'Shows system components',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  // No miroLink - should fall back to standard Mermaid rendering
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+
+        // Should NOT have expand node (Mermaid renders without expand)
+        const expandNode = findNodeByType(result.content, 'expand');
+        expect(expandNode).toBeUndefined();
+
+        // Should have h4 heading with diagram title
+        let foundHeading = false;
+        for (const node of result.content) {
+          if (
+            node.type === 'heading' &&
+            node.attrs?.level === 4 &&
+            node.content?.[0]?.text === 'Architecture Diagram'
+          ) {
+            foundHeading = true;
+            break;
+          }
+          // Also check inside layout sections
+          if (node.type === 'layoutSection' && node.content) {
+            for (const col of node.content) {
+              if (col.content) {
+                for (const colNode of col.content) {
+                  if (
+                    colNode.type === 'heading' &&
+                    colNode.attrs?.level === 4 &&
+                    colNode.content?.[0]?.text === 'Architecture Diagram'
+                  ) {
+                    foundHeading = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+        expect(foundHeading).toBe(true);
+
+        // Should have code block with Mermaid syntax
+        const codeBlock = findNodeByType(result.content, 'codeBlock');
+        expect(codeBlock).toBeDefined();
+        expect(codeBlock?.attrs?.language).toBe('mermaid');
+      });
+
+      it('should use default title "Diagram" when diagram title is empty', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: '', // Empty title
+                  description: 'System architecture',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/live-embed/board1/?boardAccessToken=token',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+
+        // Should have expand node with default title "Diagram"
+        expect(expandNode).toBeDefined();
+        expect(expandNode?.attrs?.title).toBe('Diagram');
+      });
+
+      it('should work with regular Miro board URLs (without boardAccessToken)', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Architecture Board',
+                  description: 'Interactive architecture diagram',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/', // Regular board URL without token
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+
+        // Should still create Miro embed with regular board URL
+        expect(expandNode).toBeDefined();
+        expect(expandNode?.attrs?.title).toBe('Architecture Board');
+        expect(extensionNode).toBeDefined();
+        expect(extensionNode?.attrs?.extensionKey).toBe('miro-macro-resizing');
+        expect(
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value
+        ).toBe('https://miro.com/app/board/uXjVJuI6VdI=/');
+      });
+
+      it('should skip description paragraph when description is missing', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'System Diagram',
+                  description: '', // Empty description
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/live-embed/board1/?boardAccessToken=token',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+
+        expect(expandNode).toBeDefined();
+        expect(expandNode?.content).toBeDefined();
+
+        // Should have extension node and external link paragraph, but no description paragraph
+        const contentTypes = expandNode.content.map((n: any) => n.type);
+        expect(contentTypes).toContain('extension');
+        expect(contentTypes).toContain('paragraph'); // External Miro link is always present
+
+        // Verify there's only one paragraph (the external link) and it contains "View in Miro"
+        const paragraphs = expandNode.content.filter(
+          (n: any) => n.type === 'paragraph'
+        );
+        expect(paragraphs).toHaveLength(1);
+        const paragraphText = JSON.stringify(paragraphs[0]);
+        expect(paragraphText).toContain('View in Miro');
+      });
+    });
+  });
 });
+
+// Helper function to recursively find node by type
+function findNodeByType(nodes: any[] | undefined, type: string): any {
+  if (!nodes) return undefined;
+  for (const node of nodes) {
+    if (node.type === type) return node;
+    // Recursively search in content
+    if (node.content) {
+      const found = findNodeByType(node.content, type);
+      if (found) return found;
+    }
+    // Search in layout columns
+    if (node.type === 'layoutSection' && node.content) {
+      for (const column of node.content) {
+        if (column.content) {
+          const found = findNodeByType(column.content, type);
+          if (found) return found;
+        }
+      }
+    }
+  }
+  return undefined;
+}
 
 // Helper function to find table in content (including nested in layout sections)
 function findTableInContent(content: any[]): any {

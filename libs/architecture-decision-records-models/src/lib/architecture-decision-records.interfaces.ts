@@ -147,22 +147,39 @@ export interface ADROptionDiagram {
   readonly mermaidSyntax: string;
 
   /**
-   * Optional link to Miro board (max 500 characters)
+   * Optional Miro URL for inline diagram viewing and external linking (max 1000 characters)
    *
-   * Rendered as a clickable "View in Miro →" link below the diagram in Confluence.
-   * Use Miro for:
-   * - Collaborative editing and brainstorming
-   * - More detailed diagrams that need interactivity
-   * - Diagrams that will evolve during discussions
-   * - Providing an editable version for stakeholders
+   * Serves two purposes:
+   * 1. **Inline Embedding**: Rendered as an embedded Miro board within a Confluence expand component
+   * 2. **External Link**: Also rendered as a clickable "View in Miro →" link below the diagram
    *
-   * **Requirements**:
-   * - Must be a valid URL
-   * - Should point to a Miro board accessible to stakeholders
-   * - Typically starts with `https://miro.com/app/board/`
+   * **Use Cases**:
+   * - Embed interactive Miro boards directly in ADR documentation
+   * - Allow stakeholders to view and interact with diagrams without navigating away
+   * - Provide zoom/pan functionality for complex architectural diagrams
+   * - Enable collaborative editing and brainstorming via external link
    *
-   * @example "https://miro.com/app/board/o9J_system-architecture-v2"
-   * @example "https://miro.com/app/board/uXjVPqRS-mY=/widget/123456789"
+   * **Supported URL Formats**:
+   * - Regular board URL: `https://miro.com/app/board/uXjVJuI6VdI=/`
+   * - Embed URL with token: `https://miro.com/app/live-embed/uXjVJuI6VdI=/?boardAccessToken=TOKEN`
+   * - Any Miro board URL (Confluence will handle access based on viewer's permissions)
+   *
+   * **Access Control**:
+   * - If no `boardAccessToken` is provided, Confluence uses the viewer's Miro permissions
+   * - Public boards work without authentication
+   * - Private boards require viewer to have Miro access to the board
+   *
+   * **Optional Query Parameters**:
+   * - `boardAccessToken`: Explicit access token for the board (optional)
+   * - `autoplay`: Controls auto-start behavior (optional)
+   * - `embedMode`: Controls UI visibility (e.g., view_only_without_ui) (optional)
+   * - `moveToWidget`: Focuses on specific widget (optional)
+   *
+   * @example "https://miro.com/app/board/uXjVJuI6VdI=/" // Regular board URL (uses viewer's permissions)
+   * @example "https://miro.com/app/live-embed/uXjVJuI6VdI=/?boardAccessToken=TOKEN&autoplay=true"
+   * @example "https://miro.com/app/live-embed/abc123/?moveToWidget=78910"
+   *
+   * @see {@link https://developers.miro.com/docs/embed-miro-boards Miro Embed Documentation}
    */
   readonly miroLink?: string;
 }
