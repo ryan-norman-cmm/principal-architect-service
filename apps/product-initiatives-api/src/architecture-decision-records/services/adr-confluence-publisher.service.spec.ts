@@ -172,8 +172,8 @@ describe('ADRConfluencePublisherService', () => {
       expect(adfContent).toContain('"type":"codeBlock"');
       expect(adfContent).toContain('"language":"mermaid"');
 
-      // Should contain Miro link
-      expect(adfContent).toContain('https://miro.com/app/board/abc123');
+      // Should contain normalized Miro link
+      expect(adfContent).toContain('https://miro.com/app/live-embed/abc123');
       expect(adfContent).toContain('View in Miro');
 
       // Should contain layout sections for diagram pairs

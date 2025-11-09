@@ -315,16 +315,15 @@ export type PagePropertiesConfig = Record<string, string | null>;
  * @see https://confluence.atlassian.com/doc/page-properties-macro-184550024.html
  */
 export interface ADFPageProperties {
-  type: 'extension';
+  type: 'bodiedExtension';
   attrs: {
     extensionType: 'com.atlassian.confluence.macro.core';
     extensionKey: 'details'; // Page properties macro key
     parameters: {
       macroParams: Record<string, never>; // Empty for page properties
       macroMetadata: {
-        macroId: { value: string }; // Unique UUID per macro instance
         schemaVersion: { value: '1' }; // Current Confluence schema version
-        title: 'Page Properties'; // Display name
+        title: string; // Display name
       };
     };
     layout: 'default';
@@ -439,9 +438,9 @@ export type BlockNode =
   | ADFRule
   | ADFExpand
   | ADFLayoutSection
-  | ADFExtension // Extension nodes (Miro, TOC, Page Properties, etc.)
+  | ADFExtension // Extension nodes (Miro, TOC, etc.)
+  | ADFPageProperties // Page Properties macro (bodied extension)
   | ADFTableOfContents
-  | ADFPageProperties
   | ADFDecisionList
   | ADFTable
   | ADFBulletList
@@ -474,7 +473,8 @@ export function isBlockNode(node: ADFNode): node is BlockNode {
     'rule',
     'expand',
     'layoutSection',
-    'extension', // TOC and other macros use extension
+    'extension', // TOC and Miro macros use extension
+    'bodiedExtension', // Page Properties macro uses bodiedExtension
     'decisionList', // Decision list for capturing decisions
     'table',
     'bulletList',

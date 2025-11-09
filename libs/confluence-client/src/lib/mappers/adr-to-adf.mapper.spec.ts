@@ -66,7 +66,7 @@ describe('ADRToADFMapper', () => {
       expect(result.content.length).toBeGreaterThan(0);
 
       // Should have page properties as first element
-      expect(result.content[0].type).toBe('extension');
+      expect(result.content[0].type).toBe('bodiedExtension');
       expect((result.content[0] as any).attrs.extensionKey).toBe('details');
 
       // Should have layout section as second element (containing table and TOC)
@@ -491,8 +491,10 @@ describe('ADRToADFMapper', () => {
         const result = mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
-        // Should have Miro link
-        expect(resultString).toContain('https://miro.com/app/board/abc123');
+        // Should have normalized Miro link
+        expect(resultString).toContain(
+          'https://miro.com/app/live-embed/abc123'
+        );
         expect(resultString).toContain('View in Miro');
       });
 
@@ -691,11 +693,12 @@ describe('ADRToADFMapper', () => {
         expect(extensionNode?.attrs?.extensionType).toBe(
           'com.atlassian.confluence.macro.core'
         );
-        expect(
-          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value
-        ).toBe(
-          'https://miro.com/app/live-embed/test123/?boardAccessToken=token123'
-        );
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+        expect(embedUrl).toContain('/app/live-embed/');
+        expect(embedUrl).toContain('boardAccessToken=token123');
+        expect(embedUrl).toContain('autoplay=true');
+        expect(embedUrl).toContain('embedMode=view_only_without_ui');
       });
 
       it('should use diagram title as expand header', () => {
@@ -812,9 +815,11 @@ describe('ADRToADFMapper', () => {
 
         // Verify parameters structure
         const params = extensionNode?.attrs?.parameters;
-        expect(params?.macroParams?.accessLink?.value).toBe(
-          'https://miro.com/app/live-embed/board123/?boardAccessToken=secret'
-        );
+        const embedUrl = params?.macroParams?.accessLink?.value;
+        expect(embedUrl).toContain('/app/live-embed/');
+        expect(embedUrl).toContain('boardAccessToken=secret');
+        expect(embedUrl).toContain('autoplay=true');
+        expect(embedUrl).toContain('embedMode=view_only_without_ui');
         expect(params?.macroMetadata?.schemaVersion?.value).toBe('1');
         expect(params?.macroMetadata?.title).toBe('Miro');
         expect(params?.macroMetadata?.macroId?.value).toBeDefined();
@@ -1103,9 +1108,11 @@ describe('ADRToADFMapper', () => {
         expect(expandNode?.attrs?.title).toBe('Architecture Board');
         expect(extensionNode).toBeDefined();
         expect(extensionNode?.attrs?.extensionKey).toBe('miro-macro-resizing');
-        expect(
-          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value
-        ).toBe('https://miro.com/app/board/uXjVJuI6VdI=/');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+        expect(embedUrl).toContain('/app/live-embed/');
+        expect(embedUrl).toContain('autoplay=true');
+        expect(embedUrl).toContain('embedMode=view_only_without_ui');
       });
 
       it('should skip description paragraph when description is missing', () => {
@@ -1152,6 +1159,206 @@ describe('ADRToADFMapper', () => {
         expect(paragraphText).toContain('View in Miro');
       });
     });
+
+    describe('Miro URL Normalization', () => {
+      it('should convert /app/board/ URLs to /app/live-embed/ format', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/board/uXjVJuI6VdI=/?moveToWidget=123',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('/app/live-embed/');
+        expect(embedUrl).not.toContain('/app/board/');
+      });
+
+      it('should add autoplay=true parameter', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('autoplay=true');
+      });
+
+      it('should add embedMode=view_only_without_ui parameter', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('embedMode=view_only_without_ui');
+      });
+
+      it('should convert moveToWidget to focusWidget parameter', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/board/uXjVJuI6VdI=/?moveToWidget=3458764647636364850',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('focusWidget=3458764647636364850');
+        expect(embedUrl).not.toContain('moveToWidget');
+      });
+
+      it('should preserve existing focusWidget parameter', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/live-embed/uXjVJuI6VdI=/?focusWidget=999',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('focusWidget=999');
+      });
+
+      it('should preserve boardAccessToken if present', () => {
+        const adr: ADRTemplateContext = {
+          ...createMinimalADR(),
+          options: [
+            {
+              optionIndex: 1,
+              name: 'Option 1',
+              overview: 'Test option',
+              diagrams: [
+                {
+                  title: 'Test Diagram',
+                  description: 'Test description',
+                  diagramType: 'system_c4',
+                  mermaidSyntax: 'graph TD;\n  A-->B;',
+                  miroLink:
+                    'https://miro.com/app/board/uXjVJuI6VdI=/?boardAccessToken=secret123',
+                },
+              ],
+              keyBenefits: ['Benefit'],
+              keyRisks: ['Risk'],
+            },
+          ],
+        };
+
+        const result = mapper.mapToADF(adr);
+        const expandNode = findNodeByType(result.content, 'expand');
+        const extensionNode = findNodeByType(expandNode?.content, 'extension');
+        const embedUrl =
+          extensionNode?.attrs?.parameters?.macroParams?.accessLink?.value;
+
+        expect(embedUrl).toContain('boardAccessToken=secret123');
+      });
+    });
   });
 
   // ============================================================================
@@ -1181,7 +1388,7 @@ describe('ADRToADFMapper', () => {
       const result = mapper.mapToADF(adr);
 
       // First node should be page properties extension
-      expect(result.content[0].type).toBe('extension');
+      expect(result.content[0].type).toBe('bodiedExtension');
       expect((result.content[0] as any).attrs.extensionKey).toBe('details');
       expect((result.content[0] as any).attrs.extensionType).toBe(
         'com.atlassian.confluence.macro.core'
@@ -1214,7 +1421,7 @@ describe('ADRToADFMapper', () => {
       const result = mapper.mapToADF(adr);
 
       const pagePropertiesNode = result.content[0];
-      expect(pagePropertiesNode.type).toBe('extension');
+      expect(pagePropertiesNode.type).toBe('bodiedExtension');
 
       // Get the table from page properties content
       const table = (pagePropertiesNode as any).content[0];

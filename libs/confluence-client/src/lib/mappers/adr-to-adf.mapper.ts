@@ -473,6 +473,37 @@ export class ADRToADFMapper {
   }
 
   /**
+   * Normalize Miro URL to embed format with required parameters
+   * Ensures autoplay=true, embedMode=view_only_without_ui, and focusWidget (if present)
+   */
+  private normalizeMiroEmbedUrl(miroLink: string): string {
+    try {
+      const url = new URL(miroLink);
+
+      // Convert /app/board/ to /app/live-embed/ if needed
+      if (url.pathname.includes('/app/board/')) {
+        url.pathname = url.pathname.replace('/app/board/', '/app/live-embed/');
+      }
+
+      // Set required parameters for optimal embed experience
+      url.searchParams.set('autoplay', 'true');
+      url.searchParams.set('embedMode', 'view_only_without_ui');
+
+      // Convert moveToWidget to focusWidget if present
+      const moveToWidget = url.searchParams.get('moveToWidget');
+      if (moveToWidget) {
+        url.searchParams.delete('moveToWidget');
+        url.searchParams.set('focusWidget', moveToWidget);
+      }
+
+      return url.toString();
+    } catch {
+      // If URL parsing fails, return original link
+      return miroLink;
+    }
+  }
+
+  /**
    * Render a diagram in an expand component
    * Uses Miro embed if miroLink is present, otherwise renders Mermaid diagram
    * All diagrams are always wrapped in expand components for consistent UX
@@ -487,6 +518,9 @@ export class ADRToADFMapper {
     // Create expand component for all diagrams (Miro or Mermaid)
     builder.expand(title, expandBuilder => {
       if (miroLink) {
+        // Normalize Miro URL to ensure correct embed format
+        const normalizedMiroUrl = this.normalizeMiroEmbedUrl(miroLink);
+
         // Render Miro embed
         // CRITICAL: Miro embed via Confluence native macro (extension node)
         // These exact values are required for Confluence to render the Miro board
@@ -495,8 +529,7 @@ export class ADRToADFMapper {
           extensionType: 'com.atlassian.confluence.macro.core', // MUST BE EXACT - core macro type
           parameters: {
             macroParams: {
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-              accessLink: { value: miroLink! }, // Full Miro embed URL
+              accessLink: { value: normalizedMiroUrl }, // Normalized Miro embed URL
             },
             macroMetadata: {
               schemaVersion: { value: '1' },
@@ -529,8 +562,7 @@ export class ADRToADFMapper {
 
         // External Miro link
         expandBuilder.paragraph(p => {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          p.link('View in Miro →', miroLink!);
+          p.link('View in Miro →', normalizedMiroUrl);
         });
       } else {
         // Render Mermaid diagram (fallback)

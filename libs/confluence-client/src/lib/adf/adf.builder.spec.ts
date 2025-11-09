@@ -615,7 +615,7 @@ describe('ADFBuilder', () => {
       expect(doc.content).toHaveLength(1);
       const extension = doc.content[0];
 
-      expect(extension.type).toBe('extension');
+      expect(extension.type).toBe('bodiedExtension');
       expect(extension.attrs.extensionKey).toBe('details');
       expect(extension.attrs.extensionType).toBe(
         'com.atlassian.confluence.macro.core'
@@ -623,14 +623,11 @@ describe('ADFBuilder', () => {
       expect(extension.attrs.layout).toBe('default');
       expect(extension.attrs.localId).toBeDefined();
       expect(extension.attrs.parameters.macroMetadata.title).toBe(
-        'Page Properties'
+        'Content properties (Page properties)'
       );
       expect(extension.attrs.parameters.macroMetadata.schemaVersion.value).toBe(
         '1'
       );
-      expect(
-        extension.attrs.parameters.macroMetadata.macroId.value
-      ).toBeDefined();
     });
 
     it('should create table with correct structure', () => {
@@ -766,7 +763,7 @@ describe('ADFBuilder', () => {
       const doc = new ADFBuilder().pageProperties({}).build();
 
       const extension = doc.content[0];
-      expect(extension.type).toBe('extension');
+      expect(extension.type).toBe('bodiedExtension');
 
       const table = extension.content[0];
       expect(table.type).toBe('table');

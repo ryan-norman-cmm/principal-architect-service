@@ -855,8 +855,7 @@ export class ADFBuilder {
    * });
    */
   pageProperties(properties: PagePropertiesConfig): this {
-    // 1. Generate unique IDs
-    const macroId = crypto.randomUUID();
+    // 1. Generate unique ID
     const localId = crypto.randomUUID();
 
     // 2. Build table rows for each property
@@ -864,23 +863,31 @@ export class ADFBuilder {
       ([name, value]) => ({
         type: 'tableRow',
         content: [
-          // Header cell: property name
+          // Header cell: property name with bold formatting
           {
             type: 'tableHeader',
+            attrs: {},
             content: [
               {
                 type: 'paragraph',
-                content: [{ type: 'text', text: name }],
+                content: [
+                  {
+                    type: 'text',
+                    text: name,
+                    marks: [{ type: 'strong' }],
+                  },
+                ],
               },
             ],
           },
-          // Data cell: property value (empty if null)
+          // Data cell: property value (empty paragraph if null)
           {
             type: 'tableCell',
+            attrs: {},
             content: [
               {
                 type: 'paragraph',
-                content: value ? [{ type: 'text', text: value }] : [], // Empty paragraph for null
+                content: value ? [{ type: 'text', text: value }] : [],
               },
             ],
           },
@@ -898,18 +905,17 @@ export class ADFBuilder {
       content: tableRows,
     };
 
-    // 4. Create extension node with table body
+    // 4. Create bodied extension node with table body
     const extension: ADFPageProperties = {
-      type: 'extension',
+      type: 'bodiedExtension',
       attrs: {
         extensionType: 'com.atlassian.confluence.macro.core',
         extensionKey: 'details',
         parameters: {
           macroParams: {},
           macroMetadata: {
-            macroId: { value: macroId },
             schemaVersion: { value: '1' },
-            title: 'Page Properties',
+            title: 'Content properties (Page properties)',
           },
         },
         layout: 'default',

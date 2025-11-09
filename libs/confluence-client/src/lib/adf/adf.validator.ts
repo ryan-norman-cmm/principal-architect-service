@@ -192,6 +192,7 @@ export class ADFValidator {
         this.validateLayoutSection(node, path);
         break;
       case 'extension':
+      case 'bodiedExtension':
         this.validateExtension(node, path);
         break;
       case 'decisionList':
