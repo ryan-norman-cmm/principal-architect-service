@@ -601,4 +601,176 @@ describe('ADFBuilder', () => {
       expect(doc.content[2].type).toBe('paragraph');
     });
   });
+
+  describe('Page Properties', () => {
+    it('should generate valid extension node', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          Status: 'Approved',
+          Owner: 'Jane Smith',
+          Priority: 'High',
+        })
+        .build();
+
+      expect(doc.content).toHaveLength(1);
+      const extension = doc.content[0];
+
+      expect(extension.type).toBe('extension');
+      expect(extension.attrs.extensionKey).toBe('details');
+      expect(extension.attrs.extensionType).toBe(
+        'com.atlassian.confluence.macro.core'
+      );
+      expect(extension.attrs.layout).toBe('default');
+      expect(extension.attrs.localId).toBeDefined();
+      expect(extension.attrs.parameters.macroMetadata.title).toBe(
+        'Page Properties'
+      );
+      expect(extension.attrs.parameters.macroMetadata.schemaVersion.value).toBe(
+        '1'
+      );
+      expect(
+        extension.attrs.parameters.macroMetadata.macroId.value
+      ).toBeDefined();
+    });
+
+    it('should create table with correct structure', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          Status: 'Approved',
+          Owner: 'Jane Smith',
+        })
+        .build();
+
+      const extension = doc.content[0];
+      expect(extension.content).toHaveLength(1);
+
+      const table = extension.content[0];
+      expect(table.type).toBe('table');
+      expect(table.content).toHaveLength(2); // 2 properties = 2 rows
+
+      // First row: Status
+      const row1 = table.content[0];
+      expect(row1.type).toBe('tableRow');
+      expect(row1.content).toHaveLength(2); // header + cell
+
+      const header1 = row1.content[0];
+      expect(header1.type).toBe('tableHeader');
+      expect(header1.content[0].content[0].text).toBe('Status');
+
+      const cell1 = row1.content[1];
+      expect(cell1.type).toBe('tableCell');
+      expect(cell1.content[0].content[0].text).toBe('Approved');
+
+      // Second row: Owner
+      const row2 = table.content[1];
+      const header2 = row2.content[0];
+      expect(header2.content[0].content[0].text).toBe('Owner');
+      const cell2 = row2.content[1];
+      expect(cell2.content[0].content[0].text).toBe('Jane Smith');
+    });
+
+    it('should handle null values as empty cells', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          Status: 'Draft',
+          Decision: null,
+        })
+        .build();
+
+      const table = doc.content[0].content[0];
+      const row2 = table.content[1]; // Decision row
+
+      const cell = row2.content[1];
+      expect(cell.type).toBe('tableCell');
+      expect(cell.content[0].type).toBe('paragraph');
+      expect(cell.content[0].content).toEqual([]); // Empty paragraph for null
+    });
+
+    it('should preserve property order', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          Title: 'My ADR',
+          Status: 'Approved',
+          Owner: 'Jane',
+          Priority: 'High',
+        })
+        .build();
+
+      const table = doc.content[0].content[0];
+      expect(table.content).toHaveLength(4);
+
+      expect(table.content[0].content[0].content[0].content[0].text).toBe(
+        'Title'
+      );
+      expect(table.content[1].content[0].content[0].content[0].text).toBe(
+        'Status'
+      );
+      expect(table.content[2].content[0].content[0].content[0].text).toBe(
+        'Owner'
+      );
+      expect(table.content[3].content[0].content[0].content[0].text).toBe(
+        'Priority'
+      );
+    });
+
+    it('T044: should handle long property values (>100 chars)', () => {
+      const longValue = 'A'.repeat(150); // 150 character string
+      const doc = new ADFBuilder()
+        .pageProperties({
+          'Long Property': longValue,
+        })
+        .build();
+
+      const extension = doc.content[0];
+      const table = extension.content[0];
+      const row = table.content[0];
+      const valueCell = row.content[1];
+
+      expect(valueCell.content[0].content[0].text).toBe(longValue);
+      expect(valueCell.content[0].content[0].text.length).toBe(150);
+    });
+
+    it('T045: should handle special characters in property names', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          'Property & Name': 'Value',
+          'Property <with> Tags': 'Value',
+          'Property "with" Quotes': 'Value',
+          "Property 'with' Apostrophes": 'Value',
+          'Property / Slash': 'Value',
+        })
+        .build();
+
+      const extension = doc.content[0];
+      const table = extension.content[0];
+
+      expect(table.content).toHaveLength(5);
+      expect(table.content[0].content[0].content[0].content[0].text).toBe(
+        'Property & Name'
+      );
+      expect(table.content[1].content[0].content[0].content[0].text).toBe(
+        'Property <with> Tags'
+      );
+      expect(table.content[2].content[0].content[0].content[0].text).toBe(
+        'Property "with" Quotes'
+      );
+      expect(table.content[3].content[0].content[0].content[0].text).toBe(
+        "Property 'with' Apostrophes"
+      );
+      expect(table.content[4].content[0].content[0].content[0].text).toBe(
+        'Property / Slash'
+      );
+    });
+
+    it('T046: should handle empty properties object', () => {
+      const doc = new ADFBuilder().pageProperties({}).build();
+
+      const extension = doc.content[0];
+      expect(extension.type).toBe('extension');
+
+      const table = extension.content[0];
+      expect(table.type).toBe('table');
+      expect(table.content).toHaveLength(0); // No rows for empty object
+    });
+  });
 });

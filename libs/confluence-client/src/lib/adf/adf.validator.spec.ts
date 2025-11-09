@@ -609,4 +609,187 @@ describe('ADFValidator', () => {
       expect(errors).toHaveLength(0);
     });
   });
+
+  describe('Page Properties Validation (US2)', () => {
+    it('T026: should accept valid page properties extension', () => {
+      const doc = new ADFBuilder()
+        .pageProperties({
+          Status: 'Approved',
+          Owner: 'Jane Smith',
+          Priority: 'High',
+        })
+        .build();
+
+      const result = validator.validate(doc);
+
+      expect(result.valid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('T027: should reject invalid extensionKey', () => {
+      const doc: ADFDoc = {
+        version: 1,
+        type: 'doc',
+        content: [
+          {
+            type: 'extension',
+            attrs: {
+              extensionType: 'com.atlassian.confluence.macro.core',
+              extensionKey: 'invalid-key', // Wrong key
+              parameters: {
+                macroParams: {},
+                macroMetadata: {
+                  macroId: { value: 'test-id' },
+                  schemaVersion: { value: '1' },
+                  title: 'Page Properties',
+                },
+              },
+              layout: 'default',
+              localId: 'test-local-id',
+            },
+            content: [
+              {
+                type: 'table',
+                attrs: {
+                  isNumberColumnEnabled: false,
+                  layout: 'default',
+                },
+                content: [],
+              },
+            ],
+          } as any,
+        ],
+      };
+
+      const result = validator.validate(doc);
+
+      expect(result.valid).toBe(false);
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors[0].message).toContain('extensionKey');
+    });
+
+    it('T028: should reject empty property names', () => {
+      const doc: ADFDoc = {
+        version: 1,
+        type: 'doc',
+        content: [
+          {
+            type: 'extension',
+            attrs: {
+              extensionType: 'com.atlassian.confluence.macro.core',
+              extensionKey: 'details',
+              parameters: {
+                macroParams: {},
+                macroMetadata: {
+                  macroId: { value: 'test-id' },
+                  schemaVersion: { value: '1' },
+                  title: 'Page Properties',
+                },
+              },
+              layout: 'default',
+              localId: 'test-local-id',
+            },
+            content: [
+              {
+                type: 'table',
+                attrs: {
+                  isNumberColumnEnabled: false,
+                  layout: 'default',
+                },
+                content: [
+                  {
+                    type: 'tableRow',
+                    content: [
+                      {
+                        type: 'tableHeader',
+                        content: [
+                          {
+                            type: 'paragraph',
+                            content: [{ type: 'text', text: '' }], // Empty property name
+                          },
+                        ],
+                      },
+                      {
+                        type: 'tableCell',
+                        content: [
+                          {
+                            type: 'paragraph',
+                            content: [{ type: 'text', text: 'Value' }],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          } as any,
+        ],
+      };
+
+      const result = validator.validate(doc);
+
+      expect(result.valid).toBe(false);
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors[0].message).toContain('property name');
+    });
+
+    it('T029: should reject rows without 2 cells', () => {
+      const doc: ADFDoc = {
+        version: 1,
+        type: 'doc',
+        content: [
+          {
+            type: 'extension',
+            attrs: {
+              extensionType: 'com.atlassian.confluence.macro.core',
+              extensionKey: 'details',
+              parameters: {
+                macroParams: {},
+                macroMetadata: {
+                  macroId: { value: 'test-id' },
+                  schemaVersion: { value: '1' },
+                  title: 'Page Properties',
+                },
+              },
+              layout: 'default',
+              localId: 'test-local-id',
+            },
+            content: [
+              {
+                type: 'table',
+                attrs: {
+                  isNumberColumnEnabled: false,
+                  layout: 'default',
+                },
+                content: [
+                  {
+                    type: 'tableRow',
+                    content: [
+                      {
+                        type: 'tableHeader',
+                        content: [
+                          {
+                            type: 'paragraph',
+                            content: [{ type: 'text', text: 'Status' }],
+                          },
+                        ],
+                      },
+                      // Missing second cell
+                    ],
+                  },
+                ],
+              },
+            ],
+          } as any,
+        ],
+      };
+
+      const result = validator.validate(doc);
+
+      expect(result.valid).toBe(false);
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors[0].message).toContain('2 cells');
+    });
+  });
 });
