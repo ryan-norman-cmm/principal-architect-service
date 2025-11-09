@@ -23,11 +23,14 @@ import {
   type ADFLayoutSection,
   type ADFLayoutColumn,
   type ADFTableOfContents,
+  type ADFPageProperties,
+  type PagePropertiesConfig,
   type ADFDecisionList,
   type ADFDecisionItem,
   type ADFDate,
   type ADFMention,
   type ADFParagraph,
+  type ADFTable,
   type InlineNode,
   type BlockNode,
   type TextMark,
@@ -825,6 +828,98 @@ export class ADFBuilder {
       },
     };
     this.content.push(tocExtension);
+    return this;
+  }
+
+  /**
+   * Add page properties macro to the document
+   *
+   * Creates a bodied extension node containing a table of property rows.
+   * Compatible with Confluence Page Properties Report macro for aggregation.
+   *
+   * Property values:
+   * - null or empty string: Renders as empty cell
+   * - Property names use Title Case by convention
+   * - Order of properties is preserved as defined
+   *
+   * @param properties - Map of property names to values
+   * @returns this - For method chaining
+   *
+   * @example
+   * builder.pageProperties({
+   *   'Status': 'Approved',
+   *   'Owner': 'Jane Smith',
+   *   'Priority': 'High',
+   *   'Decision': null, // Renders as empty
+   *   'Approval Date': '2025-11-08'
+   * });
+   */
+  pageProperties(properties: PagePropertiesConfig): this {
+    // 1. Generate unique IDs
+    const macroId = crypto.randomUUID();
+    const localId = crypto.randomUUID();
+
+    // 2. Build table rows for each property
+    const tableRows: ADFTableRow[] = Object.entries(properties).map(
+      ([name, value]) => ({
+        type: 'tableRow',
+        content: [
+          // Header cell: property name
+          {
+            type: 'tableHeader',
+            content: [
+              {
+                type: 'paragraph',
+                content: [{ type: 'text', text: name }],
+              },
+            ],
+          },
+          // Data cell: property value (empty if null)
+          {
+            type: 'tableCell',
+            content: [
+              {
+                type: 'paragraph',
+                content: value ? [{ type: 'text', text: value }] : [], // Empty paragraph for null
+              },
+            ],
+          },
+        ],
+      })
+    );
+
+    // 3. Create table node
+    const table: ADFTable = {
+      type: 'table',
+      attrs: {
+        isNumberColumnEnabled: false,
+        layout: 'default',
+      },
+      content: tableRows,
+    };
+
+    // 4. Create extension node with table body
+    const extension: ADFPageProperties = {
+      type: 'extension',
+      attrs: {
+        extensionType: 'com.atlassian.confluence.macro.core',
+        extensionKey: 'details',
+        parameters: {
+          macroParams: {},
+          macroMetadata: {
+            macroId: { value: macroId },
+            schemaVersion: { value: '1' },
+            title: 'Page Properties',
+          },
+        },
+        layout: 'default',
+        localId,
+      },
+      content: [table],
+    };
+
+    // 5. Add to document content
+    this.content.push(extension as BlockNode);
     return this;
   }
 

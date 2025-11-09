@@ -65,8 +65,12 @@ describe('ADRToADFMapper', () => {
       expect(result.type).toBe('doc');
       expect(result.content.length).toBeGreaterThan(0);
 
-      // Should have layout section as first element (containing table and TOC)
-      expect(result.content[0].type).toBe('layoutSection');
+      // Should have page properties as first element
+      expect(result.content[0].type).toBe('extension');
+      expect((result.content[0] as any).attrs.extensionKey).toBe('details');
+
+      // Should have layout section as second element (containing table and TOC)
+      expect(result.content[1].type).toBe('layoutSection');
 
       // Should have metadata table inside layout section
       const table = findTableInContent(result.content);
@@ -1147,6 +1151,94 @@ describe('ADRToADFMapper', () => {
         const paragraphText = JSON.stringify(paragraphs[0]);
         expect(paragraphText).toContain('View in Miro');
       });
+    });
+  });
+
+  // ============================================================================
+  // Page Properties Tests (T014-T015)
+  // ============================================================================
+
+  describe('Page Properties Integration (US1)', () => {
+    it('T014: should add page properties before other content', () => {
+      const adr: ADRTemplateContext = {
+        ...createMinimalADR(),
+        title: 'Test ADR Title',
+        status: ADRStatus.APPROVED,
+        overview: {
+          ...createMinimalADR().overview,
+          owner: 'Jane Smith',
+          priority: 'HIGH',
+        },
+        decisionOutcome: {
+          selectedOption: 'Option A',
+          justification: ['Reason 1'],
+          stakeholders: {
+            decisionMakers: ['CTO'],
+          },
+        },
+      };
+
+      const result = mapper.mapToADF(adr);
+
+      // First node should be page properties extension
+      expect(result.content[0].type).toBe('extension');
+      expect((result.content[0] as any).attrs.extensionKey).toBe('details');
+      expect((result.content[0] as any).attrs.extensionType).toBe(
+        'com.atlassian.confluence.macro.core'
+      );
+
+      // Second node should be layout section (existing content)
+      expect(result.content[1].type).toBe('layoutSection');
+    });
+
+    it('T015: should map ADR metadata correctly to page properties', () => {
+      const adr: ADRTemplateContext = {
+        ...createMinimalADR(),
+        title: 'My Test ADR',
+        status: ADRStatus.APPROVED,
+        overview: {
+          ...createMinimalADR().overview,
+          owner: 'John Doe',
+          priority: 'CRITICAL',
+        },
+        decisionOutcome: {
+          selectedOption: 'Option B: Cloud Architecture',
+          justification: ['Best scalability'],
+          stakeholders: {
+            decisionMakers: ['CTO'],
+          },
+        },
+        decisionDate: new Date('2024-01-15'),
+      };
+
+      const result = mapper.mapToADF(adr);
+
+      const pagePropertiesNode = result.content[0];
+      expect(pagePropertiesNode.type).toBe('extension');
+
+      // Get the table from page properties content
+      const table = (pagePropertiesNode as any).content[0];
+      expect(table.type).toBe('table');
+
+      // Convert table rows to a map for easier testing
+      const propertyMap: Record<string, string> = {};
+      table.content.forEach((row: any) => {
+        const headerCell = row.content[0];
+        const dataCell = row.content[1];
+
+        const propertyName = headerCell.content?.[0]?.content?.[0]?.text || '';
+        const propertyValue = dataCell.content?.[0]?.content?.[0]?.text || '';
+
+        propertyMap[propertyName] = propertyValue;
+      });
+
+      // Verify all mapped properties
+      expect(propertyMap['Title']).toBe('My Test ADR');
+      expect(propertyMap['Status']).toBe('Approved');
+      expect(propertyMap['Owner']).toBe('John Doe');
+      expect(propertyMap['Priority']).toBe('CRITICAL');
+      expect(propertyMap['Decision']).toBe('Option B: Cloud Architecture');
+      expect(propertyMap['Approval Date']).toBe('2024-01-15');
     });
   });
 });

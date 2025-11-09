@@ -292,6 +292,48 @@ export interface ADFTableOfContents {
 }
 
 /**
+ * Single property field for page properties macro
+ * Represents a key-value pair displayed in the page properties table
+ */
+export interface PagePropertyField {
+  /** Display name of the property (e.g., "Status", "Owner") */
+  name: string;
+  /** Value of the property, null for empty/missing values */
+  value: string | null;
+}
+
+/**
+ * Configuration for page properties macro
+ * Map of property names to values
+ */
+export type PagePropertiesConfig = Record<string, string | null>;
+
+/**
+ * Page Properties macro as a bodied extension node
+ * Creates a queryable property table for Confluence Page Properties Report
+ *
+ * @see https://confluence.atlassian.com/doc/page-properties-macro-184550024.html
+ */
+export interface ADFPageProperties {
+  type: 'extension';
+  attrs: {
+    extensionType: 'com.atlassian.confluence.macro.core';
+    extensionKey: 'details'; // Page properties macro key
+    parameters: {
+      macroParams: Record<string, never>; // Empty for page properties
+      macroMetadata: {
+        macroId: { value: string }; // Unique UUID per macro instance
+        schemaVersion: { value: '1' }; // Current Confluence schema version
+        title: 'Page Properties'; // Display name
+      };
+    };
+    layout: 'default';
+    localId: string; // Unique UUID per ADF node
+  };
+  content: ADFTable[]; // Contains single table with property rows
+}
+
+/**
  * Decision item within a decision list
  * Represents a single decision with state and content
  */
@@ -397,7 +439,9 @@ export type BlockNode =
   | ADFRule
   | ADFExpand
   | ADFLayoutSection
+  | ADFExtension // Extension nodes (Miro, TOC, Page Properties, etc.)
   | ADFTableOfContents
+  | ADFPageProperties
   | ADFDecisionList
   | ADFTable
   | ADFBulletList

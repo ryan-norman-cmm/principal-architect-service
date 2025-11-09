@@ -727,8 +727,113 @@ export class ADFValidator {
       );
     }
 
+    // Special validation for page properties extension
+    // Validate if it looks like it's trying to be a page properties extension
+    const looksLikePageProperties =
+      (node.attrs.extensionKey === 'details' ||
+        (node.content &&
+          Array.isArray(node.content) &&
+          node.content.length > 0 &&
+          node.content[0]?.type === 'table')) &&
+      node.attrs.extensionType === 'com.atlassian.confluence.macro.core';
+
+    if (looksLikePageProperties) {
+      this.validatePageProperties(node, path);
+    }
+
     // Extension nodes (unlike bodiedExtension) do not have a content array
     // They are self-contained within the attrs structure
+  }
+
+  /**
+   * Validate page properties extension
+   *
+   * Page properties are a special type of extension that display structured metadata
+   * in a table format. They use extensionKey='details' and must contain a table with
+   * exactly 2 cells per row (property name and value).
+   *
+   * @param node - Extension node to validate
+   * @param path - JSONPath to this node for error reporting
+   */
+  private validatePageProperties(node: any, path: string): void {
+    // Validate extension attributes
+    if (node.attrs.extensionKey !== 'details') {
+      this.addError(
+        `${path}.attrs.extensionKey`,
+        'Page properties must use extensionKey "details"',
+        'details',
+        node.attrs.extensionKey
+      );
+    }
+
+    if (node.attrs.extensionType !== 'com.atlassian.confluence.macro.core') {
+      this.addError(
+        `${path}.attrs.extensionType`,
+        'Page properties must use extensionType "com.atlassian.confluence.macro.core"',
+        'com.atlassian.confluence.macro.core',
+        node.attrs.extensionType
+      );
+    }
+
+    // Validate content (must have table)
+    if (!node.content || node.content.length === 0) {
+      this.addError(
+        `${path}.content`,
+        'Page properties must contain a table',
+        'array with table',
+        'empty or missing'
+      );
+      return;
+    }
+
+    const table = node.content[0];
+    if (table.type !== 'table') {
+      this.addError(
+        `${path}.content[0]`,
+        'Page properties content must be a table',
+        'table',
+        table.type
+      );
+      return;
+    }
+
+    // Validate table has rows
+    if (!table.content || table.content.length === 0) {
+      this.addError(
+        `${path}.content[0].content`,
+        'Page properties table must have at least one row',
+        'array with rows',
+        'empty'
+      );
+      return;
+    }
+
+    // Validate each row has 2 cells (header + data)
+    table.content.forEach((row: any, rowIndex: number) => {
+      if (row.content.length !== 2) {
+        this.addError(
+          `${path}.content[0].content[${rowIndex}]`,
+          'Page property row must have exactly 2 cells (name and value)',
+          '2 cells',
+          `${row.content.length} cells`
+        );
+      }
+
+      // Validate property name (header) not empty
+      const headerCell = row.content[0];
+      if (headerCell.type === 'tableHeader') {
+        const paragraph = headerCell.content?.[0];
+        const textNode = paragraph?.content?.[0];
+        if (!textNode || textNode.type !== 'text' || !textNode.text.trim()) {
+          this.addError(
+            `${path}.content[0].content[${rowIndex}].content[0]`,
+            'Page property name cannot be empty',
+            'non-empty text',
+            'empty or missing'
+          );
+        }
+      }
+    });
   }
 
   /**

@@ -52,6 +52,16 @@ export class ADRToADFMapper {
   mapToADF(adr: ADRTemplateContext): ADFDoc {
     const builder = new ADFBuilder();
 
+    // ADD: Page properties section (FIRST)
+    builder.pageProperties({
+      Title: adr.title,
+      Status: this.formatStatus(adr.status),
+      Owner: adr.overview.owner,
+      Priority: adr.overview.priority || null,
+      'Approval Date': this.formatApprovalDate(adr),
+      Decision: adr.decisionOutcome?.selectedOption || null,
+    });
+
     // Two-column layout: Metadata table (75%) and TOC (25%)
     builder.layoutSection(section => {
       // Left column: Metadata table with decision at bottom row (75% width)
@@ -1056,6 +1066,29 @@ export class ADRToADFMapper {
 
   private formatDate(date: Date): string {
     return date.toISOString().split('T')[0];
+  }
+
+  private formatApprovalDate(adr: ADRTemplateContext): string | null {
+    // Check if decisionDate exists (from main ADR context)
+    if (adr.decisionDate) {
+      const date =
+        typeof adr.decisionDate === 'string'
+          ? new Date(adr.decisionDate)
+          : adr.decisionDate;
+      return this.formatDate(date);
+    }
+
+    // Fallback: Check extended overview approvalDate field
+    const extendedOverview = adr.overview as unknown as ExtendedOverview;
+    if (extendedOverview.approvalDate) {
+      const date =
+        typeof extendedOverview.approvalDate === 'string'
+          ? new Date(extendedOverview.approvalDate)
+          : extendedOverview.approvalDate;
+      return this.formatDate(date);
+    }
+
+    return null; // No approval date available
   }
 
   private getRatingIndicator(rating: CriteriaRating): string {
