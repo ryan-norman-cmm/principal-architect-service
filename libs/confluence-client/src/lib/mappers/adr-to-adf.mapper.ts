@@ -318,39 +318,7 @@ export class ADRToADFMapper {
     builder.heading(2, 'Problem Statement');
 
     builder.table(t => {
-      // Business Drivers row
-      if (adr.overview.businessDrivers && adr.overview.businessDrivers.length > 0) {
-        t.row(r => {
-          r.header('Business Drivers', { background: '#e3fcef', colwidth: [50] });
-          r.cell(
-            p => {
-              adr.overview.businessDrivers.forEach((driver, index) => {
-                if (index > 0) p.text('\n');
-                p.text(`• ${driver}`);
-              });
-            },
-            { colwidth: [0] }
-          );
-        });
-      }
-
-      // Strategic Alignment row
-      if (adr.overview.strategicAlignment && adr.overview.strategicAlignment.length > 0) {
-        t.row(r => {
-          r.header('Strategic Alignment', { background: '#e3fcef', colwidth: [50] });
-          r.cell(
-            p => {
-              adr.overview.strategicAlignment.forEach((alignment, index) => {
-                if (index > 0) p.text('\n');
-                p.text(`• ${alignment}`);
-              });
-            },
-            { colwidth: [0] }
-          );
-        });
-      }
-
-      // Description row with Need, Challenge, Decision
+      // Description row with Need, Challenge, Decision (FIRST)
       if (
         adr.problemStatement.need ||
         adr.problemStatement.challenge ||
@@ -377,6 +345,93 @@ export class ADRToADFMapper {
                   ` ${adr.problemStatement.decisionRequired}`
                 );
               }
+            },
+            { colwidth: [0] }
+          );
+        });
+      }
+
+      // Constraints row (SECOND)
+      if (adr.problemStatement.constraints) {
+        const { timeline, technical, policy } =
+          adr.problemStatement.constraints;
+
+        const hasConstraints =
+          (Array.isArray(timeline) && timeline.length > 0) ||
+          (Array.isArray(technical) && technical.length > 0) ||
+          (Array.isArray(policy) && policy.length > 0);
+
+        if (hasConstraints) {
+          t.row(r => {
+            r.header('Constraints', { background: '#ffebe6', colwidth: [50] });
+            r.cell(
+              p => {
+                let first = true;
+
+                if (Array.isArray(timeline) && timeline.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Timeline:').text('\n');
+                  p.text(timeline.map((c: string) => `• ${c}`).join('\n'));
+                  first = false;
+                }
+
+                if (Array.isArray(technical) && technical.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Technical:').text('\n');
+                  p.text(technical.map((c: string) => `• ${c}`).join('\n'));
+                  first = false;
+                }
+
+                if (Array.isArray(policy) && policy.length > 0) {
+                  if (!first) p.text('\n\n');
+                  p.bold('Policy:').text('\n');
+                  p.text(policy.map((c: string) => `• ${c}`).join('\n'));
+                }
+              },
+              { colwidth: [0] }
+            );
+          });
+        }
+      }
+
+      // Business Drivers row (THIRD)
+      if (
+        adr.overview.businessDrivers &&
+        adr.overview.businessDrivers.length > 0
+      ) {
+        t.row(r => {
+          r.header('Business Drivers', {
+            background: '#ffebe6',
+            colwidth: [50],
+          });
+          r.cell(
+            p => {
+              adr.overview.businessDrivers.forEach((driver, index) => {
+                if (index > 0) p.text('\n');
+                p.text(`• ${driver}`);
+              });
+            },
+            { colwidth: [0] }
+          );
+        });
+      }
+
+      // Strategic Alignment row (FOURTH)
+      if (
+        adr.overview.strategicAlignment &&
+        adr.overview.strategicAlignment.length > 0
+      ) {
+        t.row(r => {
+          r.header('Strategic Alignment', {
+            background: '#ffebe6',
+            colwidth: [50],
+          });
+          r.cell(
+            p => {
+              adr.overview.strategicAlignment.forEach((alignment, index) => {
+                if (index > 0) p.text('\n');
+                p.text(`• ${alignment}`);
+              });
             },
             { colwidth: [0] }
           );
@@ -431,49 +486,6 @@ export class ADRToADFMapper {
                   p.text(
                     businessMetrics.map((m: string) => `• ${m}`).join('\n')
                   );
-                }
-              },
-              { colwidth: [0] }
-            );
-          });
-        }
-      }
-
-      // Constraints row
-      if (adr.problemStatement.constraints) {
-        const { timeline, technical, policy } =
-          adr.problemStatement.constraints;
-
-        const hasConstraints =
-          (Array.isArray(timeline) && timeline.length > 0) ||
-          (Array.isArray(technical) && technical.length > 0) ||
-          (Array.isArray(policy) && policy.length > 0);
-
-        if (hasConstraints) {
-          t.row(r => {
-            r.header('Constraints', { background: '#ffebe6', colwidth: [50] });
-            r.cell(
-              p => {
-                let first = true;
-
-                if (Array.isArray(timeline) && timeline.length > 0) {
-                  if (!first) p.text('\n\n');
-                  p.bold('Timeline:').text('\n');
-                  p.text(timeline.map((c: string) => `• ${c}`).join('\n'));
-                  first = false;
-                }
-
-                if (Array.isArray(technical) && technical.length > 0) {
-                  if (!first) p.text('\n\n');
-                  p.bold('Technical:').text('\n');
-                  p.text(technical.map((c: string) => `• ${c}`).join('\n'));
-                  first = false;
-                }
-
-                if (Array.isArray(policy) && policy.length > 0) {
-                  if (!first) p.text('\n\n');
-                  p.bold('Policy:').text('\n');
-                  p.text(policy.map((c: string) => `• ${c}`).join('\n'));
                 }
               },
               { colwidth: [0] }
