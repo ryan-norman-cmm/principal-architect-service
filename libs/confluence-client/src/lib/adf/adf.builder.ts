@@ -860,39 +860,54 @@ export class ADFBuilder {
 
     // 2. Build table rows for each property
     const tableRows: ADFTableRow[] = Object.entries(properties).map(
-      ([name, value]) => ({
-        type: 'tableRow',
-        content: [
-          // Header cell: property name with bold formatting
-          {
-            type: 'tableHeader',
-            attrs: {},
-            content: [
-              {
-                type: 'paragraph',
-                content: [
-                  {
-                    type: 'text',
-                    text: name,
-                    marks: [{ type: 'strong' }],
-                  },
-                ],
-              },
-            ],
-          },
-          // Data cell: property value (empty paragraph if null)
-          {
-            type: 'tableCell',
-            attrs: {},
-            content: [
-              {
-                type: 'paragraph',
-                content: value ? [{ type: 'text', text: value }] : [],
-              },
-            ],
-          },
-        ],
-      })
+      ([name, value]) => {
+        // Determine content for value cell based on type
+        let valueContent: InlineNode[];
+        if (value === null) {
+          // Null value: empty paragraph
+          valueContent = [];
+        } else if (typeof value === 'string') {
+          // String value: text node
+          valueContent = [{ type: 'text', text: value }];
+        } else {
+          // InlineNode[] array: use as-is
+          valueContent = value;
+        }
+
+        return {
+          type: 'tableRow',
+          content: [
+            // Header cell: property name with bold formatting
+            {
+              type: 'tableHeader',
+              attrs: {},
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'text',
+                      text: name,
+                      marks: [{ type: 'strong' }],
+                    },
+                  ],
+                },
+              ],
+            },
+            // Data cell: property value (supports strings, null, or inline nodes)
+            {
+              type: 'tableCell',
+              attrs: {},
+              content: [
+                {
+                  type: 'paragraph',
+                  content: valueContent,
+                },
+              ],
+            },
+          ],
+        };
+      }
     );
 
     // 3. Create table node

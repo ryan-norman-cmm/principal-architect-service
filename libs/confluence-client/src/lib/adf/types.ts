@@ -305,8 +305,13 @@ export interface PagePropertyField {
 /**
  * Configuration for page properties macro
  * Map of property names to values
+ *
+ * Values can be:
+ * - string: Simple text value
+ * - null: Empty cell
+ * - InlineNode[]: Rich content (status labels, formatted text, etc.)
  */
-export type PagePropertiesConfig = Record<string, string | null>;
+export type PagePropertiesConfig = Record<string, string | null | InlineNode[]>;
 
 /**
  * Page Properties macro as a bodied extension node

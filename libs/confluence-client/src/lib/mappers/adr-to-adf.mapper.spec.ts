@@ -1455,7 +1455,19 @@ describe('ADRToADFMapper', () => {
         const dataCell = row.content[1];
 
         const propertyName = headerCell.content?.[0]?.content?.[0]?.text || '';
-        const propertyValue = dataCell.content?.[0]?.content?.[0]?.text || '';
+
+        // Handle both text nodes and status nodes
+        const cellContent = dataCell.content?.[0]?.content?.[0];
+        let propertyValue = '';
+        if (cellContent) {
+          if (cellContent.type === 'status') {
+            // Status label - get text from attrs
+            propertyValue = cellContent.attrs?.text || '';
+          } else if (cellContent.type === 'text') {
+            // Text node - get text directly
+            propertyValue = cellContent.text || '';
+          }
+        }
 
         propertyMap[propertyName] = propertyValue;
       });

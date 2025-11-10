@@ -5,6 +5,7 @@
  * Replaces Wiki Markup generation with modern ADF approach.
  */
 
+import crypto from 'crypto';
 import {
   ADRStatus,
   CriteriaRating,
@@ -15,7 +16,7 @@ import {
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
-import type { ADFDoc } from '../adf/types';
+import type { ADFDoc, ADFStatus, InlineNode } from '../adf/types';
 
 /**
  * Extended overview interface with optional fields
@@ -62,10 +63,10 @@ export class ADRToADFMapper {
           'Business Drivers': adr.overview.businessDrivers?.join(', ') || null,
           'Strategic Alignment':
             adr.overview.strategicAlignment?.join(', ') || null,
-          Status: this.formatStatus(adr.status),
+          Status: this.createStatusLabel(adr.status),
           Owner: adr.overview.owner,
-          Priority: adr.overview.priority || null,
-          Approved: this.getApprovalStatus(adr.status),
+          Priority: this.createPriorityLabel(adr.overview.priority) || null,
+          Approved: this.createApprovalLabel(adr.status),
           Decision: adr.decisionOutcome?.selectedOption || null,
         });
       }, 66.66);
@@ -1101,6 +1102,54 @@ export class ADRToADFMapper {
     if (approval === 'Yes') return 'green';
     if (approval === 'No') return 'red';
     return 'yellow'; // Pending
+  }
+
+  /**
+   * Create a status label node for ADR status
+   */
+  private createStatusLabel(status: ADRStatus): InlineNode[] {
+    const statusText = this.formatStatus(status);
+    const statusLabel: ADFStatus = {
+      type: 'status',
+      attrs: {
+        text: statusText,
+        color: this.getStatusColor(status),
+        localId: crypto.randomUUID(),
+      },
+    };
+    return [statusLabel];
+  }
+
+  /**
+   * Create a status label node for priority
+   */
+  private createPriorityLabel(priority: string | null): InlineNode[] | null {
+    if (!priority) return null;
+    const priorityLabel: ADFStatus = {
+      type: 'status',
+      attrs: {
+        text: priority,
+        color: this.getPriorityColor(priority),
+        localId: crypto.randomUUID(),
+      },
+    };
+    return [priorityLabel];
+  }
+
+  /**
+   * Create a status label node for approval status
+   */
+  private createApprovalLabel(status: string): InlineNode[] {
+    const approvalText = this.getApprovalStatus(status);
+    const approvalLabel: ADFStatus = {
+      type: 'status',
+      attrs: {
+        text: approvalText,
+        color: this.getApprovalColor(approvalText),
+        localId: crypto.randomUUID(),
+      },
+    };
+    return [approvalLabel];
   }
 
   private formatDate(date: Date): string {
