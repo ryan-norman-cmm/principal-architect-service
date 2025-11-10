@@ -221,14 +221,14 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Overview Section', () => {
-    it('should include overview in page properties', () => {
+    it('should include overview in page properties and business drivers in problem statement', () => {
       const adr = createMinimalADR();
       adr.overview.businessDrivers = ['Driver 1', 'Driver 2'];
       adr.overview.description = 'Test overview description';
 
       const result = mapper.mapToADF(adr);
 
-      // Overview is now part of page properties (inside layout section's first column)
+      // Overview description is in page properties (inside layout section's first column)
       const layoutSection = result.content[0] as any;
       expect(layoutSection.type).toBe('layoutSection');
 
@@ -236,10 +236,25 @@ describe('ADRToADFMapper', () => {
       const pagePropertiesNode = leftColumn.content[0];
       expect(pagePropertiesNode.type).toBe('bodiedExtension');
 
-      // Page properties should contain overview information
+      // Page properties should contain overview description
       const pagePropertiesContent = JSON.stringify(pagePropertiesNode);
-      expect(pagePropertiesContent).toContain('Driver 1');
       expect(pagePropertiesContent).toContain('Test overview description');
+
+      // Business drivers should be in Problem Statement section
+      const problemStatementHeading = result.content.find(
+        (node: any) => node.type === 'heading' && node.content?.[0]?.text === 'Problem Statement'
+      );
+      expect(problemStatementHeading).toBeDefined();
+
+      // Find the table after the Problem Statement heading
+      const headingIndex = result.content.indexOf(problemStatementHeading);
+      const problemStatementTable = result.content[headingIndex + 1] as any;
+      expect(problemStatementTable.type).toBe('table');
+
+      // Business drivers should be in the first row of the table
+      const tableContent = JSON.stringify(problemStatementTable);
+      expect(tableContent).toContain('Driver 1');
+      expect(tableContent).toContain('Driver 2');
     });
   });
 

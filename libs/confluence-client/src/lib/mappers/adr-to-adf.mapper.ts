@@ -60,9 +60,6 @@ export class ADRToADFMapper {
         col.pageProperties({
           Title: adr.title,
           Overview: adr.overview.description || null,
-          'Business Drivers': adr.overview.businessDrivers?.join(', ') || null,
-          'Strategic Alignment':
-            adr.overview.strategicAlignment?.join(', ') || null,
           Status: this.createStatusLabel(adr.status),
           Owner: adr.overview.owner,
           Priority: this.createPriorityLabel(adr.overview.priority) || null,
@@ -321,6 +318,38 @@ export class ADRToADFMapper {
     builder.heading(2, 'Problem Statement');
 
     builder.table(t => {
+      // Business Drivers row
+      if (adr.overview.businessDrivers && adr.overview.businessDrivers.length > 0) {
+        t.row(r => {
+          r.header('Business Drivers', { background: '#e3fcef', colwidth: [50] });
+          r.cell(
+            p => {
+              adr.overview.businessDrivers.forEach((driver, index) => {
+                if (index > 0) p.text('\n');
+                p.text(`• ${driver}`);
+              });
+            },
+            { colwidth: [0] }
+          );
+        });
+      }
+
+      // Strategic Alignment row
+      if (adr.overview.strategicAlignment && adr.overview.strategicAlignment.length > 0) {
+        t.row(r => {
+          r.header('Strategic Alignment', { background: '#e3fcef', colwidth: [50] });
+          r.cell(
+            p => {
+              adr.overview.strategicAlignment.forEach((alignment, index) => {
+                if (index > 0) p.text('\n');
+                p.text(`• ${alignment}`);
+              });
+            },
+            { colwidth: [0] }
+          );
+        });
+      }
+
       // Description row with Need, Challenge, Decision
       if (
         adr.problemStatement.need ||
