@@ -65,16 +65,18 @@ describe('ADRToADFMapper', () => {
       expect(result.type).toBe('doc');
       expect(result.content.length).toBeGreaterThan(0);
 
-      // Should have page properties as first element
-      expect(result.content[0].type).toBe('bodiedExtension');
-      expect((result.content[0] as any).attrs.extensionKey).toBe('details');
+      // First element should be layout section
+      expect(result.content[0].type).toBe('layoutSection');
 
-      // Should have layout section as second element (containing table and TOC)
-      expect(result.content[1].type).toBe('layoutSection');
+      // Page properties should be inside the layout section's first column
+      const layoutSection = result.content[0] as any;
+      expect(layoutSection.content).toBeDefined();
+      expect(layoutSection.content.length).toBeGreaterThan(0);
 
-      // Should have metadata table inside layout section
-      const table = findTableInContent(result.content);
-      expect(table).toBeDefined();
+      const leftColumn = layoutSection.content[0];
+      expect(leftColumn.type).toBe('layoutColumn');
+      expect(leftColumn.content[0].type).toBe('bodiedExtension');
+      expect(leftColumn.content[0].attrs.extensionKey).toBe('details');
     });
   });
 
@@ -181,20 +183,27 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Metadata Section', () => {
-    it('should create metadata table with title', () => {
+    it('should create page properties with title', () => {
       const adr = createMinimalADR();
       adr.adrId = 'ADR-123';
       adr.title = 'My Test ADR';
 
       const result = mapper.mapToADF(adr);
 
-      // Find metadata table (now inside layout section)
-      const table = findTableInContent(result.content);
-      expect(table).toBeDefined();
+      // Page properties should be inside layout section's first column
+      const layoutSection = result.content[0] as any;
+      expect(layoutSection.type).toBe('layoutSection');
 
-      // Table should contain title in cells (ADR ID is for page title, not in metadata)
-      const tableContent = JSON.stringify(table);
-      expect(tableContent).toContain('My Test ADR');
+      const leftColumn = layoutSection.content[0];
+      expect(leftColumn.type).toBe('layoutColumn');
+
+      const pagePropertiesNode = leftColumn.content[0];
+      expect(pagePropertiesNode.type).toBe('bodiedExtension');
+      expect((pagePropertiesNode as any).attrs.extensionKey).toBe('details');
+
+      // Page properties should contain title
+      const pagePropertiesContent = JSON.stringify(pagePropertiesNode);
+      expect(pagePropertiesContent).toContain('My Test ADR');
     });
 
     it('should create table with status, date, and tags', () => {
@@ -212,21 +221,25 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Overview Section', () => {
-    it('should include overview in metadata table', () => {
+    it('should include overview in page properties', () => {
       const adr = createMinimalADR();
       adr.overview.businessDrivers = ['Driver 1', 'Driver 2'];
       adr.overview.description = 'Test overview description';
 
       const result = mapper.mapToADF(adr);
 
-      // Overview is now part of the metadata table (inside layout section)
-      const table = findTableInContent(result.content);
-      expect(table).toBeDefined();
+      // Overview is now part of page properties (inside layout section's first column)
+      const layoutSection = result.content[0] as any;
+      expect(layoutSection.type).toBe('layoutSection');
 
-      // Table should contain overview information
-      const tableContent = JSON.stringify(table);
-      expect(tableContent).toContain('Driver 1');
-      expect(tableContent).toContain('Test overview description');
+      const leftColumn = layoutSection.content[0];
+      const pagePropertiesNode = leftColumn.content[0];
+      expect(pagePropertiesNode.type).toBe('bodiedExtension');
+
+      // Page properties should contain overview information
+      const pagePropertiesContent = JSON.stringify(pagePropertiesNode);
+      expect(pagePropertiesContent).toContain('Driver 1');
+      expect(pagePropertiesContent).toContain('Test overview description');
     });
   });
 
@@ -1387,15 +1400,20 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
-      // First node should be page properties extension
-      expect(result.content[0].type).toBe('bodiedExtension');
-      expect((result.content[0] as any).attrs.extensionKey).toBe('details');
-      expect((result.content[0] as any).attrs.extensionType).toBe(
+      // First node should be layout section
+      expect(result.content[0].type).toBe('layoutSection');
+
+      // Page properties should be inside the layout section's first column
+      const layoutSection = result.content[0] as any;
+      const leftColumn = layoutSection.content[0];
+      expect(leftColumn.type).toBe('layoutColumn');
+
+      const pagePropertiesNode = leftColumn.content[0];
+      expect(pagePropertiesNode.type).toBe('bodiedExtension');
+      expect(pagePropertiesNode.attrs.extensionKey).toBe('details');
+      expect(pagePropertiesNode.attrs.extensionType).toBe(
         'com.atlassian.confluence.macro.core'
       );
-
-      // Second node should be layout section (existing content)
-      expect(result.content[1].type).toBe('layoutSection');
     });
 
     it('T015: should map ADR metadata correctly to page properties', () => {
@@ -1420,7 +1438,10 @@ describe('ADRToADFMapper', () => {
 
       const result = mapper.mapToADF(adr);
 
-      const pagePropertiesNode = result.content[0];
+      // Page properties should be inside layout section's first column
+      const layoutSection = result.content[0] as any;
+      const leftColumn = layoutSection.content[0];
+      const pagePropertiesNode = leftColumn.content[0];
       expect(pagePropertiesNode.type).toBe('bodiedExtension');
 
       // Get the table from page properties content
@@ -1445,7 +1466,7 @@ describe('ADRToADFMapper', () => {
       expect(propertyMap['Owner']).toBe('John Doe');
       expect(propertyMap['Priority']).toBe('CRITICAL');
       expect(propertyMap['Decision']).toBe('Option B: Cloud Architecture');
-      expect(propertyMap['Approval Date']).toBe('2024-01-15');
+      expect(propertyMap['Approved']).toBe('Yes'); // Status is 'approved', so Approved should be 'Yes'
     });
   });
 });

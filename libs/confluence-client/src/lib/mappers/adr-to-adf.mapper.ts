@@ -52,24 +52,25 @@ export class ADRToADFMapper {
   mapToADF(adr: ADRTemplateContext): ADFDoc {
     const builder = new ADFBuilder();
 
-    // ADD: Page properties section (FIRST)
-    builder.pageProperties({
-      Title: adr.title,
-      Status: this.formatStatus(adr.status),
-      Owner: adr.overview.owner,
-      Priority: adr.overview.priority || null,
-      'Approval Date': this.formatApprovalDate(adr),
-      Decision: adr.decisionOutcome?.selectedOption || null,
-    });
-
-    // Two-column layout: Metadata table (75%) and TOC (25%)
+    // Two-column layout: Page properties in left column (66.66%), TOC in right column (33.33%)
     builder.layoutSection(section => {
-      // Left column: Metadata table with decision at bottom row (75% width)
+      // Left column: Page properties (66.66% width)
       section.column(col => {
-        this.addMetadataTableToBuilder(adr, col);
+        col.pageProperties({
+          Title: adr.title,
+          Overview: adr.overview.description || null,
+          'Business Drivers': adr.overview.businessDrivers?.join(', ') || null,
+          'Strategic Alignment':
+            adr.overview.strategicAlignment?.join(', ') || null,
+          Status: this.formatStatus(adr.status),
+          Owner: adr.overview.owner,
+          Priority: adr.overview.priority || null,
+          Approved: this.getApprovalStatus(adr.status),
+          Decision: adr.decisionOutcome?.selectedOption || null,
+        });
       }, 66.66);
 
-      // Right column: Table of contents (25% width)
+      // Right column: Table of contents (33.33% width)
       section.column(col => {
         col.panel('info', p => {
           p.paragraph(b => b.bold('On This Page'));
@@ -1060,6 +1061,12 @@ export class ADRToADFMapper {
       [ADRStatus.SUPERSEDED]: 'Superseded',
     };
     return statusMap[status] || status;
+  }
+
+  private getApprovalStatus(status: string): string {
+    if (status === 'approved') return 'Yes';
+    if (status === 'rejected') return 'No';
+    return 'Pending';
   }
 
   private getStatusColor(
