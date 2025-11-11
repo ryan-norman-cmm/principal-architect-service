@@ -641,6 +641,37 @@ export class ADRToADFMapper {
       // Render diagrams if present
       this.renderDiagrams(option, builder);
 
+      // Two-column layout: Pros (left, 50%) | Cons (right, 50%)
+      builder.layoutSection(section => {
+        // Left column: Pros in light blue panel
+        section.column(col => {
+          if (option.pros && option.pros.length > 0) {
+            col.panel('info', p => {
+              p.paragraph(b => b.bold('Pros'));
+              p.bulletList(list => {
+                option.pros.forEach(pro => {
+                  list.item(pro);
+                });
+              });
+            });
+          }
+        }, 50);
+
+        // Right column: Cons in light yellow panel
+        section.column(col => {
+          if (option.cons && option.cons.length > 0) {
+            col.panel('note', p => {
+              p.paragraph(b => b.bold('Cons'));
+              p.bulletList(list => {
+                option.cons.forEach(con => {
+                  list.item(con);
+                });
+              });
+            });
+          }
+        }, 50);
+      });
+
       // Two-column layout: Benefits (left, 50%) | Risks (right, 50%)
       builder.layoutSection(section => {
         // Left column: Key Benefits in light green panel

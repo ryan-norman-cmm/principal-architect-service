@@ -194,6 +194,12 @@ export interface ADROption {
   /** Optional array of diagrams (0-4) to visualize this option */
   diagrams?: ADROptionDiagram[];
 
+  /** Pros of this option (minimum 1, maximum 3) */
+  pros: string[];
+
+  /** Cons of this option (minimum 1, maximum 3) */
+  cons: string[];
+
   keyBenefits: string[];
   keyRisks: string[];
 }

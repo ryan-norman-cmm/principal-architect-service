@@ -95,6 +95,8 @@
           "optionIndex",
           "name",
           "overview",
+          "pros",
+          "cons",
           "keyBenefits",
           "keyRisks"
         ],
@@ -113,6 +115,26 @@
             "type": "string",
             "minLength": 20,
             "description": "Overview of this option (minimum 20 characters)"
+          },
+          "pros": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 10
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Pros of this option (minimum 1, maximum 3)"
+          },
+          "cons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 10
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Cons of this option (minimum 1, maximum 3)"
           },
           "keyBenefits": {
             "type": "array",
