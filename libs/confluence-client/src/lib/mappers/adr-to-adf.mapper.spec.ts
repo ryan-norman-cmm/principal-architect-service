@@ -1915,4 +1915,494 @@ describe('Numeric Scoring (New Format)', () => {
       // TODO: Verify Option 2 total = 11 (3+5+3)
     });
   });
+
+  describe('Code Examples', () => {
+    it('should render code examples section with heading', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-001',
+        title: 'Test ADR with Code Examples',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description with code examples',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              { type: 'text', content: 'Example text' },
+              { type: 'code', language: 'typescript', code: 'const x = 1;' },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify "Code Examples" heading exists
+      expect(adfString).toContain('"text":"Code Examples"');
+      expect(adfString).toContain('"type":"heading"');
+    });
+
+    it('should render text content as paragraphs', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-002',
+        title: 'Test ADR with Text Content',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              { type: 'text', content: 'This is explanatory text before code' },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify text content is rendered as paragraph
+      expect(adfString).toContain(
+        '"text":"This is explanatory text before code"'
+      );
+      expect(adfString).toContain('"type":"paragraph"');
+    });
+
+    it('should render code blocks with language', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-003',
+        title: 'Test ADR with Code Block',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              {
+                type: 'code',
+                language: 'typescript',
+                code: 'interface User {\n  id: string;\n  name: string;\n}',
+              },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify code block with language
+      expect(adfString).toContain('"type":"codeBlock"');
+      expect(adfString).toContain('"language":"typescript"');
+      expect(adfString).toContain('interface User');
+    });
+
+    it('should render code blocks without language', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-004',
+        title: 'Test ADR with Plain Code Block',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              {
+                type: 'code',
+                code: 'Console output:\nStatus: OK\nTime: 42ms',
+              },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify code block without language
+      expect(adfString).toContain('"type":"codeBlock"');
+      expect(adfString).toContain('Console output');
+    });
+
+    it('should preserve array order', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-005',
+        title: 'Test ADR with Ordered Code Examples',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              { type: 'text', content: 'First text' },
+              { type: 'code', language: 'typescript', code: 'const x = 1;' },
+              { type: 'text', content: 'Second text' },
+              { type: 'code', language: 'json', code: '{"key": "value"}' },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify all items are present
+      expect(adfString).toContain('First text');
+      expect(adfString).toContain('const x = 1');
+      expect(adfString).toContain('Second text');
+      expect(adfString).toContain('\\"key\\"'); // JSON is escaped in ADF
+
+      // Verify order by checking index positions
+      const firstTextIndex = adfString.indexOf('First text');
+      const codeIndex = adfString.indexOf('const x = 1');
+      const secondTextIndex = adfString.indexOf('Second text');
+      const jsonIndex = adfString.indexOf('\\"key\\"');
+
+      expect(firstTextIndex).toBeLessThan(codeIndex);
+      expect(codeIndex).toBeLessThan(secondTextIndex);
+      expect(secondTextIndex).toBeLessThan(jsonIndex);
+    });
+
+    it('should not render section when codeExamples is undefined', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-006',
+        title: 'Test ADR without Code Examples',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            // codeExamples is undefined
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify "Code Examples" heading does NOT exist
+      expect(adfString).not.toContain('"text":"Code Examples"');
+    });
+
+    it('should not render section when codeExamples is empty array', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-007',
+        title: 'Test ADR with Empty Code Examples',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [], // empty array
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify "Code Examples" heading does NOT exist
+      expect(adfString).not.toContain('"text":"Code Examples"');
+    });
+
+    it('should handle special characters in code', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-008',
+        title: 'Test ADR with Special Characters',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              {
+                type: 'code',
+                language: 'typescript',
+                code: 'const str = "quotes";\nconst arr = [1, 2, 3];\nconst obj = {key: "value"};',
+              },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify special characters are preserved
+      expect(adfString).toContain('const str');
+      expect(adfString).toContain('const arr');
+      expect(adfString).toContain('const obj');
+    });
+
+    it('should handle multiple programming languages', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-009',
+        title: 'Test ADR with Multiple Languages',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Business driver 1'],
+          strategicAlignment: ['Alignment 1'],
+          owner: 'John Doe',
+          priority: 'HIGH',
+          description: 'Test description',
+        },
+        problemStatement: {
+          need: 'Test need',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            codeExamples: [
+              { type: 'code', language: 'typescript', code: 'const x = 1;' },
+              { type: 'code', language: 'javascript', code: 'var y = 2;' },
+              { type: 'code', language: 'json', code: '{"key": "value"}' },
+              { type: 'code', language: 'yaml', code: 'key: value' },
+              { type: 'code', language: 'sql', code: 'SELECT * FROM users;' },
+              {
+                type: 'code',
+                language: 'python',
+                code: 'def func():\n  pass',
+              },
+            ],
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: null,
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(result);
+
+      // Verify all languages are present
+      expect(adfString).toContain('"language":"typescript"');
+      expect(adfString).toContain('"language":"javascript"');
+      expect(adfString).toContain('"language":"json"');
+      expect(adfString).toContain('"language":"yaml"');
+      expect(adfString).toContain('"language":"sql"');
+      expect(adfString).toContain('"language":"python"');
+    });
+  });
 });

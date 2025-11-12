@@ -184,6 +184,85 @@ export interface ADROptionDiagram {
   readonly miroLink?: string;
 }
 
+/**
+ * Plain text paragraph within code examples section
+ *
+ * Represents explanatory text that provides context for code blocks.
+ * Text content is rendered as plain ADF paragraphs without inline formatting.
+ *
+ * @example
+ * ```typescript
+ * const textContent: TextContent = {
+ *   type: 'text',
+ *   content: 'This example demonstrates JWT authentication with refresh tokens:'
+ * };
+ * ```
+ */
+export interface TextContent {
+  /**
+   * Discriminator field - always 'text'
+   */
+  readonly type: 'text';
+
+  /**
+   * Plain text content (1-10000 characters)
+   * Preserves whitespace and line breaks
+   */
+  readonly content: string;
+}
+
+/**
+ * Code block with optional syntax highlighting
+ *
+ * Represents a code snippet that will be rendered as an ADF code block.
+ * Supports 50+ programming languages for syntax highlighting in Confluence.
+ *
+ * @example
+ * ```typescript
+ * const codeBlock: CodeBlockContent = {
+ *   type: 'code',
+ *   language: 'typescript',
+ *   code: 'interface User {\n  id: string;\n  name: string;\n}'
+ * };
+ * ```
+ */
+export interface CodeBlockContent {
+  /**
+   * Discriminator field - always 'code'
+   */
+  readonly type: 'code';
+
+  /**
+   * Optional programming language for syntax highlighting
+   * Supports 50+ languages including: typescript, javascript, json, yaml, sql, python, java, etc.
+   */
+  readonly language?: string;
+
+  /**
+   * Code content (1-50000 characters)
+   * Preserves all whitespace, indentation, and line breaks
+   */
+  readonly code: string;
+}
+
+/**
+ * Discriminated union for code example content items
+ *
+ * Used in ADROption.codeExamples to represent an ordered array of text and code blocks.
+ * The discriminator field `type` determines whether the item is text or code.
+ *
+ * @example
+ * ```typescript
+ * const codeExamples: CodeExampleContent[] = [
+ *   { type: 'text', content: 'TypeScript example:' },
+ *   { type: 'code', language: 'typescript', code: 'const x = 42;' },
+ *   { type: 'text', content: 'SQL example:' },
+ *   { type: 'code', language: 'sql', code: 'SELECT * FROM users;' }
+ * ];
+ * ```
+ */
+export type CodeExampleContent = TextContent | CodeBlockContent;
+
 // ADR Option Interface
 export interface ADROption {
   optionIndex: number;
@@ -193,6 +272,22 @@ export interface ADROption {
 
   /** Optional array of diagrams (0-4) to visualize this option */
   diagrams?: ADROptionDiagram[];
+
+  /**
+   * Optional array of code examples with explanatory text
+   *
+   * Each item is either a text paragraph or a code block.
+   * Rendered in Confluence after the overview and before diagrams.
+   *
+   * @example
+   * ```typescript
+   * codeExamples: [
+   *   { type: 'text', content: 'Basic Express server setup:' },
+   *   { type: 'code', language: 'typescript', code: 'import express from "express";\nconst app = express();' }
+   * ]
+   * ```
+   */
+  codeExamples?: CodeExampleContent[];
 
   /** Pros of this option (minimum 1, maximum 3) */
   pros: string[];

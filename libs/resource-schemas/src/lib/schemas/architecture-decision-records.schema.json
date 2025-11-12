@@ -256,6 +256,52 @@
             "minItems": 1,
             "maxItems": 3,
             "description": "Key risks of this option (minimum 1, maximum 3)"
+          },
+          "code_examples": {
+            "type": "array",
+            "description": "Optional array of code examples with explanatory text. Each item is either a text paragraph or a code block.",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["type", "content"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "text",
+                      "description": "Discriminator for text content"
+                    },
+                    "content": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000,
+                      "description": "Plain text explanatory content"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["type", "code"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "code",
+                      "description": "Discriminator for code block content"
+                    },
+                    "language": {
+                      "type": "string",
+                      "description": "Optional programming language for syntax highlighting"
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50000,
+                      "description": "Code content with preserved whitespace"
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       },

@@ -12,6 +12,7 @@ import {
   type ADROptionDiagram,
   type ADRTemplateContext,
   type EvaluationCriteria,
+  type CodeExampleContent,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
@@ -641,6 +642,11 @@ export class ADRToADFMapper {
         builder.paragraph(option.overview);
       }
 
+      // Render code examples if present
+      if (option.codeExamples && option.codeExamples.length > 0) {
+        this.renderCodeExamples(option.codeExamples, builder);
+      }
+
       // Render diagrams if present
       this.renderDiagrams(option, builder);
 
@@ -682,6 +688,35 @@ export class ADRToADFMapper {
     });
 
     builder.rule(); // Horizontal separator after Options
+  }
+
+  /**
+   * Render code examples section with text and code blocks
+   *
+   * Displays code examples with explanatory text in the order specified.
+   * Each item is either a text paragraph or a code block with optional syntax highlighting.
+   *
+   * @param codeExamples - Array of text content and code blocks
+   * @param builder - ADF builder instance
+   */
+  private renderCodeExamples(
+    codeExamples: CodeExampleContent[],
+    builder: ADFBuilder
+  ): void {
+    builder.heading(4, 'Code Examples');
+
+    codeExamples.forEach(item => {
+      if (item.type === 'text') {
+        builder.paragraph(item.content);
+      } else {
+        // item.type === 'code'
+        if (item.language) {
+          builder.codeBlock(item.language, item.code);
+        } else {
+          builder.codeBlock(item.code);
+        }
+      }
+    });
   }
 
   /**
