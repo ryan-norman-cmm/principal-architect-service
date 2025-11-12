@@ -7,7 +7,7 @@
     "title": {
       "type": "string",
       "minLength": 10,
-      "maxLength": 255,
+      "maxLength": 100,
       "description": "Title of the ADR (minimum 10 characters)"
     },
     "status": {
@@ -28,7 +28,8 @@
         "businessDrivers": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 150
           },
           "minItems": 1,
           "description": "Business drivers for this decision"
@@ -36,14 +37,16 @@
         "strategicAlignment": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 150
           },
           "minItems": 1,
           "description": "Strategic alignment areas"
         },
         "owner": {
           "type": "string",
-          "description": "Owner of this ADR (e.g., @username)"
+          "maxLength": 100,
+          "description": "Owner of this ADR (e.g., @username), only use actual human names, don't make anything up"
         },
         "priority": {
           "type": "string",
@@ -53,6 +56,7 @@
         "description": {
           "type": "string",
           "minLength": 50,
+          "maxLength": 200,
           "description": "Overview description (minimum 50 characters)"
         }
       }
@@ -64,16 +68,19 @@
         "need": {
           "type": "string",
           "minLength": 30,
+          "maxLength": 1000,
           "description": "The need being addressed (minimum 30 characters)"
         },
         "challenge": {
           "type": "string",
           "minLength": 30,
+          "maxLength": 200,
           "description": "The challenge or problem (minimum 30 characters)"
         },
         "decisionRequired": {
           "type": "string",
           "minLength": 10,
+          "maxLength": 150,
           "description": "The decision required (minimum 10 characters)"
         },
         "successCriteria": {
@@ -95,8 +102,6 @@
           "optionIndex",
           "name",
           "overview",
-          "pros",
-          "cons",
           "keyBenefits",
           "keyRisks"
         ],
@@ -109,40 +114,25 @@
           "name": {
             "type": "string",
             "minLength": 3,
+            "maxLength": 150,
             "description": "Name of the option"
           },
           "overview": {
             "type": "string",
             "minLength": 20,
+            "maxLength": 500,
             "description": "Overview of this option (minimum 20 characters)"
-          },
-          "pros": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 10
-            },
-            "minItems": 1,
-            "maxItems": 3,
-            "description": "Pros of this option (minimum 1, maximum 3)"
-          },
-          "cons": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 10
-            },
-            "minItems": 1,
-            "maxItems": 3,
-            "description": "Cons of this option (minimum 1, maximum 3)"
           },
           "keyBenefits": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 200
             },
             "minItems": 1,
-            "description": "Key benefits of this option"
+            "maxItems": 3,
+            "description": "Key benefits of this option (minimum 1, maximum 3)"
           },
           "diagrams": {
             "type": "array",
@@ -159,7 +149,7 @@
                 "title": {
                   "type": "string",
                   "minLength": 3,
-                  "maxLength": 200,
+                  "maxLength": 75,
                   "description": "Title of the diagram (3-200 characters). Rendered as h4 heading in Confluence.",
                   "examples": [
                     "System Context Diagram",
@@ -171,7 +161,7 @@
                 "description": {
                   "type": "string",
                   "minLength": 10,
-                  "maxLength": 2000,
+                  "maxLength": 250,
                   "description": "Description explaining the diagram's purpose and key insights (10-2000 characters). Rendered as paragraph in Confluence. Focus on WHY this diagram matters and what architectural decisions it illuminates.",
                   "examples": [
                     "Shows how the authentication service integrates with the API gateway using OAuth 2.0. Note the token validation happens at the gateway level to reduce latency.",
@@ -256,21 +246,16 @@
               ]
             ]
           },
-          "keyBenefits": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "description": "Key benefits of this option"
-          },
           "keyRisks": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 200
             },
             "minItems": 1,
-            "description": "Key risks of this option"
+            "maxItems": 3,
+            "description": "Key risks of this option (minimum 1, maximum 3)"
           }
         }
       },
@@ -291,6 +276,7 @@
             },
             "description": {
               "type": "string",
+              "maxLength": 75,
               "description": "Optional description of the criterion"
             },
             "options": {
@@ -299,18 +285,22 @@
               "patternProperties": {
                 "^[0-9]+$": {
                   "type": "object",
-                  "required": ["rating", "assessment"],
+                  "required": ["score", "rationale"],
                   "properties": {
-                    "rating": {
-                      "type": "string",
-                      "enum": ["good", "okay", "bad", "evaluate"],
-                      "description": "Rating for this option on this criterion"
+                    "score": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5,
+                      "description": "Numeric rating (1=lowest/unacceptable, 2=poor, 3=acceptable, 4=good, 5=excellent)"
                     },
-                    "assessment": {
+                    "rationale": {
                       "type": "string",
-                      "description": "Assessment text for this option on this criterion"
+                      "minLength": 10,
+                      "maxLength": 100,
+                      "description": "Explanation for the score assigned. Be specific with quantitative details (e.g., 'Sub-100ms latency' not just 'Fast'). 10-500 characters."
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false
@@ -325,19 +315,22 @@
       "properties": {
         "selectedOption": {
           "type": "string",
+          "maxLength": 150,
           "description": "The option that was selected"
         },
         "justification": {
           "type": ["array", "null"],
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 250
           },
           "description": "Justification for the selection (array of reasons)"
         },
         "stakeholders": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           },
           "description": "Stakeholders who approved the decision"
         }
@@ -353,13 +346,16 @@
             "type": "object",
             "properties": {
               "dependency": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 150
               },
               "details": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 250
               },
               "status": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 50
               }
             }
           },
@@ -371,13 +367,16 @@
             "type": "object",
             "properties": {
               "reference": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               "link": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 500
               },
               "type": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 50
               }
             }
           },
@@ -395,15 +394,18 @@
             "type": "object",
             "properties": {
               "phase": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 75
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 250
               },
               "deliverables": {
                 "type": "array",
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 200
                 }
               },
               "milestones": {
@@ -412,14 +414,16 @@
                   "type": "object",
                   "properties": {
                     "milestone": {
-                      "type": "string"
+                      "type": "string",
+                      "maxLength": 150
                     },
                     "dueDate": {
                       "type": "string",
                       "format": "date"
                     },
                     "status": {
-                      "type": "string"
+                      "type": "string",
+                      "maxLength": 50
                     }
                   }
                 }
@@ -446,18 +450,21 @@
         "attendees": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           },
           "description": "ARB attendees"
         },
         "feedbackSummary": {
           "type": "string",
+          "maxLength": 2000,
           "description": "Summary of ARB feedback"
         },
         "requiredActions": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 300
           },
           "description": "Required actions from ARB"
         },
@@ -476,12 +483,14 @@
     },
     "supersededBy": {
       "type": ["string", "null"],
+      "maxLength": 100,
       "description": "ID of ADR that supersedes this one (if superseded)"
     },
     "tags": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "string",
+        "maxLength": 50
       },
       "description": "Tags for categorization (optional)"
     },

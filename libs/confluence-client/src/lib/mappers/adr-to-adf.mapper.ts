@@ -8,7 +8,6 @@
 import crypto from 'crypto';
 import {
   ADRStatus,
-  CriteriaRating,
   type ADROption,
   type ADROptionDiagram,
   type ADRTemplateContext,
@@ -406,10 +405,12 @@ export class ADRToADFMapper {
           });
           r.cell(
             p => {
-              adr.overview.businessDrivers.forEach((driver, index) => {
-                if (index > 0) p.text('\n');
-                p.text(`• ${driver}`);
-              });
+              adr.overview.businessDrivers.forEach(
+                (driver: string, index: number) => {
+                  if (index > 0) p.text('\n');
+                  p.text(`• ${driver}`);
+                }
+              );
             },
             { colwidth: [0] }
           );
@@ -428,10 +429,12 @@ export class ADRToADFMapper {
           });
           r.cell(
             p => {
-              adr.overview.strategicAlignment.forEach((alignment, index) => {
-                if (index > 0) p.text('\n');
-                p.text(`• ${alignment}`);
-              });
+              adr.overview.strategicAlignment.forEach(
+                (alignment: string, index: number) => {
+                  if (index > 0) p.text('\n');
+                  p.text(`• ${alignment}`);
+                }
+              );
             },
             { colwidth: [0] }
           );
@@ -629,7 +632,7 @@ export class ADRToADFMapper {
   ): void {
     builder.heading(2, 'Options Considered');
 
-    adr.options.forEach((option, index) => {
+    adr.options.forEach((option: ADROption, index: number) => {
       // Remove "Option N:" prefix if present
       const optionName = this.removeOptionPrefix(option.name);
       builder.heading(3, optionName);
@@ -641,37 +644,6 @@ export class ADRToADFMapper {
       // Render diagrams if present
       this.renderDiagrams(option, builder);
 
-      // Two-column layout: Pros (left, 50%) | Cons (right, 50%)
-      builder.layoutSection(section => {
-        // Left column: Pros in light blue panel
-        section.column(col => {
-          if (option.pros && option.pros.length > 0) {
-            col.panel('info', p => {
-              p.paragraph(b => b.bold('Pros'));
-              p.bulletList(list => {
-                option.pros.forEach(pro => {
-                  list.item(pro);
-                });
-              });
-            });
-          }
-        }, 50);
-
-        // Right column: Cons in light yellow panel
-        section.column(col => {
-          if (option.cons && option.cons.length > 0) {
-            col.panel('note', p => {
-              p.paragraph(b => b.bold('Cons'));
-              p.bulletList(list => {
-                option.cons.forEach(con => {
-                  list.item(con);
-                });
-              });
-            });
-          }
-        }, 50);
-      });
-
       // Two-column layout: Benefits (left, 50%) | Risks (right, 50%)
       builder.layoutSection(section => {
         // Left column: Key Benefits in light green panel
@@ -680,7 +652,7 @@ export class ADRToADFMapper {
             col.panel('success', p => {
               p.paragraph(b => b.bold('Key Benefits'));
               p.bulletList(list => {
-                option.keyBenefits.forEach(benefit => {
+                option.keyBenefits.forEach((benefit: string) => {
                   list.item(benefit);
                 });
               });
@@ -694,7 +666,7 @@ export class ADRToADFMapper {
             col.panel('error', p => {
               p.paragraph(b => b.bold('Key Risks'));
               p.bulletList(list => {
-                option.keyRisks.forEach(risk => {
+                option.keyRisks.forEach((risk: string) => {
                   list.item(risk);
                 });
               });
@@ -743,10 +715,51 @@ export class ADRToADFMapper {
 
     // Use option order from adr.options to maintain consistency
     // Store the display name and option index for lookup
-    const optionMappings = adr.options.map(option => ({
+    const optionMappings = adr.options.map((option: ADROption) => ({
       displayName: this.removeOptionPrefix(option.name),
       optionIndex: option.optionIndex,
     }));
+
+    this.buildNumericScoringTable(
+      adr,
+      criteria,
+      criteriaNames,
+      optionMappings,
+      builder
+    );
+
+    builder.rule(); // Horizontal separator after Evaluation Criteria
+  }
+
+  /**
+   * Build numeric scoring table with two-row format and total scores
+   *
+   * Renders evaluation criteria in a table format with:
+   * - Header row: Criteria | Weight | Option 1 | Option 2 | ...
+   * - Two rows per criterion: Score row (with background color) + Rationale row
+   * - Footer row: Total scores for each option
+   *
+   * @param adr - The ADR template context
+   * @param criteria - The evaluation criteria record
+   * @param criteriaNames - Array of criteria names to render
+   * @param optionMappings - Array of option display names and indices
+   * @param builder - The ADF builder instance
+   *
+   * @example
+   * ```
+   * buildNumericScoringTable(adr, criteria, ['Performance', 'Cost'],
+   *   [{displayName: 'Option A', optionIndex: 1}], builder);
+   * ```
+   */
+  private buildNumericScoringTable(
+    adr: ADRTemplateContext,
+    criteria: Record<string, EvaluationCriteria | string>,
+    criteriaNames: string[],
+    optionMappings: Array<{ displayName: string; optionIndex: number }>,
+    builder: ADFBuilder
+  ): void {
+    // Calculate total scores first
+    const totalScores = this.calculateTotalScores(criteria, optionMappings);
 
     builder.table(t => {
       // Header row: Criteria | Weight | Option 1 | Option 2 | ...
@@ -758,7 +771,7 @@ export class ADRToADFMapper {
         );
       });
 
-      // Criteria rows
+      // Criteria rows (two rows per criterion: score + rationale)
       criteriaNames.forEach(criteriaName => {
         const criteriaData = criteria[criteriaName];
         if (typeof criteriaData === 'string') {
@@ -766,28 +779,112 @@ export class ADRToADFMapper {
         }
 
         const ec = criteriaData as EvaluationCriteria;
+
+        // Score row
         t.row(r => {
-          r.header(criteriaName, { background: '#deebff' });
+          r.header(`${criteriaName} (Score)`, { background: '#f4f5f7' });
           r.cell(ec.weight);
           optionMappings.forEach(mapping => {
-            // Look up assessment using option index
             const assessment = ec.options[mapping.optionIndex];
-
             if (assessment) {
-              r.cell(
-                `${this.getRatingIndicator(assessment.rating)} ${
-                  assessment.assessment
-                }`
-              );
+              const bgColor = this.getScoreColor(assessment.score);
+              r.cell(String(assessment.score), { background: bgColor });
             } else {
               r.cell('N/A');
             }
           });
         });
+
+        // Rationale row
+        t.row(r => {
+          r.header(`${criteriaName} (Rationale)`, { background: '#f4f5f7' });
+          r.cell('');
+          optionMappings.forEach(mapping => {
+            const assessment = ec.options[mapping.optionIndex];
+            r.cell(assessment?.rationale || '');
+          });
+        });
+      });
+
+      // Total score footer row
+      t.row(r => {
+        r.header('Total Score', { background: '#deebff' });
+        r.cell('', { background: 'deebff' });
+        optionMappings.forEach(mapping => {
+          const total = totalScores[mapping.optionIndex];
+          const bgColor = this.getScoreColor(total);
+          r.cell(String(total), { background: bgColor });
+        });
+      });
+    });
+  }
+
+  /**
+   * Calculate total scores for all options by summing scores across all criteria
+   *
+   * Iterates through all evaluation criteria and sums the numeric scores (1-5)
+   * for each option. Skips legacy string-based criteria format.
+   *
+   * @param criteria - The evaluation criteria record
+   * @param optionMappings - Array of option display names and indices
+   * @returns Record mapping optionIndex to total score
+   *
+   * @example
+   * ```
+   * // Returns { 1: 11, 2: 9 } for two options with scores across criteria
+   * const totals = calculateTotalScores(criteria, optionMappings);
+   * ```
+   */
+  private calculateTotalScores(
+    criteria: Record<string, EvaluationCriteria | string>,
+    optionMappings: Array<{ displayName: string; optionIndex: number }>
+  ): Record<number, number> {
+    const totals: Record<number, number> = {};
+
+    // Initialize totals
+    optionMappings.forEach(mapping => {
+      totals[mapping.optionIndex] = 0;
+    });
+
+    // Sum scores for each option across all criteria
+    Object.values(criteria).forEach(criteriaData => {
+      if (typeof criteriaData === 'string') {
+        return; // Skip legacy format
+      }
+
+      const ec = criteriaData as EvaluationCriteria;
+      Object.entries(ec.options).forEach(([optionIdx, assessment]) => {
+        const idx = parseInt(optionIdx);
+        const { score } = assessment as { score: number; rationale?: string };
+        totals[idx] += score;
       });
     });
 
-    builder.rule(); // Horizontal separator after Evaluation Criteria
+    return totals;
+  }
+
+  /**
+   * Get background color for numeric score (1-5 scale)
+   *
+   * Applies color-coded backgrounds to help visualize scores:
+   * - 4-5: Green tint (#e3fcef) for high scores
+   * - 2-3: Yellow tint (#fff4e6) for medium scores
+   * - 1: Red tint (#ffebe6) for low scores
+   *
+   * @param score - Numeric score between 1 and 5
+   * @returns Hex color code for cell background
+   *
+   * @example
+   * ```
+   * getScoreColor(5); // Returns '#e3fcef' (green)
+   * getScoreColor(3); // Returns '#fff4e6' (yellow)
+   * getScoreColor(1); // Returns '#ffebe6' (red)
+   * ```
+   */
+  private getScoreColor(score: number): string {
+    if (score >= 4) return '#e3fcef'; // Green tint for 4-5
+    if (score >= 2) return '#fff4e6'; // Yellow tint for 2-3
+    return '#ffebe6'; // Red tint for 1
   }
 
   /**
@@ -916,19 +1013,27 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        keyMilestones.forEach(milestone => {
-          t.row(r => {
-            r.cell(milestone.milestone);
-            r.cell(milestone.description || '');
-            r.cell(
-              milestone.targetDate
-                ? this.formatDate(new Date(milestone.targetDate))
-                : ''
-            );
-            r.cell(milestone.owner || '');
-            r.cell(milestone.status || '');
-          });
-        });
+        keyMilestones.forEach(
+          (milestone: {
+            milestone: string;
+            description?: string;
+            targetDate?: string;
+            owner?: string;
+            status?: string;
+          }) => {
+            t.row(r => {
+              r.cell(milestone.milestone);
+              r.cell(milestone.description || '');
+              r.cell(
+                milestone.targetDate
+                  ? this.formatDate(new Date(milestone.targetDate))
+                  : ''
+              );
+              r.cell(milestone.owner || '');
+              r.cell(milestone.status || '');
+            });
+          }
+        );
       });
     } else {
       // Placeholder when no plan is defined (matches Wiki Markup)
@@ -955,21 +1060,29 @@ export class ADRToADFMapper {
           r.header('Timeline');
         });
 
-        responsibilities.forEach(resp => {
-          let timeline = '';
-          if (resp.startDate && resp.endDate) {
-            const start = new Date(resp.startDate);
-            const end = new Date(resp.endDate);
-            timeline = `${this.formatDate(start)} - ${this.formatDate(end)}`;
-          }
+        responsibilities.forEach(
+          (resp: {
+            team: string;
+            responsibility?: string;
+            primaryOwner?: string;
+            startDate?: string;
+            endDate?: string;
+          }) => {
+            let timeline = '';
+            if (resp.startDate && resp.endDate) {
+              const start = new Date(resp.startDate);
+              const end = new Date(resp.endDate);
+              timeline = `${this.formatDate(start)} - ${this.formatDate(end)}`;
+            }
 
-          t.row(r => {
-            r.cell(resp.team);
-            r.cell(resp.responsibility || '');
-            r.cell(resp.primaryOwner || '');
-            r.cell(timeline);
-          });
-        });
+            t.row(r => {
+              r.cell(resp.team);
+              r.cell(resp.responsibility || '');
+              r.cell(resp.primaryOwner || '');
+              r.cell(timeline);
+            });
+          }
+        );
       });
     }
 
@@ -1079,13 +1192,15 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        dependencies.forEach(dep => {
-          t.row(r => {
-            r.cell(dep.dependency);
-            r.cell(dep.details || '');
-            r.cell(dep.status || '');
-          });
-        });
+        dependencies.forEach(
+          (dep: { dependency: string; details?: string; status?: string }) => {
+            t.row(r => {
+              r.cell(dep.dependency);
+              r.cell(dep.details || '');
+              r.cell(dep.status || '');
+            });
+          }
+        );
       });
     }
 
@@ -1093,23 +1208,25 @@ export class ADRToADFMapper {
     if (Array.isArray(info.references) && info.references.length > 0) {
       builder.heading(3, 'References');
 
-      info.references.forEach(ref => {
-        if (ref.link) {
-          builder.paragraph(p => {
-            p.link(ref.reference, ref.link);
-            if (ref.type) {
-              p.text(` (${ref.type})`);
-            }
-          });
-        } else {
-          builder.paragraph(p => {
-            p.text(`• ${ref.reference}`);
-            if (ref.type) {
-              p.text(` (${ref.type})`);
-            }
-          });
+      info.references.forEach(
+        (ref: { reference: string; link?: string; type?: string }) => {
+          if (ref.link && ref.link.length > 0) {
+            builder.paragraph(p => {
+              p.link(ref.reference, ref.link as string);
+              if (ref.type) {
+                p.text(` (${ref.type})`);
+              }
+            });
+          } else {
+            builder.paragraph(p => {
+              p.text(`• ${ref.reference}`);
+              if (ref.type) {
+                p.text(` (${ref.type})`);
+              }
+            });
+          }
         }
-      });
+      );
     }
 
     builder.rule(); // Horizontal separator after Related Information
@@ -1249,26 +1366,6 @@ export class ADRToADFMapper {
     }
 
     return null; // No approval date available
-  }
-
-  private getRatingIndicator(rating: CriteriaRating): string {
-    const indicators: Record<CriteriaRating, string> = {
-      [CriteriaRating.GOOD]: '🟢',
-      [CriteriaRating.OKAY]: '🟡',
-      [CriteriaRating.BAD]: '🔴',
-      [CriteriaRating.EVALUATE]: '⚪',
-    };
-    return indicators[rating] || '⚪';
-  }
-
-  private getRatingColor(rating: CriteriaRating): string {
-    const colors: Record<CriteriaRating, string> = {
-      [CriteriaRating.GOOD]: '#e3fcef',
-      [CriteriaRating.OKAY]: '#fffae6',
-      [CriteriaRating.BAD]: '#ffebe6',
-      [CriteriaRating.EVALUATE]: '#f4f5f7',
-    };
-    return colors[rating] || '#f4f5f7';
   }
 
   /**

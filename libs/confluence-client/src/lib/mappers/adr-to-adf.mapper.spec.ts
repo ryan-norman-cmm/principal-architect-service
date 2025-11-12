@@ -7,7 +7,6 @@
 
 import {
   ADRStatus,
-  CriteriaRating,
   type ADRTemplateContext,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFValidator } from '../adf/adf.validator';
@@ -108,12 +107,14 @@ describe('ADRToADFMapper', () => {
         },
         options: [
           {
+            optionIndex: 1,
             name: 'Option A',
             overview: 'First option',
             keyBenefits: ['Benefit 1', 'Benefit 2'],
             keyRisks: ['Risk 1'],
           },
           {
+            optionIndex: 2,
             name: 'Option B',
             overview: 'Second option',
             keyBenefits: ['Benefit 3'],
@@ -125,13 +126,13 @@ describe('ADRToADFMapper', () => {
             weight: 'High',
             description: 'System performance',
             options: {
-              'Option A': {
-                assessment: 'Good performance',
-                rating: CriteriaRating.GOOD,
+              1: {
+                score: 5,
+                rationale: 'Good performance with sub-100ms latency',
               },
-              'Option B': {
-                assessment: 'Okay performance',
-                rating: CriteriaRating.OKAY,
+              2: {
+                score: 3,
+                rationale: 'Okay performance but needs optimization',
               },
             },
           },
@@ -242,7 +243,9 @@ describe('ADRToADFMapper', () => {
 
       // Business drivers should be in Problem Statement section
       const problemStatementHeading = result.content.find(
-        (node: any) => node.type === 'heading' && node.content?.[0]?.text === 'Problem Statement'
+        (node: any) =>
+          node.type === 'heading' &&
+          node.content?.[0]?.text === 'Problem Statement'
       );
       expect(problemStatementHeading).toBeDefined();
 
@@ -324,9 +327,9 @@ describe('ADRToADFMapper', () => {
           weight: 'High',
           description: 'System performance',
           options: {
-            'Option A': {
-              assessment: 'Good performance',
-              rating: CriteriaRating.GOOD,
+            1: {
+              score: 5,
+              rationale: 'Good performance with sub-100ms latency',
             },
           },
         },
@@ -1562,6 +1565,7 @@ function createMinimalADR(): ADRTemplateContext {
     },
     options: [
       {
+        optionIndex: 1,
         name: 'Option 1',
         overview: 'Test overview',
         keyBenefits: ['Benefit 1'],
@@ -1606,6 +1610,7 @@ function createCompleteADR(): ADRTemplateContext {
     },
     options: [
       {
+        optionIndex: 1,
         name: 'Option A',
         overview: 'First option',
         keyBenefits: ['Benefit 1'],
@@ -1617,9 +1622,9 @@ function createCompleteADR(): ADRTemplateContext {
         weight: 'High',
         description: 'System performance',
         options: {
-          'Option A': {
-            assessment: 'Good',
-            rating: CriteriaRating.GOOD,
+          1: {
+            score: 5,
+            rationale: 'Good performance with excellent metrics',
           },
         },
       },
@@ -1660,3 +1665,254 @@ function createCompleteADR(): ADRTemplateContext {
     updatedAt: new Date('2024-01-15'),
   };
 }
+
+describe('Numeric Scoring (New Format)', () => {
+  let mapper: ADRToADFMapper;
+
+  beforeEach(() => {
+    mapper = new ADRToADFMapper();
+  });
+
+  describe('US1: View Numeric Scores', () => {
+    it('should render numeric scores (1-5) instead of colored circles', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-NUMERIC-001',
+        title: 'Numeric Scoring Test ADR',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Test driver'],
+          strategicAlignment: ['Test alignment'],
+          owner: 'Test Owner',
+          priority: 'HIGH',
+          description: 'Testing numeric scoring format',
+        },
+        problemStatement: {
+          need: 'Test need for numeric scoring',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'First option overview',
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Second option overview',
+            keyBenefits: ['Benefit 2'],
+            keyRisks: ['Risk 2'],
+          },
+        ],
+        evaluationCriteria: {
+          Performance: {
+            weight: 'High',
+            description: 'System performance metrics',
+            options: {
+              1: {
+                score: 5,
+                rationale: 'Excellent throughput with sub-100ms p95 latency',
+              },
+              2: {
+                score: 3,
+                rationale:
+                  'Adequate performance but may need optimization under load',
+              },
+            },
+          },
+          Cost: {
+            weight: 'Medium',
+            options: {
+              1: {
+                score: 2,
+                rationale:
+                  'Higher infrastructure costs due to additional services',
+              },
+              2: {
+                score: 4,
+                rationale:
+                  'Cost-effective with minimal infrastructure overhead',
+              },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+
+      expect(result).toBeDefined();
+      expect(result.type).toBe('doc');
+
+      // Verify ADF is valid
+      const validator = new ADFValidator();
+      const validationResult = validator.validate(result);
+      expect(validationResult.valid).toBe(true);
+
+      // TODO: Verify table structure contains numeric scores in bold
+      // TODO: Verify no colored circle indicators present
+    });
+  });
+
+  describe('US2: Two-Row Format', () => {
+    it('should render evaluation criteria with score in first row and rationale in second row', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-TWO-ROW-001',
+        title: 'Two-Row Format Test',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Test driver'],
+          strategicAlignment: ['Test alignment'],
+          owner: 'Test Owner',
+          priority: 'HIGH',
+          description: 'Testing two-row format for criteria',
+        },
+        problemStatement: {
+          need: 'Test need for two-row format',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'First option',
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+        ],
+        evaluationCriteria: {
+          Maintainability: {
+            weight: 'High',
+            options: {
+              1: {
+                score: 4,
+                rationale:
+                  'Well-documented with active community support and clear upgrade paths',
+              },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+
+      expect(result).toBeDefined();
+
+      // Verify ADF is valid
+      const validator = new ADFValidator();
+      const validationResult = validator.validate(result);
+      expect(validationResult.valid).toBe(true);
+
+      // TODO: Verify criteria name and weight span 2 rows (rowspan=2)
+      // TODO: Verify first row contains numeric score
+      // TODO: Verify second row contains rationale text
+    });
+  });
+
+  describe('US3: Total Score Calculation', () => {
+    it('should display total scores in footer row', () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-TOTAL-001',
+        title: 'Total Score Test',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Test driver'],
+          strategicAlignment: ['Test alignment'],
+          owner: 'Test Owner',
+          priority: 'HIGH',
+          description: 'Testing total score calculation',
+        },
+        problemStatement: {
+          need: 'Test need for total scores',
+          challenge: 'Test challenge',
+          decisionRequired: 'Test decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'First option',
+            keyBenefits: ['Benefit 1'],
+            keyRisks: ['Risk 1'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Second option',
+            keyBenefits: ['Benefit 2'],
+            keyRisks: ['Risk 2'],
+          },
+        ],
+        evaluationCriteria: {
+          Performance: {
+            weight: 'High',
+            options: {
+              1: { score: 5, rationale: 'Excellent performance' },
+              2: { score: 3, rationale: 'Good performance' },
+            },
+          },
+          Cost: {
+            weight: 'Medium',
+            options: {
+              1: { score: 2, rationale: 'Higher cost' },
+              2: { score: 5, rationale: 'Lower cost' },
+            },
+          },
+          Maintainability: {
+            weight: 'High',
+            options: {
+              1: { score: 4, rationale: 'Easy to maintain' },
+              2: { score: 3, rationale: 'Moderate maintenance' },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date('2024-01-01'),
+      };
+
+      const result = mapper.mapToADF(adr);
+
+      expect(result).toBeDefined();
+
+      // Verify ADF is valid
+      const validator = new ADFValidator();
+      const validationResult = validator.validate(result);
+      expect(validationResult.valid).toBe(true);
+
+      // TODO: Verify footer row exists with "Total Score" label
+      // TODO: Verify Option 1 total = 11 (5+2+4)
+      // TODO: Verify Option 2 total = 11 (3+5+3)
+    });
+  });
+});
