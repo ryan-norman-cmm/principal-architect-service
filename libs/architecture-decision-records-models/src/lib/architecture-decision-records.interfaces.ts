@@ -204,18 +204,12 @@ export interface ADROption {
   keyRisks: string[];
 }
 
-// Evaluation Criteria Rating Enum
-export enum CriteriaRating {
-  GOOD = 'good',
-  OKAY = 'okay',
-  BAD = 'bad',
-  EVALUATE = 'evaluate',
-}
-
 // Option Assessment Interface
 export interface OptionAssessment {
-  assessment: string;
-  rating: CriteriaRating;
+  /** Numeric rating (1=lowest/unacceptable, 2=poor, 3=acceptable, 4=good, 5=excellent) */
+  score: number;
+  /** Explanation for the score assigned. Be specific with quantitative details (e.g., 'Sub-100ms latency' not just 'Fast'). 10-500 characters. */
+  rationale: string;
 }
 
 // Evaluation Criteria Interface (new format)
