@@ -513,6 +513,9 @@ export class ADRToADFMapper {
 
     const { diagrams } = option;
 
+    // Add Diagrams header
+    builder.heading(4, 'Diagrams');
+
     // Render each diagram sequentially, one after another
     for (const diagram of diagrams) {
       this.renderDiagramInExpand(diagram, builder);
@@ -642,9 +645,14 @@ export class ADRToADFMapper {
         builder.paragraph(option.overview);
       }
 
-      // Render code examples if present
-      if (option.codeExamples && option.codeExamples.length > 0) {
-        this.renderCodeExamples(option.codeExamples, builder);
+      // Render code examples if present (handle both camelCase and snake_case)
+      const optionWithSnakeCase = option as ADROption & {
+        code_examples?: CodeExampleContent[];
+      };
+      const codeExamples =
+        option.codeExamples || optionWithSnakeCase.code_examples;
+      if (codeExamples && codeExamples.length > 0) {
+        this.renderCodeExamples(codeExamples, builder);
       }
 
       // Render diagrams if present
@@ -691,10 +699,10 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Render code examples section with text and code blocks
+   * Render code examples section with text and code blocks in expand components
    *
-   * Displays code examples with explanatory text in the order specified.
-   * Each item is either a text paragraph or a code block with optional syntax highlighting.
+   * Each code block is wrapped in an expand component with explanatory text.
+   * Text items serve as descriptions for the following code block.
    *
    * @param codeExamples - Array of text content and code blocks
    * @param builder - ADF builder instance
@@ -705,18 +713,59 @@ export class ADRToADFMapper {
   ): void {
     builder.heading(4, 'Code Examples');
 
-    codeExamples.forEach(item => {
-      if (item.type === 'text') {
-        builder.paragraph(item.content);
+    // Process items in pairs: text followed by code
+    let i = 0;
+    let exampleNumber = 1;
+
+    while (i < codeExamples.length) {
+      const item = codeExamples[i];
+
+      if (item.type === 'code') {
+        // Code block without preceding text - use generic title
+        const title = `Example ${exampleNumber}`;
+        builder.expand(title, expandBuilder => {
+          if (item.language) {
+            expandBuilder.codeBlock(item.language, item.code);
+          } else {
+            expandBuilder.codeBlock(item.code);
+          }
+        });
+        exampleNumber++;
+        i++;
       } else {
-        // item.type === 'code'
-        if (item.language) {
-          builder.codeBlock(item.language, item.code);
+        // Text item - check if next item is code
+        const nextItem =
+          i + 1 < codeExamples.length ? codeExamples[i + 1] : null;
+
+        if (nextItem && nextItem.type === 'code') {
+          // Use text content as expand title (truncate if too long)
+          const title =
+            item.content.length > 100
+              ? `${item.content.substring(0, 97)}...`
+              : item.content;
+
+          builder.expand(title, expandBuilder => {
+            // Add full text as description if it was truncated
+            if (item.content.length > 100) {
+              expandBuilder.paragraph(item.content);
+            }
+
+            // Add code block
+            if (nextItem.language) {
+              expandBuilder.codeBlock(nextItem.language, nextItem.code);
+            } else {
+              expandBuilder.codeBlock(nextItem.code);
+            }
+          });
+          exampleNumber++;
+          i += 2; // Skip both text and code
         } else {
-          builder.codeBlock(item.code);
+          // Standalone text paragraph (not followed by code)
+          builder.paragraph(item.content);
+          i++;
         }
       }
-    });
+    }
   }
 
   /**
