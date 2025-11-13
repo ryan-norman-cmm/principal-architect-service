@@ -500,4 +500,331 @@ describe('ADRsService', () => {
       expect(results[0].snippet).toContain('microservices');
     });
   });
+
+  describe('evaluation criteria validation', () => {
+    const baseDto: CreateADRDto = {
+      title: 'Test ADR with Evaluation Criteria',
+      status: ADRStatus.DRAFT,
+      overview: {
+        businessDrivers: ['Scalability', 'Team autonomy'],
+        strategicAlignment: ['Cloud-first strategy'],
+        owner: '@tech-lead',
+        priority: 'HIGH',
+        description:
+          'This ADR documents the decision to adopt microservices architecture for our platform',
+      },
+      problemStatement: {
+        need: 'Need to scale development teams independently',
+        challenge:
+          'Monolithic architecture limits velocity and deployment flexibility',
+        decisionRequired: 'Should we migrate to microservices',
+        successCriteria: {},
+        constraints: {},
+      },
+      options: [
+        {
+          optionIndex: 1,
+          name: 'Microservices',
+          overview: 'Decompose into independently deployable services',
+          keyBenefits: ['Independent scaling'],
+          keyRisks: ['Increased complexity'],
+        },
+        {
+          optionIndex: 2,
+          name: 'Modular Monolith',
+          overview: 'Refactor into well-defined modules',
+          keyBenefits: ['Simpler deployment'],
+          keyRisks: ['Limited scaling'],
+        },
+      ],
+      tags: ['architecture', 'backend'],
+    };
+
+    it('should accept evaluation criteria with exactly 4 criteria', async () => {
+      const validDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 25,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Scalability: {
+            weight: 25,
+            options: {
+              '1': { score: 5, rationale: 'Highly scalable' },
+              '2': { score: 3, rationale: 'Limited scalability' },
+            },
+          },
+          Maintainability: {
+            weight: 25,
+            options: {
+              '1': { score: 3, rationale: 'Complex to maintain' },
+              '2': { score: 5, rationale: 'Easy to maintain' },
+            },
+          },
+          Cost: {
+            weight: 25,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+        },
+      };
+
+      repository.count.mockResolvedValue(0);
+      repository.findOne.mockResolvedValue(null);
+      repository.create.mockReturnValue(validDto as any);
+      repository.save.mockResolvedValue({ ...validDto, id: 'uuid-123' } as any);
+
+      const result = await service.create(validDto);
+      expect(result).toBeDefined();
+    });
+
+    it('should accept evaluation criteria with exactly 6 criteria', async () => {
+      const validDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 20,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Scalability: {
+            weight: 20,
+            options: {
+              '1': { score: 5, rationale: 'Highly scalable' },
+              '2': { score: 3, rationale: 'Limited scalability' },
+            },
+          },
+          Maintainability: {
+            weight: 15,
+            options: {
+              '1': { score: 3, rationale: 'Complex to maintain' },
+              '2': { score: 5, rationale: 'Easy to maintain' },
+            },
+          },
+          Cost: {
+            weight: 15,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+          Security: {
+            weight: 15,
+            options: {
+              '1': { score: 4, rationale: 'Good security posture' },
+              '2': { score: 4, rationale: 'Good security posture' },
+            },
+          },
+          'Developer Experience': {
+            weight: 15,
+            options: {
+              '1': { score: 3, rationale: 'Moderate complexity' },
+              '2': { score: 5, rationale: 'Simpler development' },
+            },
+          },
+        },
+      };
+
+      repository.count.mockResolvedValue(0);
+      repository.findOne.mockResolvedValue(null);
+      repository.create.mockReturnValue(validDto as any);
+      repository.save.mockResolvedValue({ ...validDto, id: 'uuid-123' } as any);
+
+      const result = await service.create(validDto);
+      expect(result).toBeDefined();
+    });
+
+    it('should reject evaluation criteria with less than 4 criteria', async () => {
+      const invalidDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 40,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Scalability: {
+            weight: 30,
+            options: {
+              '1': { score: 5, rationale: 'Highly scalable' },
+              '2': { score: 3, rationale: 'Limited scalability' },
+            },
+          },
+          Cost: {
+            weight: 30,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+        },
+      };
+
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        BadRequestException
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        'Evaluation criteria must have at least 4 criteria (currently 3)'
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        'Please add 1 more evaluation criterion'
+      );
+    });
+
+    it('should reject evaluation criteria with more than 6 criteria', async () => {
+      const invalidDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 15,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Scalability: {
+            weight: 15,
+            options: {
+              '1': { score: 5, rationale: 'Highly scalable' },
+              '2': { score: 3, rationale: 'Limited scalability' },
+            },
+          },
+          Maintainability: {
+            weight: 10,
+            options: {
+              '1': { score: 3, rationale: 'Complex to maintain' },
+              '2': { score: 5, rationale: 'Easy to maintain' },
+            },
+          },
+          Cost: {
+            weight: 15,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+          Security: {
+            weight: 15,
+            options: {
+              '1': { score: 4, rationale: 'Good security posture' },
+              '2': { score: 4, rationale: 'Good security posture' },
+            },
+          },
+          'Developer Experience': {
+            weight: 10,
+            options: {
+              '1': { score: 3, rationale: 'Moderate complexity' },
+              '2': { score: 5, rationale: 'Simpler development' },
+            },
+          },
+          'Time to Market': {
+            weight: 20,
+            options: {
+              '1': { score: 2, rationale: 'Slower initial delivery' },
+              '2': { score: 5, rationale: 'Faster delivery' },
+            },
+          },
+        },
+      };
+
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        BadRequestException
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        'Evaluation criteria must have at most 6 criteria (currently 7)'
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        'Please remove 1 criterion'
+      );
+    });
+
+    it('should provide helpful error message for too few criteria', async () => {
+      const invalidDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 50,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Cost: {
+            weight: 50,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+        },
+      };
+
+      try {
+        await service.create(invalidDto);
+        expect(true).toBe(false); // Should not reach here
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const errorMessage = (error as BadRequestException).message;
+        expect(errorMessage).toContain('at least 4 criteria');
+        expect(errorMessage).toContain('currently 2');
+        expect(errorMessage).toContain('Performance');
+        expect(errorMessage).toContain('Cost');
+        expect(errorMessage).toContain('Please add 2 more evaluation criteria');
+      }
+    });
+
+    it('should still validate weights sum to 100% with 4-6 criteria', async () => {
+      const invalidDto = {
+        ...baseDto,
+        evaluationCriteria: {
+          Performance: {
+            weight: 30,
+            options: {
+              '1': { score: 5, rationale: 'Excellent performance' },
+              '2': { score: 3, rationale: 'Moderate performance' },
+            },
+          },
+          Scalability: {
+            weight: 25,
+            options: {
+              '1': { score: 5, rationale: 'Highly scalable' },
+              '2': { score: 3, rationale: 'Limited scalability' },
+            },
+          },
+          Maintainability: {
+            weight: 25,
+            options: {
+              '1': { score: 3, rationale: 'Complex to maintain' },
+              '2': { score: 5, rationale: 'Easy to maintain' },
+            },
+          },
+          Cost: {
+            weight: 25,
+            options: {
+              '1': { score: 2, rationale: 'Higher operational cost' },
+              '2': { score: 4, rationale: 'Lower cost overall' },
+            },
+          },
+        },
+      };
+
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        BadRequestException
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow(
+        'weights must sum to 100%'
+      );
+      await expect(service.create(invalidDto)).rejects.toThrow('currently 105');
+    });
+  });
 });

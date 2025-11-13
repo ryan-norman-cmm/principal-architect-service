@@ -331,7 +331,9 @@
     },
     "evaluationCriteria": {
       "type": "object",
-      "description": "Criteria used to evaluate options. Each criteria has assessments keyed by option index (e.g., '1', '2', '3')",
+      "description": "Criteria used to evaluate options (minimum 4, maximum 6 criteria required). Each criteria has assessments keyed by option index (e.g., '1', '2', '3')",
+      "minProperties": 4,
+      "maxProperties": 6,
       "patternProperties": {
         "^[A-Za-z]": {
           "type": "object",
@@ -413,22 +415,35 @@
           "type": "array",
           "items": {
             "type": "object",
+            "required": ["dependency", "details", "status"],
+            "additionalProperties": false,
             "properties": {
               "dependency": {
                 "type": "string",
-                "maxLength": 150
+                "minLength": 3,
+                "maxLength": 150,
+                "description": "Name or identifier of the dependency"
               },
               "details": {
                 "type": "string",
-                "maxLength": 250
+                "minLength": 10,
+                "maxLength": 250,
+                "description": "Detailed description of the dependency and its relationship to the ADR"
               },
               "status": {
                 "type": "string",
-                "maxLength": 50
+                "enum": [
+                  "pending",
+                  "in_progress",
+                  "resolved",
+                  "blocked",
+                  "deferred"
+                ],
+                "description": "Current lifecycle status of the dependency. pending=identified but not started; in_progress=actively being worked on; resolved=successfully addressed; blocked=stopped by external factors; deferred=intentionally postponed"
               }
             }
           },
-          "description": "Dependencies for this decision"
+          "description": "Dependencies for this decision. Should only be added when ADR reaches a decision state (approved, rejected, or superseded)."
         },
         "references": {
           "type": "array",

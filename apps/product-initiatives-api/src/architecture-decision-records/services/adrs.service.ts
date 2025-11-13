@@ -38,6 +38,10 @@ export class ADRsService {
     // Validate template compliance
     this.validateTemplateCompliance(dto);
 
+    // Validate dependencies (should only be added when ADR has reached a decision state)
+    const status = dto.status || ADRStatus.DRAFT;
+    this.validateDependencies(status, dto.relatedInformation?.dependencies);
+
     // Generate ADR ID
     const adrId = await this.generateADRId();
 
@@ -54,7 +58,7 @@ export class ADRsService {
     const adr = this.repository.create({
       ...dto,
       adrId,
-      status: dto.status || ADRStatus.DRAFT,
+      status,
       tags: dto.tags || [],
     });
 
@@ -97,6 +101,17 @@ export class ADRsService {
     // Validate status transition if status is being updated
     if (dto.status && dto.status !== adr.status) {
       this.validateStatusTransition(adr.status, dto.status);
+    }
+
+    // Determine the final status for validation
+    const finalStatus = dto.status || adr.status;
+
+    // Validate dependencies (should only be added when ADR has reached a decision state)
+    if (dto.relatedInformation?.dependencies) {
+      this.validateDependencies(
+        finalStatus,
+        dto.relatedInformation.dependencies
+      );
     }
 
     // Validate template compliance if relevant fields are updated
@@ -272,6 +287,48 @@ export class ADRsService {
           `• APPROVED → SUPERSEDED (terminal state, cannot revert to draft)\n` +
           `• REJECTED → DRAFT\n` +
           `• SUPERSEDED → none (terminal state)`
+      );
+    }
+  }
+
+  /**
+   * Validate that dependencies are only added to ADRs that have reached a decision state.
+   *
+   * Dependencies should only be captured when a decision has been made (approved, rejected, or superseded).
+   * Draft and under_review ADRs should not have dependencies as they represent undecided architectural decisions.
+   *
+   * @param status - The ADR status
+   * @param dependencies - The dependencies array (if any)
+   * @throws BadRequestException if dependencies are present on a draft or under_review ADR
+   */
+  private validateDependencies(
+    status: ADRStatus,
+    dependencies?: Array<{
+      dependency: string;
+      details: string;
+      status: string;
+    }>
+  ): void {
+    // If no dependencies provided, validation passes
+    if (!dependencies || dependencies.length === 0) {
+      return;
+    }
+
+    // Decision states: approved, rejected, superseded
+    const decisionStates = [
+      ADRStatus.APPROVED,
+      ADRStatus.REJECTED,
+      ADRStatus.SUPERSEDED,
+    ];
+
+    // Check if status is a decision state
+    if (!decisionStates.includes(status)) {
+      throw new BadRequestException(
+        `Dependencies can only be added to ADRs that have reached a decision state. ` +
+          `Current status "${status}" does not allow dependencies. ` +
+          `Dependencies can only be added when status is: ${decisionStates.join(
+            ', '
+          )}.`
       );
     }
   }
@@ -600,8 +657,35 @@ export class ADRsService {
       totalWeight += weight;
     }
 
-    // If we have weights, validate they sum to 100
+    // If we have weights, validate count and sum
     if (weights.length > 0) {
+      // Validate minimum and maximum criteria count
+      if (weights.length < 4) {
+        const weightsList = weights
+          .map(w => `  • ${w.name}: ${w.weight}%`)
+          .join('\n');
+        throw new BadRequestException(
+          `Evaluation criteria must have at least 4 criteria (currently ${weights.length}).\n\n` +
+            `Current criteria:\n${weightsList}\n\n` +
+            `Please add ${4 - weights.length} more evaluation ${
+              4 - weights.length === 1 ? 'criterion' : 'criteria'
+            } to provide comprehensive decision analysis.`
+        );
+      }
+
+      if (weights.length > 6) {
+        const weightsList = weights
+          .map(w => `  • ${w.name}: ${w.weight}%`)
+          .join('\n');
+        throw new BadRequestException(
+          `Evaluation criteria must have at most 6 criteria (currently ${weights.length}).\n\n` +
+            `Current criteria:\n${weightsList}\n\n` +
+            `Please remove ${weights.length - 6} ${
+              weights.length - 6 === 1 ? 'criterion' : 'criteria'
+            } or consolidate related criteria. Focus on the most critical decision factors.`
+        );
+      }
+
       // Allow small floating point tolerance (0.1%)
       const tolerance = 0.1;
       if (Math.abs(totalWeight - 100) > tolerance) {
