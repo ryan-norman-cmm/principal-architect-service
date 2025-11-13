@@ -259,48 +259,70 @@
           },
           "code_examples": {
             "type": "array",
-            "description": "Optional array of code examples with explanatory text. Each item is either a text paragraph or a code block.",
+            "description": "Optional array of grouped code examples. Each group has a title and contains related text and code items.",
             "items": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "required": ["type", "content"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "type": {
-                      "const": "text",
-                      "description": "Discriminator for text content"
-                    },
-                    "content": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 10000,
-                      "description": "Plain text explanatory content"
-                    }
-                  }
+              "type": "object",
+              "required": ["type", "title", "items"],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "group",
+                  "description": "Discriminator for grouped code examples"
                 },
-                {
-                  "type": "object",
-                  "required": ["type", "code"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "type": {
-                      "const": "code",
-                      "description": "Discriminator for code block content"
-                    },
-                    "language": {
-                      "type": "string",
-                      "description": "Optional programming language for syntax highlighting"
-                    },
-                    "code": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 50000,
-                      "description": "Code content with preserved whitespace"
-                    }
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200,
+                  "description": "Title for the code example group (rendered as expand component title in Confluence)"
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Array of text and code content items within this group",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": ["type", "content"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "text",
+                            "description": "Discriminator for text content"
+                          },
+                          "content": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000,
+                            "description": "Plain text explanatory content"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": ["type", "code"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "code",
+                            "description": "Discriminator for code block content"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Optional programming language for syntax highlighting"
+                          },
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 50000,
+                            "description": "Code content with preserved whitespace"
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
+              }
             }
           }
         }

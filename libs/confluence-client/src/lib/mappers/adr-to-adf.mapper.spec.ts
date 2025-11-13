@@ -1942,8 +1942,18 @@ describe('Numeric Scoring (New Format)', () => {
             name: 'Option 1',
             overview: 'Overview',
             codeExamples: [
-              { type: 'text', content: 'Example text' },
-              { type: 'code', language: 'typescript', code: 'const x = 1;' },
+              {
+                type: 'group',
+                title: 'TypeScript Example',
+                items: [
+                  { type: 'text', content: 'Example text' },
+                  {
+                    type: 'code',
+                    language: 'typescript',
+                    code: 'const x = 1;',
+                  },
+                ],
+              },
             ],
             keyBenefits: ['Benefit 1'],
             keyRisks: ['Risk 1'],
@@ -1968,7 +1978,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"type":"heading"');
     });
 
-    it('should render text content as paragraphs', () => {
+    it('should render text content as paragraphs within expand', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-002',
         title: 'Test ADR with Text Content',
@@ -1993,7 +2003,16 @@ describe('Numeric Scoring (New Format)', () => {
             name: 'Option 1',
             overview: 'Overview',
             codeExamples: [
-              { type: 'text', content: 'This is explanatory text before code' },
+              {
+                type: 'group',
+                title: 'Explanatory Text Example',
+                items: [
+                  {
+                    type: 'text',
+                    content: 'This is explanatory text before code',
+                  },
+                ],
+              },
             ],
             keyBenefits: ['Benefit 1'],
             keyRisks: ['Risk 1'],
@@ -2013,14 +2032,16 @@ describe('Numeric Scoring (New Format)', () => {
       const result = mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
-      // Verify text content is rendered as paragraph
+      // Verify text content is rendered as paragraph within expand
       expect(adfString).toContain(
         '"text":"This is explanatory text before code"'
       );
       expect(adfString).toContain('"type":"paragraph"');
+      expect(adfString).toContain('"title":"Explanatory Text Example"');
+      expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should render code blocks with language', () => {
+    it('should render code blocks with language in expand', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-003',
         title: 'Test ADR with Code Block',
@@ -2046,9 +2067,15 @@ describe('Numeric Scoring (New Format)', () => {
             overview: 'Overview',
             codeExamples: [
               {
-                type: 'code',
-                language: 'typescript',
-                code: 'interface User {\n  id: string;\n  name: string;\n}',
+                type: 'group',
+                title: 'User Interface Example',
+                items: [
+                  {
+                    type: 'code',
+                    language: 'typescript',
+                    code: 'interface User {\n  id: string;\n  name: string;\n}',
+                  },
+                ],
               },
             ],
             keyBenefits: ['Benefit 1'],
@@ -2069,13 +2096,15 @@ describe('Numeric Scoring (New Format)', () => {
       const result = mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
-      // Verify code block with language
+      // Verify code block with language in expand
       expect(adfString).toContain('"type":"codeBlock"');
       expect(adfString).toContain('"language":"typescript"');
       expect(adfString).toContain('interface User');
+      expect(adfString).toContain('"title":"User Interface Example"');
+      expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should render code blocks without language', () => {
+    it('should render code blocks without language in expand', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-004',
         title: 'Test ADR with Plain Code Block',
@@ -2101,8 +2130,14 @@ describe('Numeric Scoring (New Format)', () => {
             overview: 'Overview',
             codeExamples: [
               {
-                type: 'code',
-                code: 'Console output:\nStatus: OK\nTime: 42ms',
+                type: 'group',
+                title: 'Console Output Example',
+                items: [
+                  {
+                    type: 'code',
+                    code: 'Console output:\nStatus: OK\nTime: 42ms',
+                  },
+                ],
               },
             ],
             keyBenefits: ['Benefit 1'],
@@ -2123,12 +2158,14 @@ describe('Numeric Scoring (New Format)', () => {
       const result = mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
-      // Verify code block without language
+      // Verify code block without language in expand
       expect(adfString).toContain('"type":"codeBlock"');
       expect(adfString).toContain('Console output');
+      expect(adfString).toContain('"title":"Console Output Example"');
+      expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should preserve array order', () => {
+    it('should preserve item order within groups', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-005',
         title: 'Test ADR with Ordered Code Examples',
@@ -2153,10 +2190,20 @@ describe('Numeric Scoring (New Format)', () => {
             name: 'Option 1',
             overview: 'Overview',
             codeExamples: [
-              { type: 'text', content: 'First text' },
-              { type: 'code', language: 'typescript', code: 'const x = 1;' },
-              { type: 'text', content: 'Second text' },
-              { type: 'code', language: 'json', code: '{"key": "value"}' },
+              {
+                type: 'group',
+                title: 'Multiple Examples',
+                items: [
+                  { type: 'text', content: 'First text' },
+                  {
+                    type: 'code',
+                    language: 'typescript',
+                    code: 'const x = 1;',
+                  },
+                  { type: 'text', content: 'Second text' },
+                  { type: 'code', language: 'json', code: '{"key": "value"}' },
+                ],
+              },
             ],
             keyBenefits: ['Benefit 1'],
             keyRisks: ['Risk 1'],
@@ -2287,7 +2334,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).not.toContain('"text":"Code Examples"');
     });
 
-    it('should handle special characters in code', () => {
+    it('should handle special characters in code within groups', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-008',
         title: 'Test ADR with Special Characters',
@@ -2313,9 +2360,15 @@ describe('Numeric Scoring (New Format)', () => {
             overview: 'Overview',
             codeExamples: [
               {
-                type: 'code',
-                language: 'typescript',
-                code: 'const str = "quotes";\nconst arr = [1, 2, 3];\nconst obj = {key: "value"};',
+                type: 'group',
+                title: 'Special Characters Example',
+                items: [
+                  {
+                    type: 'code',
+                    language: 'typescript',
+                    code: 'const str = "quotes";\nconst arr = [1, 2, 3];\nconst obj = {key: "value"};',
+                  },
+                ],
               },
             ],
             keyBenefits: ['Benefit 1'],
@@ -2342,7 +2395,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('const obj');
     });
 
-    it('should handle multiple programming languages', () => {
+    it('should handle multiple programming languages in groups', () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-009',
         title: 'Test ADR with Multiple Languages',
@@ -2367,15 +2420,29 @@ describe('Numeric Scoring (New Format)', () => {
             name: 'Option 1',
             overview: 'Overview',
             codeExamples: [
-              { type: 'code', language: 'typescript', code: 'const x = 1;' },
-              { type: 'code', language: 'javascript', code: 'var y = 2;' },
-              { type: 'code', language: 'json', code: '{"key": "value"}' },
-              { type: 'code', language: 'yaml', code: 'key: value' },
-              { type: 'code', language: 'sql', code: 'SELECT * FROM users;' },
               {
-                type: 'code',
-                language: 'python',
-                code: 'def func():\n  pass',
+                type: 'group',
+                title: 'Multi-Language Examples',
+                items: [
+                  {
+                    type: 'code',
+                    language: 'typescript',
+                    code: 'const x = 1;',
+                  },
+                  { type: 'code', language: 'javascript', code: 'var y = 2;' },
+                  { type: 'code', language: 'json', code: '{"key": "value"}' },
+                  { type: 'code', language: 'yaml', code: 'key: value' },
+                  {
+                    type: 'code',
+                    language: 'sql',
+                    code: 'SELECT * FROM users;',
+                  },
+                  {
+                    type: 'code',
+                    language: 'python',
+                    code: 'def func():\n  pass',
+                  },
+                ],
               },
             ],
             keyBenefits: ['Benefit 1'],

@@ -13,6 +13,7 @@ import {
   type ADRTemplateContext,
   type EvaluationCriteria,
   type CodeExampleContent,
+  type CodeExampleGroup,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
@@ -699,12 +700,13 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Render code examples section with text and code blocks in expand components
+   * Render code examples section with grouped items
    *
-   * Each code block is wrapped in an expand component with explanatory text.
-   * Text items serve as descriptions for the following code block.
+   * Each code example group is rendered as an expand component with:
+   * - Title as the expand header
+   * - Multiple text and code items inside the expand
    *
-   * @param codeExamples - Array of text content and code blocks
+   * @param codeExamples - Array of grouped code example items
    * @param builder - ADF builder instance
    */
   private renderCodeExamples(
@@ -713,59 +715,36 @@ export class ADRToADFMapper {
   ): void {
     builder.heading(4, 'Code Examples');
 
-    // Process items in pairs: text followed by code
-    let i = 0;
-    let exampleNumber = 1;
+    for (const item of codeExamples) {
+      if (item.type === 'group') {
+        this.renderCodeExampleGroup(item as CodeExampleGroup, builder);
+      }
+    }
+  }
 
-    while (i < codeExamples.length) {
-      const item = codeExamples[i];
-
-      if (item.type === 'code') {
-        // Code block without preceding text - use generic title
-        const title = `Example ${exampleNumber}`;
-        builder.expand(title, expandBuilder => {
+  /**
+   * Render a grouped code example as an expand component
+   *
+   * @param group - Code example group with title and items
+   * @param builder - ADF builder instance
+   */
+  private renderCodeExampleGroup(
+    group: CodeExampleGroup,
+    builder: ADFBuilder
+  ): void {
+    builder.expand(group.title, expandBuilder => {
+      for (const item of group.items) {
+        if (item.type === 'text') {
+          expandBuilder.paragraph(item.content);
+        } else if (item.type === 'code') {
           if (item.language) {
             expandBuilder.codeBlock(item.language, item.code);
           } else {
             expandBuilder.codeBlock(item.code);
           }
-        });
-        exampleNumber++;
-        i++;
-      } else {
-        // Text item - check if next item is code
-        const nextItem =
-          i + 1 < codeExamples.length ? codeExamples[i + 1] : null;
-
-        if (nextItem && nextItem.type === 'code') {
-          // Use text content as expand title (truncate if too long)
-          const title =
-            item.content.length > 100
-              ? `${item.content.substring(0, 97)}...`
-              : item.content;
-
-          builder.expand(title, expandBuilder => {
-            // Add full text as description if it was truncated
-            if (item.content.length > 100) {
-              expandBuilder.paragraph(item.content);
-            }
-
-            // Add code block
-            if (nextItem.language) {
-              expandBuilder.codeBlock(nextItem.language, nextItem.code);
-            } else {
-              expandBuilder.codeBlock(nextItem.code);
-            }
-          });
-          exampleNumber++;
-          i += 2; // Skip both text and code
-        } else {
-          // Standalone text paragraph (not followed by code)
-          builder.paragraph(item.content);
-          i++;
         }
       }
-    }
+    });
   }
 
   /**

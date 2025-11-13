@@ -246,22 +246,77 @@ export interface CodeBlockContent {
 }
 
 /**
- * Discriminated union for code example content items
+ * Grouped code example with title and content items
  *
- * Used in ADROption.codeExamples to represent an ordered array of text and code blocks.
- * The discriminator field `type` determines whether the item is text or code.
+ * Represents a titled group of related code examples and explanatory text.
+ * Rendered as a single expand component in Confluence with the title as the expand header.
  *
  * @example
  * ```typescript
+ * const groupedExample: CodeExampleGroup = {
+ *   type: 'group',
+ *   title: 'TypeScript SDK initialization and flag evaluation',
+ *   items: [
+ *     { type: 'text', content: 'Initialize the LaunchDarkly client:' },
+ *     { type: 'code', language: 'typescript', code: 'const client = LaunchDarkly.init(sdkKey);' },
+ *     { type: 'text', content: 'Evaluate a feature flag:' },
+ *     { type: 'code', language: 'typescript', code: 'const result = await client.variation(flagKey, user, false);' }
+ *   ]
+ * };
+ * ```
+ */
+export interface CodeExampleGroup {
+  /**
+   * Discriminator field - always 'group'
+   */
+  readonly type: 'group';
+
+  /**
+   * Title for the code example group (3-200 characters)
+   * Rendered as the expand component title in Confluence
+   */
+  readonly title: string;
+
+  /**
+   * Array of text and code content items within this group
+   * All items are rendered within a single expand component
+   */
+  readonly items: Array<TextContent | CodeBlockContent>;
+}
+
+/**
+ * Discriminated union for code example content items
+ *
+ * Can be individual text/code items OR a grouped collection with a title.
+ * Groups are rendered as expand components, individual items are rendered inline.
+ *
+ * @example
+ * ```typescript
+ * // Individual items (legacy format)
  * const codeExamples: CodeExampleContent[] = [
  *   { type: 'text', content: 'TypeScript example:' },
- *   { type: 'code', language: 'typescript', code: 'const x = 42;' },
- *   { type: 'text', content: 'SQL example:' },
- *   { type: 'code', language: 'sql', code: 'SELECT * FROM users;' }
+ *   { type: 'code', language: 'typescript', code: 'const x = 42;' }
+ * ];
+ *
+ * // Grouped items (new format)
+ * const codeExamples: CodeExampleContent[] = [
+ *   {
+ *     type: 'group',
+ *     title: 'Basic TypeScript Examples',
+ *     items: [
+ *       { type: 'text', content: 'Variable declaration:' },
+ *       { type: 'code', language: 'typescript', code: 'const x = 42;' },
+ *       { type: 'text', content: 'Function definition:' },
+ *       { type: 'code', language: 'typescript', code: 'function add(a: number, b: number) { return a + b; }' }
+ *     ]
+ *   }
  * ];
  * ```
  */
-export type CodeExampleContent = TextContent | CodeBlockContent;
+export type CodeExampleContent =
+  | TextContent
+  | CodeBlockContent
+  | CodeExampleGroup;
 
 // ADR Option Interface
 export interface ADROption {
