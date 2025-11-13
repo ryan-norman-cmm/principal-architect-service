@@ -11,16 +11,24 @@ import {
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFValidator } from '../adf/adf.validator';
 import { ADRToADFMapper } from './adr-to-adf.mapper';
+import type { UserResolutionService } from '../services/user-resolution.service';
 
 describe('ADRToADFMapper', () => {
   let mapper: ADRToADFMapper;
+  let mockUserResolution: UserResolutionService;
 
   beforeEach(() => {
-    mapper = new ADRToADFMapper();
+    // Mock UserResolutionService - returns empty map (no mentions resolved)
+    mockUserResolution = {
+      resolveUser: vi.fn().mockResolvedValue(null),
+      resolveUsers: vi.fn().mockResolvedValue(new Map()),
+    } as any;
+
+    mapper = new ADRToADFMapper(mockUserResolution);
   });
 
   describe('Minimal ADR', () => {
-    it('should map minimal ADR with required fields only', () => {
+    it('should map minimal ADR with required fields only', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-001',
         title: 'Test ADR',
@@ -58,7 +66,7 @@ describe('ADRToADFMapper', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result.version).toBe(1);
       expect(result.type).toBe('doc');
@@ -80,7 +88,7 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Complete ADR', () => {
-    it('should map complete ADR with all sections', () => {
+    it('should map complete ADR with all sections', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-002',
         title: 'Complete Test ADR',
@@ -175,7 +183,7 @@ describe('ADRToADFMapper', () => {
         updatedAt: new Date('2024-01-15'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result.version).toBe(1);
       expect(result.type).toBe('doc');
@@ -184,12 +192,12 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Metadata Section', () => {
-    it('should create page properties with title', () => {
+    it('should create page properties with title', async () => {
       const adr = createMinimalADR();
       adr.adrId = 'ADR-123';
       adr.title = 'My Test ADR';
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Page properties should be inside layout section's first column
       const layoutSection = result.content[0] as any;
@@ -207,13 +215,13 @@ describe('ADRToADFMapper', () => {
       expect(pagePropertiesContent).toContain('My Test ADR');
     });
 
-    it('should create table with status, date, and tags', () => {
+    it('should create table with status, date, and tags', async () => {
       const adr = createMinimalADR();
       adr.status = ADRStatus.APPROVED;
       adr.decisionDate = new Date('2024-01-15');
       adr.tags = ['architecture', 'api'];
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const table = findTableInContent(result.content);
       expect(table).toBeDefined();
@@ -222,12 +230,12 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Overview Section', () => {
-    it('should include overview in page properties and business drivers in problem statement', () => {
+    it('should include overview in page properties and business drivers in problem statement', async () => {
       const adr = createMinimalADR();
       adr.overview.businessDrivers = ['Driver 1', 'Driver 2'];
       adr.overview.description = 'Test overview description';
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Overview description is in page properties (inside layout section's first column)
       const layoutSection = result.content[0] as any;
@@ -262,12 +270,12 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Problem Statement Section', () => {
-    it('should create problem statement with heading and content', () => {
+    it('should create problem statement with heading and content', async () => {
       const adr = createMinimalADR();
       adr.problemStatement.need = 'Business need description';
       adr.problemStatement.challenge = 'Technical challenge';
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const problemHeading = result.content.find(
         node =>
@@ -279,7 +287,7 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Options Section', () => {
-    it('should create section for each option with benefits and risks', () => {
+    it('should create section for each option with benefits and risks', async () => {
       const adr = createMinimalADR();
       adr.options = [
         {
@@ -296,7 +304,7 @@ describe('ADRToADFMapper', () => {
         },
       ];
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Should have options section heading
       const optionsHeading = result.content.find(
@@ -320,7 +328,7 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Evaluation Criteria Section', () => {
-    it('should create table with criteria assessments', () => {
+    it('should create table with criteria assessments', async () => {
       const adr = createMinimalADR();
       adr.evaluationCriteria = {
         Performance: {
@@ -335,7 +343,7 @@ describe('ADRToADFMapper', () => {
         },
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const evaluationHeading = result.content.find(
         node =>
@@ -345,11 +353,11 @@ describe('ADRToADFMapper', () => {
       expect(evaluationHeading).toBeDefined();
     });
 
-    it('should skip evaluation criteria if null', () => {
+    it('should skip evaluation criteria if null', async () => {
       const adr = createMinimalADR();
       adr.evaluationCriteria = null;
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const evaluationHeading = result.content.find(
         node =>
@@ -361,7 +369,7 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Decision Outcome Section', () => {
-    it('should create decision table with selected option', () => {
+    it('should create decision table with selected option', async () => {
       const adr = createMinimalADR();
       adr.decisionOutcome = {
         selectedOption: 'Option A',
@@ -371,7 +379,7 @@ describe('ADRToADFMapper', () => {
         },
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Should have "Decision" heading (not "Decision Outcome")
       const decisionHeading = result.content.find(
@@ -391,11 +399,11 @@ describe('ADRToADFMapper', () => {
       expect(resultString).toContain('Reason 1');
     });
 
-    it('should show empty decision table if outcome is null', () => {
+    it('should show empty decision table if outcome is null', async () => {
       const adr = createMinimalADR();
       adr.decisionOutcome = null;
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Decision section should always be present, even with null outcome
       const decisionHeading = result.content.find(
@@ -413,10 +421,10 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Validation', () => {
-    it('should generate valid ADF that passes validation', () => {
+    it('should generate valid ADF that passes validation', async () => {
       const adr = createCompleteADR();
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const validator = new ADFValidator();
       const validationResult = validator.validate(result);
@@ -425,7 +433,7 @@ describe('ADRToADFMapper', () => {
       expect(validationResult.errors).toHaveLength(0);
     });
 
-    it('T024: should generate valid ADF with diagrams that passes validation', () => {
+    it('T024: should generate valid ADF with diagrams that passes validation', async () => {
       const adr = createMinimalADR();
       adr.options[0].diagrams = [
         {
@@ -443,7 +451,7 @@ describe('ADRToADFMapper', () => {
         },
       ];
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       const validator = new ADFValidator();
       const validationResult = validator.validate(result);
@@ -454,23 +462,23 @@ describe('ADRToADFMapper', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle empty arrays gracefully', () => {
+    it('should handle empty arrays gracefully', async () => {
       const adr = createMinimalADR();
       adr.options = [];
       adr.tags = [];
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result.version).toBe(1);
       expect(result.type).toBe('doc');
     });
 
-    it('should handle special characters in text', () => {
+    it('should handle special characters in text', async () => {
       const adr = createMinimalADR();
       adr.title = 'ADR with <special> & "quotes" characters';
       adr.overview.description = 'Description with \\ backslashes';
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result.version).toBe(1);
       // Special characters should be preserved in the document
@@ -482,7 +490,7 @@ describe('ADRToADFMapper', () => {
 
   describe('T013-T015: Diagram Rendering', () => {
     describe('T013: ADRToADFMapper diagram rendering', () => {
-      it('should render a single diagram with full width', () => {
+      it('should render a single diagram with full width', async () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -493,7 +501,7 @@ describe('ADRToADFMapper', () => {
           },
         ];
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
         // Should have diagram title as heading
@@ -507,7 +515,7 @@ describe('ADRToADFMapper', () => {
         expect(resultString).toContain('graph TD');
       });
 
-      it('should render diagram with optional Miro link', () => {
+      it('should render diagram with optional Miro link', async () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -519,7 +527,7 @@ describe('ADRToADFMapper', () => {
           },
         ];
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
         // Should have normalized Miro link
@@ -529,11 +537,11 @@ describe('ADRToADFMapper', () => {
         expect(resultString).toContain('View in Miro');
       });
 
-      it('should handle option with no diagrams (backward compatibility)', () => {
+      it('should handle option with no diagrams (backward compatibility)', async () => {
         const adr = createMinimalADR();
         // No diagrams field - backward compatibility
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
 
         expect(result.version).toBe(1);
         expect(result.type).toBe('doc');
@@ -542,7 +550,7 @@ describe('ADRToADFMapper', () => {
     });
 
     describe('T014: Sequential diagram rendering', () => {
-      it('should render 2 diagrams sequentially in expand components', () => {
+      it('should render 2 diagrams sequentially in expand components', async () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -559,7 +567,7 @@ describe('ADRToADFMapper', () => {
           },
         ];
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
         // Should have expand components for diagrams
@@ -581,7 +589,7 @@ describe('ADRToADFMapper', () => {
         expect(expandNodes.length).toBeGreaterThanOrEqual(2);
       });
 
-      it('should render 4 diagrams sequentially in expand components', () => {
+      it('should render 4 diagrams sequentially in expand components', async () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -610,7 +618,7 @@ describe('ADRToADFMapper', () => {
           },
         ];
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
         // Should have expand components for diagrams
@@ -636,7 +644,7 @@ describe('ADRToADFMapper', () => {
     });
 
     describe('T015: Sequential rendering for all diagrams', () => {
-      it('should render 3 diagrams sequentially in expand components', () => {
+      it('should render 3 diagrams sequentially in expand components', async () => {
         const adr = createMinimalADR();
         adr.options[0].diagrams = [
           {
@@ -659,7 +667,7 @@ describe('ADRToADFMapper', () => {
           },
         ];
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const resultString = JSON.stringify(result);
 
         // Should have all 3 diagrams in expand components
@@ -686,7 +694,7 @@ describe('ADRToADFMapper', () => {
 
   describe('Miro Diagram Embedding', () => {
     describe('US1: View ADR Option with Visual Diagram', () => {
-      it('should render Miro diagram in expand component with extension node', () => {
+      it('should render Miro diagram in expand component with extension node', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -709,7 +717,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
 
         // Find the expand node
         const expandNode = findNodeByType(result.content, 'expand');
@@ -732,7 +740,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).toContain('embedMode=view_only_without_ui');
       });
 
-      it('should use diagram title as expand header', () => {
+      it('should use diagram title as expand header', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -754,13 +762,13 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
 
         expect(expandNode?.attrs?.title).toBe('Custom Diagram Title');
       });
 
-      it('should render description with em and textColor marks (gray italic)', () => {
+      it('should render description with em and textColor marks (gray italic)', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -782,7 +790,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         expect(expandNode?.content).toBeDefined();
 
@@ -807,7 +815,7 @@ describe('ADRToADFMapper', () => {
         expect(textColorMark?.attrs?.color).toBe('#97a0af');
       });
 
-      it('should validate Miro extension node structure exactly', () => {
+      it('should validate Miro extension node structure exactly', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -831,7 +839,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
 
@@ -865,7 +873,7 @@ describe('ADRToADFMapper', () => {
     });
 
     describe('US2: Expand Diagram for Detailed Review', () => {
-      it('should render expand component with correct ADF structure for native Confluence behavior', () => {
+      it('should render expand component with correct ADF structure for native Confluence behavior', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -889,7 +897,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
 
         // Verify expand node structure supports Confluence native expand/collapse
@@ -906,7 +914,7 @@ describe('ADRToADFMapper', () => {
         expect(extensionNode).toBeDefined();
       });
 
-      it('should maintain independent expand states for multiple diagrams', () => {
+      it('should maintain independent expand states for multiple diagrams', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -943,7 +951,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
 
         // Find "Options Considered" section
         let optionsSectionIndex = -1;
@@ -1027,7 +1035,7 @@ describe('ADRToADFMapper', () => {
     });
 
     describe('US3: Handle Missing or Invalid Diagram Data', () => {
-      it('should fallback to Mermaid rendering when miroLink is missing', () => {
+      it('should fallback to Mermaid rendering when miroLink is missing', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1050,7 +1058,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
 
         // Should have expand node (all diagrams use expand now)
         const expandNode = findNodeByType(result.content, 'expand');
@@ -1075,7 +1083,7 @@ describe('ADRToADFMapper', () => {
         expect(extensionNode).toBeUndefined();
       });
 
-      it('should use default title "Diagram" when diagram title is empty', () => {
+      it('should use default title "Diagram" when diagram title is empty', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1099,7 +1107,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
 
         // Should have expand node with default title "Diagram"
@@ -1107,7 +1115,7 @@ describe('ADRToADFMapper', () => {
         expect(expandNode?.attrs?.title).toBe('Diagram');
       });
 
-      it('should work with regular Miro board URLs (without boardAccessToken)', () => {
+      it('should work with regular Miro board URLs (without boardAccessToken)', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1130,7 +1138,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
 
@@ -1146,7 +1154,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).toContain('embedMode=view_only_without_ui');
       });
 
-      it('should skip description paragraph when description is missing', () => {
+      it('should skip description paragraph when description is missing', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1170,7 +1178,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
 
         expect(expandNode).toBeDefined();
@@ -1192,7 +1200,7 @@ describe('ADRToADFMapper', () => {
     });
 
     describe('Miro URL Normalization', () => {
-      it('should convert /app/board/ URLs to /app/live-embed/ format', () => {
+      it('should convert /app/board/ URLs to /app/live-embed/ format', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1216,7 +1224,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1226,7 +1234,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).not.toContain('/app/board/');
       });
 
-      it('should add autoplay=true parameter', () => {
+      it('should add autoplay=true parameter', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1249,7 +1257,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1258,7 +1266,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).toContain('autoplay=true');
       });
 
-      it('should add embedMode=view_only_without_ui parameter', () => {
+      it('should add embedMode=view_only_without_ui parameter', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1281,7 +1289,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1290,7 +1298,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).toContain('embedMode=view_only_without_ui');
       });
 
-      it('should convert moveToWidget to focusWidget parameter', () => {
+      it('should convert moveToWidget to focusWidget parameter', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1314,7 +1322,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1324,7 +1332,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).not.toContain('moveToWidget');
       });
 
-      it('should preserve existing focusWidget parameter', () => {
+      it('should preserve existing focusWidget parameter', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1348,7 +1356,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1357,7 +1365,7 @@ describe('ADRToADFMapper', () => {
         expect(embedUrl).toContain('focusWidget=999');
       });
 
-      it('should preserve boardAccessToken if present', () => {
+      it('should preserve boardAccessToken if present', async () => {
         const adr: ADRTemplateContext = {
           ...createMinimalADR(),
           options: [
@@ -1381,7 +1389,7 @@ describe('ADRToADFMapper', () => {
           ],
         };
 
-        const result = mapper.mapToADF(adr);
+        const result = await mapper.mapToADF(adr);
         const expandNode = findNodeByType(result.content, 'expand');
         const extensionNode = findNodeByType(expandNode?.content, 'extension');
         const embedUrl =
@@ -1397,7 +1405,7 @@ describe('ADRToADFMapper', () => {
   // ============================================================================
 
   describe('Page Properties Integration (US1)', () => {
-    it('T014: should add page properties before other content', () => {
+    it('T014: should add page properties before other content', async () => {
       const adr: ADRTemplateContext = {
         ...createMinimalADR(),
         title: 'Test ADR Title',
@@ -1416,7 +1424,7 @@ describe('ADRToADFMapper', () => {
         },
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // First node should be layout section
       expect(result.content[0].type).toBe('layoutSection');
@@ -1434,7 +1442,7 @@ describe('ADRToADFMapper', () => {
       );
     });
 
-    it('T015: should map ADR metadata correctly to page properties', () => {
+    it('T015: should map ADR metadata correctly to page properties', async () => {
       const adr: ADRTemplateContext = {
         ...createMinimalADR(),
         title: 'My Test ADR',
@@ -1454,7 +1462,7 @@ describe('ADRToADFMapper', () => {
         decisionDate: new Date('2024-01-15'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       // Page properties should be inside layout section's first column
       const layoutSection = result.content[0] as any;
@@ -1674,7 +1682,7 @@ describe('Numeric Scoring (New Format)', () => {
   });
 
   describe('US1: View Numeric Scores', () => {
-    it('should render numeric scores (1-5) instead of colored circles', () => {
+    it('should render numeric scores (1-5) instead of colored circles', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-NUMERIC-001',
         title: 'Numeric Scoring Test ADR',
@@ -1751,7 +1759,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result).toBeDefined();
       expect(result.type).toBe('doc');
@@ -1767,7 +1775,7 @@ describe('Numeric Scoring (New Format)', () => {
   });
 
   describe('US2: Two-Row Format', () => {
-    it('should render evaluation criteria with score in first row and rationale in second row', () => {
+    it('should render evaluation criteria with score in first row and rationale in second row', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-TWO-ROW-001',
         title: 'Two-Row Format Test',
@@ -1817,7 +1825,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result).toBeDefined();
 
@@ -1833,7 +1841,7 @@ describe('Numeric Scoring (New Format)', () => {
   });
 
   describe('US3: Total Score Calculation', () => {
-    it('should display total scores in footer row', () => {
+    it('should display total scores in footer row', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-TOTAL-001',
         title: 'Total Score Test',
@@ -1901,7 +1909,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
 
       expect(result).toBeDefined();
 
@@ -1920,7 +1928,7 @@ describe('Numeric Scoring (New Format)', () => {
   });
 
   describe('Code Examples', () => {
-    it('should render code examples section with heading', () => {
+    it('should render code examples section with heading', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-001',
         title: 'Test ADR with Code Examples',
@@ -1973,7 +1981,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify "Code Examples" heading exists
@@ -1981,7 +1989,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"type":"heading"');
     });
 
-    it('should render text content as paragraphs within expand', () => {
+    it('should render text content as paragraphs within expand', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-002',
         title: 'Test ADR with Text Content',
@@ -2032,7 +2040,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify text content is rendered as paragraph within expand
@@ -2044,7 +2052,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should render code blocks with language in expand', () => {
+    it('should render code blocks with language in expand', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-003',
         title: 'Test ADR with Code Block',
@@ -2096,7 +2104,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify code block with language in expand
@@ -2107,7 +2115,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should render code blocks without language in expand', () => {
+    it('should render code blocks without language in expand', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-004',
         title: 'Test ADR with Plain Code Block',
@@ -2158,7 +2166,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify code block without language in expand
@@ -2168,7 +2176,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"type":"expand"');
     });
 
-    it('should preserve item order within groups', () => {
+    it('should preserve item order within groups', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-005',
         title: 'Test ADR with Ordered Code Examples',
@@ -2223,7 +2231,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify all items are present
@@ -2243,7 +2251,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(secondTextIndex).toBeLessThan(jsonIndex);
     });
 
-    it('should not render section when codeExamples is undefined', () => {
+    it('should not render section when codeExamples is undefined', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-006',
         title: 'Test ADR without Code Examples',
@@ -2283,14 +2291,14 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify "Code Examples" heading does NOT exist
       expect(adfString).not.toContain('"text":"Code Examples"');
     });
 
-    it('should not render section when codeExamples is empty array', () => {
+    it('should not render section when codeExamples is empty array', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-007',
         title: 'Test ADR with Empty Code Examples',
@@ -2330,14 +2338,14 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify "Code Examples" heading does NOT exist
       expect(adfString).not.toContain('"text":"Code Examples"');
     });
 
-    it('should handle special characters in code within groups', () => {
+    it('should handle special characters in code within groups', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-008',
         title: 'Test ADR with Special Characters',
@@ -2389,7 +2397,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify special characters are preserved
@@ -2398,7 +2406,7 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('const obj');
     });
 
-    it('should handle multiple programming languages in groups', () => {
+    it('should handle multiple programming languages in groups', async () => {
       const adr: ADRTemplateContext = {
         adrId: 'ADR-009',
         title: 'Test ADR with Multiple Languages',
@@ -2463,7 +2471,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date('2024-01-01'),
       };
 
-      const result = mapper.mapToADF(adr);
+      const result = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(result);
 
       // Verify all languages are present
@@ -2473,6 +2481,238 @@ describe('Numeric Scoring (New Format)', () => {
       expect(adfString).toContain('"language":"yaml"');
       expect(adfString).toContain('"language":"sql"');
       expect(adfString).toContain('"language":"python"');
+    });
+  });
+
+  describe('Human-Readable Criteria Names', () => {
+    it('should convert PascalCase criteria names to human-readable format', async () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-001',
+        title: 'Test ADR',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Driver'],
+          strategicAlignment: ['Alignment'],
+          owner: 'Owner',
+          priority: 'HIGH',
+          description: 'Description',
+        },
+        problemStatement: {
+          need: 'Need',
+          challenge: 'Challenge',
+          decisionRequired: 'Decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            keyBenefits: ['Benefit'],
+            keyRisks: ['Risk'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Overview',
+            keyBenefits: ['Benefit'],
+            keyRisks: ['Risk'],
+          },
+        ],
+        evaluationCriteria: {
+          PerformanceMetrics: {
+            weight: 30,
+            options: {
+              '1': { score: 4, rationale: 'Good performance' },
+              '2': { score: 3, rationale: 'Acceptable performance' },
+            },
+          },
+          CostEffectiveness: {
+            weight: 40,
+            options: {
+              '1': { score: 3, rationale: 'Moderate cost' },
+              '2': { score: 5, rationale: 'Low cost' },
+            },
+          },
+          APIResponseTime: {
+            weight: 30,
+            options: {
+              '1': { score: 5, rationale: 'Fast' },
+              '2': { score: 4, rationale: 'Good' },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date(),
+      };
+
+      const adf = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(adf);
+
+      // Verify PascalCase is converted to human-readable format
+      expect(adfString).toContain('Performance Metrics (Score)');
+      expect(adfString).toContain('Performance Metrics (Rationale)');
+      expect(adfString).toContain('Cost Effectiveness (Score)');
+      expect(adfString).toContain('Cost Effectiveness (Rationale)');
+      expect(adfString).toContain('API Response Time (Score)');
+      expect(adfString).toContain('API Response Time (Rationale)');
+
+      // Verify original names are NOT present
+      expect(adfString).not.toContain('PerformanceMetrics (Score)');
+      expect(adfString).not.toContain('CostEffectiveness (Score)');
+      expect(adfString).not.toContain('APIResponseTime (Score)');
+    });
+
+    it('should convert snake_case criteria names to human-readable format', async () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-001',
+        title: 'Test ADR',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Driver'],
+          strategicAlignment: ['Alignment'],
+          owner: 'Owner',
+          priority: 'HIGH',
+          description: 'Description',
+        },
+        problemStatement: {
+          need: 'Need',
+          challenge: 'Challenge',
+          decisionRequired: 'Decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            keyBenefits: ['Benefit'],
+            keyRisks: ['Risk'],
+          },
+          {
+            optionIndex: 2,
+            name: 'Option 2',
+            overview: 'Overview',
+            keyBenefits: ['Benefit'],
+            keyRisks: ['Risk'],
+          },
+        ],
+        evaluationCriteria: {
+          performance_metrics: {
+            weight: 30,
+            options: {
+              '1': { score: 4, rationale: 'Good performance' },
+              '2': { score: 3, rationale: 'Acceptable performance' },
+            },
+          },
+          cost_effectiveness: {
+            weight: 40,
+            options: {
+              '1': { score: 3, rationale: 'Moderate cost' },
+              '2': { score: 5, rationale: 'Low cost' },
+            },
+          },
+          api_response_time: {
+            weight: 30,
+            options: {
+              '1': { score: 5, rationale: 'Fast' },
+              '2': { score: 4, rationale: 'Good' },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date(),
+      };
+
+      const adf = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(adf);
+
+      // Verify snake_case is converted to human-readable format
+      expect(adfString).toContain('Performance Metrics (Score)');
+      expect(adfString).toContain('Performance Metrics (Rationale)');
+      expect(adfString).toContain('Cost Effectiveness (Score)');
+      expect(adfString).toContain('Cost Effectiveness (Rationale)');
+      expect(adfString).toContain('API Response Time (Score)');
+      expect(adfString).toContain('API Response Time (Rationale)');
+
+      // Verify original names are NOT present
+      expect(adfString).not.toContain('performance_metrics (Score)');
+      expect(adfString).not.toContain('cost_effectiveness (Score)');
+      expect(adfString).not.toContain('api_response_time (Score)');
+    });
+
+    it('should handle mixed case criteria names correctly', async () => {
+      const adr: ADRTemplateContext = {
+        adrId: 'ADR-001',
+        title: 'Test ADR',
+        status: ADRStatus.DRAFT,
+        overview: {
+          businessDrivers: ['Driver'],
+          strategicAlignment: ['Alignment'],
+          owner: 'Owner',
+          priority: 'HIGH',
+          description: 'Description',
+        },
+        problemStatement: {
+          need: 'Need',
+          challenge: 'Challenge',
+          decisionRequired: 'Decision',
+          successCriteria: {},
+          constraints: {},
+        },
+        options: [
+          {
+            optionIndex: 1,
+            name: 'Option 1',
+            overview: 'Overview',
+            keyBenefits: ['Benefit'],
+            keyRisks: ['Risk'],
+          },
+        ],
+        evaluationCriteria: {
+          DB_Performance: {
+            weight: 50,
+            options: {
+              '1': { score: 4, rationale: 'Good' },
+            },
+          },
+          httpAPI_Latency: {
+            weight: 50,
+            options: {
+              '1': { score: 5, rationale: 'Excellent' },
+            },
+          },
+        },
+        decisionOutcome: null,
+        arbReview: null,
+        implementationPlan: null,
+        relatedInformation: null,
+        tags: [],
+        decisionDate: null,
+        supersededBy: null,
+        updatedAt: new Date(),
+      };
+
+      const adf = mapper.mapToADF(adr);
+      const adfString = JSON.stringify(adf);
+
+      // Verify mixed case with acronyms is handled correctly
+      expect(adfString).toContain('DB Performance (Score)');
+      expect(adfString).toContain('HTTP API Latency (Score)');
     });
   });
 });

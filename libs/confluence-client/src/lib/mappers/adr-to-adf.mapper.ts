@@ -8,16 +8,34 @@
 import crypto from 'crypto';
 import {
   ADRStatus,
+  DependencyStatus,
   type ADROption,
   type ADROptionDiagram,
   type ADRTemplateContext,
   type EvaluationCriteria,
   type CodeExampleContent,
   type CodeExampleGroup,
+  type ADRDependency,
 } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADFBuilder } from '../adf/adf.builder';
 import { ADFValidator } from '../adf/adf.validator';
 import type { ADFDoc, ADFStatus, InlineNode } from '../adf/types';
+import type { UserResolutionService } from '../services/user-resolution.service';
+import { TextWithMentionsParser } from '../parsers/text-with-mentions.parser';
+
+/**
+ * Map dependency statuses to Confluence status lozenge colors
+ */
+const DEPENDENCY_STATUS_COLORS: Record<
+  DependencyStatus,
+  'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral'
+> = {
+  [DependencyStatus.PENDING]: 'neutral',
+  [DependencyStatus.IN_PROGRESS]: 'blue',
+  [DependencyStatus.RESOLVED]: 'green',
+  [DependencyStatus.BLOCKED]: 'red',
+  [DependencyStatus.DEFERRED]: 'yellow',
+};
 
 /**
  * Extended overview interface with optional fields
@@ -47,12 +65,18 @@ interface ExtendedARBReview {
  */
 export class ADRToADFMapper {
   private validator = new ADFValidator();
+  private parser = new TextWithMentionsParser();
+
+  constructor(private userResolution: UserResolutionService) {}
 
   /**
    * Map ADR to ADF document
    */
-  mapToADF(adr: ADRTemplateContext): ADFDoc {
+  async mapToADF(adr: ADRTemplateContext): Promise<ADFDoc> {
     const builder = new ADFBuilder();
+
+    // Extract and resolve mentions from owner field
+    const ownerNodes = await this.resolveOwnerMentions(adr.overview.owner);
 
     // Two-column layout: Page properties in left column (66.66%), TOC in right column (33.33%)
     builder.layoutSection(section => {
@@ -62,7 +86,7 @@ export class ADRToADFMapper {
           Title: adr.title,
           Overview: adr.overview.description || null,
           Status: this.createStatusLabel(adr.status),
-          Owner: adr.overview.owner,
+          Owner: ownerNodes,
           Priority: this.createPriorityLabel(adr.overview.priority) || null,
           Approved: this.createApprovalLabel(adr.status),
           Decision: adr.decisionOutcome?.selectedOption || null,
@@ -845,7 +869,8 @@ export class ADRToADFMapper {
 
         // Score row
         t.row(r => {
-          r.header(`${criteriaName} (Score)`, { background: '#f4f5f7' });
+          const humanReadableName = this.toHumanReadable(criteriaName);
+          r.header(`${humanReadableName} (Score)`, { background: '#f4f5f7' });
           r.cell(`${ec.weight}%`);
           optionMappings.forEach(mapping => {
             const assessment = ec.options[mapping.optionIndex];
@@ -860,7 +885,10 @@ export class ADRToADFMapper {
 
         // Rationale row
         t.row(r => {
-          r.header(`${criteriaName} (Rationale)`, { background: '#f4f5f7' });
+          const humanReadableName = this.toHumanReadable(criteriaName);
+          r.header(`${humanReadableName} (Rationale)`, {
+            background: '#f4f5f7',
+          });
           r.cell('');
           optionMappings.forEach(mapping => {
             const assessment = ec.options[mapping.optionIndex];
@@ -1258,15 +1286,24 @@ export class ADRToADFMapper {
           r.header('Status');
         });
 
-        dependencies.forEach(
-          (dep: { dependency: string; details?: string; status?: string }) => {
-            t.row(r => {
-              r.cell(dep.dependency);
-              r.cell(dep.details || '');
-              r.cell(dep.status || '');
+        dependencies.forEach((dep: ADRDependency) => {
+          t.row(r => {
+            r.cell(dep.dependency);
+            r.cell(dep.details);
+            // Render status as a colored lozenge using the status component
+            r.cell(p => {
+              const color =
+                DEPENDENCY_STATUS_COLORS[dep.status as DependencyStatus] ||
+                'neutral';
+              // Format status text for display (e.g., "in_progress" -> "In Progress")
+              const statusText = dep.status
+                .split('_')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+              p.status(statusText, color);
             });
-          }
-        );
+          });
+        });
       });
     }
 
@@ -1304,6 +1341,39 @@ export class ADRToADFMapper {
   private addTagsSection(adr: ADRTemplateContext, builder: ADFBuilder): void {
     builder.heading(2, 'Tags');
     builder.paragraph(adr.tags.join(', '));
+  }
+
+  /**
+   * Resolve @-mentions in owner field to Confluence user mentions
+   *
+   * Extracts @username patterns from the owner text, resolves them to Confluence
+   * account IDs, and converts to ADF inline nodes (mention or plain text fallback).
+   *
+   * @param owner - Owner text (may contain @-mentions)
+   * @returns Array of ADF inline nodes
+   */
+  private async resolveOwnerMentions(
+    owner: string | undefined
+  ): Promise<InlineNode[] | string | null> {
+    if (!owner) {
+      return null;
+    }
+
+    // Check if owner contains @-mentions
+    const mentions = this.parser.extractMentions(owner);
+
+    // If no mentions, return original string
+    if (mentions.length === 0) {
+      return owner;
+    }
+
+    // Resolve all mentions to account IDs
+    const accountIdMap = await this.userResolution.resolveUsers(mentions);
+
+    // Parse text to inline nodes with resolved mentions
+    const nodes = this.parser.parseToInlineNodes(owner, accountIdMap);
+
+    return nodes;
   }
 
   // Helper methods
@@ -1357,6 +1427,58 @@ export class ADRToADFMapper {
     if (approval === 'Yes') return 'green';
     if (approval === 'No') return 'red';
     return 'yellow'; // Pending
+  }
+
+  /**
+   * Convert PascalCase or snake_case strings to human-readable format
+   *
+   * Examples:
+   * - "PerformanceMetrics" → "Performance Metrics"
+   * - "performance_metrics" → "Performance Metrics"
+   * - "API_Response_Time" → "API Response Time"
+   * - "costEffectiveness" → "Cost Effectiveness"
+   *
+   * @param text - The text to format
+   * @returns Human-readable formatted text
+   */
+  private toHumanReadable(text: string): string {
+    if (!text) return text;
+
+    // First, handle snake_case: replace underscores with spaces
+    let result = text.replace(/_/g, ' ');
+
+    // Then, handle PascalCase and camelCase: insert space before capitals
+    // But preserve consecutive capitals (like API, HTTP)
+    result = result.replace(/([a-z])([A-Z])/g, '$1 $2');
+    result = result.replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
+
+    // Capitalize first letter of each word
+    result = result
+      .split(' ')
+      .map(word => {
+        if (!word) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(' ');
+
+    // Preserve known acronyms in all caps (case-insensitive)
+    result = result.replace(/\bApi\b/gi, 'API');
+    result = result.replace(/\bHttp\b/gi, 'HTTP');
+    result = result.replace(/\bHttps\b/gi, 'HTTPS');
+    result = result.replace(/\bUrl\b/gi, 'URL');
+    result = result.replace(/\bId\b/gi, 'ID');
+    result = result.replace(/\bUi\b/gi, 'UI');
+    result = result.replace(/\bUx\b/gi, 'UX');
+    result = result.replace(/\bCpu\b/gi, 'CPU');
+    result = result.replace(/\bRam\b/gi, 'RAM');
+    result = result.replace(/\bSql\b/gi, 'SQL');
+    result = result.replace(/\bDb\b/gi, 'DB');
+    result = result.replace(/\bHtml\b/gi, 'HTML');
+    result = result.replace(/\bCss\b/gi, 'CSS');
+    result = result.replace(/\bJson\b/gi, 'JSON');
+    result = result.replace(/\bXml\b/gi, 'XML');
+
+    return result;
   }
 
   /**
