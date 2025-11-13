@@ -68,7 +68,7 @@ describe('ADRConfluencePublisherService', () => {
       expect(mockConfluenceService.updatePage).toHaveBeenCalledWith(
         '123456789',
         expect.stringContaining('"type":"doc"'), // ADF JSON
-        'ADR-2025-001: Test ADR',
+        undefined, // Don't override existing page title
         'atlas_doc_format' // ADF uses atlas_doc_format representation
       );
     });

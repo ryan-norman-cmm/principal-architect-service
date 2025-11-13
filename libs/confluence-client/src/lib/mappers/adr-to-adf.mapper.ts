@@ -846,7 +846,7 @@ export class ADRToADFMapper {
         // Score row
         t.row(r => {
           r.header(`${criteriaName} (Score)`, { background: '#f4f5f7' });
-          r.cell(ec.weight);
+          r.cell(`${ec.weight}%`);
           optionMappings.forEach(mapping => {
             const assessment = ec.options[mapping.optionIndex];
             if (assessment) {
@@ -872,29 +872,30 @@ export class ADRToADFMapper {
       // Total score footer row
       t.row(r => {
         r.header('Total Score', { background: '#deebff' });
-        r.cell('', { background: 'deebff' });
+        r.cell('', { background: '#deebff' });
         optionMappings.forEach(mapping => {
           const total = totalScores[mapping.optionIndex];
-          const bgColor = this.getScoreColor(total);
-          r.cell(String(total), { background: bgColor });
+          r.cell(Math.round(total).toString(), { background: '#deebff' });
         });
       });
     });
   }
 
   /**
-   * Calculate total scores for all options by summing scores across all criteria
+   * Calculate total weighted scores for all options
    *
-   * Iterates through all evaluation criteria and sums the numeric scores (1-5)
-   * for each option. Skips legacy string-based criteria format.
+   * Iterates through all evaluation criteria and calculates weighted scores.
+   * Formula: (score / 5) * (weight / 100) * 100 = weighted score percentage
+   * Sums weighted scores across all criteria. Skips legacy string-based criteria format.
    *
    * @param criteria - The evaluation criteria record
    * @param optionMappings - Array of option display names and indices
-   * @returns Record mapping optionIndex to total score
+   * @returns Record mapping optionIndex to total weighted score (0-100 scale)
    *
    * @example
    * ```
-   * // Returns { 1: 11, 2: 9 } for two options with scores across criteria
+   * // For criteria with weight 40% and score 5: (5/5) * 0.4 * 100 = 40
+   * // Returns { 1: 85.5, 2: 72.3 } for two options with weighted scores
    * const totals = calculateTotalScores(criteria, optionMappings);
    * ```
    */
@@ -909,7 +910,7 @@ export class ADRToADFMapper {
       totals[mapping.optionIndex] = 0;
     });
 
-    // Sum scores for each option across all criteria
+    // Calculate weighted scores for each option across all criteria
     Object.values(criteria).forEach(criteriaData => {
       if (typeof criteriaData === 'string') {
         return; // Skip legacy format
@@ -919,7 +920,9 @@ export class ADRToADFMapper {
       Object.entries(ec.options).forEach(([optionIdx, assessment]) => {
         const idx = parseInt(optionIdx);
         const { score } = assessment as { score: number; rationale?: string };
-        totals[idx] += score;
+        // Calculate weighted score: (score / 5) * (weight / 100) * 100
+        const weightedScore = (score / 5) * (ec.weight / 100) * 100;
+        totals[idx] += weightedScore;
       });
     });
 

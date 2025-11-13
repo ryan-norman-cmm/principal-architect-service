@@ -338,9 +338,10 @@
           "required": ["weight", "options"],
           "properties": {
             "weight": {
-              "type": "string",
-              "enum": ["High", "Medium", "Low"],
-              "description": "Importance weight of this criterion"
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Importance weight of this criterion as percentage (0-100). All criteria weights must sum to 100%."
             },
             "description": {
               "type": "string",

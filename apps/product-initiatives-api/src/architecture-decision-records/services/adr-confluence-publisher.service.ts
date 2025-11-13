@@ -64,13 +64,12 @@ export class ADRConfluencePublisherService {
       // Generate ADF content
       const adfDoc = this.adfMapper.mapToADF(adrContext);
       const content = JSON.stringify(adfDoc);
-      const title = `${adr.adrId}: ${adr.title}`;
 
-      // Publish to Confluence
+      // Publish to Confluence (preserves existing page title)
       await this.confluenceService.updatePage(
         pageId,
         content,
-        title,
+        undefined, // Don't override the existing Confluence page title
         'atlas_doc_format'
       );
 

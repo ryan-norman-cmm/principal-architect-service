@@ -123,7 +123,7 @@ describe('ADRToADFMapper', () => {
         ],
         evaluationCriteria: {
           Performance: {
-            weight: 'High',
+            weight: 40,
             description: 'System performance',
             options: {
               1: {
@@ -324,7 +324,7 @@ describe('ADRToADFMapper', () => {
       const adr = createMinimalADR();
       adr.evaluationCriteria = {
         Performance: {
-          weight: 'High',
+          weight: 40,
           description: 'System performance',
           options: {
             1: {
@@ -1711,7 +1711,7 @@ describe('Numeric Scoring (New Format)', () => {
         ],
         evaluationCriteria: {
           Performance: {
-            weight: 'High',
+            weight: 40,
             description: 'System performance metrics',
             options: {
               1: {
@@ -1726,7 +1726,7 @@ describe('Numeric Scoring (New Format)', () => {
             },
           },
           Cost: {
-            weight: 'Medium',
+            weight: 30,
             options: {
               1: {
                 score: 2,
@@ -1797,7 +1797,7 @@ describe('Numeric Scoring (New Format)', () => {
         ],
         evaluationCriteria: {
           Maintainability: {
-            weight: 'High',
+            weight: 40,
             options: {
               1: {
                 score: 4,
@@ -1870,21 +1870,21 @@ describe('Numeric Scoring (New Format)', () => {
         ],
         evaluationCriteria: {
           Performance: {
-            weight: 'High',
+            weight: 40,
             options: {
               1: { score: 5, rationale: 'Excellent performance' },
               2: { score: 3, rationale: 'Good performance' },
             },
           },
           Cost: {
-            weight: 'Medium',
+            weight: 30,
             options: {
               1: { score: 2, rationale: 'Higher cost' },
               2: { score: 5, rationale: 'Lower cost' },
             },
           },
           Maintainability: {
-            weight: 'High',
+            weight: 30,
             options: {
               1: { score: 4, rationale: 'Easy to maintain' },
               2: { score: 3, rationale: 'Moderate maintenance' },
@@ -1910,9 +1910,12 @@ describe('Numeric Scoring (New Format)', () => {
       const validationResult = validator.validate(result);
       expect(validationResult.valid).toBe(true);
 
+      // Weighted scores:
+      // Option 1: (5/5)*40 + (2/5)*30 + (4/5)*30 = 40 + 12 + 24 = 76.0
+      // Option 2: (3/5)*40 + (5/5)*30 + (3/5)*30 = 24 + 30 + 18 = 72.0
       // TODO: Verify footer row exists with "Total Score" label
-      // TODO: Verify Option 1 total = 11 (5+2+4)
-      // TODO: Verify Option 2 total = 11 (3+5+3)
+      // TODO: Verify Option 1 total = 76.0
+      // TODO: Verify Option 2 total = 72.0
     });
   });
 

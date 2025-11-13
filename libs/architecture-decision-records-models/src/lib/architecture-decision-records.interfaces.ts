@@ -364,7 +364,8 @@ export interface OptionAssessment {
 
 // Evaluation Criteria Interface (new format)
 export interface EvaluationCriteria {
-  weight: 'High' | 'Medium' | 'Low';
+  /** Weight as percentage (0-100). All criteria weights must sum to 100. */
+  weight: number;
   description?: string;
   options: Record<number, OptionAssessment>;
 }

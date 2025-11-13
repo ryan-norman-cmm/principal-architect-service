@@ -100,11 +100,17 @@ export class ADRsService {
     }
 
     // Validate template compliance if relevant fields are updated
-    if (dto.overview || dto.problemStatement || dto.options) {
+    if (
+      dto.overview ||
+      dto.problemStatement ||
+      dto.options ||
+      dto.evaluationCriteria
+    ) {
       const updatedData = {
         overview: dto.overview || adr.overview,
         problemStatement: dto.problemStatement || adr.problemStatement,
         options: dto.options || adr.options,
+        evaluationCriteria: dto.evaluationCriteria || adr.evaluationCriteria,
       };
       this.validateTemplateCompliance(updatedData);
     }
@@ -277,6 +283,8 @@ export class ADRsService {
     problemStatement: any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     options: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    evaluationCriteria?: any;
   }): void {
     // Validate overview
     if (!data.overview) {
@@ -537,6 +545,78 @@ export class ADRsService {
         });
       }
     });
+
+    // Validate evaluation criteria weights sum to 100%
+    if (data.evaluationCriteria) {
+      this.validateEvaluationCriteriaWeights(data.evaluationCriteria);
+    }
+  }
+
+  private validateEvaluationCriteriaWeights(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    evaluationCriteria: any
+  ): void {
+    if (!evaluationCriteria || typeof evaluationCriteria !== 'object') {
+      return;
+    }
+
+    const criteriaNames = Object.keys(evaluationCriteria);
+    if (criteriaNames.length === 0) {
+      return;
+    }
+
+    let totalWeight = 0;
+    const weights: Array<{ name: string; weight: number }> = [];
+
+    for (const criteriaName of criteriaNames) {
+      const criteria = evaluationCriteria[criteriaName];
+
+      // Skip legacy string format
+      if (typeof criteria === 'string') {
+        continue;
+      }
+
+      if (!criteria || typeof criteria !== 'object') {
+        continue;
+      }
+
+      const { weight } = criteria;
+
+      // Validate weight is a number
+      if (typeof weight !== 'number') {
+        throw new BadRequestException(
+          `Evaluation criteria "${criteriaName}": weight must be a number (0-100 percentage). Received: ${typeof weight}`
+        );
+      }
+
+      // Validate weight is within range
+      if (weight < 0 || weight > 100) {
+        throw new BadRequestException(
+          `Evaluation criteria "${criteriaName}": weight must be between 0 and 100 (received ${weight})`
+        );
+      }
+
+      weights.push({ name: criteriaName, weight });
+      totalWeight += weight;
+    }
+
+    // If we have weights, validate they sum to 100
+    if (weights.length > 0) {
+      // Allow small floating point tolerance (0.1%)
+      const tolerance = 0.1;
+      if (Math.abs(totalWeight - 100) > tolerance) {
+        const weightsList = weights
+          .map(w => `  • ${w.name}: ${w.weight}%`)
+          .join('\n');
+        throw new BadRequestException(
+          `Evaluation criteria weights must sum to 100% (currently ${totalWeight.toFixed(
+            1
+          )}%).\n\n` +
+            `Current weights:\n${weightsList}\n\n` +
+            `Please adjust the weights so they total exactly 100%.`
+        );
+      }
+    }
   }
 
   async remove(id: string): Promise<void> {
