@@ -1,0 +1,293 @@
+openapi: 3.0.0
+info:
+  title: Confluence Cloud User Search API
+  version: 1.0.0
+  description: |
+    Confluence REST API v1 user search endpoint for resolving usernames to account IDs.
+    Used for converting @-mentions in ADR documents to clickable Confluence user links.
+
+servers:
+  - url: https://{domain}.atlassian.net/wiki/rest/api
+    description: Confluence Cloud instance
+    variables:
+      domain:
+        default: your-domain
+        description: Your Atlassian domain
+
+security:
+  - basicAuth: []
+  - bearerAuth: []
+
+paths:
+  /search/user:
+    get:
+      summary: Search for Confluence users
+      description: |
+        Search for users by display name using CQL (Confluence Query Language).
+        Supports fuzzy matching with ~ operator.
+
+        **Limitations:**
+        - Cannot search by email address
+        - Email field may be null due to privacy settings
+        - Returns fuzzy matches (requires client-side filtering)
+
+      operationId: searchUsers
+
+      parameters:
+        - name: cql
+          in: query
+          required: true
+          description: |
+            CQL query for user search.
+            Supported fields:
+            - `user.fullname~"name"` - Fuzzy match by display name
+            - `user.accountid="id"` - Exact account ID match
+          schema:
+            type: string
+          examples:
+            fuzzyName:
+              value: 'user.fullname~"john doe"'
+              summary: Fuzzy search by display name
+            exactId:
+              value: 'user.accountid="557058:f58131cb..."'
+              summary: Exact account ID lookup
+
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of results to return
+          schema:
+            type: integer
+            default: 25
+            minimum: 1
+            maximum: 100
+
+        - name: start
+          in: query
+          required: false
+          description: Starting offset for pagination
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+
+      responses:
+        '200':
+          description: Successful user search
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSearchResponse'
+              examples:
+                singleUser:
+                  summary: Single user found
+                  value:
+                    results:
+                      - type: known
+                        accountId: '557058:f58131cb-b67d-43c7-b30d-6b58d40bd077'
+                        accountType: atlassian
+                        email: john.doe@company.com
+                        displayName: John Doe
+                        publicName: John Doe
+                        timeZone: America/New_York
+                        isExternalCollaborator: false
+                    start: 0
+                    limit: 25
+                    size: 1
+
+                multipleUsers:
+                  summary: Multiple users found
+                  value:
+                    results:
+                      - type: known
+                        accountId: '557058:abc...'
+                        displayName: John Doe
+                        email: john.doe@company.com
+                        isExternalCollaborator: false
+                      - type: known
+                        accountId: '557058:def...'
+                        displayName: John Smith
+                        email: null
+                        isExternalCollaborator: false
+                    start: 0
+                    limit: 25
+                    size: 2
+
+        '400':
+          description: Invalid CQL query
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '429':
+          description: Rate limit exceeded
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+            X-RateLimit-Reset:
+              description: Timestamp when limit resets
+              schema:
+                type: string
+                format: date-time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Basic authentication using email and API token
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: OAuth 2.0 bearer token authentication
+
+  schemas:
+    UserSearchResponse:
+      type: object
+      required:
+        - results
+        - start
+        - limit
+        - size
+      properties:
+        results:
+          type: array
+          description: Array of matching users
+          items:
+            $ref: '#/components/schemas/ConfluenceUser'
+        start:
+          type: integer
+          description: Starting offset of results
+          example: 0
+        limit:
+          type: integer
+          description: Maximum results per page
+          example: 25
+        size:
+          type: integer
+          description: Actual number of results returned
+          example: 1
+        _links:
+          type: object
+          description: Hypermedia links
+          properties:
+            base:
+              type: string
+            context:
+              type: string
+            self:
+              type: string
+
+    ConfluenceUser:
+      type: object
+      required:
+        - type
+        - accountId
+        - accountType
+        - displayName
+        - isExternalCollaborator
+      properties:
+        type:
+          type: string
+          enum: [known, unknown, anonymous]
+          description: User type
+          example: known
+
+        accountId:
+          type: string
+          description: |
+            Unique Confluence account ID.
+            Format: "accountIdType:uuid"
+          example: '557058:f58131cb-b67d-43c7-b30d-6b58d40bd077'
+
+        accountType:
+          type: string
+          description: Type of Atlassian account
+          example: atlassian
+
+        email:
+          type: string
+          nullable: true
+          description: |
+            User email address.
+            May be null due to privacy settings.
+          example: john.doe@company.com
+
+        publicName:
+          type: string
+          description: Public display name
+          example: John Doe
+
+        displayName:
+          type: string
+          description: Display name shown in Confluence UI
+          example: John Doe
+
+        profilePicture:
+          type: object
+          nullable: true
+          description: Profile picture metadata
+          properties:
+            path:
+              type: string
+              example: /wiki/aa-avatar/557058:...
+            width:
+              type: integer
+              example: 48
+            height:
+              type: integer
+              example: 48
+            isDefault:
+              type: boolean
+              example: false
+
+        timeZone:
+          type: string
+          description: User timezone
+          example: America/New_York
+
+        isExternalCollaborator:
+          type: boolean
+          description: Whether user is external collaborator
+          example: false
+
+        _links:
+          type: object
+          description: Hypermedia links
+          properties:
+            self:
+              type: string
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code
+          example: 400
+        message:
+          type: string
+          description: Error message
+          example: Invalid CQL query
+        errors:
+          type: array
+          description: Detailed error information
+          items:
+            type: string

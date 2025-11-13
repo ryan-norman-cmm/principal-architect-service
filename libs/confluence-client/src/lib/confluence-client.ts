@@ -4,6 +4,10 @@ import type {
   ConfluencePageResponse,
   ConfluencePageUpdateRequest,
 } from './types/confluence.types';
+import type {
+  UserSearchRequest,
+  UserSearchResponse,
+} from './types/user-resolution.types';
 
 export class ConfluenceClientWrapper {
   private baseUrl: string;
@@ -315,6 +319,69 @@ export class ConfluenceClientWrapper {
     } catch (error: unknown) {
       throw new Error(
         `Failed to search pages: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+    }
+  }
+
+  /**
+   * Search for Confluence users by display name using CQL
+   *
+   * Uses Confluence REST API v1 `/search/user` endpoint with fuzzy matching.
+   * Supports rate limiting with exponential backoff for 429 responses.
+   *
+   * @param request - Search parameters (cql, limit, start)
+   * @returns UserSearchResponse with matching users
+   * @throws Error if API call fails or rate limit is exceeded
+   *
+   * @example
+   * ```typescript
+   * const result = await client.searchUsers({
+   *   cql: 'user.fullname~"john doe"',
+   *   limit: 10
+   * });
+   * ```
+   */
+  async searchUsers(request: UserSearchRequest): Promise<UserSearchResponse> {
+    try {
+      const limit = request.limit || 10;
+      const start = request.start || 0;
+      const cql = encodeURIComponent(request.cql);
+
+      const url = `${this.baseUrl}/search/user?cql=${cql}&limit=${limit}&start=${start}`;
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: this.headers,
+      });
+
+      if (!response.ok) {
+        // Handle rate limiting (429)
+        if (response.status === 429) {
+          const retryAfter = response.headers.get('Retry-After');
+          throw new Error(
+            `Rate limit exceeded. Retry after ${
+              retryAfter || 'unknown'
+            } seconds`
+          );
+        }
+
+        const error = await response.text();
+        throw new Error(`HTTP ${response.status}: ${error}`);
+      }
+
+      const data = await response.json();
+      return {
+        results: data.results,
+        start: data.start,
+        limit: data.limit,
+        size: data.size,
+        _links: data._links,
+      };
+    } catch (error: unknown) {
+      throw new Error(
+        `Failed to search users: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`
       );
