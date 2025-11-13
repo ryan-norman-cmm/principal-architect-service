@@ -9,6 +9,7 @@ export * from './config/confluence.config';
 
 // User Resolution (User Mention Linking)
 export * from './lib/services/user-resolution.service';
+export * from './lib/parsers/text-with-mentions.parser';
 export * from './lib/types/user-resolution.types';
 
 // ADF (Atlassian Document Format)
