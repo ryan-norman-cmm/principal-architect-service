@@ -10,10 +10,12 @@ import {
   HttpCode,
   HttpStatus,
   UsePipes,
+  BadRequestException,
 } from '@nestjs/common';
 import { ADRsService } from '../services/adrs.service';
 import { CreateADRDto } from '../dto/create-adr.dto';
 import { UpdateADRDto } from '../dto/update-adr.dto';
+import { UpdateADROptionDto } from '../dto/update-adr-option.dto';
 import { QueryADRsDto } from '../dto/query-adrs.dto';
 import { ArchitectureDecisionRecord } from '../entities/adr.entity';
 import { JsonSchemaValidationPipe } from '../../common/pipes/json-schema-validation.pipe';
@@ -68,6 +70,36 @@ export class ADRsController {
     @Body() dto: UpdateADRDto
   ): Promise<ArchitectureDecisionRecord> {
     return this.service.update(id, dto);
+  }
+
+  /**
+   * Update a single option within an ADR
+   *
+   * PATCH /architecture-decision-records/:id/options/:optionIndex
+   *
+   * Supports partial updates - provide only the fields you want to change.
+   * Uses 0-based indexing (first option = 0, second option = 1, etc.)
+   *
+   * @param id - UUID of the ADR
+   * @param optionIndex - 0-based index of the option to update
+   * @param dto - Partial option data to update
+   * @returns Updated ADR with modified option
+   */
+  @Patch(':id/options/:optionIndex')
+  @UsePipes(new JsonSchemaValidationPipe())
+  async updateOption(
+    @Param('id') id: string,
+    @Param('optionIndex') optionIndex: string,
+    @Body() dto: UpdateADROptionDto
+  ): Promise<ArchitectureDecisionRecord> {
+    // Parse and validate option index parameter
+    const index = parseInt(optionIndex, 10);
+    if (isNaN(index) || index < 0) {
+      throw new BadRequestException(
+        'optionIndex must be a non-negative integer'
+      );
+    }
+    return this.service.updateOption(id, index, dto);
   }
 
   @Delete(':id')

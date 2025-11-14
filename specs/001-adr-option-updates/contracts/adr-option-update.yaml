@@ -1,0 +1,501 @@
+openapi: 3.0.0
+info:
+  title: ADR Option Updates API
+  version: 1.0.0
+  description: API contract for updating individual ADR options with partial updates
+
+paths:
+  /architecture-decision-records/{id}/options/{optionIndex}:
+    patch:
+      summary: Update a single ADR option
+      description: |
+        Updates specific attributes of a single option within an ADR.
+        Supports partial updates - provide only the fields you want to change.
+
+        This operation:
+        - Validates the ADR exists
+        - Validates the option index is within bounds (0-based indexing)
+        - Applies partial updates to the specified option
+        - Preserves all non-updated attributes of the option
+        - Preserves all other options unchanged
+        - Validates updated option meets template requirements
+        - Updates the ADR's updatedAt timestamp
+        - Returns the complete updated ADR
+
+        **Index Strategy**: Options use 0-based indexing (first option = 0, second = 1, etc.)
+
+        **Validation**: All provided fields are validated according to ADR template rules.
+        For example, if you update pros, you must provide 1-3 items.
+      operationId: updateADROption
+      tags:
+        - Architecture Decision Records
+        - Options
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID of the ADR containing the option
+          schema:
+            type: string
+            format: uuid
+          example: '550e8400-e29b-41d4-a716-446655440000'
+        - name: optionIndex
+          in: path
+          required: true
+          description: Zero-based index of the option to update (0 = first option, 1 = second, etc.)
+          schema:
+            type: integer
+            minimum: 0
+          example: 1
+      requestBody:
+        required: true
+        description: Partial option data - include only fields to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateADROptionDto'
+            examples:
+              updateTitle:
+                summary: Update only the option title
+                value:
+                  name: 'Cloud-Native Microservices'
+              updateMultipleFields:
+                summary: Update title, overview, and pros
+                value:
+                  name: 'Event-Driven Microservices'
+                  overview: 'Adopt an event-driven microservices architecture where services communicate asynchronously through event streams...'
+                  pros:
+                    - 'Decoupled service communication'
+                    - 'Better fault tolerance'
+                    - 'Supports complex event processing'
+              updateProsAndCons:
+                summary: Update just pros and cons
+                value:
+                  pros:
+                    - 'Horizontal scalability'
+                    - 'Independent deployment'
+                  cons:
+                    - 'Increased operational complexity'
+                    - 'Distributed tracing challenges'
+              updateDiagrams:
+                summary: Update diagrams only
+                value:
+                  diagrams:
+                    - title: 'Microservices System Context'
+                      description: 'Shows how microservices interact with external systems and each other via API gateway'
+                      diagramType: 'system_c4'
+                      mermaidSyntax: "graph TD\n  User[User]-->Gateway[API Gateway]\n  Gateway-->Auth[Auth Service]\n  Gateway-->Data[Data Service]"
+                      miroLink: 'https://miro.com/app/board/abc123'
+      responses:
+        '200':
+          description: Successfully updated the option
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArchitectureDecisionRecord'
+              example:
+                id: '550e8400-e29b-41d4-a716-446655440000'
+                adrId: 'ADR-2025-001'
+                title: 'Service Architecture Decision'
+                status: 'draft'
+                overview:
+                  description: 'Decide on the service architecture pattern...'
+                  owner: 'Principal Architect'
+                  businessDrivers: ['Scalability', 'Team autonomy']
+                  strategicAlignment: ['Cloud-first strategy']
+                  priority: 'HIGH'
+                problemStatement:
+                  need: 'Need to scale development teams independently...'
+                  challenge: 'Current monolithic architecture creates bottlenecks...'
+                  decisionRequired: 'Choose service architecture pattern'
+                  successCriteria:
+                    technicalMetrics:
+                      ['Deploy independently', 'Scale services separately']
+                  constraints:
+                    timeline: ['Decision by Q1 2025']
+                options:
+                  - optionIndex: 0
+                    name: 'Monolithic Architecture'
+                    overview: 'Continue with current monolithic approach...'
+                    pros: ['Simple deployment', 'Easy local development']
+                    cons: ['Scaling limitations', 'Team coordination overhead']
+                    keyBenefits: ['Lower operational complexity']
+                    keyRisks: ['Cannot scale teams independently']
+                  - optionIndex: 1
+                    name: 'Cloud-Native Microservices'
+                    overview: 'Adopt an event-driven microservices architecture...'
+                    pros:
+                      [
+                        'Decoupled service communication',
+                        'Better fault tolerance',
+                        'Supports complex event processing',
+                      ]
+                    cons:
+                      [
+                        'Increased operational complexity',
+                        'Distributed tracing challenges',
+                      ]
+                    keyBenefits: ['Independent scaling', 'Team autonomy']
+                    keyRisks: ['Network complexity', 'Data consistency']
+                evaluationCriteria: null
+                decisionOutcome: null
+                relatedInformation: null
+                implementationPlan: null
+                arbReview: null
+                tags: []
+                decisionDate: null
+                supersededBy: null
+                confluencePageUrl: null
+                createdAt: '2025-11-13T20:00:00.000Z'
+                updatedAt: '2025-11-13T23:45:00.000Z'
+        '400':
+          description: Bad request - validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                fieldValidation:
+                  summary: Field validation errors
+                  value:
+                    statusCode: 400
+                    message:
+                      - 'Option name must be at least 3 characters'
+                      - 'At least 1 pro is required'
+                    error: 'Bad Request'
+                templateCompliance:
+                  summary: Template compliance error
+                  value:
+                    statusCode: 400
+                    message: 'Option overview must be at least 20 characters'
+                    error: 'Bad Request'
+                diagramLimit:
+                  summary: Too many diagrams
+                  value:
+                    statusCode: 400
+                    message: 'Option 1: maximum of 4 diagrams allowed (found 5). GUIDELINE: Use diagrams to show high-value insights, not every detail.'
+                    error: 'Bad Request'
+        '404':
+          description: ADR or option not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundErrorResponse'
+              examples:
+                adrNotFound:
+                  summary: ADR not found
+                  value:
+                    statusCode: 404
+                    message: 'ADR with ID "550e8400-e29b-41d4-a716-446655440000" not found'
+                    error: 'Not Found'
+                optionNotFound:
+                  summary: Option index out of bounds
+                  value:
+                    statusCode: 404
+                    message: 'Option at index 5 not found in ADR ADR-2025-001 (only 3 options exist)'
+                    error: 'Not Found'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalErrorResponse'
+              example:
+                statusCode: 500
+                message: 'Internal server error'
+                error: 'Internal Server Error'
+
+components:
+  schemas:
+    UpdateADROptionDto:
+      type: object
+      description: |
+        Partial update DTO for ADR options. All fields are optional.
+        Provide only the fields you want to update.
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          description: Option title/name
+          example: 'Microservices Architecture'
+        overview:
+          type: string
+          minLength: 20
+          maxLength: 2000
+          description: High-level description of this option
+          example: 'Adopt a microservices architecture where each business domain is a separate deployable service...'
+        architectureDiagram:
+          type: string
+          description: 'Legacy field - use diagrams array instead'
+          deprecated: true
+        diagrams:
+          type: array
+          maxItems: 4
+          description: 'Array of structured diagrams (0-4 items)'
+          items:
+            $ref: '#/components/schemas/ADROptionDiagram'
+        codeExamples:
+          type: array
+          description: 'Array of code examples with text and code blocks'
+          items:
+            $ref: '#/components/schemas/CodeExampleContent'
+        pros:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: 'Advantages of this option (1-3 items)'
+          items:
+            type: string
+          example: ['Fast implementation', 'Low cost', 'Uses existing skills']
+        cons:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: 'Disadvantages of this option (1-3 items)'
+          items:
+            type: string
+          example: ['Technical debt', 'Limited scalability']
+        keyBenefits:
+          type: array
+          minItems: 1
+          description: 'Detailed benefits (1+ items)'
+          items:
+            type: string
+          example: ['Enables independent team scaling', 'Reduces blast radius']
+        keyRisks:
+          type: array
+          minItems: 1
+          description: 'Detailed risks (1+ items)'
+          items:
+            type: string
+          example:
+            ['Increased operational complexity', 'Data consistency challenges']
+
+    ADROptionDiagram:
+      type: object
+      required:
+        - title
+        - description
+        - diagramType
+        - mermaidSyntax
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+          description: Diagram title
+          example: 'System Context Diagram'
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          description: Explanation of what the diagram shows
+          example: 'Shows how the authentication service integrates with the API gateway using OAuth 2.0'
+        diagramType:
+          type: string
+          enum:
+            [
+              'system_c4',
+              'container_c4',
+              'component_c4',
+              'sequence',
+              'workflow',
+            ]
+          description: Type of diagram for categorization
+          example: 'system_c4'
+        mermaidSyntax:
+          type: string
+          minLength: 1
+          maxLength: 50000
+          description: Valid Mermaid diagram code
+          example: 'graph TD\n  User[User]-->Gateway[API Gateway]\n  Gateway-->Auth[Auth Service]'
+        miroLink:
+          type: string
+          format: uri
+          maxLength: 500
+          description: Optional Miro board URL (HTTPS only)
+          example: 'https://miro.com/app/board/abc123'
+
+    CodeExampleContent:
+      oneOf:
+        - $ref: '#/components/schemas/TextContent'
+        - $ref: '#/components/schemas/CodeBlockContent'
+        - $ref: '#/components/schemas/CodeExampleGroup'
+
+    TextContent:
+      type: object
+      required:
+        - type
+        - content
+      properties:
+        type:
+          type: string
+          enum: ['text']
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          example: 'This example demonstrates JWT authentication:'
+
+    CodeBlockContent:
+      type: object
+      required:
+        - type
+        - code
+      properties:
+        type:
+          type: string
+          enum: ['code']
+        language:
+          type: string
+          example: 'typescript'
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50000
+          example: 'const client = LaunchDarkly.init(sdkKey);'
+
+    CodeExampleGroup:
+      type: object
+      required:
+        - type
+        - title
+        - items
+      properties:
+        type:
+          type: string
+          enum: ['group']
+        title:
+          type: string
+          minLength: 3
+          maxLength: 200
+          example: 'TypeScript SDK initialization and flag evaluation'
+        items:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/TextContent'
+              - $ref: '#/components/schemas/CodeBlockContent'
+
+    ArchitectureDecisionRecord:
+      type: object
+      description: Complete ADR entity returned after successful update
+      properties:
+        id:
+          type: string
+          format: uuid
+        adrId:
+          type: string
+          pattern: '^ADR-\d{4}-\d{3}$'
+        title:
+          type: string
+        status:
+          type: string
+          enum: ['draft', 'under_review', 'approved', 'rejected', 'superseded']
+        overview:
+          type: object
+        problemStatement:
+          type: object
+        options:
+          type: array
+          items:
+            type: object
+        evaluationCriteria:
+          type: object
+          nullable: true
+        decisionOutcome:
+          type: object
+          nullable: true
+        relatedInformation:
+          type: object
+          nullable: true
+        implementationPlan:
+          type: object
+          nullable: true
+        arbReview:
+          type: object
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+        decisionDate:
+          type: string
+          format: date-time
+          nullable: true
+        supersededBy:
+          type: string
+          nullable: true
+        confluencePageUrl:
+          type: string
+          format: uri
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ValidationErrorResponse:
+      type: object
+      required:
+        - statusCode
+        - message
+        - error
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        message:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        error:
+          type: string
+          example: 'Bad Request'
+
+    NotFoundErrorResponse:
+      type: object
+      required:
+        - statusCode
+        - message
+        - error
+      properties:
+        statusCode:
+          type: integer
+          example: 404
+        message:
+          type: string
+        error:
+          type: string
+          example: 'Not Found'
+
+    InternalErrorResponse:
+      type: object
+      required:
+        - statusCode
+        - message
+        - error
+      properties:
+        statusCode:
+          type: integer
+          example: 500
+        message:
+          type: string
+        error:
+          type: string
+          example: 'Internal Server Error'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: API authentication token
+
+security:
+  - bearerAuth: []

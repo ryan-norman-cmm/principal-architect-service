@@ -8,6 +8,7 @@ import { Repository, Like } from 'typeorm';
 import { ArchitectureDecisionRecord } from '../entities/adr.entity';
 import { CreateADRDto } from '../dto/create-adr.dto';
 import { UpdateADRDto } from '../dto/update-adr.dto';
+import { UpdateADROptionDto } from '../dto/update-adr-option.dto';
 import { QueryADRsDto } from '../dto/query-adrs.dto';
 import { ADRStatus } from '@product-initiatives-api/architecture-decision-records-models';
 import { ADRConfluencePublisherService } from './adr-confluence-publisher.service';
@@ -143,6 +144,49 @@ export class ADRsService {
     }
 
     Object.assign(adr, dto);
+    return this.repository.save(adr);
+  }
+
+  /**
+   * Update a single option within an ADR
+   *
+   * Supports partial updates - only provided fields are updated.
+   * All other option attributes and other options remain unchanged.
+   *
+   * @param adrId - UUID of the ADR
+   * @param optionIndex - 0-based index of the option to update
+   * @param dto - Partial option data to update
+   * @returns Updated ADR with modified option
+   * @throws NotFoundException if ADR or option index not found
+   * @throws BadRequestException if validation fails
+   */
+  async updateOption(
+    adrId: string,
+    optionIndex: number,
+    dto: UpdateADROptionDto
+  ): Promise<ArchitectureDecisionRecord> {
+    // Find the ADR
+    const adr = await this.findOne(adrId);
+
+    // Validate option index exists
+    if (optionIndex < 0 || optionIndex >= adr.options.length) {
+      throw new NotFoundException(
+        `Option at index ${optionIndex} not found in ADR ${adr.adrId} (only ${adr.options.length} options exist)`
+      );
+    }
+
+    // Apply partial update to the specific option
+    const currentOption = adr.options[optionIndex];
+    const updatedOption = { ...currentOption, ...dto };
+
+    // Validate the updated option meets template requirements
+    // We validate the complete option after the update to ensure it's still valid
+    this.validateOption(updatedOption, optionIndex);
+
+    // Update the option in the array
+    adr.options[optionIndex] = updatedOption;
+
+    // Save and return the updated ADR
     return this.repository.save(adr);
   }
 
@@ -741,5 +785,93 @@ export class ADRsService {
   async publishToConfluence(id: string): Promise<PublishADRResult> {
     const adr = await this.findOne(id);
     return this.confluencePublisher.publishToConfluence(adr);
+  }
+
+  /**
+   * Validate a single option meets template requirements
+   *
+   * Extracted from validateTemplateCompliance for reuse in updateOption
+   *
+   * @param option - The option to validate
+   * @param index - Index of the option (for error messages)
+   * @throws BadRequestException if validation fails
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private validateOption(option: any, index: number): void {
+    if (!option.name || option.name.length < 3) {
+      throw new BadRequestException(
+        `Option ${index}: name is required (min 3 characters)`
+      );
+    }
+    if (!option.overview || option.overview.length < 20) {
+      throw new BadRequestException(
+        `Option ${index}: overview must be at least 20 characters`
+      );
+    }
+    if (!option.keyBenefits || option.keyBenefits.length === 0) {
+      throw new BadRequestException(
+        `Option ${index}: at least one key benefit is required`
+      );
+    }
+    if (!option.keyRisks || option.keyRisks.length === 0) {
+      throw new BadRequestException(
+        `Option ${index}: at least one key risk is required`
+      );
+    }
+
+    // Validate diagrams if present (reuse existing logic)
+    if (option.diagrams) {
+      if (!Array.isArray(option.diagrams)) {
+        throw new BadRequestException(
+          `Option ${index}: diagrams must be an array`
+        );
+      }
+      if (option.diagrams.length > 4) {
+        throw new BadRequestException(
+          `Option ${index}: maximum of 4 diagrams allowed (found ${option.diagrams.length}). ` +
+            `GUIDELINE: Use diagrams to show high-value insights, not every detail.`
+        );
+      }
+
+      // Validate each diagram
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      option.diagrams.forEach((diagram: any, diagramIndex: number) => {
+        const diagramLabel = `Option ${index}, Diagram ${diagramIndex + 1}`;
+
+        if (!diagram.title || diagram.title.length < 3) {
+          throw new BadRequestException(
+            `${diagramLabel}: title is required (min 3 characters)`
+          );
+        }
+        if (!diagram.description || diagram.description.length < 10) {
+          throw new BadRequestException(
+            `${diagramLabel}: description is required (min 10 characters)`
+          );
+        }
+        if (!diagram.diagramType) {
+          throw new BadRequestException(
+            `${diagramLabel}: diagramType is required`
+          );
+        }
+        const validDiagramTypes = [
+          'system_c4',
+          'container_c4',
+          'component_c4',
+          'sequence',
+          'workflow',
+        ];
+        if (!validDiagramTypes.includes(diagram.diagramType)) {
+          throw new BadRequestException(
+            `${diagramLabel}: invalid diagramType "${diagram.diagramType}". ` +
+              `Must be one of: ${validDiagramTypes.join(', ')}`
+          );
+        }
+        if (!diagram.mermaidSyntax) {
+          throw new BadRequestException(
+            `${diagramLabel}: mermaidSyntax is required`
+          );
+        }
+      });
+    }
   }
 }
