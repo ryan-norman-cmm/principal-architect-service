@@ -193,7 +193,7 @@ describe('ADRsController', () => {
 
       const result = await controller.update('uuid-123', updateDto);
 
-      expect(result).toEqual(updatedADR);
+      expect(result).toEqual({ success: true });
       expect(service.update).toHaveBeenCalledWith('uuid-123', updateDto);
     });
   });

@@ -3,6 +3,14 @@ import baseConfig from '../eslint.config.mjs';
 export default [
   ...baseConfig,
   {
+    ignores: [
+      'vite.config.js',
+      'vite.config.ts',
+      'vite.config.mjs',
+      'vite.config.mts',
+    ],
+  },
+  {
     files: ['**/*.json'],
     rules: {
       '@nx/dependency-checks': [

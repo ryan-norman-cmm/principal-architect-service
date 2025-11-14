@@ -65,11 +65,9 @@ export class ADRsController {
 
   @Patch(':id')
   @UsePipes(new JsonSchemaValidationPipe())
-  async update(
-    @Param('id') id: string,
-    @Body() dto: UpdateADRDto
-  ): Promise<ArchitectureDecisionRecord> {
-    return this.service.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateADRDto) {
+    await this.service.update(id, dto);
+    return { success: true };
   }
 
   /**
@@ -83,7 +81,7 @@ export class ADRsController {
    * @param id - UUID of the ADR
    * @param optionIndex - 0-based index of the option to update
    * @param dto - Partial option data to update
-   * @returns Updated ADR with modified option
+   * @returns Success indicator
    */
   @Patch(':id/options/:optionIndex')
   @UsePipes(new JsonSchemaValidationPipe())
@@ -91,7 +89,7 @@ export class ADRsController {
     @Param('id') id: string,
     @Param('optionIndex') optionIndex: string,
     @Body() dto: UpdateADROptionDto
-  ): Promise<ArchitectureDecisionRecord> {
+  ) {
     // Parse and validate option index parameter
     const index = parseInt(optionIndex, 10);
     if (isNaN(index) || index < 0) {
@@ -99,7 +97,8 @@ export class ADRsController {
         'optionIndex must be a non-negative integer'
       );
     }
-    return this.service.updateOption(id, index, dto);
+    await this.service.updateOption(id, index, dto);
+    return { success: true };
   }
 
   @Delete(':id')
