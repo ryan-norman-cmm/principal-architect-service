@@ -151,7 +151,9 @@ export class InlineBuilder {
     text: string,
     color: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral'
   ): this {
-    const localId = `status-${Date.now()}-${this.statusCounter++}`;
+    const localId = `status-${Date.now()}-${this.statusCounter++}-${Math.floor(
+      Math.random() * 1000000
+    )}`;
     this.nodes.push({
       type: 'status',
       attrs: {
