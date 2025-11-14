@@ -131,16 +131,13 @@ export async function handleInitiativeResourcesToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/product-initiatives/${id}`,
-          payload
-        );
+        await apiClient.patch(`/product-initiatives/${id}`, payload);
         logger.info(`Updated product initiative: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated product initiative',
             },
           ],
         };

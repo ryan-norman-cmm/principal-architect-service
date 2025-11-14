@@ -285,16 +285,13 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/architecture-decision-records/${id}`,
-          payload
-        );
+        await apiClient.patch(`/architecture-decision-records/${id}`, payload);
         logger.info(`Updated ADR: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated ADR',
             },
           ],
         };
@@ -414,7 +411,7 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
           }
         }
 
-        const updateResponse = await apiClient.patch(
+        await apiClient.patch(
           `/architecture-decision-records/${id}/options/${optionIndex}`,
           payload
         );
@@ -424,7 +421,7 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated ADR option',
             },
           ],
         };
