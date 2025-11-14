@@ -334,6 +334,15 @@ export class ParagraphBuilder {
   }
 
   /**
+   * Add pre-built inline nodes (e.g., mentions, text nodes)
+   */
+  addNodes(nodes: InlineNode[]): this {
+    const currentNodes = this.inlineBuilder.getNodes();
+    currentNodes.push(...nodes);
+    return this;
+  }
+
+  /**
    * Build the complete paragraph node
    */
   build(): ADFParagraph {

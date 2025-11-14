@@ -126,7 +126,7 @@ export class ADRToADFMapper {
     }
 
     // Decision section (always render, even if no decision outcome yet)
-    this.buildDecisionSection(adr, builder);
+    await this.buildDecisionSection(adr, builder);
 
     // Implementation Plan section (always render with placeholder if missing)
     this.buildImplementationPlanSection(adr, builder);
@@ -996,14 +996,33 @@ export class ADRToADFMapper {
   /**
    * Add Decision section (table-based format matching Wiki Markup)
    */
-  private buildDecisionSection(
+  private async buildDecisionSection(
     adr: ADRTemplateContext,
     builder: ADFBuilder
-  ): void {
+  ): Promise<void> {
     builder.heading(2, 'Decision');
 
     // Always render the decision table, even if no decision outcome yet
     const outcome = adr.decisionOutcome;
+
+    // Pre-resolve stakeholder names to mentions
+    const decisionMakersNodes =
+      outcome?.stakeholders?.decisionMakers &&
+      Array.isArray(outcome.stakeholders.decisionMakers)
+        ? await this.resolveStakeholderNames(outcome.stakeholders.decisionMakers)
+        : [];
+
+    const consultedNodes =
+      outcome?.stakeholders?.consulted &&
+      Array.isArray(outcome.stakeholders.consulted)
+        ? await this.resolveStakeholderNames(outcome.stakeholders.consulted)
+        : [];
+
+    const informedNodes =
+      outcome?.stakeholders?.informed &&
+      Array.isArray(outcome.stakeholders.informed)
+        ? await this.resolveStakeholderNames(outcome.stakeholders.informed)
+        : [];
 
     builder.table(t => {
       // Selected Option row
@@ -1036,45 +1055,24 @@ export class ADRToADFMapper {
             if (outcome?.stakeholders) {
               let first = true;
 
-              if (
-                Array.isArray(outcome.stakeholders.decisionMakers) &&
-                outcome.stakeholders.decisionMakers.length > 0
-              ) {
+              if (decisionMakersNodes.length > 0) {
                 if (!first) p.text('\n\n');
                 p.bold('Decision Makers:').text('\n');
-                p.text(
-                  outcome.stakeholders.decisionMakers
-                    .map((dm: string) => `• ${dm}`)
-                    .join('\n')
-                );
+                p.addNodes(decisionMakersNodes);
                 first = false;
               }
 
-              if (
-                Array.isArray(outcome.stakeholders.consulted) &&
-                outcome.stakeholders.consulted.length > 0
-              ) {
+              if (consultedNodes.length > 0) {
                 if (!first) p.text('\n\n');
                 p.bold('Consulted:').text('\n');
-                p.text(
-                  outcome.stakeholders.consulted
-                    .map((c: string) => `• ${c}`)
-                    .join('\n')
-                );
+                p.addNodes(consultedNodes);
                 first = false;
               }
 
-              if (
-                Array.isArray(outcome.stakeholders.informed) &&
-                outcome.stakeholders.informed.length > 0
-              ) {
+              if (informedNodes.length > 0) {
                 if (!first) p.text('\n\n');
                 p.bold('Informed:').text('\n');
-                p.text(
-                  outcome.stakeholders.informed
-                    .map((i: string) => `• ${i}`)
-                    .join('\n')
-                );
+                p.addNodes(informedNodes);
               }
             }
           },
@@ -1387,13 +1385,14 @@ export class ADRToADFMapper {
   }
 
   /**
-   * Resolve @-mentions in owner field to Confluence user mentions
+   * Resolve owner field to Confluence user mention with fallback to plain text
    *
-   * Extracts @username patterns from the owner text, resolves them to Confluence
-   * account IDs, and converts to ADF inline nodes (mention or plain text fallback).
+   * Attempts to resolve the owner name to a Confluence account ID. If a confident
+   * match is found, returns a mention node; otherwise, returns the original text.
+   * Also handles @-mentions if present in the text.
    *
-   * @param owner - Owner text (may contain @-mentions)
-   * @returns Array of ADF inline nodes
+   * @param owner - Owner text (plain name or @-mention)
+   * @returns Mention node, plain text, or null
    */
   private async resolveOwnerMentions(
     owner: string | undefined
@@ -1405,16 +1404,83 @@ export class ADRToADFMapper {
     // Check if owner contains @-mentions
     const mentions = this.parser.extractMentions(owner);
 
-    // If no mentions, return original string
-    if (mentions.length === 0) {
-      return owner;
+    // If @-mentions found, use the original parser-based resolution
+    if (mentions.length > 0) {
+      const accountIdMap = await this.userResolution.resolveUsers(mentions);
+      return this.parser.parseToInlineNodes(owner, accountIdMap);
     }
 
-    // Resolve all mentions to account IDs
-    const accountIdMap = await this.userResolution.resolveUsers(mentions);
+    // No @-mentions, try to resolve the plain name
+    // Trim the name and attempt resolution
+    const trimmedName = owner.trim();
+    const result = await this.userResolution.resolveUser(trimmedName);
 
-    // Parse text to inline nodes with resolved mentions
-    const nodes = this.parser.parseToInlineNodes(owner, accountIdMap);
+    // If resolved, return mention node; otherwise return plain text
+    if (result?.accountId) {
+      return [
+        {
+          type: 'mention',
+          attrs: {
+            id: result.accountId,
+            text: `@${trimmedName}`,
+            accessLevel: '',
+          },
+        },
+      ];
+    }
+
+    // No match - return original text
+    return owner;
+  }
+
+  /**
+   * Resolve stakeholder names to Confluence user mentions with fallback to plain text
+   *
+   * Attempts to resolve each name to a Confluence account ID. If a confident match
+   * is found, creates a mention node; otherwise, uses plain text.
+   *
+   * @param names - Array of stakeholder names
+   * @returns Array of ADF inline nodes (mentions or text)
+   */
+  private async resolveStakeholderNames(
+    names: string[]
+  ): Promise<InlineNode[]> {
+    if (!names || names.length === 0) {
+      return [];
+    }
+
+    // Resolve all names to account IDs (returns map with UserResolutionResult or null for unmatched)
+    const resolutionMap = await this.userResolution.resolveUsers(names);
+
+    // Create inline nodes for each name
+    const nodes: InlineNode[] = [];
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const result = resolutionMap.get(name);
+
+      if (i > 0) {
+        // Add newline between entries
+        nodes.push({ type: 'text', text: '\n' });
+      }
+
+      // Add bullet point
+      nodes.push({ type: 'text', text: '• ' });
+
+      if (result?.accountId) {
+        // Confident match found - use mention
+        nodes.push({
+          type: 'mention',
+          attrs: {
+            id: result.accountId,
+            text: `@${name}`,
+            accessLevel: '',
+          },
+        });
+      } else {
+        // No match or uncertain - use plain text
+        nodes.push({ type: 'text', text: name });
+      }
+    }
 
     return nodes;
   }
