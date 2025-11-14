@@ -227,6 +227,105 @@ describe('ADRToADFMapper', () => {
       expect(table).toBeDefined();
       expect((table as any).content.length).toBeGreaterThan(0);
     });
+
+    it('should include decision component above TOC when ADR is approved', async () => {
+      const adr = createMinimalADR();
+      adr.status = ADRStatus.APPROVED;
+      adr.decisionOutcome = {
+        selectedOption: 'Use Microservices Architecture',
+        justification: ['Better scalability', 'Team autonomy'],
+        stakeholders: {
+          decisionMakers: ['CTO', 'VP Engineering'],
+        },
+      };
+
+      const result = await mapper.mapToADF(adr);
+
+      // Get the layout section (first element)
+      const layoutSection = result.content[0] as any;
+      expect(layoutSection.type).toBe('layoutSection');
+
+      // Get the right column (second column)
+      const rightColumn = layoutSection.content[1];
+      expect(rightColumn.type).toBe('layoutColumn');
+
+      // Right column should contain decision list as first element
+      const firstElement = rightColumn.content[0];
+      expect(firstElement.type).toBe('decisionList');
+
+      // Verify decision content
+      const decisionItem = firstElement.content[0];
+      expect(decisionItem.type).toBe('decisionItem');
+      expect(decisionItem.attrs.state).toBe('DECIDED');
+
+      // Check decision text
+      const decisionText = decisionItem.content[0];
+      expect(decisionText.type).toBe('text');
+      expect(decisionText.text).toBe('Use Microservices Architecture');
+    });
+
+    it('should remove "Option N:" prefix from decision component', async () => {
+      const adr = createMinimalADR();
+      adr.status = ADRStatus.APPROVED;
+      adr.decisionOutcome = {
+        selectedOption: 'Option 2: Use Microservices Architecture',
+        justification: ['Better scalability'],
+        stakeholders: {
+          decisionMakers: ['CTO'],
+        },
+      };
+
+      const result = await mapper.mapToADF(adr);
+
+      // Get the decision component
+      const layoutSection = result.content[0] as any;
+      const rightColumn = layoutSection.content[1];
+      const decisionList = rightColumn.content[0];
+      const decisionItem = decisionList.content[0];
+      const decisionText = decisionItem.content[0];
+
+      // Should have "Option 2:" prefix removed
+      expect(decisionText.text).toBe('Use Microservices Architecture');
+      expect(decisionText.text).not.toContain('Option');
+    });
+
+    it('should NOT include decision component when ADR is not approved', async () => {
+      const adr = createMinimalADR();
+      adr.status = ADRStatus.DRAFT;
+      adr.decisionOutcome = {
+        selectedOption: 'Use Microservices Architecture',
+        justification: ['Better scalability'],
+        stakeholders: {
+          decisionMakers: ['CTO'],
+        },
+      };
+
+      const result = await mapper.mapToADF(adr);
+
+      // Get the layout section (first element)
+      const layoutSection = result.content[0] as any;
+      const rightColumn = layoutSection.content[1];
+
+      // Right column should NOT have decision list as first element
+      const firstElement = rightColumn.content[0];
+      expect(firstElement.type).not.toBe('decisionList');
+    });
+
+    it('should NOT include decision component when ADR is approved but has no decision outcome', async () => {
+      const adr = createMinimalADR();
+      adr.status = ADRStatus.APPROVED;
+      adr.decisionOutcome = null;
+
+      const result = await mapper.mapToADF(adr);
+
+      // Get the layout section (first element)
+      const layoutSection = result.content[0] as any;
+      const rightColumn = layoutSection.content[1];
+
+      // Right column should NOT have decision list
+      const firstElement = rightColumn.content[0];
+      expect(firstElement.type).not.toBe('decisionList');
+    });
   });
 
   describe('Overview Section', () => {

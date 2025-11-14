@@ -93,8 +93,20 @@ export class ADRToADFMapper {
         });
       }, 66.66);
 
-      // Right column: Table of contents (33.33% width)
+      // Right column: Decision component (if approved) + Table of contents (33.33% width)
       section.column(col => {
+        // Add decision component if ADR is approved and has a selected option
+        if (
+          adr.status === ADRStatus.APPROVED &&
+          adr.decisionOutcome?.selectedOption
+        ) {
+          // Remove "Option N:" prefix for better context in decision tables
+          const cleanDecision = this.removeOptionPrefix(
+            adr.decisionOutcome.selectedOption
+          );
+          col.decision(cleanDecision, 'DECIDED');
+        }
+
         col.panel('info', p => {
           p.paragraph(b => b.bold('On This Page'));
         });
@@ -1442,7 +1454,7 @@ export class ADRToADFMapper {
    * @returns Human-readable formatted text
    */
   private toHumanReadable(text: string): string {
-    if (!text) return text;
+    if (!text) return '';
 
     // First, handle snake_case: replace underscores with spaces
     let result = text.replace(/_/g, ' ');
@@ -1560,6 +1572,7 @@ export class ADRToADFMapper {
    * Remove "Option N:" prefix from option names
    */
   private removeOptionPrefix(name: string): string {
+    if (!name) return '';
     // Match patterns like "Option 1:", "Option 2:", etc. at the start
     return name.replace(/^Option\s+\d+:\s*/, '');
   }
