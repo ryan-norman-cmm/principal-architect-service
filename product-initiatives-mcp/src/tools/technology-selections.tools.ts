@@ -123,16 +123,13 @@ export async function handleTechnologySelectionsToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/technology-selections/${id}`,
-          payload
-        );
+        await apiClient.patch(`/technology-selections/${id}`, payload);
         logger.info(`Updated technology selection: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated technology selection',
             },
           ],
         };

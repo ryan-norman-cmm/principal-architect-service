@@ -158,16 +158,13 @@ export async function handleTechnicalRequirementsToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/technical-requirements/${id}`,
-          payload
-        );
+        await apiClient.patch(`/technical-requirements/${id}`, payload);
         logger.info(`Updated technical requirements: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated technical requirements',
             },
           ],
         };

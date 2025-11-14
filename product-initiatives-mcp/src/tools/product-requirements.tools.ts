@@ -155,16 +155,13 @@ export async function handleProductRequirementsToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/product-requirements/${id}`,
-          payload
-        );
+        await apiClient.patch(`/product-requirements/${id}`, payload);
         logger.info(`Updated product requirements: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated product requirements',
             },
           ],
         };

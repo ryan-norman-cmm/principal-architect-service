@@ -212,7 +212,11 @@
       "Bash(.specify/scripts/bash/setup-plan.sh:*)",
       "Bash(.specify/scripts/bash/update-agent-context.sh:*)",
       "Bash(.env)",
-      "Bash(E2E_TEST=true PORT=3002 DATABASE_E2E_URL=\"sqlite:data/initiative_resources_e2e.db\" npx nx test:*)"
+      "Bash(E2E_TEST=true PORT=3002 DATABASE_E2E_URL=\"sqlite:data/initiative_resources_e2e.db\" npx nx test:*)",
+      "WebFetch(domain:developer.atlassian.com)",
+      "Bash(NX_DAEMON=false PORT=3002 npx nx serve:*)",
+      "Bash(for db in /Users/rnorman/Projects/principal-architect-service/data/*.db)",
+      "Bash(do echo \"=== $db ===\")"
     ],
     "deny": [
       "Bash(rm -rf /*)",

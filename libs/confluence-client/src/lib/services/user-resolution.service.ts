@@ -213,6 +213,9 @@ export class UserResolutionService {
     let minDistance = Infinity;
 
     for (const candidate of candidates) {
+      // Skip candidates with no display name
+      if (!candidate.displayName) continue;
+
       // Compare against normalized display name
       const candidateUsername = this.normalizeUsername(
         candidate.displayName.replace(/\s+/g, '.')

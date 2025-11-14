@@ -137,16 +137,13 @@ export async function handleBusinessRuleDocumentsToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/business-rule-documents/${id}`,
-          payload
-        );
+        await apiClient.patch(`/business-rule-documents/${id}`, payload);
         logger.info(`Updated business rule document: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated business rule document',
             },
           ],
         };

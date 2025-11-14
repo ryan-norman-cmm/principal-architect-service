@@ -827,4 +827,180 @@ describe('ADRsService', () => {
       await expect(service.create(invalidDto)).rejects.toThrow('currently 105');
     });
   });
+
+  describe('updateOption', () => {
+    const mockADR = {
+      id: 'adr-123',
+      adrId: 'ADR-2025-001',
+      title: 'Test ADR',
+      status: ADRStatus.DRAFT,
+      overview: {
+        businessDrivers: ['Scalability'],
+        strategicAlignment: ['Cloud-first'],
+        owner: '@tech-lead',
+        priority: 'HIGH',
+        description: 'Test description',
+      },
+      problemStatement: {
+        need: 'Test need',
+        challenge: 'Test challenge',
+        decisionRequired: 'Test decision',
+      },
+      options: [
+        {
+          optionIndex: 0,
+          name: 'Original Option 1',
+          overview: 'Original overview for option 1',
+          keyBenefits: ['Benefit 1'],
+          keyRisks: ['Risk 1'],
+          pros: ['Pro 1'],
+          cons: ['Con 1'],
+        },
+        {
+          optionIndex: 1,
+          name: 'Original Option 2',
+          overview: 'Original overview for option 2',
+          keyBenefits: ['Benefit 2'],
+          keyRisks: ['Risk 2'],
+          pros: ['Pro 2'],
+          cons: ['Con 2'],
+        },
+      ],
+    };
+
+    it('should update a single field of an option', async () => {
+      repository.findOne.mockResolvedValue({ ...mockADR });
+      repository.save.mockResolvedValue({
+        ...mockADR,
+        options: [
+          {
+            ...mockADR.options[0],
+            name: 'Updated Option 1',
+          },
+          mockADR.options[1],
+        ],
+      });
+
+      const result = await service.updateOption(mockADR.id, 0, {
+        name: 'Updated Option 1',
+      });
+
+      expect(repository.findOne).toHaveBeenCalledWith({
+        where: { id: mockADR.id },
+      });
+      expect(repository.save).toHaveBeenCalled();
+      expect(result.options[0].name).toBe('Updated Option 1');
+    });
+
+    it('should update multiple fields of an option', async () => {
+      const freshMockADR = JSON.parse(JSON.stringify(mockADR));
+      repository.findOne.mockResolvedValue(freshMockADR);
+      repository.save.mockResolvedValue({
+        ...freshMockADR,
+        options: [
+          {
+            ...freshMockADR.options[0],
+            name: 'Updated Option',
+            overview: 'Updated overview with more details',
+            pros: ['New pro 1', 'New pro 2'],
+          },
+          freshMockADR.options[1],
+        ],
+      });
+
+      const result = await service.updateOption(freshMockADR.id, 0, {
+        name: 'Updated Option',
+        overview: 'Updated overview with more details',
+        pros: ['New pro 1', 'New pro 2'],
+      });
+
+      expect(result.options[0].name).toBe('Updated Option');
+      expect(result.options[0].overview).toBe(
+        'Updated overview with more details'
+      );
+      expect(result.options[0].pros).toEqual(['New pro 1', 'New pro 2']);
+    });
+
+    it('should preserve unchanged fields when updating', async () => {
+      const freshMockADR = JSON.parse(JSON.stringify(mockADR));
+      repository.findOne.mockResolvedValue(freshMockADR);
+      repository.save.mockResolvedValue({
+        ...freshMockADR,
+        options: [
+          {
+            ...freshMockADR.options[0],
+            name: 'New Name',
+          },
+          freshMockADR.options[1],
+        ],
+      });
+
+      const result = await service.updateOption(freshMockADR.id, 0, {
+        name: 'New Name',
+      });
+
+      // Verify unchanged fields remain the same
+      expect(result.options[0].name).toBe('New Name');
+      expect(result.options[0].overview).toBe('Original overview for option 1');
+      expect(result.options[0].keyBenefits).toEqual(['Benefit 1']);
+      expect(result.options[0].keyRisks).toEqual(['Risk 1']);
+    });
+
+    it('should preserve other options when updating one', async () => {
+      repository.findOne.mockResolvedValue({ ...mockADR });
+      repository.save.mockResolvedValue({
+        ...mockADR,
+        options: [
+          {
+            ...mockADR.options[0],
+            name: 'Updated Option 1',
+          },
+          mockADR.options[1],
+        ],
+      });
+
+      const result = await service.updateOption(mockADR.id, 0, {
+        name: 'Updated Option 1',
+      });
+
+      // Verify option 1 (index 1) is unchanged
+      expect(result.options[1]).toEqual(mockADR.options[1]);
+    });
+
+    it('should throw NotFoundException for invalid option index', async () => {
+      repository.findOne.mockResolvedValue({ ...mockADR });
+
+      await expect(
+        service.updateOption(mockADR.id, 5, { name: 'Test' })
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.updateOption(mockADR.id, 5, { name: 'Test' })
+      ).rejects.toThrow('Option at index 5 not found');
+    });
+
+    it('should throw NotFoundException for negative option index', async () => {
+      repository.findOne.mockResolvedValue({ ...mockADR });
+
+      await expect(
+        service.updateOption(mockADR.id, -1, { name: 'Test' })
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should throw BadRequestException if updated option violates template requirements', async () => {
+      repository.findOne.mockResolvedValue({ ...mockADR });
+
+      // Try to update with name that's too short
+      await expect(
+        service.updateOption(mockADR.id, 0, { name: 'AB' })
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should throw NotFoundException if ADR not found', async () => {
+      repository.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.updateOption('non-existent-id', 0, { name: 'Test' })
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
 });

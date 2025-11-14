@@ -156,16 +156,13 @@ export async function handleTechnicalEstimatesToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/technical-estimates/${id}`,
-          payload
-        );
+        await apiClient.patch(`/technical-estimates/${id}`, payload);
         logger.info(`Updated technical estimate: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated technical estimates',
             },
           ],
         };

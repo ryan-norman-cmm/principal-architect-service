@@ -142,7 +142,7 @@ export class ConfluenceClientWrapper {
           ? request.content
           : typeof request.content === 'string'
           ? this.sanitizeContentForNewEditor(request.content)
-          : request.content;
+          : JSON.stringify(request.content);
 
       const body = {
         type: 'page',

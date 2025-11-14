@@ -75,6 +75,75 @@ export async function initializeADRsTools(): Promise<void> {
       required: ['id'],
     },
   });
+
+  // Add update ADR option tool
+  adrsTools.push({
+    name: 'update_architecture_decision_record_option',
+    description:
+      'Update a single option within an ADR. Supports partial updates - provide only the fields you want to change. Uses 0-based indexing (first option = 0, second = 1, etc.). You can update any combination of: name, overview, pros, cons, keyBenefits, keyRisks, diagrams, codeExamples, architectureDiagram.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          description: 'The UUID of the ADR containing the option',
+        },
+        optionIndex: {
+          type: 'number',
+          description:
+            'The 0-based index of the option to update (first option = 0, second = 1, etc.)',
+        },
+        updates: {
+          type: 'object',
+          description:
+            'Partial option data - include only fields to update. All fields are optional.',
+          properties: {
+            name: {
+              type: 'string',
+              description: 'Option name/title (3-100 characters)',
+            },
+            overview: {
+              type: 'string',
+              description: 'High-level overview (20-2000 characters)',
+            },
+            architectureDiagram: {
+              type: 'string',
+              description: 'Legacy architecture diagram URL (deprecated)',
+            },
+            diagrams: {
+              type: 'array',
+              description: 'Array of structured diagrams (0-4 diagrams)',
+            },
+            codeExamples: {
+              type: 'array',
+              description: 'Array of code examples with text and code blocks',
+            },
+            pros: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Advantages of this option (1-3 items)',
+            },
+            cons: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Disadvantages of this option (1-3 items)',
+            },
+            keyBenefits: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Detailed benefits (1+ items)',
+            },
+            keyRisks: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Detailed risks (1+ items)',
+            },
+          },
+        },
+      },
+      required: ['id', 'optionIndex', 'updates'],
+    },
+  });
 }
 
 interface ToolCallArgs {
@@ -216,16 +285,13 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/architecture-decision-records/${id}`,
-          payload
-        );
+        await apiClient.patch(`/architecture-decision-records/${id}`, payload);
         logger.info(`Updated ADR: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated ADR',
             },
           ],
         };
@@ -306,6 +372,56 @@ export async function handleADRsToolCall(name: string, args: ToolCallArgs) {
             {
               type: 'text',
               text: JSON.stringify(publishResponse.data, null, 2),
+            },
+          ],
+        };
+      }
+
+      case 'update_architecture_decision_record_option': {
+        const { id, optionIndex, updates } = args;
+
+        // Validate required parameters
+        if (typeof id !== 'string') {
+          throw new Error('id must be a string');
+        }
+        if (typeof optionIndex !== 'number') {
+          throw new Error('optionIndex must be a number');
+        }
+        if (!updates) {
+          throw new Error('updates parameter is required');
+        }
+
+        // Handle case where Claude Desktop wraps data in a "data" string field
+        let payload = updates;
+        if (
+          typeof updates === 'object' &&
+          updates !== null &&
+          'data' in updates &&
+          typeof (updates as Record<string, unknown>).data === 'string'
+        ) {
+          try {
+            payload = JSON.parse(
+              (updates as Record<string, unknown>).data as string
+            );
+            logger.info('Parsed stringified updates from Claude Desktop');
+          } catch {
+            logger.warn(
+              'Failed to parse data field in updates, using updates as-is'
+            );
+          }
+        }
+
+        await apiClient.patch(
+          `/architecture-decision-records/${id}/options/${optionIndex}`,
+          payload
+        );
+        logger.info(`Updated option ${optionIndex} in ADR: ${id}`);
+
+        return {
+          content: [
+            {
+              type: 'text',
+              text: 'Successfully updated ADR option',
             },
           ],
         };

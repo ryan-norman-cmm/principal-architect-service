@@ -7,8 +7,8 @@
     "title": {
       "type": "string",
       "minLength": 10,
-      "maxLength": 100,
-      "description": "Title of the ADR (minimum 10 characters)"
+      "maxLength": 50,
+      "description": "Title of the ADR"
     },
     "status": {
       "type": "string",
@@ -56,8 +56,8 @@
         "description": {
           "type": "string",
           "minLength": 50,
-          "maxLength": 200,
-          "description": "Overview description (minimum 50 characters)"
+          "maxLength": 150,
+          "description": "Overview description"
         }
       }
     },
@@ -68,20 +68,20 @@
         "need": {
           "type": "string",
           "minLength": 30,
-          "maxLength": 1000,
-          "description": "The need being addressed (minimum 30 characters)"
+          "maxLength": 150,
+          "description": "The need being addressed"
         },
         "challenge": {
           "type": "string",
           "minLength": 30,
-          "maxLength": 200,
-          "description": "The challenge or problem (minimum 30 characters)"
+          "maxLength": 150,
+          "description": "The challenge or problem"
         },
         "decisionRequired": {
           "type": "string",
           "minLength": 10,
           "maxLength": 150,
-          "description": "The decision required (minimum 10 characters)"
+          "description": "The decision required"
         },
         "successCriteria": {
           "type": "object",
@@ -120,15 +120,15 @@
           "overview": {
             "type": "string",
             "minLength": 20,
-            "maxLength": 500,
-            "description": "Overview of this option (minimum 20 characters)"
+            "maxLength": 250,
+            "description": "Overview of this option (minimum 20 characters, maximum 250 characters)"
           },
           "keyBenefits": {
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 10,
-              "maxLength": 200
+              "maxLength": 150
             },
             "minItems": 1,
             "maxItems": 3,
@@ -149,8 +149,8 @@
                 "title": {
                   "type": "string",
                   "minLength": 3,
-                  "maxLength": 75,
-                  "description": "Title of the diagram (3-200 characters). Rendered as h4 heading in Confluence.",
+                  "maxLength": 50,
+                  "description": "Title of the diagram (3-50 characters). Rendered as h4 heading in Confluence.",
                   "examples": [
                     "System Context Diagram",
                     "Authentication Flow",
@@ -161,8 +161,8 @@
                 "description": {
                   "type": "string",
                   "minLength": 10,
-                  "maxLength": 250,
-                  "description": "Description explaining the diagram's purpose and key insights (10-2000 characters). Rendered as paragraph in Confluence. Focus on WHY this diagram matters and what architectural decisions it illuminates.",
+                  "maxLength": 100,
+                  "description": "Description explaining the diagram's purpose and key insights (10-100 characters). Rendered as paragraph in Confluence. Focus on WHY this diagram matters and what architectural decisions it illuminates.",
                   "examples": [
                     "Shows how the authentication service integrates with the API gateway using OAuth 2.0. Note the token validation happens at the gateway level to reduce latency.",
                     "Illustrates the event sourcing pattern with separate read and write models. Events are stored in the event store and projected into read-optimized views.",
@@ -171,15 +171,9 @@
                 },
                 "diagramType": {
                   "type": "string",
-                  "enum": [
-                    "system_c4",
-                    "container_c4",
-                    "component_c4",
-                    "sequence",
-                    "workflow"
-                  ],
+                  "enum": ["graph", "sequence", "workflow"],
                   "description": "Type of diagram for categorization and guidance. Choose based on abstraction level: system_c4 (highest - system boundaries, external actors), container_c4 (services/databases/deployment units), component_c4 (internal structure/modules), sequence (API flows/interactions), workflow (business processes/decision trees)",
-                  "examples": ["system_c4", "container_c4", "sequence"]
+                  "examples": ["graph", "workflow", "sequence"]
                 },
                 "mermaidSyntax": {
                   "type": "string",
@@ -251,7 +245,7 @@
             "items": {
               "type": "string",
               "minLength": 10,
-              "maxLength": 200
+              "maxLength": 125
             },
             "minItems": 1,
             "maxItems": 3,
@@ -272,7 +266,7 @@
                 "title": {
                   "type": "string",
                   "minLength": 3,
-                  "maxLength": 200,
+                  "maxLength": 50,
                   "description": "Title for the code example group (rendered as expand component title in Confluence)"
                 },
                 "items": {
@@ -293,7 +287,7 @@
                           "content": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 10000,
+                            "maxLength": 500,
                             "description": "Plain text explanatory content"
                           }
                         }
@@ -367,8 +361,8 @@
                     "rationale": {
                       "type": "string",
                       "minLength": 10,
-                      "maxLength": 100,
-                      "description": "Explanation for the score assigned. Be specific with quantitative details (e.g., 'Sub-100ms latency' not just 'Fast'). 10-500 characters."
+                      "maxLength": 50,
+                      "description": "Explanation for the score assigned. Be specific with quantitative details (e.g., 'Sub-100ms latency' not just 'Fast'). 10-50 characters."
                     }
                   },
                   "additionalProperties": false
@@ -393,17 +387,40 @@
           "type": ["array", "null"],
           "items": {
             "type": "string",
-            "maxLength": 250
+            "maxLength": 75
           },
           "description": "Justification for the selection (array of reasons)"
         },
         "stakeholders": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 100
+          "type": "object",
+          "description": "Stakeholders involved in the decision using RACI model (Responsible, Accountable, Consulted, Informed)",
+          "properties": {
+            "decisionMakers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": "People who made or approved the final decision (Responsible/Accountable)"
+            },
+            "consulted": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": "People whose input was sought during decision-making"
+            },
+            "informed": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": "People who were notified of the decision"
+            }
           },
-          "description": "Stakeholders who approved the decision"
+          "additionalProperties": false
         }
       },
       "description": "Decision outcome (optional until approved)"
@@ -483,13 +500,13 @@
               },
               "description": {
                 "type": "string",
-                "maxLength": 250
+                "maxLength": 150
               },
               "deliverables": {
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "maxLength": 200
+                  "maxLength": 75
                 }
               },
               "milestones": {
@@ -499,7 +516,7 @@
                   "properties": {
                     "milestone": {
                       "type": "string",
-                      "maxLength": 150
+                      "maxLength": 50
                     },
                     "dueDate": {
                       "type": "string",

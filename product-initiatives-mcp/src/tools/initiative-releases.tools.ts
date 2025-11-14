@@ -155,16 +155,13 @@ export async function handleInitiativeReleasesToolCall(
           }
         }
 
-        const updateResponse = await apiClient.patch(
-          `/initiative-releases/${id}`,
-          payload
-        );
+        await apiClient.patch(`/initiative-releases/${id}`, payload);
         logger.info(`Updated initiative release: ${id}`);
         return {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(updateResponse.data, null, 2),
+              text: 'Successfully updated initiative release',
             },
           ],
         };

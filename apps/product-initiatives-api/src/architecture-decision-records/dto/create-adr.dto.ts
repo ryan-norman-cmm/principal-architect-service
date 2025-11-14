@@ -19,6 +19,7 @@ import {
   type ADRARBReview,
   type EvaluationCriteriaMap,
 } from '@product-initiatives-api/architecture-decision-records-models';
+import { DependencyDto } from './dependency.dto';
 
 export class CreateADRDto {
   @IsString()
@@ -57,14 +58,9 @@ export class CreateADRDto {
 
   @IsOptional()
   @IsObject()
-  relatedInformation?: {
-    dependencies?: Array<{
-      dependency: string;
-      details: string;
-      status: string;
-    }>;
-    references?: Array<{ reference: string; link: string; type: string }>;
-  } | null;
+  @ValidateNested()
+  @Type(() => RelatedInformationDto)
+  relatedInformation?: RelatedInformationDto | null;
 
   @IsOptional()
   @IsObject()
@@ -93,4 +89,21 @@ export class CreateADRDto {
   @IsOptional()
   @IsString()
   confluencePageUrl?: string | null;
+}
+
+/**
+ * Related Information DTO
+ *
+ * Contains dependencies and references for an ADR.
+ */
+class RelatedInformationDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => DependencyDto)
+  dependencies?: DependencyDto[];
+
+  @IsOptional()
+  @IsArray()
+  references?: Array<{ reference: string; link: string; type: string }>;
 }

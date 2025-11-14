@@ -93,8 +93,20 @@ export class ADRToADFMapper {
         });
       }, 66.66);
 
-      // Right column: Table of contents (33.33% width)
+      // Right column: Decision component (if approved) + Table of contents (33.33% width)
       section.column(col => {
+        // Add decision component if ADR is approved and has a selected option
+        if (
+          adr.status === ADRStatus.APPROVED &&
+          adr.decisionOutcome?.selectedOption
+        ) {
+          // Remove "Option N:" prefix for better context in decision tables
+          const cleanDecision = this.removeOptionPrefix(
+            adr.decisionOutcome.selectedOption
+          );
+          col.decision(cleanDecision, 'DECIDED');
+        }
+
         col.panel('info', p => {
           p.paragraph(b => b.bold('On This Page'));
         });
@@ -1085,95 +1097,108 @@ export class ADRToADFMapper {
 
     const plan = adr.implementationPlan;
     if (!plan) {
-      // Placeholder when no plan is defined (matches Wiki Markup)
+      // Placeholder when no plan is defined
       builder.paragraph(p => {
         p.text('Implementation plan to be defined', [
           { type: 'em' },
           { type: 'textColor', attrs: { color: '#707070' } },
         ]);
       });
+      builder.rule();
       return;
     }
 
-    if (Array.isArray(plan.keyMilestones) && plan.keyMilestones.length > 0) {
-      const { keyMilestones } = plan;
-      builder.heading(3, 'Key Milestones');
+    // Extract phases structure
+    const planWithPhases = plan as typeof plan & {
+      phases?: Array<{
+        phase: string;
+        description?: string;
+        milestones?: Array<{
+          milestone: string;
+          dueDate?: string;
+          status?: string;
+        }>;
+      }>;
+    };
+
+    // Collect all milestones from phases
+    const allMilestones: Array<{
+      milestone: string;
+      description: string;
+      status: string;
+    }> = [];
+
+    if (Array.isArray(planWithPhases.phases)) {
+      planWithPhases.phases.forEach(phase => {
+        if (phase.milestones && phase.milestones.length > 0) {
+          phase.milestones.forEach(milestone => {
+            allMilestones.push({
+              milestone: milestone.milestone,
+              description: phase.description || '',
+              status: milestone.status || 'Not Started',
+            });
+          });
+        }
+      });
+    }
+
+    // Render milestones table if we have any
+    if (allMilestones.length > 0) {
       builder.table(t => {
         t.row(r => {
           r.header('Milestone');
           r.header('Description');
-          r.header('Target Date');
-          r.header('Owner');
           r.header('Status');
         });
 
-        keyMilestones.forEach(
-          (milestone: {
-            milestone: string;
-            description?: string;
-            targetDate?: string;
-            owner?: string;
-            status?: string;
-          }) => {
-            t.row(r => {
-              r.cell(milestone.milestone);
-              r.cell(milestone.description || '');
-              r.cell(
-                milestone.targetDate
-                  ? this.formatDate(new Date(milestone.targetDate))
-                  : ''
+        allMilestones.forEach(milestone => {
+          t.row(r => {
+            r.cell(milestone.milestone);
+            r.cell(milestone.description);
+            // Render status as a colored lozenge
+            r.cell(p => {
+              const statusColor = this.getMilestoneStatusColor(
+                milestone.status
               );
-              r.cell(milestone.owner || '');
-              r.cell(milestone.status || '');
+              p.status(milestone.status, statusColor);
             });
-          }
-        );
+          });
+        });
       });
     } else {
-      // Placeholder when no plan is defined (matches Wiki Markup)
+      // Placeholder when no milestones
       builder.paragraph(p => {
         p.text('Implementation plan to be defined', [
           { type: 'em' },
           { type: 'textColor', attrs: { color: '#707070' } },
         ]);
       });
+      builder.rule();
       return;
     }
 
+    // Responsibilities table
+    const responsibilitiesObj = plan.responsibilities as
+      | Record<string, string>
+      | undefined;
+
     if (
-      Array.isArray(plan.responsibilities) &&
-      plan.responsibilities.length > 0
+      responsibilitiesObj &&
+      typeof responsibilitiesObj === 'object' &&
+      Object.keys(responsibilitiesObj).length > 0
     ) {
-      const { responsibilities } = plan;
       builder.heading(3, 'Responsibilities');
       builder.table(t => {
         t.row(r => {
           r.header('Team');
           r.header('Responsibility');
-          r.header('Primary Owner');
-          r.header('Timeline');
         });
 
-        responsibilities.forEach(
-          (resp: {
-            team: string;
-            responsibility?: string;
-            primaryOwner?: string;
-            startDate?: string;
-            endDate?: string;
-          }) => {
-            let timeline = '';
-            if (resp.startDate && resp.endDate) {
-              const start = new Date(resp.startDate);
-              const end = new Date(resp.endDate);
-              timeline = `${this.formatDate(start)} - ${this.formatDate(end)}`;
-            }
-
+        Object.entries(responsibilitiesObj).forEach(
+          ([team, responsibility]) => {
             t.row(r => {
-              r.cell(resp.team);
-              r.cell(resp.responsibility || '');
-              r.cell(resp.primaryOwner || '');
-              r.cell(timeline);
+              r.cell(team);
+              r.cell(String(responsibility));
             });
           }
         );
@@ -1181,6 +1206,24 @@ export class ADRToADFMapper {
     }
 
     builder.rule(); // Horizontal separator after Implementation Plan
+  }
+
+  /**
+   * Get status color for milestone status
+   */
+  private getMilestoneStatusColor(
+    status: string
+  ): 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'neutral' {
+    const lowerStatus = status.toLowerCase();
+    if (lowerStatus.includes('complete') || lowerStatus.includes('done'))
+      return 'green';
+    if (lowerStatus.includes('progress') || lowerStatus.includes('ongoing'))
+      return 'blue';
+    if (lowerStatus.includes('blocked') || lowerStatus.includes('failed'))
+      return 'red';
+    if (lowerStatus.includes('pending') || lowerStatus.includes('not started'))
+      return 'neutral';
+    return 'neutral';
   }
 
   /**
@@ -1442,7 +1485,7 @@ export class ADRToADFMapper {
    * @returns Human-readable formatted text
    */
   private toHumanReadable(text: string): string {
-    if (!text) return text;
+    if (!text) return '';
 
     // First, handle snake_case: replace underscores with spaces
     let result = text.replace(/_/g, ' ');
@@ -1560,6 +1603,7 @@ export class ADRToADFMapper {
    * Remove "Option N:" prefix from option names
    */
   private removeOptionPrefix(name: string): string {
+    if (!name) return '';
     // Match patterns like "Option 1:", "Option 2:", etc. at the start
     return name.replace(/^Option\s+\d+:\s*/, '');
   }
