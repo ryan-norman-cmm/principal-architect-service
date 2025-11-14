@@ -163,7 +163,7 @@ export class ConfluenceService {
 
   async updatePage(
     pageId: string,
-    content: string,
+    content: string | object,
     title?: string,
     representation?: 'storage' | 'wiki' | 'atlas_doc_format'
   ) {

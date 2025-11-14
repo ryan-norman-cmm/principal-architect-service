@@ -6,9 +6,14 @@ interface MockConfluenceService {
   updatePage: ReturnType<typeof vi.fn>;
 }
 
+interface MockUserResolutionService {
+  resolveUsers: ReturnType<typeof vi.fn>;
+}
+
 describe('ADRConfluencePublisherService', () => {
   let service: ADRConfluencePublisherService;
   let mockConfluenceService: MockConfluenceService;
+  let mockUserResolutionService: MockUserResolutionService;
 
   const mockADR = {
     id: 'uuid-123',
@@ -56,7 +61,13 @@ describe('ADRConfluencePublisherService', () => {
     mockConfluenceService = {
       updatePage: vi.fn().mockResolvedValue({ success: true }),
     };
-    service = new ADRConfluencePublisherService(mockConfluenceService);
+    mockUserResolutionService = {
+      resolveUsers: vi.fn().mockResolvedValue(new Map()),
+    };
+    service = new ADRConfluencePublisherService(
+      mockConfluenceService,
+      mockUserResolutionService
+    );
   });
 
   describe('publishToConfluence()', () => {

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   ConfluenceService,
   ADRToADFMapper,
+  UserResolutionService,
 } from '@product-initiatives-api/confluence-client';
 import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
 
@@ -30,8 +31,11 @@ export interface ADREntity {
 export class ADRConfluencePublisherService {
   private readonly adfMapper: ADRToADFMapper;
 
-  constructor(private readonly confluenceService: ConfluenceService) {
-    this.adfMapper = new ADRToADFMapper();
+  constructor(
+    private readonly confluenceService: ConfluenceService,
+    private readonly userResolution: UserResolutionService
+  ) {
+    this.adfMapper = new ADRToADFMapper(userResolution);
   }
 
   /**
@@ -62,7 +66,7 @@ export class ADRConfluencePublisherService {
       const adrContext = adr as any;
 
       // Generate ADF content
-      const adfDoc = this.adfMapper.mapToADF(adrContext);
+      const adfDoc = await this.adfMapper.mapToADF(adrContext);
       const content = JSON.stringify(adfDoc);
 
       // Publish to Confluence (preserves existing page title)

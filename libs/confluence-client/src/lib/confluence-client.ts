@@ -140,7 +140,9 @@ export class ConfluenceClientWrapper {
       const cleanContent =
         representation === 'atlas_doc_format'
           ? request.content
-          : this.sanitizeContentForNewEditor(request.content);
+          : typeof request.content === 'string'
+          ? this.sanitizeContentForNewEditor(request.content)
+          : request.content;
 
       const body = {
         type: 'page',

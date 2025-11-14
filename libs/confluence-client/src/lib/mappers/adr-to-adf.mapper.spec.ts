@@ -2553,7 +2553,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date(),
       };
 
-      const adf = mapper.mapToADF(adr);
+      const adf = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(adf);
 
       // Verify PascalCase is converted to human-readable format
@@ -2638,7 +2638,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date(),
       };
 
-      const adf = mapper.mapToADF(adr);
+      const adf = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(adf);
 
       // Verify snake_case is converted to human-readable format
@@ -2707,7 +2707,7 @@ describe('Numeric Scoring (New Format)', () => {
         updatedAt: new Date(),
       };
 
-      const adf = mapper.mapToADF(adr);
+      const adf = await mapper.mapToADF(adr);
       const adfString = JSON.stringify(adf);
 
       // Verify mixed case with acronyms is handled correctly
