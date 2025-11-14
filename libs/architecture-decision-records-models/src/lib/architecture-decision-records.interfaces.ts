@@ -7,6 +7,80 @@ export enum ADRStatus {
   SUPERSEDED = 'superseded',
 }
 
+/**
+ * Dependency Status Enum
+ *
+ * Represents the lifecycle status of a dependency identified in an ADR.
+ * Dependencies should only be captured when an ADR reaches a decision state
+ * (approved, rejected, or superseded).
+ */
+export enum DependencyStatus {
+  /**
+   * PENDING - The dependency is identified but not yet addressed.
+   *
+   * Use when:
+   * - A dependency has been identified during decision-making
+   * - Work on the dependency has not started yet
+   * - The dependency is waiting to be prioritized or scheduled
+   */
+  PENDING = 'pending',
+
+  /**
+   * IN_PROGRESS - The dependency is currently being worked on.
+   *
+   * Use when:
+   * - Active development or implementation is underway
+   * - The dependency is being addressed by a team or individual
+   * - Work has started but is not yet complete
+   */
+  IN_PROGRESS = 'in_progress',
+
+  /**
+   * RESOLVED - The dependency has been successfully addressed.
+   *
+   * Use when:
+   * - The dependency has been fully implemented or satisfied
+   * - All requirements related to the dependency are met
+   * - The dependency no longer blocks or affects the ADR
+   */
+  RESOLVED = 'resolved',
+
+  /**
+   * BLOCKED - The dependency cannot be addressed due to external factors.
+   *
+   * Use when:
+   * - Work is stopped due to external blockers
+   * - Another team or system must act first
+   * - Technical or organizational constraints prevent progress
+   */
+  BLOCKED = 'blocked',
+
+  /**
+   * DEFERRED - The dependency has been intentionally postponed.
+   *
+   * Use when:
+   * - The dependency is acknowledged but deprioritized
+   * - The team has decided to address it at a later date
+   * - The dependency is not critical for the current implementation
+   */
+  DEFERRED = 'deferred',
+}
+
+/**
+ * ADR Dependency Interface
+ *
+ * Represents a dependency that has been identified as part of an architectural decision.
+ * Dependencies should only be added to ADRs that have reached a decision state.
+ */
+export interface ADRDependency {
+  /** The name or identifier of the dependency */
+  dependency: string;
+  /** Detailed description of the dependency and its relationship to the ADR */
+  details: string;
+  /** Current lifecycle status of the dependency */
+  status: DependencyStatus;
+}
+
 // ADR Overview Interface
 export interface ADROverview {
   businessDrivers: string[];
@@ -425,11 +499,7 @@ export interface ADRTemplateContext {
   arbReview: ADRARBReview | null;
   implementationPlan: ADRImplementationPlan | null;
   relatedInformation: {
-    dependencies?: Array<{
-      dependency: string;
-      details: string;
-      status: string;
-    }>;
+    dependencies?: ADRDependency[];
     references?: Array<{ reference: string; link: string; type: string }>;
   } | null;
   tags: string[];
