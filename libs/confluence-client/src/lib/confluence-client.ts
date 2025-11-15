@@ -374,8 +374,18 @@ export class ConfluenceClientWrapper {
       }
 
       const data = await response.json();
+
+      // Extract user data from nested structure
+      // Confluence API returns: { results: [{ user: { accountId, displayName, email } }] }
+      // We need to flatten it to: { results: [{ accountId, displayName, email }] }
+      const flattenedResults = data.results.map((result: any) => ({
+        accountId: result.user?.accountId,
+        displayName: result.user?.displayName,
+        email: result.user?.email,
+      }));
+
       return {
-        results: data.results,
+        results: flattenedResults,
         start: data.start,
         limit: data.limit,
         size: data.size,

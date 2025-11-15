@@ -26,12 +26,14 @@ describe('ConfluenceClientWrapper - User Search', () => {
       const mockResponse = {
         results: [
           {
-            type: 'known',
-            accountId: '557058:f58131cb-b67d-43c7-b30d-6b58d40bd077',
-            accountType: 'atlassian',
-            displayName: 'John Doe',
-            email: 'john.doe@company.com',
-            isExternalCollaborator: false,
+            user: {
+              type: 'known',
+              accountId: '557058:f58131cb-b67d-43c7-b30d-6b58d40bd077',
+              accountType: 'atlassian',
+              displayName: 'John Doe',
+              email: 'john.doe@company.com',
+              isExternalCollaborator: false,
+            },
           },
         ],
         start: 0,
@@ -219,20 +221,24 @@ describe('ConfluenceClientWrapper - User Search', () => {
       const mockResponse = {
         results: [
           {
-            type: 'known',
-            accountId: '557058:abc',
-            accountType: 'atlassian',
-            displayName: 'John Doe',
-            email: 'john.doe@company.com',
-            isExternalCollaborator: false,
+            user: {
+              type: 'known',
+              accountId: '557058:abc',
+              accountType: 'atlassian',
+              displayName: 'John Doe',
+              email: 'john.doe@company.com',
+              isExternalCollaborator: false,
+            },
           },
           {
-            type: 'known',
-            accountId: '557058:def',
-            accountType: 'atlassian',
-            displayName: 'John Smith',
-            email: null,
-            isExternalCollaborator: false,
+            user: {
+              type: 'known',
+              accountId: '557058:def',
+              accountType: 'atlassian',
+              displayName: 'John Smith',
+              email: null,
+              isExternalCollaborator: false,
+            },
           },
         ],
         start: 0,

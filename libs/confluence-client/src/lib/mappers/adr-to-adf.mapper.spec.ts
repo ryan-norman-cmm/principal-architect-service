@@ -1775,9 +1775,16 @@ function createCompleteADR(): ADRTemplateContext {
 
 describe('Numeric Scoring (New Format)', () => {
   let mapper: ADRToADFMapper;
+  let mockUserResolution: UserResolutionService;
 
   beforeEach(() => {
-    mapper = new ADRToADFMapper();
+    // Mock UserResolutionService - returns empty map (no mentions resolved)
+    mockUserResolution = {
+      resolveUser: vi.fn().mockResolvedValue(null),
+      resolveUsers: vi.fn().mockResolvedValue(new Map()),
+    } as any;
+
+    mapper = new ADRToADFMapper(mockUserResolution);
   });
 
   describe('US1: View Numeric Scores', () => {
