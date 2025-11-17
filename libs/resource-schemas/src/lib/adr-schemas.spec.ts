@@ -18,7 +18,7 @@ describe('ADR Option Diagram Schema Validation', () => {
           {
             title: 'Test Diagram',
             description: 'This is a test diagram description',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\n  A-->B',
           },
         ],
@@ -58,7 +58,7 @@ describe('ADR Option Diagram Schema Validation', () => {
           {
             title: 'Test Diagram',
             description: 'This is a test diagram description',
-            diagramType: 'container_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\n  A-->B',
             miroLink: 'https://miro.com/app/board/abc123',
           },
@@ -99,7 +99,7 @@ describe('ADR Option Diagram Schema Validation', () => {
           {
             title: 'AB', // Too short (< 3 characters)
             description: 'This is a test diagram description',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\n  A-->B',
           },
         ],
@@ -142,7 +142,7 @@ describe('ADR Option Diagram Schema Validation', () => {
           {
             title: 'Valid Title',
             description: 'Too short', // < 10 characters
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\n  A-->B',
           },
         ],
@@ -182,7 +182,7 @@ describe('ADR Option Diagram Schema Validation', () => {
           {
             title: 'Valid Title',
             description: 'Valid description with enough characters',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: '', // Empty string
           },
         ],
@@ -254,7 +254,7 @@ describe('ADR Option Diagram Schema Validation', () => {
       const diagram = {
         title: 'Test Diagram',
         description: 'This is a test diagram description',
-        diagramType: 'system_c4',
+        diagramType: 'graph',
         mermaidSyntax: 'graph TD\n  A-->B',
       };
 
@@ -302,7 +302,7 @@ describe('ADR Option Diagram Schema Validation', () => {
       const diagram = {
         title: 'Test Diagram',
         description: 'This is a test diagram description',
-        diagramType: 'system_c4',
+        diagramType: 'graph',
         mermaidSyntax: 'graph TD\n  A-->B',
       };
 
@@ -393,13 +393,7 @@ describe('ADR Option Diagram Schema Validation', () => {
   });
 
   describe('T012: Diagram type enum validation', () => {
-    const diagramTypes = [
-      'system_c4',
-      'container_c4',
-      'component_c4',
-      'sequence',
-      'workflow',
-    ];
+    const diagramTypes = ['graph', 'graph', 'graph', 'sequence', 'flowchart'];
 
     diagramTypes.forEach(type => {
       it(`should accept valid diagram type: ${type}`, () => {

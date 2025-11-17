@@ -16,19 +16,6 @@ import { PublishADRResult } from '../interfaces/publish-adr-result.interface';
 
 @Injectable()
 export class ADRsService {
-  // Status transition map: defines valid state transitions
-  private readonly statusTransitions: Record<ADRStatus, ADRStatus[]> = {
-    [ADRStatus.DRAFT]: [ADRStatus.UNDER_REVIEW, ADRStatus.REJECTED],
-    [ADRStatus.UNDER_REVIEW]: [
-      ADRStatus.DRAFT,
-      ADRStatus.APPROVED,
-      ADRStatus.REJECTED,
-    ],
-    [ADRStatus.APPROVED]: [ADRStatus.SUPERSEDED],
-    [ADRStatus.REJECTED]: [ADRStatus.DRAFT],
-    [ADRStatus.SUPERSEDED]: [],
-  };
-
   constructor(
     @InjectRepository(ArchitectureDecisionRecord)
     private readonly repository: Repository<ArchitectureDecisionRecord>,
@@ -98,11 +85,6 @@ export class ADRsService {
     dto: UpdateADRDto
   ): Promise<ArchitectureDecisionRecord> {
     const adr = await this.findOne(id);
-
-    // Validate status transition if status is being updated
-    if (dto.status && dto.status !== adr.status) {
-      this.validateStatusTransition(adr.status, dto.status);
-    }
 
     // Determine the final status for validation
     const finalStatus = dto.status || adr.status;
@@ -308,31 +290,6 @@ export class ADRsService {
     // Next sequence number (padded to 3 digits)
     const sequence = (count + 1).toString().padStart(3, '0');
     return `ADR-${currentYear}-${sequence}`;
-  }
-
-  private validateStatusTransition(
-    currentStatus: ADRStatus,
-    newStatus: ADRStatus
-  ): void {
-    const validTransitions = this.statusTransitions[currentStatus];
-
-    if (!validTransitions.includes(newStatus)) {
-      const validTransitionsText =
-        validTransitions.length > 0
-          ? validTransitions.join(', ')
-          : 'none (terminal state)';
-
-      throw new BadRequestException(
-        `Invalid status transition: cannot move from "${currentStatus}" to "${newStatus}". ` +
-          `Valid transitions from "${currentStatus}": ${validTransitionsText}. ` +
-          `\n\nStatus transition rules:\n` +
-          `• DRAFT → UNDER_REVIEW or REJECTED\n` +
-          `• UNDER_REVIEW → DRAFT, APPROVED, or REJECTED\n` +
-          `• APPROVED → SUPERSEDED (terminal state, cannot revert to draft)\n` +
-          `• REJECTED → DRAFT\n` +
-          `• SUPERSEDED → none (terminal state)`
-      );
-    }
   }
 
   /**
@@ -544,22 +501,16 @@ export class ADRsService {
           // Diagram type validation
           if (!diagram.diagramType) {
             throw new BadRequestException(
-              `${diagramLabel}: diagramType is required. Choose from: system_c4, container_c4, component_c4, sequence, workflow`
+              `${diagramLabel}: diagramType is required. Choose from: graph, flowchart, sequence`
             );
           }
-          const validDiagramTypes = [
-            'system_c4',
-            'container_c4',
-            'component_c4',
-            'sequence',
-            'workflow',
-          ];
+          const validDiagramTypes = ['graph', 'flowchart', 'sequence'];
           if (!validDiagramTypes.includes(diagram.diagramType)) {
             throw new BadRequestException(
               `${diagramLabel}: invalid diagramType "${
                 diagram.diagramType
               }". Must be one of: ${validDiagramTypes.join(', ')}. ` +
-                `Choose based on abstraction level: system_c4 (highest), container_c4 (services), component_c4 (internals), sequence (flows), workflow (processes).`
+                `Choose based on purpose: graph (architecture/relationships), flowchart (process flows), sequence (API interactions).`
             );
           }
 
@@ -853,13 +804,7 @@ export class ADRsService {
             `${diagramLabel}: diagramType is required`
           );
         }
-        const validDiagramTypes = [
-          'system_c4',
-          'container_c4',
-          'component_c4',
-          'sequence',
-          'workflow',
-        ];
+        const validDiagramTypes = ['graph', 'flowchart', 'sequence'];
         if (!validDiagramTypes.includes(diagram.diagramType)) {
           throw new BadRequestException(
             `${diagramLabel}: invalid diagramType "${diagram.diagramType}". ` +

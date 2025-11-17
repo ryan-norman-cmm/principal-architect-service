@@ -499,7 +499,7 @@ describe('Architecture Decision Records E2E', () => {
                 title: 'System Context Diagram',
                 description:
                   'High-level architecture showing system boundaries and external actors',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax:
                   'graph TD\n  User[User]-->System[Our System]\n  System-->DB[Database]',
               },
@@ -528,9 +528,7 @@ describe('Architecture Decision Records E2E', () => {
       expect(response.data.options[0].diagrams[0].title).toBe(
         'System Context Diagram'
       );
-      expect(response.data.options[0].diagrams[0].diagramType).toBe(
-        'system_c4'
-      );
+      expect(response.data.options[0].diagrams[0].diagramType).toBe('graph');
       createdADRIds.push(response.data.id);
     });
 
@@ -561,13 +559,13 @@ describe('Architecture Decision Records E2E', () => {
               {
                 title: 'System Context',
                 description: 'Overall system boundaries',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A[User]-->B[System]',
               },
               {
                 title: 'Container Diagram',
                 description: 'Services and containers',
-                diagramType: 'container_c4',
+                diagramType: 'graph',
                 mermaidSyntax:
                   'graph TD\n  API[API Gateway]-->Auth[Auth Service]\n  API-->Data[Data Service]',
               },
@@ -593,12 +591,8 @@ describe('Architecture Decision Records E2E', () => {
 
       expect(response.status).toBe(201);
       expect(response.data.options[0].diagrams).toHaveLength(2);
-      expect(response.data.options[0].diagrams[0].diagramType).toBe(
-        'system_c4'
-      );
-      expect(response.data.options[0].diagrams[1].diagramType).toBe(
-        'container_c4'
-      );
+      expect(response.data.options[0].diagrams[0].diagramType).toBe('graph');
+      expect(response.data.options[0].diagrams[1].diagramType).toBe('graph');
       createdADRIds.push(response.data.id);
     });
 
@@ -628,13 +622,13 @@ describe('Architecture Decision Records E2E', () => {
               {
                 title: 'System Context',
                 description: 'High-level view',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A-->B',
               },
               {
                 title: 'Container View',
                 description: 'Container-level architecture',
-                diagramType: 'container_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  C-->D',
               },
               {
@@ -696,25 +690,25 @@ describe('Architecture Decision Records E2E', () => {
               {
                 title: 'System Context',
                 description: 'Highest level view',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A-->B',
               },
               {
                 title: 'Container Diagram',
                 description: 'Container-level view',
-                diagramType: 'container_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  C-->D',
               },
               {
                 title: 'Component Diagram',
                 description: 'Component-level details',
-                diagramType: 'component_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  E-->F',
               },
               {
                 title: 'Workflow Diagram',
                 description: 'Process flow',
-                diagramType: 'workflow',
+                diagramType: 'flowchart',
                 mermaidSyntax: 'graph LR\n  Start-->Process-->End',
               },
             ],
@@ -739,10 +733,10 @@ describe('Architecture Decision Records E2E', () => {
 
       expect(response.status).toBe(201);
       expect(response.data.options[0].diagrams).toHaveLength(4);
-      expect(response.data.options[0].diagrams[0].diagramType).toBe(
-        'system_c4'
+      expect(response.data.options[0].diagrams[0].diagramType).toBe('graph');
+      expect(response.data.options[0].diagrams[3].diagramType).toBe(
+        'flowchart'
       );
-      expect(response.data.options[0].diagrams[3].diagramType).toBe('workflow');
       createdADRIds.push(response.data.id);
     });
 
@@ -772,19 +766,19 @@ describe('Architecture Decision Records E2E', () => {
               {
                 title: 'Diagram 1',
                 description: 'First diagram',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A-->B',
               },
               {
                 title: 'Diagram 2',
                 description: 'Second diagram',
-                diagramType: 'container_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  C-->D',
               },
               {
                 title: 'Diagram 3',
                 description: 'Third diagram',
-                diagramType: 'component_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  E-->F',
               },
               {
@@ -796,7 +790,7 @@ describe('Architecture Decision Records E2E', () => {
               {
                 title: 'Diagram 5',
                 description: 'Fifth diagram (should fail)',
-                diagramType: 'workflow',
+                diagramType: 'flowchart',
                 mermaidSyntax: 'graph TD\n  G-->H',
               },
             ],
@@ -854,14 +848,14 @@ describe('Architecture Decision Records E2E', () => {
                 title: 'System Architecture',
                 description:
                   'Overall system design with interactive Miro board',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  User-->System-->DB',
                 miroLink: 'https://miro.com/app/board/o9J_system-architecture',
               },
               {
                 title: 'Data Flow',
                 description: 'Data flow diagram with editable version',
-                diagramType: 'workflow',
+                diagramType: 'flowchart',
                 mermaidSyntax: 'graph LR\n  Input-->Process-->Output',
                 miroLink: 'https://miro.com/app/board/o9J_data-flow-diagram',
               },

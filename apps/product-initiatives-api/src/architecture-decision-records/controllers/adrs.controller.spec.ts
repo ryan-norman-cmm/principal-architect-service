@@ -103,13 +103,13 @@ describe('ADRsController', () => {
               {
                 title: 'System Context',
                 description: 'High-level architecture diagram',
-                diagramType: 'system_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A[User]-->B[System]',
               },
               {
                 title: 'Container Diagram',
                 description: 'Service architecture',
-                diagramType: 'container_c4',
+                diagramType: 'graph',
                 mermaidSyntax: 'graph TD\n  A-->B',
                 miroLink: 'https://miro.com/app/board/abc123',
               },

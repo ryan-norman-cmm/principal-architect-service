@@ -5,6 +5,7 @@ import type {
   ConfluencePageUpdateRequest,
 } from './types/confluence.types';
 import type {
+  ConfluenceUser,
   UserSearchRequest,
   UserSearchResponse,
 } from './types/user-resolution.types';
@@ -378,11 +379,13 @@ export class ConfluenceClientWrapper {
       // Extract user data from nested structure
       // Confluence API returns: { results: [{ user: { accountId, displayName, email } }] }
       // We need to flatten it to: { results: [{ accountId, displayName, email }] }
-      const flattenedResults = data.results.map((result: any) => ({
-        accountId: result.user?.accountId,
-        displayName: result.user?.displayName,
-        email: result.user?.email,
-      }));
+      const flattenedResults = data.results.map(
+        (result: { user?: Partial<ConfluenceUser> }) => ({
+          accountId: result.user?.accountId,
+          displayName: result.user?.displayName,
+          email: result.user?.email,
+        })
+      );
 
       return {
         results: flattenedResults,

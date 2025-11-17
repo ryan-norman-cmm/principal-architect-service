@@ -538,13 +538,13 @@ describe('ADRToADFMapper', () => {
         {
           title: 'System Context',
           description: 'High-level architecture diagram',
-          diagramType: 'system_c4',
+          diagramType: 'graph',
           mermaidSyntax: 'graph TD\\n  A[User]-->B[System]',
         },
         {
           title: 'Container Diagram',
           description: 'Service architecture with Miro link',
-          diagramType: 'container_c4',
+          diagramType: 'graph',
           mermaidSyntax: 'graph TD\\n  A-->B',
           miroLink: 'https://miro.com/app/board/abc123',
         },
@@ -595,7 +595,7 @@ describe('ADRToADFMapper', () => {
           {
             title: 'System Context',
             description: 'High-level architecture diagram',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A[User]-->B[System]',
           },
         ];
@@ -620,7 +620,7 @@ describe('ADRToADFMapper', () => {
           {
             title: 'Container Diagram',
             description: 'Service architecture',
-            diagramType: 'container_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A-->B',
             miroLink: 'https://miro.com/app/board/abc123',
           },
@@ -655,13 +655,13 @@ describe('ADRToADFMapper', () => {
           {
             title: 'Diagram 1',
             description: 'First diagram description',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A1-->B1',
           },
           {
             title: 'Diagram 2',
             description: 'Second diagram description',
-            diagramType: 'container_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A2-->B2',
           },
         ];
@@ -694,13 +694,13 @@ describe('ADRToADFMapper', () => {
           {
             title: 'Diagram 1',
             description: 'First',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A-->B',
           },
           {
             title: 'Diagram 2',
             description: 'Second',
-            diagramType: 'container_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  C-->D',
           },
           {
@@ -712,7 +712,7 @@ describe('ADRToADFMapper', () => {
           {
             title: 'Diagram 4',
             description: 'Fourth',
-            diagramType: 'workflow',
+            diagramType: 'flowchart',
             mermaidSyntax: 'graph TD\\n  E-->F',
           },
         ];
@@ -749,13 +749,13 @@ describe('ADRToADFMapper', () => {
           {
             title: 'Diagram 1',
             description: 'First',
-            diagramType: 'system_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  A-->B',
           },
           {
             title: 'Diagram 2',
             description: 'Second',
-            diagramType: 'container_c4',
+            diagramType: 'graph',
             mermaidSyntax: 'graph TD\\n  C-->D',
           },
           {
@@ -806,7 +806,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Architecture Diagram',
                   description: 'Shows system components',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/live-embed/test123/?boardAccessToken=token123',
@@ -880,7 +880,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'This is the diagram description',
-                  diagramType: 'workflow',
+                  diagramType: 'flowchart',
                   mermaidSyntax: 'graph LR',
                   miroLink: 'https://miro.com/app/live-embed/xyz/',
                 },
@@ -928,7 +928,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test',
                   description: 'Desc',
-                  diagramType: 'component_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph',
                   miroLink:
                     'https://miro.com/app/live-embed/board123/?boardAccessToken=secret',
@@ -984,7 +984,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'System Diagram',
                   description: 'Interactive system diagram',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/live-embed/xyz/?boardAccessToken=token',
@@ -1025,14 +1025,14 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Diagram 1',
                   description: 'First diagram',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A1-->B1;',
                   miroLink: 'https://miro.com/app/live-embed/board1/',
                 },
                 {
                   title: 'Diagram 2',
                   description: 'Second diagram',
-                  diagramType: 'container_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A2-->B2;',
                   miroLink: 'https://miro.com/app/live-embed/board2/',
                 },
@@ -1146,7 +1146,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Architecture Diagram',
                   description: 'Shows system components',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   // No miroLink - should fall back to standard Mermaid rendering
                 },
@@ -1194,7 +1194,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: '', // Empty title
                   description: 'System architecture',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/live-embed/board1/?boardAccessToken=token',
@@ -1226,7 +1226,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Architecture Board',
                   description: 'Interactive architecture diagram',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/', // Regular board URL without token
                 },
@@ -1265,7 +1265,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'System Diagram',
                   description: '', // Empty description
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/live-embed/board1/?boardAccessToken=token',
@@ -1311,7 +1311,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/board/uXjVJuI6VdI=/?moveToWidget=123',
@@ -1345,7 +1345,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/',
                 },
@@ -1377,7 +1377,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink: 'https://miro.com/app/board/uXjVJuI6VdI=/',
                 },
@@ -1409,7 +1409,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/board/uXjVJuI6VdI=/?moveToWidget=3458764647636364850',
@@ -1443,7 +1443,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/live-embed/uXjVJuI6VdI=/?focusWidget=999',
@@ -1476,7 +1476,7 @@ describe('ADRToADFMapper', () => {
                 {
                   title: 'Test Diagram',
                   description: 'Test description',
-                  diagramType: 'system_c4',
+                  diagramType: 'graph',
                   mermaidSyntax: 'graph TD;\n  A-->B;',
                   miroLink:
                     'https://miro.com/app/board/uXjVJuI6VdI=/?boardAccessToken=secret123',

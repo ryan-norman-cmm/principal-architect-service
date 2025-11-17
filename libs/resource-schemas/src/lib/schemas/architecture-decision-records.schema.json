@@ -171,9 +171,9 @@
                 },
                 "diagramType": {
                   "type": "string",
-                  "enum": ["graph", "sequence", "workflow"],
-                  "description": "Type of diagram for categorization and guidance. Choose based on abstraction level: system_c4 (highest - system boundaries, external actors), container_c4 (services/databases/deployment units), component_c4 (internal structure/modules), sequence (API flows/interactions), workflow (business processes/decision trees)",
-                  "examples": ["graph", "workflow", "sequence"]
+                  "enum": ["graph", "flowchart", "sequence"],
+                  "description": "Type of diagram for categorization and guidance. Choose based on purpose: graph (general diagrams showing architecture/relationships), flowchart (process flows, decision trees), sequence (API flows/interactions)",
+                  "examples": ["graph", "flowchart", "sequence"]
                 },
                 "mermaidSyntax": {
                   "type": "string",
@@ -202,7 +202,7 @@
                 {
                   "title": "System Context",
                   "description": "High-level view showing how our system integrates with external services and user types",
-                  "diagramType": "system_c4",
+                  "diagramType": "graph",
                   "mermaidSyntax": "graph TD\n  User[End User] --> System[Our Platform]\n  Admin[Administrator] --> System\n  System --> Auth[Auth0]\n  System --> Payment[Stripe]\n  System --> DB[(PostgreSQL)]"
                 },
                 {
@@ -220,7 +220,7 @@
                 {
                   "title": "System Architecture",
                   "description": "Microservices architecture with event-driven communication",
-                  "diagramType": "container_c4",
+                  "diagramType": "graph",
                   "mermaidSyntax": "graph TD\n  API[API Gateway] --> Auth[Auth Service]\n  API --> Orders[Order Service]\n  API --> Inventory[Inventory Service]\n  Orders --> Queue[Message Queue]\n  Inventory --> Queue"
                 }
               ],
@@ -228,7 +228,7 @@
                 {
                   "title": "System Context",
                   "description": "External integrations and system boundaries",
-                  "diagramType": "system_c4",
+                  "diagramType": "graph",
                   "mermaidSyntax": "graph TD\n  Users --> System\n  System --> Auth0\n  System --> Stripe"
                 },
                 {

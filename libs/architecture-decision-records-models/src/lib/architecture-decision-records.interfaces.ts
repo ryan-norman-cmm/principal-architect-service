@@ -126,11 +126,9 @@ export interface ADRProblemStatement {
  * - Use Miro links for collaborative editing and detailed exploration
  *
  * **When to Use Each Diagram Type**:
- * - `system_c4`: High-level system context, external actors, system boundaries
- * - `container_c4`: Services, databases, containers, deployment units
- * - `component_c4`: Internal component structure, modules, class organization
- * - `sequence`: Request/response flows, API interactions, process sequences
- * - `workflow`: Business process flows, decision trees, state machines
+ * - `graph`: General graph diagrams for architecture, relationships, system boundaries
+ * - `flowchart`: Flowchart diagrams for process flows, decision trees, workflows
+ * - `sequence`: Sequence diagrams for request/response flows, API interactions, process sequences
  *
  * **Rendering in Confluence**:
  * - Diagrams are rendered in pairs with 2-column layout (50% width each)
@@ -142,7 +140,7 @@ export interface ADRProblemStatement {
  * const systemDiagram: ADROptionDiagram = {
  *   title: 'System Context',
  *   description: 'Shows how our system interacts with external services and users',
- *   diagramType: 'system_c4',
+ *   diagramType: 'graph',
  *   mermaidSyntax: 'graph TD\n  User[Customer]-->System[Our API]\n  System-->DB[PostgreSQL]',
  *   miroLink: 'https://miro.com/app/board/o9J_system-context'
  * };
@@ -184,21 +182,15 @@ export interface ADROptionDiagram {
    *
    * Helps readers understand the level of abstraction and guides diagram creation.
    *
-   * - `system_c4`: Highest level - system boundaries, external actors, context
-   * - `container_c4`: Containers/services level - deployment units, databases
-   * - `component_c4`: Component level - internal structure, modules, classes
-   * - `sequence`: Interaction flows - API calls, message sequences, protocols
-   * - `workflow`: Process flows - business logic, decision trees, state machines
+   * - `graph`: General graph diagrams showing relationships and structure
+   * - `flowchart`: Flowchart diagrams (TB, LR, etc.) showing process flows
+   * - `sequence`: Sequence diagrams showing interaction flows and API calls
    *
-   * @example "system_c4" for showing how the system fits in the broader landscape
+   * @example "graph" for showing system architecture and relationships
+   * @example "flowchart" for showing process flows and decision trees
    * @example "sequence" for showing API request/response flows
    */
-  readonly diagramType:
-    | 'system_c4'
-    | 'container_c4'
-    | 'component_c4'
-    | 'sequence'
-    | 'workflow';
+  readonly diagramType: 'graph' | 'flowchart' | 'sequence';
 
   /**
    * Mermaid diagram syntax (1-50000 characters)

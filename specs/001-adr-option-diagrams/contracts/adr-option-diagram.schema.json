@@ -19,14 +19,8 @@
     },
     "diagramType": {
       "type": "string",
-      "enum": [
-        "system_c4",
-        "container_c4",
-        "component_c4",
-        "sequence",
-        "workflow"
-      ],
-      "description": "Type of diagram for categorization and guidance. Choose the type that best represents your architectural view:\n- system_c4: High-level system context showing external dependencies\n- container_c4: Container/service level showing major components\n- component_c4: Component level showing internal structure\n- sequence: Interaction/flow diagrams showing temporal behavior\n- workflow: Process flow diagrams showing business/operational steps"
+      "enum": ["graph", "flowchart", "sequence"],
+      "description": "Type of diagram for categorization and guidance. Choose the type that best represents your architectural view:\n- graph: General graph diagrams showing architecture, relationships, and system boundaries\n- flowchart: Flowchart diagrams showing process flows, decision trees, and workflows\n- sequence: Sequence diagrams showing interaction flows, API calls, and temporal behavior"
     },
     "mermaidSyntax": {
       "type": "string",
@@ -44,11 +38,17 @@
   "additionalProperties": false,
   "examples": [
     {
-      "title": "System Context - Authentication Flow",
+      "title": "System Architecture Overview",
       "description": "High-level view of how the authentication service interacts with external identity providers and internal services. Shows the main actors and system boundaries.",
-      "diagramType": "system_c4",
+      "diagramType": "graph",
       "mermaidSyntax": "graph TD\n  A[User] -->|Login Request| B[Auth Service]\n  B -->|Verify| C[Identity Provider]\n  B -->|Create Session| D[Session Store]\n  D -->|Session Token| A",
       "miroLink": "https://miro.com/app/board/abc123"
+    },
+    {
+      "title": "Authentication Process Flow",
+      "description": "Flowchart showing the authentication decision tree and error handling paths.",
+      "diagramType": "flowchart",
+      "mermaidSyntax": "flowchart LR\n  Start[User Login] --> ValidateCreds{Valid Credentials?}\n  ValidateCreds -->|Yes| CreateSession[Create Session]\n  ValidateCreds -->|No| Error[Return Error]\n  CreateSession --> ReturnToken[Return Token]"
     },
     {
       "title": "Token Validation Sequence",
