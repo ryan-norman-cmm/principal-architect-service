@@ -124,7 +124,7 @@
     "husky": "^9.1.7",
     "jest": "^30.0.2",
     "jest-environment-node": "^30.0.2",
-    "jest-util": "^30.0.2",
+    "jest-util": "^30.2.0",
     "jiti": "2.4.2",
     "jsdom": "~22.1.0",
     "jsonc-eslint-parser": "^2.1.0",
